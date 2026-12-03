@@ -50,5 +50,5 @@ jobs:
           git config user.email "a1-bot@users.noreply.github.com"
           git add docs/data data
           git diff --cached --quiet || git commit -m "update ${{ steps.m.outputs.list }} $(date -u +%F)"
-          git pull --rebase
-          git push
+          # 同時に動いた更新とぶつかったら、今回の計算結果を優先する
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done
