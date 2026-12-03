@@ -1,0 +1,232 @@
+"""A1 スクリーナーの結果を作って docs/data/<market>.json に書く（GitHub Actions から実行）。
+
+使い方：python src/run.py jp   または   python src/run.py us
+株価は Yahoo Finance（yfinance）、銘柄の一覧は TradingView の公開スクリーナー（日経225・S&P500・ナスダック100）。
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+import sys
+import time
+
+import numpy as np
+import pandas as pd
+import requests
+import yfinance as yf
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import a1calc as A  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DOCS = os.path.join(ROOT, "docs", "data")
+CACHE = os.path.join(ROOT, "data")
+os.makedirs(DOCS, exist_ok=True)
+os.makedirs(CACHE, exist_ok=True)
+JST = dt.timezone(dt.timedelta(hours=9))
+
+
+# ───────────── 銘柄の一覧 ─────────────
+def scanner_list(market: str, symset: str) -> list[dict]:
+    body = {"columns": ["name", "description", "sector"], "symbols": {"symbolset": [symset]},
+            "range": [0, 1000], "options": {"lang": "ja"}}
+    r = requests.post(f"https://scanner.tradingview.com/{market}/scan", json=body, timeout=30,
+                      headers={"User-Agent": "Mozilla/5.0"})
+    r.raise_for_status()
+    out = []
+    for x in r.json().get("data", []):
+        out.append({"tv": x["s"], "code": x["d"][0], "name": x["d"][1], "sector": x["d"][2] or ""})
+    return out
+
+
+def universe(mkt: str) -> pd.DataFrame:
+    fn = os.path.join(CACHE, f"universe_{mkt}.csv")
+    try:
+        if mkt == "jp":
+            rows = [dict(r, idx="日経225") for r in scanner_list("japan", "SYML:TVC;NI225")]
+        else:
+            sp = {r["tv"]: dict(r, idx="S&P500") for r in scanner_list("america", "SYML:SP;SPX")}
+            for r in scanner_list("america", "SYML:NASDAQ;NDX"):
+                if r["tv"] in sp:
+                    sp[r["tv"]]["idx"] = "S&P500・NDX100"
+                else:
+                    sp[r["tv"]] = dict(r, idx="NDX100")
+            rows = list(sp.values())
+        if len(rows) < (200 if mkt == "jp" else 450):
+            raise RuntimeError(f"銘柄の一覧が少なすぎる: {len(rows)}")
+        df = pd.DataFrame(rows)
+        df.to_csv(fn, index=False)
+        return df
+    except Exception as e:  # 取れないときは前回の一覧を使う
+        print("universe fetch failed:", e, file=sys.stderr)
+        return pd.read_csv(fn, dtype=str)
+
+
+def yahoo_ticker(mkt: str, code: str) -> str:
+    return f"{code}.T" if mkt == "jp" else code.replace(".", "-")
+
+
+# ───────────── 株価 ─────────────
+def download(tickers: list[str], adjusted: bool = False, period: str = "6y") -> dict[str, pd.DataFrame]:
+    out: dict[str, pd.DataFrame] = {}
+    for i in range(0, len(tickers), 100):
+        chunk = tickers[i:i + 100]
+        for attempt in range(3):
+            try:
+                raw = yf.download(chunk, period=period, interval="1d", auto_adjust=adjusted, actions=False,
+                                  group_by="ticker", threads=True, progress=False)
+                break
+            except Exception as e:  # noqa: BLE001
+                print("download retry", attempt, e, file=sys.stderr)
+                time.sleep(5)
+        else:
+            continue
+        for t in chunk:
+            try:
+                d = raw[t] if isinstance(raw.columns, pd.MultiIndex) else raw
+            except KeyError:
+                continue
+            d = d.rename(columns=str.lower)
+            cols = ["open", "high", "low", "close", "volume"]
+            if not set(cols) <= set(d.columns):
+                continue
+            d = d[cols].dropna(subset=["open", "high", "low", "close"])
+            d = d[(d["close"] > 0)]
+            if len(d) == 0:
+                continue
+            d.index = pd.to_datetime(d.index).tz_localize(None).normalize()
+            out[t] = d
+    return out
+
+
+def first_ok(cands: list[str], adjusted: bool = False) -> tuple[str, pd.DataFrame]:
+    for t in cands:
+        d = download([t], adjusted=adjusted).get(t)
+        if d is not None and len(d) > 300:
+            return t, d
+    raise RuntimeError(f"no data for {cands}")
+
+
+# ───────────── 取引所の暦 ─────────────
+def calendar(mkt: str):
+    import pandas_market_calendars as mcal
+    return mcal.get_calendar("XTKS" if mkt == "jp" else "XNYS")
+
+
+def finished_and_next(mkt: str, last_date: pd.Timestamp):
+    """最新の足が引けているか、次の取引日。"""
+    cal = calendar(mkt)
+    sch = cal.schedule(start_date=last_date - pd.Timedelta(days=5), end_date=last_date + pd.Timedelta(days=20))
+    now = pd.Timestamp.now(tz="UTC")
+    row = sch[sch.index.normalize() == last_date.normalize()]
+    closed = True
+    if len(row):
+        closed = now >= row["market_close"].iloc[0] + pd.Timedelta(minutes=20)
+    nxt = sch.index[sch.index.normalize() > last_date.normalize()]
+    return closed, (nxt[0] if len(nxt) else None)
+
+
+# ───────────── 本体 ─────────────
+def main(mkt: str) -> None:
+    is_jp = mkt == "jp"
+    uni = universe(mkt)
+    print("universe", len(uni))
+
+    # 指数など
+    vix_t, vix = first_ok(["^VIX"])
+    if is_jp:
+        idx_t, idx = first_ok(["^TOPX", "1306.T"])
+        _, iwf = first_ok(["IWF"], adjusted=True)
+        _, iwd = first_ok(["IWD"], adjusted=True)
+        ratio = (iwf["close"] / iwd["close"]).dropna()
+        # 米国の今日の足がまだ引けていなければ外す
+        us_closed, _ = finished_and_next("us", ratio.index[-1])
+        if not us_closed:
+            ratio = ratio.iloc[:-1]
+        gv = A.gv_states(ratio)
+        spy = None
+    else:
+        idx_t, idx = first_ok(["^GSPC"])
+        _, spyd = first_ok(["SPY"])
+        spy = spyd["close"]
+        gv = None
+    vixc = vix["close"]
+    print("index", idx_t, idx.index[-1].date())
+
+    tick = {yahoo_ticker(mkt, str(c)): i for i, c in enumerate(uni["code"])}
+    prices = download(list(tick))
+    print("downloaded", len(prices))
+
+    # 最新の取引日（指数の最新日）と、引けているか
+    last_day = idx.index[-1]
+    closed, nxt = finished_and_next(mkt, last_day)
+    if not closed:
+        last_day = idx.index[-2]
+        _, nxt = finished_and_next(mkt, last_day)
+    idx = idx[idx.index <= last_day]
+
+    rows = []
+    for t, i in tick.items():
+        df = prices.get(t)
+        if df is None or len(df) < 260:
+            continue
+        df = df[df.index <= last_day]
+        if df.index[-1] != last_day:  # 今日の足がない（売買停止など）
+            continue
+        try:
+            r = A.compute(df, is_jp, idx, vixc, spy, gv, nxt).iloc[-1]
+        except Exception as e:  # noqa: BLE001
+            print("compute failed", t, e, file=sys.stderr)
+            continue
+        u = uni.iloc[i]
+        rec = {"code": str(u["code"]), "name": u["name"], "sector": u.get("sector", ""), "idx": u.get("idx", ""),
+               "tv": u["tv"]}
+        for k, v in r.items():
+            if isinstance(v, (float, np.floating)):
+                rec[k] = None if np.isnan(v) else round(float(v), 4)
+            else:
+                rec[k] = int(v) if isinstance(v, (np.integer, np.bool_, bool, int)) else v
+        rows.append(rec)
+
+    rows.sort(key=lambda x: (-x["judge"], -(x["up"] or -99)))
+    # 地合いの説明（指数の終値と200日線、底打ちレーダー、G/V）
+    ixc = idx["close"]
+    m200 = ixc.rolling(200).mean().iloc[-1]
+    any_row = rows[0] if rows else {}
+    mkt_info = {
+        "index": "TOPIX" if is_jp else "S&P500",
+        "indexTicker": idx_t,
+        "indexClose": round(float(ixc.iloc[-1]), 2),
+        "index200": round(float(m200), 2),
+        "above200": bool(ixc.iloc[-1] > m200),
+        "vix": round(float(vixc.iloc[-1]), 2),
+        "b16": any_row.get("b16"),
+        "gv": any_row.get("gv"),
+        "gvName": A.GV_NAME.get(any_row.get("gv", 0), "") if is_jp else None,
+        "mktOK": any_row.get("mkt"),
+    }
+    out = {
+        "market": mkt,
+        "date": str(last_day.date()),
+        "updated": dt.datetime.now(JST).strftime("%Y-%m-%d %H:%M"),
+        "count": len(rows),
+        "universe": len(uni),
+        "counts": {str(j): sum(1 for x in rows if x["judge"] == j) for j in range(5)},
+        "marketInfo": mkt_info,
+        "rows": rows,
+    }
+    with open(os.path.join(DOCS, f"{mkt}.json"), "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+    # 判定の履歴（日付ごとの件数）
+    hist_fn = os.path.join(DOCS, f"{mkt}_history.json")
+    hist = json.load(open(hist_fn, encoding="utf-8")) if os.path.exists(hist_fn) else []
+    hist = [h for h in hist if h["date"] != out["date"]] + [{"date": out["date"], "counts": out["counts"],
+                                                            "top": [x["code"] for x in rows if x["judge"] >= 3][:30]}]
+    with open(hist_fn, "w", encoding="utf-8") as f:
+        json.dump(hist[-120:], f, ensure_ascii=False, separators=(",", ":"))
+    print("done", mkt, out["date"], out["counts"])
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "jp")
