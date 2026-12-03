@@ -6,6 +6,8 @@
 from __future__ import annotations
 
 import datetime as dt
+import io
+import re
 import json
 import os
 import sys
@@ -76,13 +78,64 @@ def fill_today(df: pd.DataFrame, day: pd.Timestamp, bar) -> pd.DataFrame:
     return pd.concat([df, add])
 
 
+def scanner_jp_all() -> list[dict]:
+    """東証の普通株すべて（TradingView の公開スクリーナー）。指数の採用（TOPIX・日経225）も一緒に取る。"""
+    body = {"columns": ["name", "description", "sector", "indexes"],
+            "filter": [{"left": "exchange", "operation": "equal", "right": "TSE"},
+                       {"left": "type", "operation": "equal", "right": "stock"},
+                       {"left": "typespecs", "operation": "has", "right": ["common"]}],
+            "range": [0, 6000], "options": {"lang": "ja"}}
+    r = requests.post("https://scanner.tradingview.com/japan/scan", json=body, timeout=60,
+                      headers={"User-Agent": "Mozilla/5.0"})
+    r.raise_for_status()
+    out = []
+    for x in r.json().get("data", []):
+        ix = {i.get("proname") for i in (x["d"][3] or [])}
+        tags = [n for p, n in (("TSE:TOPIX", "TOPIX"), ("TVC:NI225", "日経225")) if p in ix]
+        out.append({"tv": x["s"], "code": x["d"][0], "name": x["d"][1], "sector": x["d"][2] or "",
+                    "idx": "・".join(tags)})
+    return out
+
+
+def jpx_list() -> pd.DataFrame:
+    """JPX の「東証上場銘柄一覧」から、市場区分（プライム・スタンダード・グロース）と33業種を取る。"""
+    fn = os.path.join(CACHE, "jpx_list.csv")
+    page = "https://www.jpx.co.jp/markets/statistics-equities/misc/01.html"
+    try:
+        html = requests.get(page, timeout=30, headers={"User-Agent": "Mozilla/5.0"}).text
+        m = re.search(r'href="([^"]+\.xlsx?)"', html)
+        url = requests.compat.urljoin(page, m.group(1))
+        b = requests.get(url, timeout=60, headers={"User-Agent": "Mozilla/5.0"}).content
+        df = pd.read_excel(io.BytesIO(b), dtype=str)
+        df = df.rename(columns={"コード": "code", "市場・商品区分": "segraw", "33業種区分": "sec33"})
+        df = df[["code", "segraw", "sec33"]]
+        if len(df) < 3000:
+            raise RuntimeError(f"JPXの一覧が少なすぎる: {len(df)}")
+        df.to_csv(fn, index=False)
+    except Exception as e:  # noqa: BLE001
+        print("jpx list failed:", e, file=sys.stderr)
+        if not os.path.exists(fn):
+            return pd.DataFrame(columns=["code", "segraw", "sec33"])
+        df = pd.read_csv(fn, dtype=str)
+    df["code"] = df["code"].str.strip()
+    df["seg"] = ""
+    for k in ("プライム", "スタンダード", "グロース"):
+        df.loc[df["segraw"].fillna("").str.startswith(k), "seg"] = k
+    return df
+
+
 def universe(mkt: str) -> pd.DataFrame:
     fn = os.path.join(CACHE, f"universe_{mkt}.csv")
     try:
         if mkt == "jp":
-            nk = {r["tv"] for r in scanner_list("japan", "SYML:TVC;NI225")}
-            rows = [dict(r, idx="TOPIX・日経225" if r["tv"] in nk else "TOPIX")
-                    for r in scanner_list("japan", "SYML:TSE;TOPIX")]
+            rows = scanner_jp_all()
+            jl = jpx_list()
+            if len(jl):
+                seg = dict(zip(jl["code"], jl["seg"]))
+                s33 = dict(zip(jl["code"], jl["sec33"]))
+                rows = [dict(r, seg=seg[r["code"]], sector=s33.get(r["code"]) or r["sector"])
+                        for r in rows if seg.get(r["code"])]
+            print("jpx segments:", pd.Series([r.get("seg", "") for r in rows]).value_counts().to_dict())
         else:
             sp = {r["tv"]: dict(r, idx="S&P500") for r in scanner_list("america", "SYML:SP;SPX")}
             for r in scanner_list("america", "SYML:NASDAQ;NDX"):
@@ -91,7 +144,7 @@ def universe(mkt: str) -> pd.DataFrame:
                 else:
                     sp[r["tv"]] = dict(r, idx="NDX100")
             rows = list(sp.values())
-        if len(rows) < (1200 if mkt == "jp" else 450):
+        if len(rows) < (3000 if mkt == "jp" else 450):
             raise RuntimeError(f"銘柄の一覧が少なすぎる: {len(rows)}")
         df = pd.DataFrame(rows)
         df.to_csv(fn, index=False)
@@ -241,7 +294,7 @@ def main(mkt: str) -> None:
             continue
         u = uni.iloc[i]
         rec = {"code": str(u["code"]), "name": u["name"], "sector": u.get("sector", ""), "idx": u.get("idx", ""),
-               "sym": u["tv"]}
+               "sym": u["tv"], "seg": u.get("seg", "") if isinstance(u.get("seg", ""), str) else ""}
         for k, v in r.items():
             if isinstance(v, (float, np.floating)):
                 rec[k] = None if np.isnan(v) else round(float(v), 4)
