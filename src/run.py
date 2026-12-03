@@ -80,7 +80,9 @@ def universe(mkt: str) -> pd.DataFrame:
     fn = os.path.join(CACHE, f"universe_{mkt}.csv")
     try:
         if mkt == "jp":
-            rows = [dict(r, idx="日経225") for r in scanner_list("japan", "SYML:TVC;NI225")]
+            nk = {r["tv"] for r in scanner_list("japan", "SYML:TVC;NI225")}
+            rows = [dict(r, idx="TOPIX・日経225" if r["tv"] in nk else "TOPIX")
+                    for r in scanner_list("japan", "SYML:TSE;TOPIX")]
         else:
             sp = {r["tv"]: dict(r, idx="S&P500") for r in scanner_list("america", "SYML:SP;SPX")}
             for r in scanner_list("america", "SYML:NASDAQ;NDX"):
@@ -89,7 +91,7 @@ def universe(mkt: str) -> pd.DataFrame:
                 else:
                     sp[r["tv"]] = dict(r, idx="NDX100")
             rows = list(sp.values())
-        if len(rows) < (200 if mkt == "jp" else 450):
+        if len(rows) < (1200 if mkt == "jp" else 450):
             raise RuntimeError(f"銘柄の一覧が少なすぎる: {len(rows)}")
         df = pd.DataFrame(rows)
         df.to_csv(fn, index=False)
