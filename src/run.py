@@ -40,6 +40,42 @@ def scanner_list(market: str, symset: str) -> list[dict]:
     return out
 
 
+def scanner_bars(market: str, symbols: list[str]) -> dict[str, tuple]:
+    """TradingView の公開スクリーナーから、今日の始値・高値・安値・終値・出来高を取る（Yahoo に今日の足がないときの補い）。"""
+    out = {}
+    for i in range(0, len(symbols), 400):
+        body = {"columns": ["open", "high", "low", "close", "volume"], "symbols": {"tickers": symbols[i:i + 400]},
+                "range": [0, 1000]}
+        try:
+            r = requests.post(f"https://scanner.tradingview.com/{market}/scan", json=body, timeout=30,
+                              headers={"User-Agent": "Mozilla/5.0"})
+            r.raise_for_status()
+            for x in r.json().get("data", []):
+                o, h, lo, c, v = x["d"]
+                if None not in (o, h, lo, c):
+                    out[x["s"]] = (float(o), float(h), float(lo), float(c), float(v or 0))
+        except Exception as e:  # noqa: BLE001
+            print("scanner bars failed:", e, file=sys.stderr)
+    return out
+
+
+def last_session(mkt: str) -> pd.Timestamp:
+    """いまの時点で引けている最後の取引日（引けから20分たったもの）。"""
+    cal = calendar(mkt)
+    now = pd.Timestamp.now(tz="UTC")
+    sch = cal.schedule(start_date=(now - pd.Timedelta(days=12)).date(), end_date=now.date())
+    done = sch[sch["market_close"] + pd.Timedelta(minutes=20) <= now]
+    return done.index[-1].normalize()
+
+
+def fill_today(df: pd.DataFrame, day: pd.Timestamp, bar) -> pd.DataFrame:
+    if bar is None or (len(df) and df.index[-1] >= day):
+        return df
+    o, h, lo, c, v = bar
+    add = pd.DataFrame({"open": [o], "high": [h], "low": [lo], "close": [c], "volume": [v]}, index=[day])
+    return pd.concat([df, add])
+
+
 def universe(mkt: str) -> pd.DataFrame:
     fn = os.path.join(CACHE, f"universe_{mkt}.csv")
     try:
@@ -158,13 +194,29 @@ def main(mkt: str) -> None:
     prices = download(list(tick))
     print("downloaded", len(prices))
 
-    # 最新の取引日（指数の最新日）と、引けているか
-    last_day = idx.index[-1]
-    closed, nxt = finished_and_next(mkt, last_day)
-    if not closed:
-        last_day = idx.index[-2]
+    # 計算する日＝いま引けている最後の取引日。Yahoo にその日の足がない銘柄・指数は、TradingView の今日の値で補う
+    last_day = last_session(mkt)
+    _, nxt = finished_and_next(mkt, last_day)
+    lastdates = pd.Series([d.index[-1] for d in prices.values()]).value_counts()
+    print("last dates (yahoo):", dict(list(lastdates.astype(int).items())[:4]))
+    scan_mkt = "japan" if is_jp else "america"
+    need = [str(uni.iloc[i]["tv"]) for t, i in tick.items() if t in prices and prices[t].index[-1] < last_day]
+    idx_tv = {"1306.T": "TSE:1306", "^GSPC": "SP:SPX"}.get(idx_t)
+    if idx.index[-1] < last_day and idx_tv:
+        need.append(idx_tv)
+    bars = scanner_bars(scan_mkt, need) if need else {}
+    print("filled from tradingview:", len(bars), "of", len(need))
+    if idx_tv:
+        idx = fill_today(idx, last_day, bars.get(idx_tv))
+    for t, i in tick.items():
+        if t in prices:
+            prices[t] = fill_today(prices[t], last_day, bars.get(str(uni.iloc[i]["tv"])))
+    if idx.index[-1] < last_day:
+        print("index has no bar for", last_day.date(), "-> use", idx.index[-1].date(), file=sys.stderr)
+        last_day = idx.index[-1]
         _, nxt = finished_and_next(mkt, last_day)
     idx = idx[idx.index <= last_day]
+    print("compute day", last_day.date())
 
     rows = []
     for t, i in tick.items():
