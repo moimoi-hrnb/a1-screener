@@ -1,226 +1,1633 @@
 tv,code,name,sector,idx
-TSE:1808,1808,長谷工コーポレーション,Consumer Durables,日経225
-TSE:2501,2501,サッポロビール,Consumer Non-Durables,日経225
-TSE:6479,6479,ミネベア,Electronic Technology,日経225
-TSE:4661,4661,オリエンタルランド,Consumer Services,日経225
-TSE:4751,4751,サイバーエージェント,Technology Services,日経225
-TSE:5108,5108,ブリヂストン,Consumer Durables,日経225
-TSE:5803,5803,フジクラ,Producer Manufacturing,日経225
-TSE:6098,6098,リクルートホールディングス,Technology Services,日経225
-TSE:6504,6504,富士電機,Producer Manufacturing,日経225
-TSE:8604,8604,野村ホールディングス,Finance,日経225
-TSE:8725,8725,ＭＳ＆ＡＤインシュアランスグループホールディングス,Finance,日経225
-TSE:6305,6305,日立建機,Producer Manufacturing,日経225
-TSE:9202,9202,ＡＮＡホールディングス,Transportation,日経225
-TSE:1812,1812,鹿島建設,Industrial Services,日経225
-TSE:2802,2802,味の素,Consumer Non-Durables,日経225
-TSE:5019,5019,出光興産,Energy Minerals,日経225
-TSE:6841,6841,横河電機,Electronic Technology,日経225
-TSE:7267,7267,本田技研工業,Consumer Durables,日経225
-TSE:7453,7453,良品計画,Retail Trade,日経225
-TSE:8697,8697,日本取引所グループ,Finance,日経225
-TSE:8804,8804,東京建物,Finance,日経225
-TSE:3697,3697,ＳＨＩＦＴ,Technology Services,日経225
-TSE:4452,4452,花王,Consumer Non-Durables,日経225
-TSE:5711,5711,三菱マテリアル,Producer Manufacturing,日経225
-TSE:6857,6857,アドバンテスト,Electronic Technology,日経225
-TSE:8308,8308,りそなホールディングス,Finance,日経225
-TSE:8750,8750,第一ライフグループ,Finance,日経225
-TSE:9008,9008,京王電鉄,Transportation,日経225
-TSE:8354,8354,ふくおかフィナンシャルグループ,Finance,日経225
-TSE:8411,8411,みずほフィナンシャルグループ,Finance,日経225
-TSE:5406,5406,神戸製鋼所,Non-Energy Minerals,日経225
-TSE:9735,9735,セコム,Commercial Services,日経225
-TSE:4307,4307,野村総合研究所,Technology Services,日経225
-TSE:9021,9021,西日本旅客鉄道,Transportation,日経225
-TSE:9107,9107,川崎汽船,Transportation,日経225
-TSE:3092,3092,ＺＯＺＯ,Retail Trade,日経225
-TSE:4004,4004,レゾナック・ホールディングス,Process Industries,日経225
-TSE:2768,2768,双日,Non-Energy Minerals,日経225
-TSE:4208,4208,ＵＢＥ,Process Industries,日経225
-TSE:8233,8233,高島屋,Retail Trade,日経225
-TSE:8601,8601,大和証券グループ本社,Finance,日経225
-TSE:9502,9502,中部電力,Utilities,日経225
-TSE:1801,1801,大成建設,Industrial Services,日経225
-TSE:1928,1928,積水ハウス,Consumer Durables,日経225
-TSE:5016,5016,ＪＸ金属,Non-Energy Minerals,日経225
-TSE:6506,6506,安川電機,Producer Manufacturing,日経225
-TSE:2282,2282,日本ハム,Consumer Non-Durables,日経225
-TSE:3401,3401,帝人,Process Industries,日経225
-TSE:3402,3402,東レ,Process Industries,日経225
-TSE:7203,7203,トヨタ自動車,Consumer Durables,日経225
-TSE:7912,7912,大日本印刷,Commercial Services,日経225
-TSE:9433,9433,ＫＤＤＩ,Communications,日経225
-TSE:4061,4061,デンカ,Process Industries,日経225
-TSE:4503,4503,アステラス製薬,Health Technology,日経225
-TSE:7261,7261,マツダ,Consumer Durables,日経225
-TSE:7751,7751,キヤノン,Electronic Technology,日経225
-TSE:7011,7011,三菱重工業,Producer Manufacturing,日経225
-TSE:7012,7012,川崎重工業,Consumer Durables,日経225
-TSE:5020,5020,ＪＸホールディングス,Energy Minerals,日経225
-TSE:6525,6525,ＫＯＫＵＳＡＩ　ＥＬＥＣＴＲＩＣ,Producer Manufacturing,日経225
-TSE:6753,6753,シャープ,Consumer Durables,日経225
-TSE:8058,8058,三菱商事,Distribution Services,日経225
-TSE:9602,9602,東宝,Consumer Services,日経225
-TSE:9697,9697,カプコン,Technology Services,日経225
-TSE:4506,4506,住友ファーマ,Health Technology,日経225
-TSE:9147,9147,ＮＩＰＰＯＮ　ＥＸＰＲＥＳＳ　ホールディングス,Transportation,日経225
-TSE:6724,6724,セイコーエプソン,Electronic Technology,日経225
-TSE:7201,7201,日産自動車,Consumer Durables,日経225
-TSE:7202,7202,いすゞ自動車,Consumer Durables,日経225
-TSE:6501,6501,日立製作所,Producer Manufacturing,日経225
-TSE:6770,6770,アルプス電気,Electronic Technology,日経225
-TSE:7186,7186,横浜フィナンシャルグループ,Finance,日経225
-TSE:7270,7270,株式会社SUBARU,Consumer Durables,日経225
-TSE:7974,7974,任天堂,Consumer Durables,日経225
-TSE:8267,8267,イオン,Retail Trade,日経225
-TSE:8304,8304,あおぞら銀行,Finance,日経225
-TSE:9005,9005,東京急行電鉄,Retail Trade,日経225
-TSE:2002,2002,日清製粉グループ本社,Process Industries,日経225
-TSE:9064,9064,ヤマトホールディングス,Transportation,日経225
-TSE:3382,3382,セブン＆アイ・ホールディングス,Retail Trade,日経225
-TSE:3659,3659,ネクソン,Technology Services,日経225
-TSE:4021,4021,日産化学工業,Process Industries,日経225
-TSE:6526,6526,ソシオネクスト,Electronic Technology,日経225
-TSE:6902,6902,デンソー,Producer Manufacturing,日経225
-TSE:4063,4063,信越化学工業,Process Industries,日経225
-TSE:4901,4901,富士フイルムホールディングス,Health Technology,日経225
-TSE:2502,2502,アサヒグループホールディングス,Consumer Non-Durables,日経225
-TSE:3086,3086,Ｊ．フロント　リテイリング,Retail Trade,日経225
-TSE:4385,4385,メルカリ,Retail Trade,日経225
-TSE:6920,6920,レーザーテック,Electronic Technology,日経225
-TSE:8015,8015,豊田通商,Distribution Services,日経225
-TSE:9503,9503,関西電力,Utilities,日経225
-TSE:9531,9531,東京瓦斯,Utilities,日経225
-TSE:6326,6326,クボタ,Producer Manufacturing,日経225
-TSE:4042,4042,東ソー,Process Industries,日経225
-TSE:7211,7211,三菱自動車工業,Consumer Durables,日経225
-TSE:7911,7911,ＴＯＰＰＡＮホールディングス,Commercial Services,日経225
-TSE:8053,8053,住友商事,Distribution Services,日経225
-TSE:8331,8331,千葉銀行,Finance,日経225
-TSE:5706,5706,三井金属,Non-Energy Minerals,日経225
-TSE:6645,6645,オムロン,Producer Manufacturing,日経225
-TSE:6752,6752,パナソニック　ホールディングス,Consumer Durables,日経225
-TSE:9432,9432,ＮＴＴ,Communications,日経225
-TSE:2801,2801,キッコーマン,Consumer Non-Durables,日経225
-TSE:6178,6178,日本郵政,Finance,日経225
-TSE:6361,6361,荏原製作所,Producer Manufacturing,日経225
-TSE:7832,7832,バンダイナムコホールディングス,Consumer Durables,日経225
-TSE:8830,8830,住友不動産,Finance,日経225
-TSE:1925,1925,大和ハウス工業,Consumer Durables,日経225
-TSE:5333,5333,ＮＧＫ,Producer Manufacturing,日経225
-TSE:6503,6503,三菱電機,Producer Manufacturing,日経225
-TSE:4755,4755,楽天グループ,Retail Trade,日経225
-TSE:5831,5831,しずおかフィナンシャルグループ,Finance,日経225
-TSE:9201,9201,日本航空,Transportation,日経225
-TSE:1332,1332,ニッスイ,Consumer Non-Durables,日経225
-TSE:5631,5631,日本製鋼所,Producer Manufacturing,日経225
-TSE:7951,7951,ヤマハ,Consumer Durables,日経225
-TSE:9104,9104,商船三井,Transportation,日経225
-TSE:3289,3289,東急不動産ホールディングス,Finance,日経225
-TSE:5233,5233,太平洋セメント,Non-Energy Minerals,日経225
-TSE:7272,7272,ヤマハ発動機,Consumer Durables,日経225
-TSE:8316,8316,三井住友フィナンシャルグループ,Finance,日経225
-TSE:9101,9101,日本郵船,Transportation,日経225
-TSE:9843,9843,ニトリホールディングス,Retail Trade,日経225
-TSE:6976,6976,太陽誘電,Electronic Technology,日経225
-TSE:2503,2503,キリンホールディングス,Consumer Non-Durables,日経225
-TSE:4507,4507,塩野義製薬,Health Technology,日経225
-TSE:2914,2914,日本たばこ産業,Consumer Non-Durables,日経225
-TSE:4523,4523,エーザイ,Commercial Services,日経225
-TSE:4704,4704,トレンドマイクロ,Technology Services,日経225
-TSE:5332,5332,ＴＯＴＯ,Producer Manufacturing,日経225
-TSE:7752,7752,リコー,Electronic Technology,日経225
-TSE:8306,8306,三菱ＵＦＪフィナンシャル・グループ,Finance,日経225
-TSE:9007,9007,小田急電鉄,Transportation,日経225
-TSE:7013,7013,ＩＨＩ,Producer Manufacturing,日経225
-TSE:1802,1802,大林組,Consumer Durables,日経225
-TSE:285A,285A,キオクシアホールディングス,Electronic Technology,日経225
-TSE:6988,6988,日東電工,Electronic Technology,日経225
-TSE:6471,6471,日本精工,Producer Manufacturing,日経225
-TSE:9009,9009,京成電鉄,Transportation,日経225
-TSE:2413,2413,エムスリー,Technology Services,日経225
-TSE:5713,5713,住友金属鉱山,Non-Energy Minerals,日経225
-TSE:6367,6367,ダイキン工業,Producer Manufacturing,日経225
-TSE:6758,6758,ソニーグループ,Electronic Technology,日経225
-TSE:7532,7532,パン・パシフィック・インターナショナルホールディングス,Retail Trade,日経225
-TSE:8802,8802,三菱地所,Finance,日経225
-TSE:4183,4183,三井化学,Process Industries,日経225
-TSE:8253,8253,クレディセゾン,Finance,日経225
-TSE:9984,9984,ソフトバンクグループ,Communications,日経225
-TSE:9766,9766,コナミグループ,Technology Services,日経225
-TSE:2269,2269,明治ホールディングス,Consumer Non-Durables,日経225
-TSE:7269,7269,スズキ,Consumer Durables,日経225
-TSE:4324,4324,電通,Commercial Services,日経225
-TSE:6981,6981,村田製作所,Electronic Technology,日経225
-TSE:8309,8309,三井住友トラストグループ,Finance,日経225
-TSE:8630,8630,ＳＯＭＰＯホールディングス,Finance,日経225
-TSE:1721,1721,コムシスホールディングス,Industrial Services,日経225
-TSE:1963,1963,日揮ホールディングス,Industrial Services,日経225
-TSE:3436,3436,ＳＵＭＣＯ,Producer Manufacturing,日経225
-TSE:5101,5101,横浜ゴム,Consumer Durables,日経225
-TSE:6146,6146,ディスコ,Producer Manufacturing,日経225
-TSE:4151,4151,協和発酵キリン,Health Technology,日経225
-TSE:6963,6963,ローム,Electronic Technology,日経225
-TSE:8801,8801,三井不動産,Finance,日経225
-TSE:9022,9022,東海旅客鉄道,Transportation,日経225
-TSE:4519,4519,中外製薬,Health Technology,日経225
-TSE:5214,5214,日本電気硝子,Electronic Technology,日経225
-TSE:5801,5801,古河電気工業,Producer Manufacturing,日経225
-TSE:8766,8766,東京海上ホールディングス,Finance,日経225
-TSE:5714,5714,ＤＯＷＡホールディングス,Non-Energy Minerals,日経225
-TSE:6301,6301,小松製作所,Producer Manufacturing,日経225
-TSE:6701,6701,日本電気,Technology Services,日経225
-TSE:7735,7735,ＳＣＲＥＥＮホールディングス,Producer Manufacturing,日経225
-TSE:5201,5201,旭硝子,Consumer Durables,日経225
-TSE:6273,6273,ＳＭＣ,Producer Manufacturing,日経225
-TSE:6971,6971,京セラ,Electronic Technology,日経225
-TSE:7733,7733,オリンパス,Health Technology,日経225
-TSE:4043,4043,トクヤマ,Process Industries,日経225
-TSE:6473,6473,ジェイテクト,Producer Manufacturing,日経225
-TSE:6723,6723,ルネサスエレクトロニクス,Electronic Technology,日経225
-TSE:1803,1803,清水建設,Industrial Services,日経225
-TSE:4005,4005,住友化学,Process Industries,日経225
-TSE:4543,4543,テルモ,Health Technology,日経225
-TSE:7731,7731,ニコン,Consumer Durables,日経225
-TSE:8031,8031,三井物産,Process Industries,日経225
-TSE:9001,9001,東武鉄道,Transportation,日経225
-TSE:2432,2432,ディー・エヌ・エー,Technology Services,日経225
-TSE:8795,8795,Ｔ＆Ｄホールディングス,Finance,日経225
-TSE:4568,4568,第一三共,Health Technology,日経225
-TSE:4689,4689,ＬＩＮＥヤフー,Technology Services,日経225
-TSE:5301,5301,東海カーボン,Producer Manufacturing,日経225
-TSE:1605,1605,ＩＮＰＥＸ,Energy Minerals,日経225
-TSE:4188,4188,三菱ケミカルグループ,Process Industries,日経225
-TSE:5401,5401,日本製鉄,Non-Energy Minerals,日経225
-TSE:6302,6302,住友重機械工業,Producer Manufacturing,日経225
-TSE:6861,6861,キーエンス,Electronic Technology,日経225
-TSE:6954,6954,ファナック,Producer Manufacturing,日経225
-TSE:9983,9983,ファーストリテイリング,Retail Trade,日経225
-TSE:4502,4502,武田薬品工業,Health Technology,日経225
-TSE:8035,8035,東京エレクトロン,Producer Manufacturing,日経225
-TSE:9532,9532,大阪瓦斯,Utilities,日経225
-TSE:2871,2871,ニチレイ,Process Industries,日経225
-TSE:3407,3407,旭化成,Process Industries,日経225
-TSE:8001,8001,伊藤忠商事,Distribution Services,日経225
-TSE:9434,9434,ソフトバンク,Communications,日経225
-TSE:5411,5411,ＪＦＥホールディングス,Non-Energy Minerals,日経225
-TSE:3099,3099,三越伊勢丹ホールディングス,Retail Trade,日経225
-TSE:3861,3861,王子ホールディングス,Process Industries,日経225
-TSE:4578,4578,大塚ホールディングス,Health Technology,日経225
-TSE:3405,3405,クラレ,Process Industries,日経225
-TSE:6113,6113,アマダホールディングス,Producer Manufacturing,日経225
-TSE:6472,6472,ＮＴＮ,Producer Manufacturing,日経225
-TSE:6702,6702,富士通,Technology Services,日経225
-TSE:6762,6762,ＴＤＫ,Electronic Technology,日経225
-TSE:8591,8591,オリックス,Finance,日経225
-TSE:9501,9501,東京電力ホールディングス,Utilities,日経225
-TSE:4911,4911,資生堂,Consumer Non-Durables,日経225
-TSE:6532,6532,ベイカレント,Commercial Services,日経225
-TSE:6103,6103,オークマ,Producer Manufacturing,日経225
-TSE:8002,8002,丸紅,Process Industries,日経225
-TSE:8252,8252,丸井グループ,Finance,日経225
-TSE:9020,9020,東日本旅客鉄道,Transportation,日経225
-TSE:4062,4062,イビデン,Electronic Technology,日経225
-TSE:5802,5802,住友電気工業,Producer Manufacturing,日経225
-TSE:7741,7741,ＨＯＹＡ,Health Technology,日経225
+TSE:3465,3465,ケイアイスター不動産,Finance,TOPIX
+TSE:3817,3817,ＳＲＡホールディングス,Technology Services,TOPIX
+TSE:4275,4275,カーリット,Process Industries,TOPIX
+TSE:4951,4951,エステー,Consumer Non-Durables,TOPIX
+TSE:8425,8425,みずほリース,Finance,TOPIX
+TSE:8877,8877,日本エスリード,Finance,TOPIX
+TSE:1515,1515,日鉄鉱業,Commercial Services,TOPIX
+TSE:6914,6914,オプテックス,Electronic Technology,TOPIX
+TSE:8022,8022,美津濃,Consumer Non-Durables,TOPIX
+TSE:8233,8233,高島屋,Retail Trade,TOPIX・日経225
+TSE:2593,2593,伊藤園,Consumer Non-Durables,TOPIX
+TSE:5218,5218,オハラ,Electronic Technology,TOPIX
+TSE:8798,8798,アドバンスクリエイト,Finance,TOPIX
+TSE:2337,2337,いちご,Finance,TOPIX
+TSE:2491,2491,バリューコマース,Commercial Services,TOPIX
+TSE:4290,4290,プレステージ・インターナショナル,Commercial Services,TOPIX
+TSE:5101,5101,横浜ゴム,Consumer Durables,TOPIX・日経225
+TSE:6866,6866,日置電機,Electronic Technology,TOPIX
+TSE:6908,6908,イリソ電子工業,Electronic Technology,TOPIX
+TSE:7421,7421,カッパ・クリエイト,Consumer Services,TOPIX
+TSE:8173,8173,ＪＯＳＨＩＮ,Retail Trade,TOPIX
+TSE:2801,2801,キッコーマン,Consumer Non-Durables,TOPIX・日経225
+TSE:3676,3676,デジタルハーツホールディングス,Technology Services,TOPIX
+TSE:4118,4118,カネカ,Process Industries,TOPIX
+TSE:5713,5713,住友金属鉱山,Non-Energy Minerals,TOPIX・日経225
+TSE:6340,6340,澁谷工業,Producer Manufacturing,TOPIX
+TSE:6349,6349,小森コーポレーション,Producer Manufacturing,TOPIX
+TSE:6951,6951,日本電子,Health Technology,TOPIX
+TSE:7512,7512,イオン北海道,Retail Trade,TOPIX
+TSE:1861,1861,熊谷組,Industrial Services,TOPIX
+TSE:5929,5929,三和ホールディングス,Producer Manufacturing,TOPIX
+TSE:6269,6269,三井海洋開発,Producer Manufacturing,TOPIX
+TSE:6455,6455,モリタホールディングス,Consumer Durables,TOPIX
+TSE:6798,6798,ＳＭＫ,Electronic Technology,TOPIX
+TSE:5830,5830,いよぎんホールディングス,Finance,TOPIX
+TSE:8285,8285,三谷産業,Distribution Services,TOPIX
+TSE:8308,8308,りそなホールディングス,Finance,TOPIX・日経225
+TSE:8393,8393,宮崎銀行,Finance,TOPIX
+TSE:9031,9031,西日本鉄道,Transportation,TOPIX
+TSE:9332,9332,ＮＩＳＳＯホールディングス,Commercial Services,TOPIX
+TSE:1815,1815,鉄建建設,Industrial Services,TOPIX
+TSE:3276,3276,ＪＰＭＣ,Finance,TOPIX
+TSE:5269,5269,日本コンクリート工業,Non-Energy Minerals,TOPIX
+TSE:5703,5703,日本軽金属ホールディングス,Non-Energy Minerals,TOPIX
+TSE:6644,6644,大崎電気工業,Producer Manufacturing,TOPIX
+TSE:8125,8125,ワキタ,Distribution Services,TOPIX
+TSE:1968,1968,太平電業,Industrial Services,TOPIX
+TSE:7014,7014,名村造船所,Producer Manufacturing,TOPIX
+TSE:8795,8795,Ｔ＆Ｄホールディングス,Finance,TOPIX・日経225
+TSE:9729,9729,トーカイ,Health Services,TOPIX
+TSE:5726,5726,大阪チタニウムテクノロジーズ,Non-Energy Minerals,TOPIX
+TSE:5909,5909,コロナ,Producer Manufacturing,TOPIX
+TSE:7856,7856,萩原工業,Process Industries,TOPIX
+TSE:8167,8167,リテールパートナーズ,Retail Trade,TOPIX
+TSE:8410,8410,セブン銀行,Finance,TOPIX
+TSE:9347,9347,日本管財ホールディングス,Finance,TOPIX
+TSE:2060,2060,フィード・ワン,Process Industries,TOPIX
+TSE:2327,2327,日鉄ソリューションズ,Technology Services,TOPIX
+TSE:2378,2378,ルネサンス,Consumer Services,TOPIX
+TSE:3548,3548,バロックジャパンリミテッド,Retail Trade,TOPIX
+TSE:5901,5901,東洋製罐グループホールディングス,Process Industries,TOPIX
+TSE:7522,7522,ワタミ,Consumer Services,TOPIX
+TSE:9535,9535,広島ガス,Utilities,TOPIX
+TSE:3201,3201,日本毛織,Process Industries,TOPIX
+TSE:4559,4559,ゼリア新薬工業,Health Technology,TOPIX
+TSE:4733,4733,オービックビジネスコンサルタント,Technology Services,TOPIX
+TSE:9046,9046,神戸電鉄,Transportation,TOPIX
+TSE:9743,9743,丹青社,Industrial Services,TOPIX
+TSE:2269,2269,明治ホールディングス,Consumer Non-Durables,TOPIX・日経225
+TSE:3086,3086,Ｊ．フロント　リテイリング,Retail Trade,TOPIX・日経225
+TSE:4997,4997,日本農薬,Process Industries,TOPIX
+TSE:6080,6080,Ｍ＆Ａキャピタルパートナーズ,Finance,TOPIX
+TSE:6367,6367,ダイキン工業,Producer Manufacturing,TOPIX・日経225
+TSE:7157,7157,ライフネット生命保険,Finance,TOPIX
+TSE:1976,1976,明星工業,Industrial Services,TOPIX
+TSE:4189,4189,ＫＨネオケム,Process Industries,TOPIX
+TSE:5344,5344,ＭＡＲＵＷＡ,Producer Manufacturing,TOPIX
+TSE:5714,5714,ＤＯＷＡホールディングス,Non-Energy Minerals,TOPIX・日経225
+TSE:7475,7475,アルビス,Retail Trade,TOPIX
+TSE:7609,7609,ダイトロン,Distribution Services,TOPIX
+TSE:3231,3231,野村不動産ホールディングス,Finance,TOPIX
+TSE:6326,6326,クボタ,Producer Manufacturing,TOPIX・日経225
+TSE:9143,9143,ＳＧホールディングス,Transportation,TOPIX
+TSE:9948,9948,アークス,Retail Trade,TOPIX
+TSE:4004,4004,レゾナック・ホールディングス,Process Industries,TOPIX・日経225
+TSE:4547,4547,キッセイ薬品工業,Health Technology,TOPIX
+TSE:4980,4980,デクセリアルズ,Electronic Technology,TOPIX
+TSE:5445,5445,東京鐵鋼,Non-Energy Minerals,TOPIX
+TSE:6472,6472,ＮＴＮ,Producer Manufacturing,TOPIX・日経225
+TSE:2910,2910,ロック・フィールド,Consumer Non-Durables,TOPIX
+TSE:4985,4985,アース製薬,Health Technology,TOPIX
+TSE:5715,5715,古河機械金属,Producer Manufacturing,TOPIX
+TSE:9341,9341,ＧＥＮＯＶＡ,Technology Services,TOPIX
+TSE:3222,3222,ユナイテッド・スーパーマーケット・ホールディングス,Retail Trade,TOPIX
+TSE:5301,5301,東海カーボン,Producer Manufacturing,TOPIX・日経225
+TSE:6841,6841,横河電機,Electronic Technology,TOPIX・日経225
+TSE:1882,1882,東亜道路工業,Industrial Services,TOPIX
+TSE:2124,2124,ジェイエイシーリクルートメント,Commercial Services,TOPIX
+TSE:3591,3591,ワコールホールディングス,Consumer Non-Durables,TOPIX
+TSE:4202,4202,ダイセル,Process Industries,TOPIX
+TSE:4443,4443,ＳＡＮＳＡＮ,Technology Services,TOPIX
+TSE:4552,4552,ＪＣＲファーマ,Health Technology,TOPIX
+TSE:4911,4911,資生堂,Consumer Non-Durables,TOPIX・日経225
+TSE:5214,5214,日本電気硝子,Electronic Technology,TOPIX・日経225
+TSE:3382,3382,セブン＆アイ・ホールディングス,Retail Trade,TOPIX・日経225
+TSE:4272,4272,日本化薬,Process Industries,TOPIX
+TSE:4768,4768,大塚商会,Technology Services,TOPIX
+TSE:4994,4994,大成ラミックグループ,Process Industries,TOPIX
+TSE:5423,5423,東京製鐵,Non-Energy Minerals,TOPIX
+TSE:5991,5991,日本発條,Producer Manufacturing,TOPIX
+TSE:7164,7164,全国保証,Finance,TOPIX
+TSE:7186,7186,横浜フィナンシャルグループ,Finance,TOPIX・日経225
+TSE:2175,2175,エス・エム・エス,Commercial Services,TOPIX
+TSE:2802,2802,味の素,Consumer Non-Durables,TOPIX・日経225
+TSE:4071,4071,プラスアルファ・コンサルティング,Commercial Services,TOPIX
+TSE:4483,4483,ＪＭＤＣ,Technology Services,TOPIX
+TSE:4922,4922,コーセーホールディングス,Consumer Non-Durables,TOPIX
+TSE:7581,7581,サイゼリヤ,Consumer Services,TOPIX
+TSE:7596,7596,魚力,Retail Trade,TOPIX
+TSE:7721,7721,東京計器,Electronic Technology,TOPIX
+TSE:3302,3302,帝国繊維,Producer Manufacturing,TOPIX
+TSE:3946,3946,トーモク,Process Industries,TOPIX
+TSE:4544,4544,みらかホールディングス,Health Services,TOPIX
+TSE:5208,5208,有沢製作所,Producer Manufacturing,TOPIX
+TSE:8079,8079,正栄食品工業,Consumer Non-Durables,TOPIX
+TSE:9474,9474,ゼンリン,Commercial Services,TOPIX
+TSE:9974,9974,ベルク,Retail Trade,TOPIX
+TSE:3291,3291,飯田グループホールディングス,Consumer Durables,TOPIX
+TSE:7202,7202,いすゞ自動車,Consumer Durables,TOPIX・日経225
+TSE:8008,8008,ヨンドシーホールディングス,Consumer Durables,TOPIX
+TSE:9020,9020,東日本旅客鉄道,Transportation,TOPIX・日経225
+TSE:9432,9432,ＮＴＴ,Communications,TOPIX・日経225
+TSE:9470,9470,学研ホールディングス,Consumer Services,TOPIX
+TSE:9612,9612,ラックランド,Industrial Services,TOPIX
+TSE:4714,4714,リソー教育グループ,Consumer Services,TOPIX
+TSE:6315,6315,ＴＯＷＡ,Producer Manufacturing,TOPIX
+TSE:9702,9702,アイ・エス・ビー,Technology Services,TOPIX
+TSE:2760,2760,東京エレクトロン　デバイス,Distribution Services,TOPIX
+TSE:471A,471A,ＮＳグループ,Finance,TOPIX
+TSE:5334,5334,日本特殊陶業,Producer Manufacturing,TOPIX
+TSE:6517,6517,デンヨー,Producer Manufacturing,TOPIX
+TSE:6947,6947,図研,Technology Services,TOPIX
+TSE:2201,2201,森永製菓,Consumer Non-Durables,TOPIX
+TSE:3103,3103,ユニチカ,Process Industries,TOPIX
+TSE:4658,4658,日本空調サービス,Commercial Services,TOPIX
+TSE:4718,4718,早稲田アカデミー,Consumer Services,TOPIX
+TSE:4819,4819,デジタルガレージ,Technology Services,TOPIX
+TSE:6440,6440,ＪＵＫＩ,Producer Manufacturing,TOPIX
+TSE:6590,6590,芝浦メカトロニクス,Producer Manufacturing,TOPIX
+TSE:9726,9726,ＫＮＴ－ＣＴホールディングス,Consumer Services,TOPIX
+TSE:1925,1925,大和ハウス工業,Consumer Durables,TOPIX・日経225
+TSE:2127,2127,日本Ｍ＆Ａセンターホールディングス,Finance,TOPIX
+TSE:3697,3697,ＳＨＩＦＴ,Technology Services,TOPIX・日経225
+TSE:4373,4373,シンプレクス・ホールディングス,Technology Services,TOPIX
+TSE:7071,7071,アンビスホールディングス,Health Services,TOPIX
+TSE:8142,8142,トーホー,Transportation,TOPIX
+TSE:8344,8344,山形銀行,Finance,TOPIX
+TSE:9107,9107,川崎汽船,Transportation,TOPIX・日経225
+TSE:4041,4041,日本曹達,Process Industries,TOPIX
+TSE:5659,5659,日本精線,Producer Manufacturing,TOPIX
+TSE:5707,5707,東邦亜鉛,Non-Energy Minerals,TOPIX
+TSE:8630,8630,ＳＯＭＰＯホールディングス,Finance,TOPIX・日経225
+TSE:9434,9434,ソフトバンク,Communications,TOPIX・日経225
+TSE:9536,9536,西部ガスホールディングス,Utilities,TOPIX
+TSE:6209,6209,リケンＮＰＲ,Producer Manufacturing,TOPIX
+TSE:6291,6291,日本エアーテック,Consumer Durables,TOPIX
+TSE:7947,7947,エフピコ,Producer Manufacturing,TOPIX
+TSE:8065,8065,佐藤商事,Distribution Services,TOPIX
+TSE:9022,9022,東海旅客鉄道,Transportation,TOPIX・日経225
+TSE:9110,9110,ＮＳユナイテッド海運,Transportation,TOPIX
+TSE:9405,9405,朝日放送,Consumer Services,TOPIX
+TSE:9769,9769,学究社,Commercial Services,TOPIX
+TSE:2212,2212,山崎製パン,Consumer Non-Durables,TOPIX
+TSE:3028,3028,アルペン,Consumer Durables,TOPIX
+TSE:3421,3421,稲葉製作所,Producer Manufacturing,TOPIX
+TSE:4188,4188,三菱ケミカルグループ,Process Industries,TOPIX・日経225
+TSE:4206,4206,アイカ工業,Process Industries,TOPIX
+TSE:4967,4967,小林製薬,Consumer Non-Durables,TOPIX
+TSE:6436,6436,アマノ,Electronic Technology,TOPIX
+TSE:6504,6504,富士電機,Producer Manufacturing,TOPIX・日経225
+TSE:277A,277A,ＷＡＯホールディングス,Commercial Services,TOPIX
+TSE:4307,4307,野村総合研究所,Technology Services,TOPIX・日経225
+TSE:5142,5142,アキレス,Producer Manufacturing,TOPIX
+TSE:5602,5602,栗本鐵工所,Non-Energy Minerals,TOPIX
+TSE:5831,5831,しずおかフィナンシャルグループ,Finance,TOPIX・日経225
+TSE:6745,6745,ホーチキ,Electronic Technology,TOPIX
+TSE:8020,8020,兼松,Consumer Non-Durables,TOPIX
+TSE:8337,8337,千葉興業銀行,Finance,TOPIX
+TSE:1873,1873,日本ハウスホールディングス,Consumer Durables,TOPIX
+TSE:2146,2146,ＵＴグループ,Commercial Services,TOPIX
+TSE:2810,2810,ハウス食品グループ本社,Consumer Non-Durables,TOPIX
+TSE:3656,3656,ＫＬＡＢ,Technology Services,TOPIX
+TSE:4543,4543,テルモ,Health Technology,TOPIX・日経225
+TSE:7180,7180,九州フィナンシャルグループ,Finance,TOPIX
+TSE:8418,8418,山口フィナンシャルグループ,Finance,TOPIX
+TSE:8802,8802,三菱地所,Finance,TOPIX・日経225
+TSE:6508,6508,明電舎,Producer Manufacturing,TOPIX
+TSE:8541,8541,愛媛銀行,Finance,TOPIX
+TSE:9021,9021,西日本旅客鉄道,Transportation,TOPIX・日経225
+TSE:9023,9023,東京地下鉄,Transportation,TOPIX
+TSE:9041,9041,近鉄グループホールディングス,Transportation,TOPIX
+TSE:9531,9531,東京瓦斯,Utilities,TOPIX・日経225
+TSE:9850,9850,グルメ杵屋,Consumer Services,TOPIX
+TSE:1899,1899,福田組,Industrial Services,TOPIX
+TSE:6482,6482,ＹＵＳＨＩＮ,Producer Manufacturing,TOPIX
+TSE:7270,7270,株式会社SUBARU,Consumer Durables,TOPIX・日経225
+TSE:8227,8227,しまむら,Retail Trade,TOPIX
+TSE:1926,1926,ライト工業,Industrial Services,TOPIX
+TSE:2726,2726,パルグループホールディングス,Retail Trade,TOPIX
+TSE:6235,6235,オプトラン,Producer Manufacturing,TOPIX
+TSE:6999,6999,ＫＯＡ,Electronic Technology,TOPIX
+TSE:8203,8203,ＭＲＭＡＸ,Retail Trade,TOPIX
+TSE:8841,8841,テーオーシー,Finance,TOPIX
+TSE:1720,1720,東急建設,Consumer Durables,TOPIX
+TSE:2929,2929,ファーマフーズ,Health Technology,TOPIX
+TSE:3109,3109,シキボウ,Process Industries,TOPIX
+TSE:3457,3457,ＡＮＤ　ＤＯホールディングス,Finance,TOPIX
+TSE:6370,6370,栗田工業,Producer Manufacturing,TOPIX
+TSE:6996,6996,ニチコン,Electronic Technology,TOPIX
+TSE:7272,7272,ヤマハ発動機,Consumer Durables,TOPIX・日経225
+TSE:7537,7537,丸文,Distribution Services,TOPIX
+TSE:2501,2501,サッポロビール,Consumer Non-Durables,TOPIX・日経225
+TSE:2882,2882,イートアンドホールディングス,Consumer Non-Durables,TOPIX
+TSE:3921,3921,ネオジャパン,Technology Services,TOPIX
+TSE:4027,4027,テイカ,Process Industries,TOPIX
+TSE:7278,7278,エクセディ,Producer Manufacturing,TOPIX
+TSE:8572,8572,アコム,Finance,TOPIX
+TSE:8624,8624,いちよし証券,Finance,TOPIX
+TSE:9404,9404,日本テレビホールディングス,Consumer Services,TOPIX
+TSE:1930,1930,北陸電気工事,Industrial Services,TOPIX
+TSE:9412,9412,スカパーＪＳＡＴ,Consumer Services,TOPIX
+TSE:9824,9824,泉州電業,Distribution Services,TOPIX
+TSE:9837,9837,モリト,Consumer Non-Durables,TOPIX
+TSE:1885,1885,東亜建設工業,Industrial Services,TOPIX
+TSE:2267,2267,ヤクルト本社,Consumer Non-Durables,TOPIX
+TSE:2288,2288,丸大食品,Consumer Non-Durables,TOPIX
+TSE:3937,3937,株式会社ＵＢＩＣＯＭホールディングス,Technology Services,TOPIX
+TSE:4534,4534,持田製薬,Health Technology,TOPIX
+TSE:5988,5988,パイオラックス,Producer Manufacturing,TOPIX
+TSE:6859,6859,エスペック,Electronic Technology,TOPIX
+TSE:9090,9090,ＡＺ－ＣＯＭ丸和ホールディングス,Transportation,TOPIX
+TSE:2384,2384,ＳＢＳホールディングス,Commercial Services,TOPIX
+TSE:6474,6474,不二越,Producer Manufacturing,TOPIX
+TSE:6539,6539,ＭＳ－ＪＡＰＡＮ,Commercial Services,TOPIX
+TSE:6810,6810,マクセル,Producer Manufacturing,TOPIX
+TSE:7839,7839,ＳＨＯＥＩ,Consumer Non-Durables,TOPIX
+TSE:8060,8060,キヤノンマーケティングジャパン,Distribution Services,TOPIX
+TSE:1414,1414,ショーボンドホールディングス,Industrial Services,TOPIX
+TSE:3106,3106,倉敷紡績,Process Industries,TOPIX
+TSE:3660,3660,アイスタイル,Technology Services,TOPIX
+TSE:4212,4212,積水樹脂,Electronic Technology,TOPIX
+TSE:4528,4528,小野薬品工業,Health Technology,TOPIX
+TSE:6457,6457,グローリー,Electronic Technology,TOPIX
+TSE:7012,7012,川崎重工業,Consumer Durables,TOPIX・日経225
+TSE:8358,8358,スルガ銀行,Finance,TOPIX
+TSE:409A,409A,オリオンビール,Consumer Non-Durables,TOPIX
+TSE:5631,5631,日本製鋼所,Producer Manufacturing,TOPIX・日経225
+TSE:5741,5741,ＵＡＣＪ,Non-Energy Minerals,TOPIX
+TSE:6167,6167,冨士ダイス,Producer Manufacturing,TOPIX
+TSE:7366,7366,ＬＩＴＡＬＩＣＯ,Technology Services,TOPIX
+TSE:8801,8801,三井不動産,Finance,TOPIX・日経225
+TSE:9009,9009,京成電鉄,Transportation,TOPIX・日経225
+TSE:9413,9413,テレビ東京ホールディングス,Consumer Services,TOPIX
+TSE:4047,4047,関東電化工業,Process Industries,TOPIX
+TSE:4337,4337,ぴあ,Consumer Services,TOPIX
+TSE:5902,5902,ホッカン,Process Industries,TOPIX
+TSE:7458,7458,第一興商,Distribution Services,TOPIX
+TSE:8729,8729,ソニーフィナンシャルグループ,Finance,TOPIX
+TSE:9987,9987,スズケン,Distribution Services,TOPIX
+TSE:1929,1929,日特建設,Industrial Services,TOPIX
+TSE:1964,1964,中外炉工業,Producer Manufacturing,TOPIX
+TSE:4310,4310,ドリームインキュベータ,Finance,TOPIX
+TSE:6923,6923,スタンレー電気,Producer Manufacturing,TOPIX
+TSE:7173,7173,東京きらぼしフィナンシャルグループ,Finance,TOPIX
+TSE:7840,7840,フランスベッドホールディングス,Health Technology,TOPIX
+TSE:8359,8359,八十二長野銀行,Finance,TOPIX
+TSE:8850,8850,スターツコーポレーション,Finance,TOPIX
+TSE:3232,3232,三重交通グループホールディングス,Retail Trade,TOPIX
+TSE:4369,4369,トリケミカル研究所,Producer Manufacturing,TOPIX
+TSE:6330,6330,東洋エンジニアリング,Industrial Services,TOPIX
+TSE:6498,6498,キッツ,Producer Manufacturing,TOPIX
+TSE:8057,8057,内田洋行,Producer Manufacturing,TOPIX
+TSE:167A,167A,リョーサン菱洋ホールディングス,Distribution Services,TOPIX
+TSE:2109,2109,ＤＭ三井製糖,Process Industries,TOPIX
+TSE:2296,2296,伊藤ハム米久ホールディングス,Consumer Non-Durables,TOPIX
+TSE:3397,3397,トリドールホールディングス,Consumer Services,TOPIX
+TSE:4666,4666,パーク２４,Consumer Services,TOPIX
+TSE:5411,5411,ＪＦＥホールディングス,Non-Energy Minerals,TOPIX・日経225
+TSE:7456,7456,松田産業,Distribution Services,TOPIX
+TSE:9247,9247,ＴＲＥＨＤ,Technology Services,TOPIX
+TSE:1871,1871,ピーエス・コンストラクション,Industrial Services,TOPIX
+TSE:1979,1979,大気社,Distribution Services,TOPIX
+TSE:2678,2678,アスクル,Retail Trade,TOPIX
+TSE:5844,5844,京都フィナンシャルグループ,Finance,TOPIX
+TSE:6309,6309,巴工業,Process Industries,TOPIX
+TSE:7613,7613,シークス,Distribution Services,TOPIX
+TSE:7762,7762,シチズン時計,Electronic Technology,TOPIX
+TSE:7917,7917,ＺＡＣＲＯＳ,Process Industries,TOPIX
+TSE:3925,3925,ダブルスタンダード,Technology Services,TOPIX
+TSE:4574,4574,大幸薬品,Health Technology,TOPIX
+TSE:6258,6258,平田機工,Consumer Durables,TOPIX
+TSE:6471,6471,日本精工,Producer Manufacturing,TOPIX・日経225
+TSE:7513,7513,コジマ,Retail Trade,TOPIX
+TSE:7955,7955,クリナップ,Consumer Durables,TOPIX
+TSE:8316,8316,三井住友フィナンシャルグループ,Finance,TOPIX・日経225
+TSE:8616,8616,東海東京フィナンシャル・ホールディングス,Finance,TOPIX
+TSE:1878,1878,大東建託,Finance,TOPIX
+TSE:1942,1942,関電工,Industrial Services,TOPIX
+TSE:2379,2379,ディップ,Commercial Services,TOPIX
+TSE:4116,4116,大日精化工業,Process Industries,TOPIX
+TSE:6088,6088,シグマクシス・ホールディングス,Commercial Services,TOPIX
+TSE:6480,6480,日本トムソン,Producer Manufacturing,TOPIX
+TSE:8061,8061,西華産業,Distribution Services,TOPIX
+TSE:8158,8158,ソーダニッカ,Distribution Services,TOPIX
+TSE:429A,429A,テクセンドフォトマスク,Electronic Technology,TOPIX
+TSE:7238,7238,曙ブレーキ工業,Producer Manufacturing,TOPIX
+TSE:8159,8159,立花エレテック,Distribution Services,TOPIX
+TSE:9008,9008,京王電鉄,Transportation,TOPIX・日経225
+TSE:9336,9336,大栄環境,Industrial Services,TOPIX
+TSE:9409,9409,テレビ朝日ホールディングス,Consumer Services,TOPIX
+TSE:9735,9735,セコム,Commercial Services,TOPIX・日経225
+TSE:3923,3923,ラクス,Technology Services,TOPIX
+TSE:4743,4743,アイティフォー,Technology Services,TOPIX
+TSE:4767,4767,テー・オー・ダブリュー,Consumer Services,TOPIX
+TSE:4968,4968,荒川化学工業,Process Industries,TOPIX
+TSE:6199,6199,セラク,Technology Services,TOPIX
+TSE:6706,6706,電気興業,Industrial Services,TOPIX
+TSE:8897,8897,ＭＩＲＡＲＴＨホールディングス,Finance,TOPIX
+TSE:9684,9684,スクウェア・エニックス・ホールディングス,Technology Services,TOPIX
+TSE:2819,2819,エバラ食品工業,Consumer Non-Durables,TOPIX
+TSE:547A,547A,ムニノバホールディングス,Miscellaneous,TOPIX
+TSE:5802,5802,住友電気工業,Producer Manufacturing,TOPIX・日経225
+TSE:6849,6849,日本光電工業,Health Technology,TOPIX
+TSE:7201,7201,日産自動車,Consumer Durables,TOPIX・日経225
+TSE:7637,7637,白銅,Non-Energy Minerals,TOPIX
+TSE:7914,7914,共同印刷,Commercial Services,TOPIX
+TSE:9936,9936,王将フードサービス,Consumer Services,TOPIX
+TSE:1938,1938,日本リーテック,Industrial Services,TOPIX
+TSE:2004,2004,昭和産業,Process Industries,TOPIX
+TSE:3267,3267,フィル・カンパニー,Consumer Services,TOPIX
+TSE:5959,5959,岡部,Producer Manufacturing,TOPIX
+TSE:6965,6965,浜松ホトニクス,Electronic Technology,TOPIX
+TSE:7199,7199,プレミアグループ,Commercial Services,TOPIX
+TSE:9984,9984,ソフトバンクグループ,Communications,TOPIX・日経225
+TSE:1879,1879,新日本建設,Industrial Services,TOPIX
+TSE:2193,2193,クックパッド,Commercial Services,TOPIX
+TSE:3288,3288,オープンハウスグループ,Consumer Durables,TOPIX
+TSE:7231,7231,トピー工業,Non-Energy Minerals,TOPIX
+TSE:2461,2461,ファンコミュニケーションズ,Commercial Services,TOPIX
+TSE:2670,2670,エービーシー・マート,Consumer Non-Durables,TOPIX
+TSE:3445,3445,ＲＳ　ＴＥＣＨＮＯＬＯＧＩＥＳ,Producer Manufacturing,TOPIX
+TSE:6920,6920,レーザーテック,Electronic Technology,TOPIX・日経225
+TSE:7683,7683,ダブルエー,Retail Trade,TOPIX
+TSE:9788,9788,ナック,Commercial Services,TOPIX
+TSE:1762,1762,高松コンストラクショングループ,Consumer Durables,TOPIX
+TSE:3901,3901,マークラインズ,Technology Services,TOPIX
+TSE:4471,4471,三洋化成工業,Process Industries,TOPIX
+TSE:4826,4826,ＣＩＪ,Technology Services,TOPIX
+TSE:5076,5076,インフロニアＨＤ,Industrial Services,TOPIX
+TSE:6724,6724,セイコーエプソン,Electronic Technology,TOPIX・日経225
+TSE:6844,6844,新電元工業,Electronic Technology,TOPIX
+TSE:7734,7734,理研計器,Electronic Technology,TOPIX
+TSE:2108,2108,ニッテン,Process Industries,TOPIX
+TSE:2815,2815,アリアケジャパン,Consumer Non-Durables,TOPIX
+TSE:3916,3916,デジタル・インフォメーション・テクノロジー,Technology Services,TOPIX
+TSE:4521,4521,科研製薬,Health Technology,TOPIX
+TSE:5122,5122,オカモト,Process Industries,TOPIX
+TSE:5976,5976,高周波熱錬,Producer Manufacturing,TOPIX
+TSE:6995,6995,東海理化電機製作所,Producer Manufacturing,TOPIX
+TSE:8032,8032,日本紙パルプ商事,Process Industries,TOPIX
+TSE:417A,417A,ブルーゾーンホールディングス,Retail Trade,TOPIX
+TSE:4507,4507,塩野義製薬,Health Technology,TOPIX・日経225
+TSE:6526,6526,ソシオネクスト,Electronic Technology,TOPIX・日経225
+TSE:6678,6678,テクノメディカ,Health Technology,TOPIX
+TSE:8098,8098,稲畑産業,Distribution Services,TOPIX
+TSE:9435,9435,光通信,Utilities,TOPIX
+TSE:9678,9678,カナモト,Finance,TOPIX
+TSE:9997,9997,ベルーナ,Retail Trade,TOPIX
+TSE:3612,3612,ワールド,Consumer Non-Durables,TOPIX
+TSE:6954,6954,ファナック,Producer Manufacturing,TOPIX・日経225
+TSE:8001,8001,伊藤忠商事,Distribution Services,TOPIX・日経225
+TSE:8031,8031,三井物産,Process Industries,TOPIX・日経225
+TSE:8364,8364,清水銀行,Finance,TOPIX
+TSE:9742,9742,アイネス,Technology Services,TOPIX
+TSE:3854,3854,アイル,Technology Services,TOPIX
+TSE:4331,4331,テイクアンドギヴ・ニーズ,Consumer Services,TOPIX
+TSE:4845,4845,スカラ,Technology Services,TOPIX
+TSE:6419,6419,マースエンジニアリング,Consumer Services,TOPIX
+TSE:6638,6638,ミマキエンジニアリング,Producer Manufacturing,TOPIX
+TSE:7322,7322,三十三フィナンシャルグループ,Finance,TOPIX
+TSE:8101,8101,ＧＳＩクレオス,Process Industries,TOPIX
+TSE:9501,9501,東京電力ホールディングス,Utilities,TOPIX・日経225
+TSE:4100,4100,戸田工業,Producer Manufacturing,TOPIX
+TSE:5851,5851,リョービ,Producer Manufacturing,TOPIX
+TSE:6113,6113,アマダホールディングス,Producer Manufacturing,TOPIX・日経225
+TSE:7384,7384,プロクレアＨＤ,Finance,TOPIX
+TSE:9007,9007,小田急電鉄,Transportation,TOPIX・日経225
+TSE:9757,9757,船井総研ホールディングス,Commercial Services,TOPIX
+TSE:9989,9989,サンドラッグ,Retail Trade,TOPIX
+TSE:2475,2475,ＷＤＢホールディングス,Commercial Services,TOPIX
+TSE:2685,2685,アンドエスティＨＤ,Retail Trade,TOPIX
+TSE:3547,3547,ユニシアホールディングス,Consumer Services,TOPIX
+TSE:6753,6753,シャープ,Consumer Durables,TOPIX・日経225
+TSE:6857,6857,アドバンテスト,Electronic Technology,TOPIX・日経225
+TSE:8016,8016,オンワードホールディングス,Consumer Non-Durables,TOPIX
+TSE:9627,9627,アインホールディングス,Retail Trade,TOPIX
+TSE:3183,3183,ウイン・パートナーズ,Distribution Services,TOPIX
+TSE:3415,3415,ＴＯＫＹＯ　ＢＡＳＥ,Retail Trade,TOPIX
+TSE:5949,5949,ユニプレス,Producer Manufacturing,TOPIX
+TSE:6099,6099,エラン,Health Technology,TOPIX
+TSE:7463,7463,アドヴァングループ,Distribution Services,TOPIX
+TSE:7820,7820,ニホンフラッシュ,Producer Manufacturing,TOPIX
+TSE:8056,8056,ＢＩＰＲＯＧＹ,Distribution Services,TOPIX
+TSE:4350,4350,メディカルシステムネットワーク,Retail Trade,TOPIX
+TSE:5019,5019,出光興産,Energy Minerals,TOPIX・日経225
+TSE:5410,5410,合同製鐵,Non-Energy Minerals,TOPIX
+TSE:5821,5821,平河ヒューテック,Producer Manufacturing,TOPIX
+TSE:7616,7616,コロワイド,Consumer Services,TOPIX
+TSE:9699,9699,ニシオホールディングス,Finance,TOPIX
+TSE:1822,1822,大豊建設,Industrial Services,TOPIX
+TSE:1941,1941,中電工,Industrial Services,TOPIX
+TSE:5932,5932,三協立山,Non-Energy Minerals,TOPIX
+TSE:6282,6282,オイレス工業,Producer Manufacturing,TOPIX
+TSE:8255,8255,アクシアル　リテイリング,Retail Trade,TOPIX
+TSE:1663,1663,Ｋ＆Ｏエナジーグループ,Utilities,TOPIX
+TSE:3116,3116,トヨタ紡織,Producer Manufacturing,TOPIX
+TSE:4902,4902,コニカミノルタ,Producer Manufacturing,TOPIX
+TSE:5013,5013,ユシロ,Process Industries,TOPIX
+TSE:6082,6082,ライドオン・エクスプレス,Consumer Services,TOPIX
+TSE:7102,7102,日本車輌製造,Producer Manufacturing,TOPIX
+TSE:8584,8584,ジャックス,Finance,TOPIX
+TSE:3197,3197,すかいらーくホールディングス,Consumer Services,TOPIX
+TSE:4461,4461,第一工業製薬,Process Industries,TOPIX
+TSE:1982,1982,日比谷総合設備,Industrial Services,TOPIX
+TSE:2170,2170,リンクアンドモチベーション,Commercial Services,TOPIX
+TSE:5449,5449,大阪製鐵,Non-Energy Minerals,TOPIX
+TSE:8012,8012,長瀬産業,Distribution Services,TOPIX
+TSE:8151,8151,東陽テクニカ,Distribution Services,TOPIX
+TSE:8609,8609,岡三証券グループ,Finance,TOPIX
+TSE:6702,6702,富士通,Technology Services,TOPIX・日経225
+TSE:8387,8387,四国銀行,Finance,TOPIX
+TSE:8919,8919,カチタス,Consumer Durables,TOPIX
+TSE:9104,9104,商船三井,Transportation,TOPIX・日経225
+TSE:4063,4063,信越化学工業,Process Industries,TOPIX・日経225
+TSE:6651,6651,日東工業,Producer Manufacturing,TOPIX
+TSE:8217,8217,オークワ,Retail Trade,TOPIX
+TSE:8244,8244,近鉄百貨店,Retail Trade,TOPIX
+TSE:3657,3657,ポールトゥウィンホールディングス,Technology Services,TOPIX
+TSE:575A,575A,前澤ホールディングス,Producer Manufacturing,TOPIX
+TSE:6523,6523,ＰＨＣＨＤ,Health Technology,TOPIX
+TSE:7575,7575,日本ライフライン,Health Technology,TOPIX
+TSE:8345,8345,岩手銀行,Finance,TOPIX
+TSE:9619,9619,イチネンホールディングス,Finance,TOPIX
+TSE:212A,212A,フィットイージー,Consumer Services,TOPIX
+TSE:2676,2676,高千穂交易,Distribution Services,TOPIX
+TSE:3153,3153,八洲電機,Distribution Services,TOPIX
+TSE:6806,6806,ヒロセ電機,Electronic Technology,TOPIX
+TSE:7181,7181,かんぽ生命保険,Finance,TOPIX
+TSE:7990,7990,グローブライド,Consumer Durables,TOPIX
+TSE:8511,8511,日本証券金融,Finance,TOPIX
+TSE:1963,1963,日揮ホールディングス,Industrial Services,TOPIX・日経225
+TSE:6284,6284,日精エー・エス・ビー機械,Producer Manufacturing,TOPIX
+TSE:1379,1379,ホクト,Process Industries,TOPIX
+TSE:1860,1860,戸田建設,Industrial Services,TOPIX
+TSE:2531,2531,宝ホールディングス,Consumer Non-Durables,TOPIX
+TSE:6383,6383,ダイフク,Producer Manufacturing,TOPIX
+TSE:7447,7447,ナガイレーベン,Distribution Services,TOPIX
+TSE:9273,9273,コーア商事ＨＤ,Health Technology,TOPIX
+TSE:9416,9416,ビジョン,Communications,TOPIX
+TSE:2613,2613,Ｊ－オイルミルズ,Process Industries,TOPIX
+TSE:5698,5698,エンビプロ・ホールディングス,Distribution Services,TOPIX
+TSE:6823,6823,リオン,Health Technology,TOPIX
+TSE:8368,8368,百五銀行,Finance,TOPIX
+TSE:8708,8708,アイザワ証券グループ,Finance,TOPIX
+TSE:9519,9519,レノバ,Utilities,TOPIX
+TSE:1766,1766,東建コーポレーション,Finance,TOPIX
+TSE:2264,2264,森永乳業,Consumer Non-Durables,TOPIX
+TSE:2602,2602,日清オイリオグループ,Consumer Non-Durables,TOPIX
+TSE:3395,3395,サンマルクホールディングス,Retail Trade,TOPIX
+TSE:4725,4725,ＣＡＣ　ＨＯＬＤＩＮＧＳ,Technology Services,TOPIX
+TSE:4971,4971,メック,Process Industries,TOPIX
+TSE:5351,5351,品川リフラ,Non-Energy Minerals,TOPIX
+TSE:5632,5632,三菱製鋼,Non-Energy Minerals,TOPIX
+TSE:3154,3154,メディアスホールディングス,Distribution Services,TOPIX
+TSE:5933,5933,アルインコ,Producer Manufacturing,TOPIX
+TSE:6098,6098,リクルートホールディングス,Technology Services,TOPIX・日経225
+TSE:6395,6395,タダノ,Producer Manufacturing,TOPIX
+TSE:6503,6503,三菱電機,Producer Manufacturing,TOPIX・日経225
+TSE:7607,7607,進和,Producer Manufacturing,TOPIX
+TSE:8081,8081,カナデン,Distribution Services,TOPIX
+TSE:8309,8309,三井住友トラストグループ,Finance,TOPIX・日経225
+TSE:2121,2121,ＭＩＸＩ,Technology Services,TOPIX
+TSE:3036,3036,アルコニックス,Producer Manufacturing,TOPIX
+TSE:3863,3863,日本製紙,Process Industries,TOPIX
+TSE:4043,4043,トクヤマ,Process Industries,TOPIX・日経225
+TSE:8604,8604,野村ホールディングス,Finance,TOPIX・日経225
+TSE:8793,8793,ＮＥＣキャピタルソリューション,Finance,TOPIX
+TSE:8818,8818,京阪神ビルディング,Finance,TOPIX
+TSE:9401,9401,東京放送ホールディングス,Consumer Services,TOPIX
+TSE:2294,2294,柿安本店,Retail Trade,TOPIX
+TSE:3191,3191,ジョイフル本田,Retail Trade,TOPIX
+TSE:4091,4091,大陽日酸,Process Industries,TOPIX
+TSE:4344,4344,ソースネクスト,Technology Services,TOPIX
+TSE:4923,4923,コタ,Consumer Non-Durables,TOPIX
+TSE:6070,6070,キャリアリンク,Commercial Services,TOPIX
+TSE:6988,6988,日東電工,Electronic Technology,TOPIX・日経225
+TSE:8370,8370,紀陽銀行,Finance,TOPIX
+TSE:7085,7085,カーブスＨＤ,Consumer Services,TOPIX
+TSE:7483,7483,ドウシシャ,Consumer Durables,TOPIX
+TSE:8697,8697,日本取引所グループ,Finance,TOPIX・日経225
+TSE:8934,8934,サンフロンティア不動産,Finance,TOPIX
+TSE:9692,9692,シーイーシー,Technology Services,TOPIX
+TSE:9896,9896,ＪＫホールディングス,Distribution Services,TOPIX
+TSE:2503,2503,キリンホールディングス,Consumer Non-Durables,TOPIX・日経225
+TSE:6345,6345,アイチ　コーポレーション,Producer Manufacturing,TOPIX
+TSE:6905,6905,コーセル,Electronic Technology,TOPIX
+TSE:7203,7203,トヨタ自動車,Consumer Durables,TOPIX・日経225
+TSE:7942,7942,ＪＳＰ,Process Industries,TOPIX
+TSE:9616,9616,共立メンテナンス,Consumer Services,TOPIX
+TSE:9869,9869,加藤産業,Distribution Services,TOPIX
+TSE:4481,4481,ベース,Technology Services,TOPIX
+TSE:590A,590A,ギフティグループ,Retail Trade,TOPIX
+TSE:7844,7844,マーベラス,Technology Services,TOPIX
+TSE:8331,8331,千葉銀行,Finance,TOPIX・日経225
+TSE:9793,9793,ダイセキ,Industrial Services,TOPIX
+TSE:4323,4323,日本システム技術,Technology Services,TOPIX
+TSE:6058,6058,ベクトル,Commercial Services,TOPIX
+TSE:7846,7846,パイロットコーポレーション,Producer Manufacturing,TOPIX
+TSE:8803,8803,平和不動産,Finance,TOPIX
+TSE:9001,9001,東武鉄道,Transportation,TOPIX・日経225
+TSE:3861,3861,王子ホールディングス,Process Industries,TOPIX・日経225
+TSE:4919,4919,ミルボン,Consumer Non-Durables,TOPIX
+TSE:5032,5032,ＡＮＹＣＯＬＯＲ,Commercial Services,TOPIX
+TSE:5943,5943,ノーリツ,Producer Manufacturing,TOPIX
+TSE:9543,9543,静岡ガス,Utilities,TOPIX
+TSE:4617,4617,中国塗料,Process Industries,TOPIX
+TSE:6247,6247,日阪製作所,Producer Manufacturing,TOPIX
+TSE:7241,7241,フタバ産業,Producer Manufacturing,TOPIX
+TSE:7545,7545,西松屋チェーン,Retail Trade,TOPIX
+TSE:8766,8766,東京海上ホールディングス,Finance,TOPIX・日経225
+TSE:9962,9962,ミスミグループ本社,Producer Manufacturing,TOPIX
+TSE:368A,368A,北里,Health Technology,TOPIX
+TSE:4204,4204,積水化学工業,Process Industries,TOPIX
+TSE:6586,6586,マキタ,Consumer Durables,TOPIX
+TSE:7246,7246,プレス工業,Producer Manufacturing,TOPIX
+TSE:8053,8053,住友商事,Distribution Services,TOPIX・日経225
+TSE:9025,9025,鴻池運輸,Transportation,TOPIX
+TSE:9946,9946,ミニストップ,Retail Trade,TOPIX
+TSE:2975,2975,スター・マイカ・ホールディングス,Finance,TOPIX
+TSE:6506,6506,安川電機,Producer Manufacturing,TOPIX・日経225
+TSE:6986,6986,双葉電子工業,Producer Manufacturing,TOPIX
+TSE:9006,9006,京浜急行電鉄,Transportation,TOPIX
+TSE:9507,9507,四国電力,Utilities,TOPIX
+TSE:9934,9934,因幡電機産業,Distribution Services,TOPIX
+TSE:2168,2168,パソナグループ,Commercial Services,TOPIX
+TSE:7552,7552,ハピネット,Distribution Services,TOPIX
+TSE:1435,1435,ＲＯＢＯＴ　ＨＯＭＥ,Finance,TOPIX
+TSE:2325,2325,ＮＪＳ,Commercial Services,TOPIX
+TSE:4612,4612,日本ペイントホールディングス,Process Industries,TOPIX
+TSE:4668,4668,明光ネットワークジャパン,Commercial Services,TOPIX
+TSE:5393,5393,ニチアス,Producer Manufacturing,TOPIX
+TSE:6013,6013,タクマ,Producer Manufacturing,TOPIX
+TSE:7011,7011,三菱重工業,Producer Manufacturing,TOPIX・日経225
+TSE:7733,7733,オリンパス,Health Technology,TOPIX・日経225
+TSE:3193,3193,エターナルホスピタリティグループ,Consumer Services,TOPIX
+TSE:441A,441A,ＮＥ,Technology Services,TOPIX
+TSE:4674,4674,クレスコ,Technology Services,TOPIX
+TSE:4719,4719,アルファシステムズ,Technology Services,TOPIX
+TSE:6279,6279,瑞光,Producer Manufacturing,TOPIX
+TSE:8544,8544,京葉銀行,Finance,TOPIX
+TSE:9147,9147,ＮＩＰＰＯＮ　ＥＸＰＲＥＳＳ　ホールディングス,Transportation,TOPIX・日経225
+TSE:2206,2206,江崎グリコ,Consumer Non-Durables,TOPIX
+TSE:2326,2326,デジタルアーツ,Technology Services,TOPIX
+TSE:4684,4684,オービック,Technology Services,TOPIX
+TSE:5232,5232,住友大阪セメント,Non-Energy Minerals,TOPIX
+TSE:1833,1833,奥村組,Consumer Durables,TOPIX
+TSE:1928,1928,積水ハウス,Consumer Durables,TOPIX・日経225
+TSE:2211,2211,不二家,Consumer Non-Durables,TOPIX
+TSE:4641,4641,アルプス技研,Commercial Services,TOPIX
+TSE:4931,4931,新日本製薬,Retail Trade,TOPIX
+TSE:5541,5541,大平洋金属,Non-Energy Minerals,TOPIX
+TSE:7480,7480,スズデン,Distribution Services,TOPIX
+TSE:7874,7874,レック,Producer Manufacturing,TOPIX
+TSE:4385,4385,メルカリ,Retail Trade,TOPIX・日経225
+TSE:4527,4527,ロート製薬,Consumer Non-Durables,TOPIX
+TSE:5975,5975,東プレ,Producer Manufacturing,TOPIX
+TSE:6376,6376,日機装,Producer Manufacturing,TOPIX
+TSE:7244,7244,市光工業,Producer Manufacturing,TOPIX
+TSE:7976,7976,三菱鉛筆,Consumer Durables,TOPIX
+TSE:8242,8242,エイチ・ツー・オー　リテイリング,Retail Trade,TOPIX
+TSE:9533,9533,東邦瓦斯,Utilities,TOPIX
+TSE:3636,3636,三菱総合研究所,Commercial Services,TOPIX
+TSE:7864,7864,フジシールインターナショナル,Process Industries,TOPIX
+TSE:9658,9658,ビジネスブレイン太田昭和,Commercial Services,TOPIX
+TSE:4577,4577,ダイト,Health Technology,TOPIX
+TSE:6418,6418,日本金銭機械,Producer Manufacturing,TOPIX
+TSE:7309,7309,シマノ,Consumer Durables,TOPIX
+TSE:7995,7995,日本バルカー工業,Producer Manufacturing,TOPIX
+TSE:4536,4536,参天製薬,Health Technology,TOPIX
+TSE:8174,8174,日本瓦斯,Utilities,TOPIX
+TSE:9517,9517,イーレックス,Utilities,TOPIX
+TSE:2792,2792,ハニーズ,Consumer Non-Durables,TOPIX
+TSE:1719,1719,安藤・間,Industrial Services,TOPIX
+TSE:3661,3661,エムアップホールディングス,Technology Services,TOPIX
+TSE:3788,3788,ＧＭＯクラウド,Technology Services,TOPIX
+TSE:5401,5401,日本製鉄,Non-Energy Minerals,TOPIX・日経225
+TSE:1333,1333,ＵＭＩＯＳ,Consumer Non-Durables,TOPIX
+TSE:2931,2931,ユーグレナ,Health Technology,TOPIX
+TSE:4112,4112,保土谷化学工業,Process Industries,TOPIX
+TSE:7004,7004,カナデビア,Industrial Services,TOPIX
+TSE:8336,8336,武蔵野銀行,Finance,TOPIX
+TSE:1835,1835,東鉄工業,Industrial Services,TOPIX
+TSE:5331,5331,ノリタケ,Producer Manufacturing,TOPIX
+TSE:6460,6460,セガサミーホールディングス,Technology Services,TOPIX
+TSE:9505,9505,北陸電力,Utilities,TOPIX
+TSE:9979,9979,大庄,Consumer Services,TOPIX
+TSE:3252,3252,地主,Finance,TOPIX
+TSE:3668,3668,コロプラ,Technology Services,TOPIX
+TSE:5406,5406,神戸製鋼所,Non-Energy Minerals,TOPIX・日経225
+TSE:6289,6289,技研製作所,Producer Manufacturing,TOPIX
+TSE:6645,6645,オムロン,Producer Manufacturing,TOPIX・日経225
+TSE:6794,6794,フォスター電機,Consumer Durables,TOPIX
+TSE:8354,8354,ふくおかフィナンシャルグループ,Finance,TOPIX・日経225
+TSE:2429,2429,ワールドホールディングス,Commercial Services,TOPIX
+TSE:3433,3433,トーカロ,Process Industries,TOPIX
+TSE:4755,4755,楽天グループ,Retail Trade,TOPIX・日経225
+TSE:6800,6800,ヨコオ,Consumer Durables,TOPIX
+TSE:7965,7965,象印マホービン,Consumer Durables,TOPIX
+TSE:8078,8078,阪和興業,Distribution Services,TOPIX
+TSE:8830,8830,住友不動産,Finance,TOPIX・日経225
+TSE:8892,8892,エスコン,Finance,TOPIX
+TSE:6533,6533,デジタルアイデンティティ,Commercial Services,TOPIX
+TSE:6620,6620,宮越ホールディングス,Finance,TOPIX
+TSE:7419,7419,ノジマ,Retail Trade,TOPIX
+TSE:9024,9024,西武ホールディングス,Consumer Services,TOPIX
+TSE:9468,9468,カドカワ,Consumer Services,TOPIX
+TSE:9622,9622,スペース,Industrial Services,TOPIX
+TSE:2914,2914,日本たばこ産業,Consumer Non-Durables,TOPIX・日経225
+TSE:2157,2157,コシダカホールディングス,Consumer Services,TOPIX
+TSE:2462,2462,ライク,Commercial Services,TOPIX
+TSE:3284,3284,フージャースホールディングス,Finance,TOPIX
+TSE:4022,4022,ラサ工業,Process Industries,TOPIX
+TSE:6062,6062,チャーム・ケア・コーポレーション,Health Services,TOPIX
+TSE:6699,6699,ダイヤＨＤ,Producer Manufacturing,TOPIX
+TSE:7554,7554,幸楽苑,Consumer Services,TOPIX
+TSE:2432,2432,ディー・エヌ・エー,Technology Services,TOPIX・日経225
+TSE:5801,5801,古河電気工業,Producer Manufacturing,TOPIX・日経225
+TSE:7148,7148,ＦＰＧ,Finance,TOPIX
+TSE:7818,7818,トランザクション,Process Industries,TOPIX
+TSE:8361,8361,大垣共立銀行,Finance,TOPIX
+TSE:8871,8871,ゴールドクレスト,Finance,TOPIX
+TSE:2871,2871,ニチレイ,Process Industries,TOPIX・日経225
+TSE:3182,3182,オイシックス,Retail Trade,TOPIX
+TSE:3635,3635,コーエーテクモホールディングス,Technology Services,TOPIX
+TSE:3765,3765,ガンホー・オンライン・エンターテイメント,Technology Services,TOPIX
+TSE:7987,7987,ナカバヤシ,Commercial Services,TOPIX
+TSE:8237,8237,松屋,Retail Trade,TOPIX
+TSE:9629,9629,ピー・シー・エー,Technology Services,TOPIX
+TSE:2767,2767,円谷フィールズホールディングス,Producer Manufacturing,TOPIX
+TSE:3104,3104,フジボウホールディングス,Process Industries,TOPIX
+TSE:4694,4694,ビー・エム・エル,Health Services,TOPIX
+TSE:5195,5195,バンドー化学,Producer Manufacturing,TOPIX
+TSE:6676,6676,バッファロー,Electronic Technology,TOPIX
+TSE:8150,8150,三信電気,Distribution Services,TOPIX
+TSE:9267,9267,ＧＥＮＫＹ　ＤＲＵＧＳＴＯＲＥＳ,Retail Trade,TOPIX
+TSE:9739,9739,ＮＳＷ,Technology Services,TOPIX
+TSE:262A,262A,インターメスティック,Health Technology,TOPIX
+TSE:5992,5992,中央発條,Producer Manufacturing,TOPIX
+TSE:6958,6958,日本シイエムケイ,Electronic Technology,TOPIX
+TSE:7744,7744,ノーリツ鋼機,Electronic Technology,TOPIX
+TSE:9065,9065,山九,Transportation,TOPIX
+TSE:9928,9928,ミロク情報サービス,Technology Services,TOPIX
+TSE:4540,4540,ツムラ,Health Technology,TOPIX
+TSE:5702,5702,大紀アルミニウム工業所,Non-Energy Minerals,TOPIX
+TSE:6463,6463,ＴＰＲ,Producer Manufacturing,TOPIX
+TSE:7944,7944,ローランド,Consumer Durables,TOPIX
+TSE:8999,8999,グランディハウス,Consumer Durables,TOPIX
+TSE:6104,6104,東芝機械,Producer Manufacturing,TOPIX
+TSE:7972,7972,イトーキ,Producer Manufacturing,TOPIX
+TSE:8165,8165,千趣会,Retail Trade,TOPIX
+TSE:8725,8725,ＭＳ＆ＡＤインシュアランスグループホールディングス,Finance,TOPIX・日経225
+TSE:1803,1803,清水建設,Industrial Services,TOPIX・日経225
+TSE:1969,1969,高砂熱学工業,Producer Manufacturing,TOPIX
+TSE:2270,2270,雪印メグミルク,Consumer Non-Durables,TOPIX
+TSE:3053,3053,ペッパーフードサービス,Consumer Services,TOPIX
+TSE:4229,4229,群栄化学工業,Process Industries,TOPIX
+TSE:4973,4973,日本高純度化学,Process Industries,TOPIX
+TSE:5440,5440,共英製鋼,Non-Energy Minerals,TOPIX
+TSE:7220,7220,武蔵精密工業,Producer Manufacturing,TOPIX
+TSE:1375,1375,ユキグニファクトリー,Process Industries,TOPIX
+TSE:3156,3156,レスター,Distribution Services,TOPIX
+TSE:6339,6339,新東工業,Producer Manufacturing,TOPIX
+TSE:7516,7516,コーナン商事,Retail Trade,TOPIX
+TSE:7943,7943,ニチハ,Non-Energy Minerals,TOPIX
+TSE:7949,7949,小松ウオール工業,Producer Manufacturing,TOPIX
+TSE:7962,7962,キングジム,Producer Manufacturing,TOPIX
+TSE:8715,8715,アニコム　ホールディングス,Finance,TOPIX
+TSE:2440,2440,ぐるなび,Technology Services,TOPIX
+TSE:2930,2930,北の達人コーポレーション,Retail Trade,TOPIX
+TSE:3064,3064,ＭＯＮＯＴＡＲＯ,Distribution Services,TOPIX
+TSE:5016,5016,ＪＸ金属,Non-Energy Minerals,TOPIX・日経225
+TSE:6200,6200,インソース,Commercial Services,TOPIX
+TSE:6571,6571,キュービーネットＨＤ,Consumer Services,TOPIX
+TSE:8253,8253,クレディセゾン,Finance,TOPIX・日経225
+TSE:9744,9744,メイテックグループホールディングス,Commercial Services,TOPIX
+TSE:3771,3771,システムリサーチ,Technology Services,TOPIX
+TSE:4848,4848,フルキャストホールディングス,Commercial Services,TOPIX
+TSE:5563,5563,新日本電工,Producer Manufacturing,TOPIX
+TSE:7525,7525,リックス,Producer Manufacturing,TOPIX
+TSE:9279,9279,ギフトホールディングス,Consumer Non-Durables,TOPIX
+TSE:1801,1801,大成建設,Industrial Services,TOPIX・日経225
+TSE:4554,4554,富士製薬工業,Health Technology,TOPIX
+TSE:4784,4784,ＧＭＯインターネット,Commercial Services,TOPIX
+TSE:6146,6146,ディスコ,Producer Manufacturing,TOPIX・日経225
+TSE:6768,6768,タムラ製作所,Electronic Technology,TOPIX
+TSE:7717,7717,ブイ・テクノロジー,Electronic Technology,TOPIX
+TSE:9628,9628,燦ホールディングス,Consumer Services,TOPIX
+TSE:9828,9828,ＧＥＮＫＩ　ＧＬＯＢＡＬ　ＤＩＮＩＮＧ　ＣＯＮＣＥＰＴＳ,Consumer Services,TOPIX
+TSE:3679,3679,じげん,Technology Services,TOPIX
+TSE:4318,4318,クイック,Commercial Services,TOPIX
+TSE:6191,6191,エボラブルアジア,Technology Services,TOPIX
+TSE:7988,7988,ニフコ,Process Industries,TOPIX
+TSE:9843,9843,ニトリホールディングス,Retail Trade,TOPIX・日経225
+TSE:3431,3431,宮地エンジニアリンググループ,Industrial Services,TOPIX
+TSE:4186,4186,東京応化工業,Electronic Technology,TOPIX
+TSE:6592,6592,マブチモーター,Producer Manufacturing,TOPIX
+TSE:8153,8153,モスフードサービス,Consumer Services,TOPIX
+TSE:8613,8613,丸三証券,Finance,TOPIX
+TSE:1514,1514,住石ホールディングス,Distribution Services,TOPIX
+TSE:2908,2908,フジッコ,Consumer Non-Durables,TOPIX
+TSE:3626,3626,ＴＩＳＩ,Technology Services,TOPIX
+TSE:4901,4901,富士フイルムホールディングス,Health Technology,TOPIX・日経225
+TSE:5333,5333,ＮＧＫ,Producer Manufacturing,TOPIX・日経225
+TSE:5857,5857,ＡＲＥホールディングス,Distribution Services,TOPIX
+TSE:5946,5946,長府製作所,Producer Manufacturing,TOPIX
+TSE:6134,6134,富士機械製造,Producer Manufacturing,TOPIX
+TSE:2695,2695,くら寿司,Consumer Services,TOPIX
+TSE:3289,3289,東急不動産ホールディングス,Finance,TOPIX・日経225
+TSE:3853,3853,アステリア,Technology Services,TOPIX
+TSE:4021,4021,日産化学工業,Process Industries,TOPIX・日経225
+TSE:4343,4343,イオンファンタジー,Consumer Services,TOPIX
+TSE:7003,7003,三井Ｅ＆Ｓ,Producer Manufacturing,TOPIX
+TSE:7033,7033,ＭＳＯＬ,Commercial Services,TOPIX
+TSE:7128,7128,ユニソルホールディングス,Distribution Services,TOPIX
+TSE:4503,4503,アステラス製薬,Health Technology,TOPIX・日経225
+TSE:5384,5384,フジミインコーポレーテッド,Process Industries,TOPIX
+TSE:6071,6071,ＩＢＪ,Technology Services,TOPIX
+TSE:6407,6407,ＣＫＤ,Producer Manufacturing,TOPIX
+TSE:7729,7729,東京精密,Producer Manufacturing,TOPIX
+TSE:8160,8160,木曽路,Consumer Services,TOPIX
+TSE:2281,2281,プリマハム,Consumer Non-Durables,TOPIX
+TSE:3865,3865,北越コーポレーション,Process Industries,TOPIX
+TSE:4809,4809,パラカ,Commercial Services,TOPIX
+TSE:6103,6103,オークマ,Producer Manufacturing,TOPIX・日経225
+TSE:7224,7224,新明和工業,Electronic Technology,TOPIX
+TSE:8018,8018,三共生興,Process Industries,TOPIX
+TSE:8084,8084,ＲＹＯＤＥＮ,Distribution Services,TOPIX
+TSE:8920,8920,東祥,Consumer Services,TOPIX
+TSE:5711,5711,三菱マテリアル,Producer Manufacturing,TOPIX・日経225
+TSE:5981,5981,東京製綱,Producer Manufacturing,TOPIX
+TSE:7388,7388,ＦＰパートナー,Finance,TOPIX
+TSE:9832,9832,オートバックスセブン,Distribution Services,TOPIX
+TSE:9856,9856,ケーユーホールディングス,Retail Trade,TOPIX
+TSE:3023,3023,ラサ商事,Distribution Services,TOPIX
+TSE:4661,4661,オリエンタルランド,Consumer Services,TOPIX・日経225
+TSE:6754,6754,アンリツ,Electronic Technology,TOPIX
+TSE:7211,7211,三菱自動車工業,Consumer Durables,TOPIX・日経225
+TSE:1802,1802,大林組,Consumer Durables,TOPIX・日経225
+TSE:6183,6183,ベルシステム２４ホールディングス,Commercial Services,TOPIX
+TSE:6572,6572,オープングループ,Technology Services,TOPIX
+TSE:9514,9514,エフオン,Utilities,TOPIX
+TSE:3391,3391,ツルハホールディングス,Retail Trade,TOPIX
+TSE:3922,3922,ＰＲ　ＴＩＭＥＳ,Commercial Services,TOPIX
+TSE:4432,4432,ウイングアーク,Technology Services,TOPIX
+TSE:4434,4434,サーバーワークス,Technology Services,TOPIX
+TSE:4689,4689,ＬＩＮＥヤフー,Technology Services,TOPIX・日経225
+TSE:6750,6750,エレコム,Electronic Technology,TOPIX
+TSE:8131,8131,ミツウロコグループホールディングス,Distribution Services,TOPIX
+TSE:3092,3092,ＺＯＺＯ,Retail Trade,TOPIX・日経225
+TSE:3186,3186,ネクステージ,Retail Trade,TOPIX
+TSE:3659,3659,ネクソン,Technology Services,TOPIX・日経225
+TSE:4704,4704,トレンドマイクロ,Technology Services,TOPIX・日経225
+TSE:6328,6328,荏原実業,Producer Manufacturing,TOPIX
+TSE:6470,6470,大豊工業,Producer Manufacturing,TOPIX
+TSE:6855,6855,日本電子材料,Electronic Technology,TOPIX
+TSE:9201,9201,日本航空,Transportation,TOPIX・日経225
+TSE:3694,3694,オプティム,Technology Services,TOPIX
+TSE:7358,7358,ポピンズ,Consumer Services,TOPIX
+TSE:9682,9682,ＤＴＳ,Technology Services,TOPIX
+TSE:2217,2217,モロゾフ,Consumer Non-Durables,TOPIX
+TSE:3993,3993,ＰＫＳＨＡ　ＴＥＣＨＮＯＬＯＧＹ,Technology Services,TOPIX
+TSE:4249,4249,森六,Process Industries,TOPIX
+TSE:5233,5233,太平洋セメント,Non-Energy Minerals,TOPIX・日経225
+TSE:543A,543A,ＡＲＣＨＩＯＮ,Consumer Durables,TOPIX
+TSE:5803,5803,フジクラ,Producer Manufacturing,TOPIX・日経225
+TSE:6035,6035,アイ・アールジャパンホールディングス,Commercial Services,TOPIX
+TSE:6364,6364,ＡＩＲＭＡＮ,Producer Manufacturing,TOPIX
+TSE:2884,2884,ヨシムラ・フード・ホールディングス,Consumer Non-Durables,TOPIX
+TSE:7595,7595,アルゴグラフィックス,Technology Services,TOPIX
+TSE:7921,7921,ＴＡＫＡＲＡ　＆　ＣＯＭＰＡＮＹ,Commercial Services,TOPIX
+TSE:9202,9202,ＡＮＡホールディングス,Transportation,TOPIX・日経225
+TSE:9552,9552,クオンツ総研ホールディングス,Finance,TOPIX
+TSE:9697,9697,カプコン,Technology Services,TOPIX・日経225
+TSE:1812,1812,鹿島建設,Industrial Services,TOPIX・日経225
+TSE:3076,3076,あい　ホールディングス,Electronic Technology,TOPIX
+TSE:4568,4568,第一三共,Health Technology,TOPIX・日経225
+TSE:4613,4613,関西ペイント,Process Industries,TOPIX
+TSE:4880,4880,セルソース,Health Technology,TOPIX
+TSE:7550,7550,ゼンショーホールディングス,Consumer Services,TOPIX
+TSE:7931,7931,未来工業,Producer Manufacturing,TOPIX
+TSE:8707,8707,岩井コスモホールディングス,Finance,TOPIX
+TSE:3708,3708,特種東海製紙,Process Industries,TOPIX
+TSE:4631,4631,ＤＩＣ,Process Industries,TOPIX
+TSE:5805,5805,ＳＷＣＣ,Producer Manufacturing,TOPIX
+TSE:6652,6652,ＩＤＥＣ,Electronic Technology,TOPIX
+TSE:6742,6742,京三製作所,Electronic Technology,TOPIX
+TSE:8002,8002,丸紅,Process Industries,TOPIX・日経225
+TSE:1417,1417,ミライト・ワン,Industrial Services,TOPIX
+TSE:2331,2331,ＡＬＳＯＫ,Commercial Services,TOPIX
+TSE:3543,3543,コメダホールディングス,Consumer Services,TOPIX
+TSE:7438,7438,コンドーテック,Producer Manufacturing,TOPIX
+TSE:7508,7508,Ｇ－７ホールディングス,Retail Trade,TOPIX
+TSE:9506,9506,東北電力,Utilities,TOPIX
+TSE:2154,2154,オープンアップグループ,Commercial Services,TOPIX
+TSE:3835,3835,ＥＢＡＳＥ,Technology Services,TOPIX
+TSE:4732,4732,ユー・エス・エス,Retail Trade,TOPIX
+TSE:4763,4763,クリーク・アンド・リバー社,Commercial Services,TOPIX
+TSE:7259,7259,アイシン,Producer Manufacturing,TOPIX
+TSE:7261,7261,マツダ,Consumer Durables,TOPIX・日経225
+TSE:7433,7433,伯東,Distribution Services,TOPIX
+TSE:7459,7459,メディパルホールディングス,Distribution Services,TOPIX
+TSE:3101,3101,東洋紡,Process Industries,TOPIX
+TSE:4053,4053,ＳＵＮ　ＡＳＴＥＲＩＳＫ,Technology Services,TOPIX
+TSE:4671,4671,ファルコホールディングス,Commercial Services,TOPIX
+TSE:6588,6588,東芝テック,Electronic Technology,TOPIX
+TSE:6723,6723,ルネサスエレクトロニクス,Electronic Technology,TOPIX・日経225
+TSE:8346,8346,東邦銀行,Finance,TOPIX
+TSE:9381,9381,エーアイテイー,Transportation,TOPIX
+TSE:2229,2229,カルビー,Consumer Non-Durables,TOPIX
+TSE:2664,2664,カワチ薬品,Retail Trade,TOPIX
+TSE:2752,2752,フジオフードグループ本社,Consumer Services,TOPIX
+TSE:3687,3687,フィックスターズ,Technology Services,TOPIX
+TSE:4812,4812,電通総研,Technology Services,TOPIX
+TSE:5332,5332,ＴＯＴＯ,Producer Manufacturing,TOPIX・日経225
+TSE:6619,6619,ダブル・スコープ,Process Industries,TOPIX
+TSE:8070,8070,東京産業,Distribution Services,TOPIX
+TSE:2730,2730,エディオン,Retail Trade,TOPIX
+TSE:4042,4042,東ソー,Process Industries,TOPIX・日経225
+TSE:4390,4390,ＩＰＳ,Communications,TOPIX
+TSE:6807,6807,日本航空電子工業,Electronic Technology,TOPIX
+TSE:8278,8278,フジ,Retail Trade,TOPIX
+TSE:8439,8439,東京センチュリー,Finance,TOPIX
+TSE:8622,8622,水戸証券,Finance,TOPIX
+TSE:9511,9511,沖縄電力,Utilities,TOPIX
+TSE:5461,5461,中部鋼鈑,Non-Energy Minerals,TOPIX
+TSE:6817,6817,スミダコーポレーション,Electronic Technology,TOPIX
+TSE:7182,7182,ゆうちょ銀行,Finance,TOPIX
+TSE:8093,8093,極東貿易,Distribution Services,TOPIX
+TSE:8362,8362,福井銀行,Finance,TOPIX
+TSE:9889,9889,ＪＢＣＣホールディングス,Electronic Technology,TOPIX
+TSE:9960,9960,東テク,Distribution Services,TOPIX
+TSE:3678,3678,メディアドゥ,Consumer Services,TOPIX
+TSE:3962,3962,チェンジホールディングス,Technology Services,TOPIX
+TSE:4792,4792,山田コンサルティンググループ,Commercial Services,TOPIX
+TSE:4886,4886,あすか製薬ＨＤ,Health Technology,TOPIX
+TSE:6361,6361,荏原製作所,Producer Manufacturing,TOPIX・日経225
+TSE:6758,6758,ソニーグループ,Electronic Technology,TOPIX・日経225
+TSE:8377,8377,ほくほくフィナンシャルグループ,Finance,TOPIX
+TSE:9672,9672,東京都競馬,Consumer Services,TOPIX
+TSE:1518,1518,三井松島ホールディングス,Non-Energy Minerals,TOPIX
+TSE:2492,2492,インフォマート,Technology Services,TOPIX
+TSE:6871,6871,日本マイクロニクス,Electronic Technology,TOPIX
+TSE:8014,8014,蝶理,Process Industries,TOPIX
+TSE:8566,8566,リトレス,Finance,TOPIX
+TSE:9045,9045,京阪ホールディングス,Transportation,TOPIX
+TSE:9603,9603,エイチ・アイ・エス,Consumer Services,TOPIX
+TSE:9715,9715,トランス・コスモス,Commercial Services,TOPIX
+TSE:2875,2875,東洋水産,Consumer Non-Durables,TOPIX
+TSE:3769,3769,ＧＭＯペイメントゲートウェイ,Finance,TOPIX
+TSE:3926,3926,オープンドア,Consumer Services,TOPIX
+TSE:6050,6050,イー・ガーディアン,Technology Services,TOPIX
+TSE:6254,6254,野村マイクロ・サイエンス,Producer Manufacturing,TOPIX
+TSE:7482,7482,シモジマ,Process Industries,TOPIX
+TSE:7532,7532,パン・パシフィック・インターナショナルホールディングス,Retail Trade,TOPIX・日経225
+TSE:8218,8218,コメリ,Retail Trade,TOPIX
+TSE:2359,2359,コア,Technology Services,TOPIX
+TSE:4462,4462,石原ケミカル,Producer Manufacturing,TOPIX
+TSE:6420,6420,ガリレイホールディングス,Producer Manufacturing,TOPIX
+TSE:9880,9880,イノテック,Electronic Technology,TOPIX
+TSE:9932,9932,杉本商事,Distribution Services,TOPIX
+TSE:9990,9990,サックスバー　ホールディングス,Retail Trade,TOPIX
+TSE:3167,3167,ＴＯＫＡＩホールディングス,Utilities,TOPIX
+TSE:4183,4183,三井化学,Process Industries,TOPIX・日経225
+TSE:4368,4368,扶桑化学工業,Process Industries,TOPIX
+TSE:6481,6481,ＴＨＫ,Producer Manufacturing,TOPIX
+TSE:6740,6740,ジャパンディスプレイ,Electronic Technology,TOPIX
+TSE:6925,6925,ウシオ電機,Producer Manufacturing,TOPIX
+TSE:7994,7994,岡村製作所,Consumer Durables,TOPIX
+TSE:8522,8522,名古屋銀行,Finance,TOPIX
+TSE:3110,3110,日東紡績,Process Industries,TOPIX
+TSE:4420,4420,イーソル,Technology Services,TOPIX
+TSE:8043,8043,スターゼン,Consumer Non-Durables,TOPIX
+TSE:8551,8551,北日本銀行,Finance,TOPIX
+TSE:8848,8848,レオパレス２１,Finance,TOPIX
+TSE:4228,4228,積水化成品工業,Producer Manufacturing,TOPIX
+TSE:7296,7296,エフ・シー・シー,Producer Manufacturing,TOPIX
+TSE:7868,7868,広済堂ホールディングス,Commercial Services,TOPIX
+TSE:9861,9861,吉野家ホールディングス,Consumer Services,TOPIX
+TSE:2445,2445,タカミヤ,Finance,TOPIX
+TSE:6306,6306,日工,Producer Manufacturing,TOPIX
+TSE:6412,6412,平和ホールディングス,Consumer Services,TOPIX
+TSE:6516,6516,山洋電気,Producer Manufacturing,TOPIX
+TSE:7414,7414,小野建,Distribution Services,TOPIX
+TSE:9324,9324,安田倉庫,Transportation,TOPIX
+TSE:9369,9369,キユーソー流通システム,Transportation,TOPIX
+TSE:9790,9790,福井コンピュータホールディングス,Technology Services,TOPIX
+TSE:1301,1301,極洋,Consumer Non-Durables,TOPIX
+TSE:2266,2266,六甲バター,Consumer Non-Durables,TOPIX
+TSE:3134,3134,ＨＡＭＥＥ,Retail Trade,TOPIX
+TSE:4452,4452,花王,Consumer Non-Durables,TOPIX・日経225
+TSE:6413,6413,理想科学工業,Electronic Technology,TOPIX
+TSE:6479,6479,ミネベア,Electronic Technology,TOPIX・日経225
+TSE:6630,6630,ヤーマン,Consumer Durables,TOPIX
+TSE:9101,9101,日本郵船,Transportation,TOPIX・日経225
+TSE:3387,3387,クリエイト・レストランツ・ホールディングス,Consumer Services,TOPIX
+TSE:4301,4301,アミューズ,Consumer Services,TOPIX
+TSE:4553,4553,東和薬品,Health Technology,TOPIX
+TSE:4996,4996,クミアイ化学工業,Process Industries,TOPIX
+TSE:5482,5482,愛知製鋼,Non-Energy Minerals,TOPIX
+TSE:6358,6358,酒井重工業,Producer Manufacturing,TOPIX
+TSE:7649,7649,スギホールディングス,Retail Trade,TOPIX
+TSE:7741,7741,ＨＯＹＡ,Health Technology,TOPIX・日経225
+TSE:1377,1377,サカタのタネ,Non-Energy Minerals,TOPIX
+TSE:5451,5451,ヨドコウ,Non-Energy Minerals,TOPIX
+TSE:6770,6770,アルプス電気,Electronic Technology,TOPIX・日経225
+TSE:6809,6809,ＴＯＡ,Electronic Technology,TOPIX
+TSE:7337,7337,ひろぎんＨＤ,Finance,TOPIX
+TSE:8005,8005,スクロール,Retail Trade,TOPIX
+TSE:9278,9278,ブックオフＧＨＤ,Retail Trade,TOPIX
+TSE:9902,9902,日伝,Distribution Services,TOPIX
+TSE:1810,1810,松井建設,Industrial Services,TOPIX
+TSE:545A,545A,トランヴィア,Technology Services,TOPIX
+TSE:9795,9795,ステップ,Consumer Services,TOPIX
+TSE:3633,3633,ＧＭＯペパボ,Technology Services,TOPIX
+TSE:4218,4218,ニチバン,Process Industries,TOPIX
+TSE:5186,5186,ニッタ,Process Industries,TOPIX
+TSE:6737,6737,ＥＩＺＯ,Producer Manufacturing,TOPIX
+TSE:6875,6875,メガチップス,Electronic Technology,TOPIX
+TSE:7038,7038,フロンティアＭ,Commercial Services,TOPIX
+TSE:7893,7893,プロネクサス,Commercial Services,TOPIX
+TSE:8075,8075,神鋼商事,Distribution Services,TOPIX
+TSE:6787,6787,メイコー,Electronic Technology,TOPIX
+TSE:6966,6966,三井ハイテック,Electronic Technology,TOPIX
+TSE:7236,7236,ティラド,Producer Manufacturing,TOPIX
+TSE:7888,7888,三光合成,Producer Manufacturing,TOPIX
+TSE:7951,7951,ヤマハ,Consumer Durables,TOPIX・日経225
+TSE:8051,8051,山善,Distribution Services,TOPIX
+TSE:8086,8086,ニプロ,Health Technology,TOPIX
+TSE:8130,8130,サンゲツ,Retail Trade,TOPIX
+TSE:2207,2207,ＭＥＩＴＯ,Consumer Non-Durables,TOPIX
+TSE:3436,3436,ＳＵＭＣＯ,Producer Manufacturing,TOPIX・日経225
+TSE:4569,4569,杏林製薬,Health Technology,TOPIX
+TSE:6762,6762,ＴＤＫ,Electronic Technology,TOPIX・日経225
+TSE:8137,8137,サンワテクノス,Distribution Services,TOPIX
+TSE:9119,9119,飯野海運,Transportation,TOPIX
+TSE:9424,9424,日本通信,Communications,TOPIX
+TSE:4095,4095,日本パーカライジング,Process Industries,TOPIX
+TSE:4382,4382,ＨＥＲＯＺ,Technology Services,TOPIX
+TSE:6615,6615,ユー・エム・シー・エレクトロニクス,Electronic Technology,TOPIX
+TSE:7912,7912,大日本印刷,Commercial Services,TOPIX・日経225
+TSE:8133,8133,伊藤忠エネクス,Retail Trade,TOPIX
+TSE:8388,8388,阿波銀行,Finance,TOPIX
+TSE:9068,9068,丸全昭和運輸,Transportation,TOPIX
+TSE:9310,9310,日本トランスシティ,Transportation,TOPIX
+TSE:2933,2933,紀文食品,Consumer Non-Durables,TOPIX
+TSE:3199,3199,綿半ホールディングス,Distribution Services,TOPIX
+TSE:3774,3774,インターネットイニシアティブ,Communications,TOPIX
+TSE:4538,4538,扶桑薬品工業,Health Technology,TOPIX
+TSE:6143,6143,ソディック,Producer Manufacturing,TOPIX
+TSE:6184,6184,鎌倉新書,Commercial Services,TOPIX
+TSE:6432,6432,竹内製作所,Producer Manufacturing,TOPIX
+TSE:7780,7780,メニコン,Health Technology,TOPIX
+TSE:7600,7600,日本エム・ディ・エム,Health Technology,TOPIX
+TSE:9003,9003,相鉄ホールディングス,Transportation,TOPIX
+TSE:9438,9438,エムティーアイ,Technology Services,TOPIX
+TSE:4709,4709,ＩＤホールディングス,Technology Services,TOPIX
+TSE:4828,4828,ビジネスエンジニアリング,Technology Services,TOPIX
+TSE:4936,4936,アクシージア,Consumer Non-Durables,TOPIX
+TSE:5192,5192,三ツ星ベルト,Producer Manufacturing,TOPIX
+TSE:6310,6310,井関農機,Producer Manufacturing,TOPIX
+TSE:6752,6752,パナソニック　ホールディングス,Consumer Durables,TOPIX・日経225
+TSE:7752,7752,リコー,Electronic Technology,TOPIX・日経225
+TSE:2117,2117,ウェルネオシュガー,Process Industries,TOPIX
+TSE:2533,2533,オエノンホールディングス,Consumer Non-Durables,TOPIX
+TSE:4746,4746,東計電算,Electronic Technology,TOPIX
+TSE:6055,6055,ジャパンマテリアル,Process Industries,TOPIX
+TSE:9551,9551,メタウォーター,Producer Manufacturing,TOPIX
+TSE:2003,2003,日東富士製粉,Consumer Non-Durables,TOPIX
+TSE:3176,3176,三洋貿易,Distribution Services,TOPIX
+TSE:3763,3763,プロシップ,Technology Services,TOPIX
+TSE:4064,4064,日本カーバイド工業,Electronic Technology,TOPIX
+TSE:4413,4413,ボードルア,Technology Services,TOPIX
+TSE:4751,4751,サイバーエージェント,Technology Services,TOPIX・日経225
+TSE:6845,6845,アズビル,Electronic Technology,TOPIX
+TSE:7239,7239,タチエス,Producer Manufacturing,TOPIX
+TSE:2220,2220,亀田製菓,Consumer Non-Durables,TOPIX
+TSE:4927,4927,ポーラ・オルビスホールディングス,Consumer Non-Durables,TOPIX
+TSE:8029,8029,ルックホールディングス,Consumer Non-Durables,TOPIX
+TSE:9722,9722,藤田観光,Consumer Services,TOPIX
+TSE:9759,9759,ＮＳＤ,Technology Services,TOPIX
+TSE:3696,3696,セレス,Commercial Services,TOPIX
+TSE:5357,5357,ヨータイ,Non-Energy Minerals,TOPIX
+TSE:6264,6264,マルマエ,Producer Manufacturing,TOPIX
+TSE:6915,6915,千代田インテグレ,Producer Manufacturing,TOPIX
+TSE:7453,7453,良品計画,Retail Trade,TOPIX・日経225
+TSE:8111,8111,ゴールドウイン,Consumer Non-Durables,TOPIX
+TSE:2915,2915,ケンコーマヨネーズ,Consumer Non-Durables,TOPIX
+TSE:1813,1813,不動テトラ,Industrial Services,TOPIX
+TSE:4345,4345,シーティーエス,Finance,TOPIX
+TSE:5989,5989,エイチワン,Distribution Services,TOPIX
+TSE:9248,9248,人・夢・技術Ｇ,Commercial Services,TOPIX
+TSE:9305,9305,ヤマタネ,Distribution Services,TOPIX
+TSE:3034,3034,クオール,Retail Trade,TOPIX
+TSE:3139,3139,ラクト・ジャパン,Distribution Services,TOPIX
+TSE:4208,4208,ＵＢＥ,Process Industries,TOPIX・日経225
+TSE:6238,6238,フリュー,Technology Services,TOPIX
+TSE:6941,6941,山一電機,Electronic Technology,TOPIX
+TSE:7915,7915,日本写真印刷,Commercial Services,TOPIX
+TSE:8275,8275,フォーバル,Distribution Services,TOPIX
+TSE:1419,1419,タマホーム,Consumer Durables,TOPIX
+TSE:166A,166A,タスキホールディングス,Technology Services,TOPIX
+TSE:2502,2502,アサヒグループホールディングス,Consumer Non-Durables,TOPIX・日経225
+TSE:3608,3608,ＴＳＩホールディングス,Consumer Non-Durables,TOPIX
+TSE:4194,4194,ビジョナル,Commercial Services,TOPIX
+TSE:4587,4587,ペプチドリーム,Health Technology,TOPIX
+TSE:4801,4801,セントラルスポーツ,Consumer Services,TOPIX
+TSE:5021,5021,コスモエネルギーホールディングス,Energy Minerals,TOPIX
+TSE:2292,2292,Ｓ　ＦＯＯＤＳ,Distribution Services,TOPIX
+TSE:4716,4716,日本オラクル,Technology Services,TOPIX
+TSE:5838,5838,楽天銀行,Finance,TOPIX
+TSE:6387,6387,サムコ,Electronic Technology,TOPIX
+TSE:6850,6850,チノー,Electronic Technology,TOPIX
+TSE:7245,7245,大同メタル工業,Producer Manufacturing,TOPIX
+TSE:7590,7590,タカショー,Non-Energy Minerals,TOPIX
+TSE:7606,7606,ＴＡＢＡＹＡホールディングス,Retail Trade,TOPIX
+TSE:2001,2001,ニップン,Consumer Non-Durables,TOPIX
+TSE:3539,3539,ＪＭホールディングス,Retail Trade,TOPIX
+TSE:6287,6287,サトー,Electronic Technology,TOPIX
+TSE:7354,7354,ＤＭＭＩＸ,Commercial Services,TOPIX
+TSE:7826,7826,フルヤ金属,Electronic Technology,TOPIX
+TSE:8585,8585,オリエントコーポレーション,Finance,TOPIX
+TSE:9262,9262,シルバーライフ,Health Services,TOPIX
+TSE:9364,9364,上組,Transportation,TOPIX
+TSE:2809,2809,キユーピー,Consumer Non-Durables,TOPIX
+TSE:2922,2922,なとり,Consumer Non-Durables,TOPIX
+TSE:4676,4676,フジ・メディア・ホールディングス,Consumer Services,TOPIX
+TSE:4914,4914,高砂香料工業,Consumer Non-Durables,TOPIX
+TSE:7952,7952,河合楽器製作所,Consumer Durables,TOPIX
+TSE:8011,8011,三陽商会,Consumer Non-Durables,TOPIX
+TSE:1952,1952,新日本空調,Industrial Services,TOPIX
+TSE:4220,4220,リケンテクノス,Process Industries,TOPIX
+TSE:4722,4722,フューチャー,Technology Services,TOPIX
+TSE:7327,7327,第四北越フィナンシャルグループ,Finance,TOPIX
+TSE:7476,7476,アズワン,Distribution Services,TOPIX
+TSE:7679,7679,薬王堂ＨＤ,Retail Trade,TOPIX
+TSE:7751,7751,キヤノン,Electronic Technology,TOPIX・日経225
+TSE:8052,8052,椿本興業,Producer Manufacturing,TOPIX
+TSE:3031,3031,ラクーンホールディングス,Retail Trade,TOPIX
+TSE:4516,4516,日本新薬,Health Technology,TOPIX
+TSE:4665,4665,ダスキン,Finance,TOPIX
+TSE:6047,6047,ＧＵＮＯＳＹ,Technology Services,TOPIX
+TSE:6417,6417,三共,Producer Manufacturing,TOPIX
+TSE:7504,7504,高速,Process Industries,TOPIX
+TSE:7956,7956,ピジョン,Consumer Non-Durables,TOPIX
+TSE:8881,8881,日神不動産,Consumer Durables,TOPIX
+TSE:2590,2590,ダイドーグループホールディングス,Consumer Non-Durables,TOPIX
+TSE:4975,4975,ＪＣＵ,Process Industries,TOPIX
+TSE:7702,7702,ジェイ・エム・エス,Health Technology,TOPIX
+TSE:3549,3549,クスリのアオキホールディングス,Retail Trade,TOPIX
+TSE:4633,4633,サカタインクス,Process Industries,TOPIX
+TSE:6465,6465,ホシザキ,Producer Manufacturing,TOPIX
+TSE:6788,6788,日本トリム,Producer Manufacturing,TOPIX
+TSE:9302,9302,三井倉庫ホールディングス,Transportation,TOPIX
+TSE:9418,9418,Ｕ－ＮＥＸＴ　ＨＯＬＤＩＮＧＳ,Communications,TOPIX
+TSE:9433,9433,ＫＤＤＩ,Communications,TOPIX・日経225
+TSE:9509,9509,北海道電力,Utilities,TOPIX
+TSE:2737,2737,トーメンデバイス,Distribution Services,TOPIX
+TSE:3563,3563,ＦＯＯＤ　＆　ＬＩＦＥ　ＣＯＭＰＡＮＩＥＳ,Consumer Services,TOPIX
+TSE:3844,3844,コムチュア,Technology Services,TOPIX
+TSE:4028,4028,石原産業,Process Industries,TOPIX
+TSE:4324,4324,電通,Commercial Services,TOPIX・日経225
+TSE:6036,6036,ＫＥＥＰＥＲ技研,Process Industries,TOPIX
+TSE:7970,7970,信越ポリマー,Process Industries,TOPIX
+TSE:8306,8306,三菱ＵＦＪフィナンシャル・グループ,Finance,TOPIX・日経225
+TSE:1820,1820,西松建設,Consumer Durables,TOPIX
+TSE:2002,2002,日清製粉グループ本社,Process Industries,TOPIX・日経225
+TSE:2335,2335,キューブシステム,Technology Services,TOPIX
+TSE:3498,3498,霞ヶ関キャピタル,Utilities,TOPIX
+TSE:5302,5302,日本カーボン,Process Industries,TOPIX
+TSE:6445,6445,ジャノメ,Consumer Durables,TOPIX
+TSE:6962,6962,大真空,Electronic Technology,TOPIX
+TSE:7283,7283,愛三工業,Producer Manufacturing,TOPIX
+TSE:3050,3050,ＤＣＭホールディングス,Retail Trade,TOPIX
+TSE:3093,3093,トレジャー・ファクトリー,Retail Trade,TOPIX
+TSE:5201,5201,旭硝子,Consumer Durables,TOPIX・日経225
+TSE:544A,544A,ＧＭＳグループ,Producer Manufacturing,TOPIX
+TSE:6298,6298,ワイエイシイホールディングス,Producer Manufacturing,TOPIX
+TSE:6804,6804,ホシデン,Electronic Technology,TOPIX
+TSE:7013,7013,ＩＨＩ,Producer Manufacturing,TOPIX・日経225
+TSE:8157,8157,都築電気,Technology Services,TOPIX
+TSE:3107,3107,ダイワボウホールディングス,Distribution Services,TOPIX
+TSE:4620,4620,藤倉化成,Process Industries,TOPIX
+TSE:4626,4626,太陽ホールディングス,Producer Manufacturing,TOPIX
+TSE:4686,4686,ジャストシステム,Technology Services,TOPIX
+TSE:7936,7936,アシックス,Consumer Non-Durables,TOPIX
+TSE:8282,8282,ケーズホールディングス,Retail Trade,TOPIX
+TSE:8386,8386,百十四銀行,Finance,TOPIX
+TSE:9042,9042,阪急阪神ホールディングス,Transportation,TOPIX
+TSE:4299,4299,ハイマックス,Technology Services,TOPIX
+TSE:5020,5020,ＪＸホールディングス,Energy Minerals,TOPIX・日経225
+TSE:6089,6089,ウィルグループ,Commercial Services,TOPIX
+TSE:646A,646A,クラサスケミカル,Process Industries,TOPIX
+TSE:6981,6981,村田製作所,Electronic Technology,TOPIX・日経225
+TSE:1716,1716,第一カッター興業,Industrial Services,TOPIX
+TSE:1721,1721,コムシスホールディングス,Industrial Services,TOPIX・日経225
+TSE:4480,4480,メドレー,Commercial Services,TOPIX
+TSE:5957,5957,日東精工,Producer Manufacturing,TOPIX
+TSE:6485,6485,前澤給装工業,Producer Manufacturing,TOPIX
+TSE:8136,8136,サンリオ,Retail Trade,TOPIX
+TSE:8869,8869,明和地所,Finance,TOPIX
+TSE:9072,9072,ニッコンホールディングス,Transportation,TOPIX
+TSE:2204,2204,中村屋,Consumer Non-Durables,TOPIX
+TSE:9274,9274,ＫＰＰグループホールディングス,Distribution Services,TOPIX
+TSE:9502,9502,中部電力,Utilities,TOPIX・日経225
+TSE:2371,2371,カカクコム,Consumer Services,TOPIX
+TSE:3087,3087,ドトール・日レスホールディングス,Consumer Services,TOPIX
+TSE:4082,4082,第一稀元素化学工業,Process Industries,TOPIX
+TSE:5832,5832,ちゅうぎんフィナンシャルグループ,Finance,TOPIX
+TSE:6744,6744,能美防災,Electronic Technology,TOPIX
+TSE:7269,7269,スズキ,Consumer Durables,TOPIX・日経225
+TSE:7832,7832,バンダイナムコホールディングス,Consumer Durables,TOPIX・日経225
+TSE:8360,8360,山梨中央銀行,Finance,TOPIX
+TSE:2659,2659,サンエー,Retail Trade,TOPIX
+TSE:6532,6532,ベイカレント,Commercial Services,TOPIX・日経225
+TSE:9005,9005,東京急行電鉄,Retail Trade,TOPIX・日経225
+TSE:9037,9037,ハマキョウレックス,Transportation,TOPIX
+TSE:9831,9831,ヤマダ電機,Retail Trade,TOPIX
+TSE:2053,2053,中部飼料,Process Industries,TOPIX
+TSE:3964,3964,オークネット,Retail Trade,TOPIX
+TSE:4548,4548,生化学工業,Health Technology,TOPIX
+TSE:4549,4549,栄研化学,Health Technology,TOPIX
+TSE:5036,5036,日本ビジネスシステムズ,Technology Services,TOPIX
+TSE:6272,6272,レオン自動機,Producer Manufacturing,TOPIX
+TSE:6971,6971,京セラ,Electronic Technology,TOPIX・日経225
+TSE:8037,8037,カメイ,Distribution Services,TOPIX
+TSE:3983,3983,オロ,Technology Services,TOPIX
+TSE:4221,4221,大倉工業,Process Industries,TOPIX
+TSE:6101,6101,ツガミ,Producer Manufacturing,TOPIX
+TSE:6371,6371,椿本チエイン,Producer Manufacturing,TOPIX
+TSE:7466,7466,ＳＰＫ,Distribution Services,TOPIX
+TSE:7510,7510,たけびし,Distribution Services,TOPIX
+TSE:8074,8074,ＹＵＡＳＡ,Distribution Services,TOPIX
+TSE:8367,8367,南都銀行,Finance,TOPIX
+TSE:1887,1887,日本国土開発,Industrial Services,TOPIX
+TSE:1944,1944,きんでん,Industrial Services,TOPIX
+TSE:256A,256A,飛島ホールディングス,Industrial Services,TOPIX
+TSE:3632,3632,グリーホールディングス,Technology Services,TOPIX
+TSE:4203,4203,住友ベークライト,Health Technology,TOPIX
+TSE:4928,4928,ノエビアホールディングス,Consumer Non-Durables,TOPIX
+TSE:6976,6976,太陽誘電,Electronic Technology,TOPIX・日経225
+TSE:7130,7130,ヤマエグループＨＤ,Consumer Non-Durables,TOPIX
+TSE:2585,2585,ライフドリンク　カンパニー,Consumer Non-Durables,TOPIX
+TSE:2874,2874,横浜冷凍,Commercial Services,TOPIX
+TSE:3003,3003,ヒューリック,Finance,TOPIX
+TSE:5074,5074,テスホールディングス,Utilities,TOPIX
+TSE:6237,6237,イワキポンプ,Producer Manufacturing,TOPIX
+TSE:6302,6302,住友重機械工業,Producer Manufacturing,TOPIX・日経225
+TSE:7189,7189,西日本フィナンシャルホールディングス,Finance,TOPIX
+TSE:7723,7723,愛知時計電機,Electronic Technology,TOPIX
+TSE:3834,3834,朝日ネット,Communications,TOPIX
+TSE:3984,3984,ユーザーローカル,Technology Services,TOPIX
+TSE:6703,6703,沖電気工業,Electronic Technology,TOPIX
+TSE:6961,6961,エンプラス,Producer Manufacturing,TOPIX
+TSE:8267,8267,イオン,Retail Trade,TOPIX・日経225
+TSE:8698,8698,マネックスグループ,Finance,TOPIX
+TSE:9044,9044,ＮＡＮＫＡＩ,Transportation,TOPIX
+TSE:9887,9887,松屋フーズ,Consumer Services,TOPIX
+TSE:6268,6268,ナブテスコ,Producer Manufacturing,TOPIX
+TSE:7527,7527,システムソフト,Technology Services,TOPIX
+TSE:7628,7628,オーハシテクニカ,Producer Manufacturing,TOPIX
+TSE:8860,8860,フジ住宅,Consumer Durables,TOPIX
+TSE:9746,9746,ＴＫＣ,Commercial Services,TOPIX
+TSE:1870,1870,矢作建設工業,Industrial Services,TOPIX
+TSE:2897,2897,日清食品ホールディングス,Consumer Non-Durables,TOPIX
+TSE:3333,3333,あさひ,Retail Trade,TOPIX
+TSE:4046,4046,大阪ソーダ,Process Industries,TOPIX
+TSE:4092,4092,日本化学工業,Process Industries,TOPIX
+TSE:4912,4912,ライオン,Consumer Non-Durables,TOPIX
+TSE:4933,4933,Ｉ－ＮＥ,Consumer Non-Durables,TOPIX
+TSE:6861,6861,キーエンス,Electronic Technology,TOPIX・日経225
+TSE:3565,3565,アセンテック,Distribution Services,TOPIX
+TSE:6331,6331,三菱化工機,Industrial Services,TOPIX
+TSE:7167,7167,めぶきフィナンシャルグループ,Finance,TOPIX
+TSE:7747,7747,朝日インテック,Health Technology,TOPIX
+TSE:8424,8424,芙蓉総合リース,Finance,TOPIX
+TSE:9983,9983,ファーストリテイリング,Retail Trade,TOPIX・日経225
+TSE:3443,3443,川田テクノロジーズ,Industrial Services,TOPIX
+TSE:4680,4680,ラウンドワン,Consumer Services,TOPIX
+TSE:6525,6525,ＫＯＫＵＳＡＩ　ＥＬＥＣＴＲＩＣ,Producer Manufacturing,TOPIX・日経225
+TSE:3097,3097,物語コーポレーション,Consumer Services,TOPIX
+TSE:4051,4051,ＧＭＯフィナンシャルゲート,Commercial Services,TOPIX
+TSE:4523,4523,エーザイ,Commercial Services,TOPIX・日経225
+TSE:5011,5011,ニチレキグループ,Industrial Services,TOPIX
+TSE:9534,9534,北海道瓦斯,Utilities,TOPIX
+TSE:2607,2607,不二製油,Process Industries,TOPIX
+TSE:7867,7867,タカラトミー,Consumer Durables,TOPIX
+TSE:8524,8524,北洋銀行,Finance,TOPIX
+TSE:8614,8614,東洋証券,Finance,TOPIX
+TSE:8713,8713,フィデアホールディングス,Finance,TOPIX
+TSE:3778,3778,さくらインターネット,Technology Services,TOPIX
+TSE:9319,9319,中央倉庫,Transportation,TOPIX
+TSE:9450,9450,ファイバーゲート,Communications,TOPIX
+TSE:3482,3482,ロードスターキャピタル,Finance,TOPIX
+TSE:3580,3580,小松精練,Process Industries,TOPIX
+TSE:7380,7380,十六フィナンシャルグループ,Finance,TOPIX
+TSE:1888,1888,若築建設,Industrial Services,TOPIX
+TSE:2153,2153,Ｅ・Ｊホールディングス,Industrial Services,TOPIX
+TSE:2489,2489,アドウェイズ,Commercial Services,TOPIX
+TSE:5985,5985,サンコール,Producer Manufacturing,TOPIX
+TSE:6814,6814,古野電気,Electronic Technology,TOPIX
+TSE:8015,8015,豊田通商,Distribution Services,TOPIX・日経225
+TSE:8059,8059,第一実業,Distribution Services,TOPIX
+TSE:8804,8804,東京建物,Finance,TOPIX・日経225
+TSE:3349,3349,コスモス薬品,Distribution Services,TOPIX
+TSE:3665,3665,エニグモ,Technology Services,TOPIX
+TSE:4687,4687,ＴＤＣソフト,Technology Services,TOPIX
+TSE:5471,5471,大同特殊鋼,Non-Energy Minerals,TOPIX
+TSE:8628,8628,松井証券,Finance,TOPIX
+TSE:9882,9882,イエローハット,Distribution Services,TOPIX
+TSE:1946,1946,トーエネック,Industrial Services,TOPIX
+TSE:3221,3221,ヨシックスホールディングス,Consumer Services,TOPIX
+TSE:5706,5706,三井金属,Non-Energy Minerals,TOPIX・日経225
+TSE:6379,6379,レイズネクスト,Industrial Services,TOPIX
+TSE:6707,6707,サンケン電気,Electronic Technology,TOPIX
+TSE:7381,7381,ＣＣＩグループ,Finance,TOPIX
+TSE:2742,2742,ハローズ,Retail Trade,TOPIX
+TSE:2811,2811,カゴメ,Consumer Non-Durables,TOPIX
+TSE:3002,3002,グンゼ,Process Industries,TOPIX
+TSE:3179,3179,シュッピン,Retail Trade,TOPIX
+TSE:3401,3401,帝人,Process Industries,TOPIX・日経225
+TSE:3837,3837,アドソル日進,Technology Services,TOPIX
+TSE:5121,5121,藤倉ゴム工業,Producer Manufacturing,TOPIX
+TSE:5480,5480,日本冶金工業,Non-Energy Minerals,TOPIX
+TSE:1376,1376,カネコ種苗,Non-Energy Minerals,TOPIX
+TSE:1808,1808,長谷工コーポレーション,Consumer Durables,TOPIX・日経225
+TSE:1975,1975,朝日工業社,Industrial Services,TOPIX
+TSE:5947,5947,リンナイ,Producer Manufacturing,TOPIX
+TSE:6141,6141,ＤＭＧ森精機,Producer Manufacturing,TOPIX
+TSE:6332,6332,月島ホールディングス,Producer Manufacturing,TOPIX
+TSE:6381,6381,アネスト岩田,Producer Manufacturing,TOPIX
+TSE:6454,6454,マックス,Producer Manufacturing,TOPIX
+TSE:1950,1950,日本電設工業,Industrial Services,TOPIX
+TSE:2130,2130,メンバーズ,Technology Services,TOPIX
+TSE:5105,5105,ＴＯＹＯ ＴＩＲＥ,Consumer Durables,TOPIX
+TSE:7242,7242,カヤバ,Producer Manufacturing,TOPIX
+TSE:7294,7294,ヨロズ,Producer Manufacturing,TOPIX
+TSE:7715,7715,長野計器,Electronic Technology,TOPIX
+TSE:7735,7735,ＳＣＲＥＥＮホールディングス,Producer Manufacturing,TOPIX・日経225
+TSE:8334,8334,群馬銀行,Finance,TOPIX
+TSE:3196,3196,ホットランドホールディングス,Consumer Services,TOPIX
+TSE:4062,4062,イビデン,Electronic Technology,TOPIX・日経225
+TSE:6196,6196,ストライクグループ,Commercial Services,TOPIX
+TSE:6560,6560,ＬＴＳ,Commercial Services,TOPIX
+TSE:6929,6929,日本セラミック,Electronic Technology,TOPIX
+TSE:7611,7611,ハイデイ日高,Consumer Services,TOPIX
+TSE:8185,8185,チヨダ,Retail Trade,TOPIX
+TSE:8591,8591,オリックス,Finance,TOPIX・日経225
+TSE:2768,2768,双日,Non-Energy Minerals,TOPIX・日経225
+TSE:3569,3569,セーレン,Process Industries,TOPIX
+TSE:6820,6820,アイコム,Electronic Technology,TOPIX
+TSE:8338,8338,筑波銀行,Finance,TOPIX
+TSE:8601,8601,大和証券グループ本社,Finance,TOPIX・日経225
+TSE:8876,8876,リログループ,Finance,TOPIX
+TSE:9216,9216,ビーウィズ,Commercial Services,TOPIX
+TSE:1852,1852,淺沼組,Industrial Services,TOPIX
+TSE:250A,250A,シマダヤ,Consumer Non-Durables,TOPIX
+TSE:2594,2594,キーコーヒー,Consumer Non-Durables,TOPIX
+TSE:3091,3091,ブロンコビリー,Consumer Services,TOPIX
+TSE:3836,3836,アバントグループ,Technology Services,TOPIX
+TSE:4099,4099,四国化成ホールディングス,Process Industries,TOPIX
+TSE:4611,4611,大日本塗料,Process Industries,TOPIX
+TSE:6459,6459,だいわ,Producer Manufacturing,TOPIX
+TSE:1893,1893,五洋建設,Industrial Services,TOPIX
+TSE:3663,3663,セルシス,Technology Services,TOPIX
+TSE:7821,7821,前田工繊,Non-Energy Minerals,TOPIX
+TSE:8154,8154,加賀電子,Electronic Technology,TOPIX
+TSE:8341,8341,七十七銀行,Finance,TOPIX
+TSE:8381,8381,山陰合同銀行,Finance,TOPIX
+TSE:8399,8399,琉球銀行,Finance,TOPIX
+TSE:8550,8550,栃木銀行,Finance,TOPIX
+TSE:1980,1980,ダイダン,Industrial Services,TOPIX
+TSE:4061,4061,デンカ,Process Industries,TOPIX・日経225
+TSE:6997,6997,日本ケミコン,Electronic Technology,TOPIX
+TSE:8473,8473,ＳＢＩホールディングス,Finance,TOPIX
+TSE:8739,8739,スパークス・グループ,Finance,TOPIX
+TSE:9513,9513,電源開発,Utilities,TOPIX
+TSE:1961,1961,三機工業,Industrial Services,TOPIX
+TSE:3649,3649,ファインデックス,Technology Services,TOPIX
+TSE:4078,4078,堺化学工業,Process Industries,TOPIX
+TSE:4839,4839,ＷＯＷＯＷ,Consumer Services,TOPIX
+TSE:5757,5757,ＣＫサンエツ,Producer Manufacturing,TOPIX
+TSE:6378,6378,木村化工機,Producer Manufacturing,TOPIX
+TSE:5464,5464,モリ工業,Non-Energy Minerals,TOPIX
+TSE:6005,6005,三浦工業,Producer Manufacturing,TOPIX
+TSE:8097,8097,三愛オブリ,Distribution Services,TOPIX
+TSE:9663,9663,ナガワ,Consumer Durables,TOPIX
+TSE:4097,4097,高圧ガス工業,Process Industries,TOPIX
+TSE:5288,5288,アジアパイルホールディングス,Non-Energy Minerals,TOPIX
+TSE:6073,6073,アサンテ,Commercial Services,TOPIX
+TSE:6266,6266,タツモ,Producer Manufacturing,TOPIX
+TSE:8103,8103,明和産業,Distribution Services,TOPIX
+TSE:6273,6273,ＳＭＣ,Producer Manufacturing,TOPIX・日経225
+TSE:7383,7383,ネットプロＨＤ,Commercial Services,TOPIX
+TSE:8276,8276,平和堂,Retail Trade,TOPIX
+TSE:8923,8923,トーセイ,Finance,TOPIX
+TSE:9052,9052,山陽電気鉄道,Transportation,TOPIX
+TSE:2471,2471,エスプール,Commercial Services,TOPIX
+TSE:2784,2784,アルフレッサ　ホールディングス,Distribution Services,TOPIX
+TSE:4216,4216,旭有機材,Producer Manufacturing,TOPIX
+TSE:4401,4401,ＡＤＥＫＡ,Producer Manufacturing,TOPIX
+TSE:5444,5444,大和工業,Non-Energy Minerals,TOPIX
+TSE:6250,6250,やまびこ,Producer Manufacturing,TOPIX
+TSE:6727,6727,ワコム,Electronic Technology,TOPIX
+TSE:8304,8304,あおぞら銀行,Finance,TOPIX・日経225
+TSE:3843,3843,フリービット,Technology Services,TOPIX
+TSE:4526,4526,理研ビタミン,Consumer Non-Durables,TOPIX
+TSE:4820,4820,イーエムシステムズ,Technology Services,TOPIX
+TSE:4825,4825,ウェザーニューズ,Commercial Services,TOPIX
+TSE:4956,4956,コニシ,Process Industries,TOPIX
+TSE:6277,6277,ホソカワミクロン,Producer Manufacturing,TOPIX
+TSE:6368,6368,オルガノ,Producer Manufacturing,TOPIX
+TSE:6963,6963,ローム,Electronic Technology,TOPIX・日経225
+TSE:6535,6535,アイモバイル,Technology Services,TOPIX
+TSE:7860,7860,エイベックス,Commercial Services,TOPIX
+TSE:7937,7937,ツツミ,Retail Trade,TOPIX
+TSE:8035,8035,東京エレクトロン,Producer Manufacturing,TOPIX・日経225
+TSE:8113,8113,ユニ・チャーム,Consumer Non-Durables,TOPIX
+TSE:8706,8706,極東証券,Finance,TOPIX
+TSE:9602,9602,東宝,Consumer Services,TOPIX・日経225
+TSE:9706,9706,日本空港ビルデング,Transportation,TOPIX
+TSE:4396,4396,システムサポートホールディングス,Technology Services,TOPIX
+TSE:4651,4651,サニックスホールディングス,Industrial Services,TOPIX
+TSE:6674,6674,ジーエス・ユアサ　コーポレーション,Producer Manufacturing,TOPIX
+TSE:7313,7313,テイ・エス　テック,Consumer Durables,TOPIX
+TSE:8194,8194,ライフコーポレーション,Retail Trade,TOPIX
+TSE:8366,8366,滋賀銀行,Finance,TOPIX
+TSE:8558,8558,東和銀行,Finance,TOPIX
+TSE:9991,9991,ジェコス,Finance,TOPIX
+TSE:4072,4072,電算システムホールディングス,Commercial Services,TOPIX
+TSE:6027,6027,弁護士ドットコム,Commercial Services,TOPIX
+TSE:6135,6135,牧野フライス製作所,Producer Manufacturing,TOPIX
+TSE:6779,6779,日本電波工業,Electronic Technology,TOPIX
+TSE:9039,9039,サカイ引越センター,Transportation,TOPIX
+TSE:9740,9740,セントラル警備保障,Commercial Services,TOPIX
+TSE:9755,9755,応用地質,Industrial Services,TOPIX
+TSE:3150,3150,グリムス,Producer Manufacturing,TOPIX
+TSE:4776,4776,サイボウズ,Technology Services,TOPIX
+TSE:4979,4979,ＯＡＴアグリオ,Process Industries,TOPIX
+TSE:7350,7350,おきなわＦＧ,Finance,TOPIX
+TSE:8163,8163,サトレストランシステムズ,Consumer Services,TOPIX
+TSE:8303,8303,ＳＢＩ新生銀行,Finance,TOPIX
+TSE:8343,8343,秋田銀行,Finance,TOPIX
+TSE:1945,1945,東京エネシス,Industrial Services,TOPIX
+TSE:2477,2477,手間いらず,Technology Services,TOPIX
+TSE:3407,3407,旭化成,Process Industries,TOPIX・日経225
+TSE:3762,3762,テクマトリックス,Technology Services,TOPIX
+TSE:4205,4205,日本ゼオン,Process Industries,TOPIX
+TSE:4887,4887,サワイグループホールディングス,Health Technology,TOPIX
+TSE:6616,6616,トレックス・セミコンダクター,Electronic Technology,TOPIX
+TSE:8200,8200,リンガーハット,Consumer Services,TOPIX
+TSE:1780,1780,ヤマウラ,Industrial Services,TOPIX
+TSE:2282,2282,日本ハム,Consumer Non-Durables,TOPIX・日経225
+TSE:3046,3046,ジンズホールディングス,Health Technology,TOPIX
+TSE:5463,5463,丸一鋼管,Producer Manufacturing,TOPIX
+TSE:6136,6136,オーエスジー,Producer Manufacturing,TOPIX
+TSE:6718,6718,アイホン,Electronic Technology,TOPIX
+TSE:6730,6730,アクセル,Electronic Technology,TOPIX
+TSE:8411,8411,みずほフィナンシャルグループ,Finance,TOPIX・日経225
+TSE:6902,6902,デンソー,Producer Manufacturing,TOPIX・日経225
+TSE:8132,8132,シナネンホールディングス,Energy Minerals,TOPIX
+TSE:8179,8179,ロイヤルホールディングス,Consumer Services,TOPIX
+TSE:9621,9621,建設技術研究所,Industrial Services,TOPIX
+TSE:2317,2317,システナ,Technology Services,TOPIX
+TSE:3001,3001,片倉工業,Health Technology,TOPIX
+TSE:4025,4025,多木化学,Process Industries,TOPIX
+TSE:4151,4151,協和発酵キリン,Health Technology,TOPIX・日経225
+TSE:6952,6952,カシオ計算機,Consumer Durables,TOPIX
+TSE:7989,7989,立川ブラインド工業,Consumer Durables,TOPIX
+TSE:9076,9076,セイノーホールディングス,Transportation,TOPIX
+TSE:3994,3994,マネーフォワード,Technology Services,TOPIX
+TSE:8395,8395,佐賀銀行,Finance,TOPIX
+TSE:8595,8595,ＪＡＦＣＯ,Finance,TOPIX
+TSE:9081,9081,神奈川中央交通,Consumer Services,TOPIX
+TSE:9632,9632,スバル興業,Transportation,TOPIX
+TSE:3315,3315,日本コークス工業,Energy Minerals,TOPIX
+TSE:4045,4045,東亞合成,Process Industries,TOPIX
+TSE:4182,4182,三菱瓦斯化学,Process Industries,TOPIX
+TSE:4403,4403,日油,Process Industries,TOPIX
+TSE:6507,6507,シンフォニア　テクノロジー,Producer Manufacturing,TOPIX
+TSE:7984,7984,コクヨ,Producer Manufacturing,TOPIX
+TSE:8214,8214,ＡＯＫＩホールディングス,Retail Trade,TOPIX
+TSE:8392,8392,大分銀行,Finance,TOPIX
+TSE:3048,3048,ビックカメラ,Distribution Services,TOPIX
+TSE:4519,4519,中外製薬,Health Technology,TOPIX・日経225
+TSE:6333,6333,ＴＥＩＫＯＫＵ,Producer Manufacturing,TOPIX
+TSE:8281,8281,ゼビオホールディングス,Retail Trade,TOPIX
+TSE:8593,8593,三菱ＨＣキャピタル,Finance,TOPIX
+TSE:9532,9532,大阪瓦斯,Utilities,TOPIX・日経225
+TSE:6151,6151,日東工器,Producer Manufacturing,TOPIX
+TSE:7389,7389,あいちフィナンシャルグループ,Finance,TOPIX
+TSE:9301,9301,三菱倉庫,Transportation,TOPIX
+TSE:4008,4008,住友精化,Process Industries,TOPIX
+TSE:5938,5938,ＬＩＸＩＬ,Consumer Durables,TOPIX
+TSE:6869,6869,シスメックス,Health Technology,TOPIX
+TSE:7095,7095,ＭＡＣＢＥＥ　ＰＬＡＮＥＴ,Technology Services,TOPIX
+TSE:7172,7172,ジャパンインベストメントアドバイザー,Finance,TOPIX
+TSE:8714,8714,池田泉州ホールディングス,Finance,TOPIX
+TSE:9842,9842,アークランズ,Retail Trade,TOPIX
+TSE:3088,3088,マツキヨココカラ＆カンパニー,Retail Trade,TOPIX
+TSE:6305,6305,日立建機,Producer Manufacturing,TOPIX・日経225
+TSE:7184,7184,富山第一銀行,Finance,TOPIX
+TSE:7226,7226,極東開発工業,Producer Manufacturing,TOPIX
+TSE:2307,2307,クロスキャット,Technology Services,TOPIX
+TSE:3038,3038,神戸物産,Retail Trade,TOPIX
+TSE:3371,3371,ソフトクリエイトホールディングス,Technology Services,TOPIX
+TSE:6617,6617,東光高岳,Producer Manufacturing,TOPIX
+TSE:8771,8771,イー・ギャランティ,Commercial Services,TOPIX
+TSE:2181,2181,パーソルホールディングス,Commercial Services,TOPIX
+TSE:2749,2749,ＪＰホールディングス,Consumer Services,TOPIX
+TSE:3915,3915,テラスカイ,Technology Services,TOPIX
+TSE:5262,5262,日本ヒューム,Non-Energy Minerals,TOPIX
+TSE:6301,6301,小松製作所,Producer Manufacturing,TOPIX・日経225
+TSE:7630,7630,壱番屋,Consumer Services,TOPIX
+TSE:8050,8050,セイコーグループ,Consumer Durables,TOPIX
+TSE:9504,9504,中国電力,Utilities,TOPIX
+TSE:3662,3662,エイチームホールディングス,Technology Services,TOPIX
+TSE:6363,6363,酉島製作所,Producer Manufacturing,TOPIX
+TSE:8864,8864,空港施設,Finance,TOPIX
+TSE:1786,1786,オリエンタル白石,Industrial Services,TOPIX
+TSE:6118,6118,アイダエンジニアリング,Producer Manufacturing,TOPIX
+TSE:8570,8570,イオンフィナンシャルサービス,Finance,TOPIX
+TSE:4251,4251,恵和,Process Industries,TOPIX
+TSE:4410,4410,ハリマ化成グループ,Process Industries,TOPIX
+TSE:4565,4565,ネクセラファーマ,Health Technology,TOPIX
+TSE:6222,6222,島精機製作所,Producer Manufacturing,TOPIX
+TSE:2918,2918,わらべや日洋ホールディングス,Consumer Non-Durables,TOPIX
+TSE:3741,3741,セック,Technology Services,TOPIX
+TSE:4180,4180,ＡＰＰＩＥＲ　ＧＲＯＵＰ,Technology Services,TOPIX
+TSE:4433,4433,ヒトコムＨＤ,Commercial Services,TOPIX
+TSE:8088,8088,岩谷産業,Distribution Services,TOPIX
+TSE:9075,9075,福山通運,Transportation,TOPIX
+TSE:3402,3402,東レ,Process Industries,TOPIX・日経225
+TSE:4005,4005,住友化学,Process Industries,TOPIX・日経225
+TSE:4578,4578,大塚ホールディングス,Health Technology,TOPIX・日経225
+TSE:7280,7280,ミツバ,Producer Manufacturing,TOPIX
+TSE:7745,7745,Ａ＆Ｄホロンホールディングス,Electronic Technology,TOPIX
+TSE:9308,9308,乾汽船,Transportation,TOPIX
+TSE:1662,1662,石油資源開発,Energy Minerals,TOPIX
+TSE:3099,3099,三越伊勢丹ホールディングス,Retail Trade,TOPIX・日経225
+TSE:4114,4114,日本触媒,Process Industries,TOPIX
+TSE:4326,4326,インテージホールディングス,Commercial Services,TOPIX
+TSE:5273,5273,三谷セキサン,Non-Energy Minerals,TOPIX
+TSE:6448,6448,ブラザー工業,Electronic Technology,TOPIX
+TSE:7222,7222,日産車体,Consumer Durables,TOPIX
+TSE:9601,9601,松竹,Consumer Services,TOPIX
+TSE:3105,3105,日清紡ホールディングス,Producer Manufacturing,TOPIX
+TSE:4044,4044,セントラル硝子,Process Industries,TOPIX
+TSE:6078,6078,バリューＨＲ,Technology Services,TOPIX
+TSE:6240,6240,ヤマシンフィルタ,Producer Manufacturing,TOPIX
+TSE:7730,7730,マニー,Health Technology,TOPIX
+TSE:8600,8600,トモニホールディングス,Finance,TOPIX
+TSE:1939,1939,四電工,Industrial Services,TOPIX
+TSE:1951,1951,エクシオグループ,Industrial Services,TOPIX
+TSE:2148,2148,アイティメディア,Technology Services,TOPIX
+TSE:2681,2681,セカンドリテイリング,Retail Trade,TOPIX
+TSE:2734,2734,サーラコーポレーション,Utilities,TOPIX
+TSE:3673,3673,ブロードリーフ,Technology Services,TOPIX
+TSE:5911,5911,横河ブリッジホールディングス,Industrial Services,TOPIX
+TSE:6544,6544,ジャパンエレベーターサービスホールディングス,Industrial Services,TOPIX
+TSE:1934,1934,ユアテック,Industrial Services,TOPIX
+TSE:6278,6278,ユニオンツール,Producer Manufacturing,TOPIX
+TSE:6351,6351,鶴見製作所,Producer Manufacturing,TOPIX
+TSE:7701,7701,島津製作所,Health Technology,TOPIX
+TSE:8129,8129,東邦ホールディングス,Distribution Services,TOPIX
+TSE:9716,9716,乃村工藝社,Commercial Services,TOPIX
+TSE:9956,9956,バローホールディングス,Retail Trade,TOPIX
+TSE:1605,1605,ＩＮＰＥＸ,Energy Minerals,TOPIX・日経225
+TSE:2305,2305,スタジオアリス,Commercial Services,TOPIX
+TSE:2579,2579,コカ・コーラウエスト,Consumer Non-Durables,TOPIX
+TSE:6324,6324,ハーモニック・ドライブ・システムズ,Producer Manufacturing,TOPIX
+TSE:6741,6741,日本信号,Electronic Technology,TOPIX
+TSE:2395,2395,新日本科学,Commercial Services,TOPIX
+TSE:4502,4502,武田薬品工業,Health Technology,TOPIX・日経225
+TSE:7974,7974,任天堂,Consumer Durables,TOPIX・日経225
+TSE:2413,2413,エムスリー,Technology Services,TOPIX・日経225
+TSE:268A,268A,リガク・ホールディングス,Health Technology,TOPIX
+TSE:3932,3932,アカツキ,Technology Services,TOPIX
+TSE:5185,5185,フコク,Producer Manufacturing,TOPIX
+TSE:6369,6369,トーヨーカネツ,Producer Manufacturing,TOPIX
+TSE:6763,6763,帝国通信工業,Electronic Technology,TOPIX
+TSE:8918,8918,ランド,Finance,TOPIX
+TSE:1911,1911,住友林業,Consumer Durables,TOPIX
+TSE:2222,2222,寿スピリッツ,Consumer Non-Durables,TOPIX
+TSE:3040,3040,ソリトンシステムズ,Technology Services,TOPIX
+TSE:4634,4634,ＡＲＴＩＥＮＣＥ,Process Industries,TOPIX
+TSE:7740,7740,タムロン,Consumer Durables,TOPIX
+TSE:7966,7966,リンテック,Process Industries,TOPIX
+TSE:4362,4362,日本精化,Process Industries,TOPIX
+TSE:7731,7731,ニコン,Consumer Durables,TOPIX・日経225
+TSE:8095,8095,アステナホールディングス,Health Technology,TOPIX
+TSE:3148,3148,クリエイトＳＤホールディングス,Retail Trade,TOPIX
+TSE:3950,3950,ザ・パック,Process Industries,TOPIX
+TSE:2674,2674,ハードオフコーポレーション,Retail Trade,TOPIX
+TSE:4023,4023,クレハ,Process Industries,TOPIX
+TSE:5310,5310,東洋炭素,Process Industries,TOPIX
+TSE:6317,6317,北川鉄工所,Producer Manufacturing,TOPIX
+TSE:8273,8273,イズミ,Retail Trade,TOPIX
+TSE:4849,4849,エン,Commercial Services,TOPIX
+TSE:5108,5108,ブリヂストン,Consumer Durables,TOPIX・日経225
+TSE:5889,5889,ＪＡＰＡＮ　ＥＹＥＷＥＡＲ　ＨＯＬＤＩＮＧＳ,Health Technology,TOPIX
+TSE:6728,6728,アルバック,Electronic Technology,TOPIX
+TSE:6785,6785,鈴木,Producer Manufacturing,TOPIX
+TSE:6430,6430,ダイコク電機,Technology Services,TOPIX
+TSE:6473,6473,ジェイテクト,Producer Manufacturing,TOPIX・日経225
+TSE:3388,3388,明治電機工業,Producer Manufacturing,TOPIX
+TSE:3496,3496,アズーム,Consumer Services,TOPIX
+TSE:4246,4246,ダイキョーニシカワ,Producer Manufacturing,TOPIX
+TSE:4286,4286,ＣＬホールディングス,Commercial Services,TOPIX
+TSE:4765,4765,ＳＢＩグローバルアセットマネジメント,Finance,TOPIX
+TSE:6584,6584,三櫻工業,Producer Manufacturing,TOPIX
+TSE:1898,1898,世紀東急工業,Industrial Services,TOPIX
+TSE:2120,2120,ＬＩＦＵＬＬ,Technology Services,TOPIX
+TSE:2980,2980,ＳＲＥホールディングス,Finance,TOPIX
+TSE:3880,3880,大王製紙,Process Industries,TOPIX
+TSE:3939,3939,カナミックネットワーク,Technology Services,TOPIX
+TSE:546A,546A,ＭＩＲＡＩＮＩホールディングス,Distribution Services,TOPIX
+TSE:6856,6856,堀場製作所,Producer Manufacturing,TOPIX
+TSE:7570,7570,橋本総業ホールディングス,Distribution Services,TOPIX
+TSE:2587,2587,サントリービバレッジ＆フード,Consumer Non-Durables,TOPIX
+TSE:2753,2753,あみやき亭,Consumer Services,TOPIX
+TSE:2804,2804,ブルドックソース,Consumer Non-Durables,TOPIX
+TSE:3132,3132,マクニカホールディングス,Distribution Services,TOPIX
+TSE:6157,6157,日進工具,Producer Manufacturing,TOPIX
+TSE:6262,6262,ＰＥＧＡＳＵＳ,Producer Manufacturing,TOPIX
+TSE:6464,6464,ツバキ・ナカシマ,Producer Manufacturing,TOPIX
+TSE:7593,7593,ＶＴホールディングス,Retail Trade,TOPIX
+TSE:3245,3245,ディア・ライフ,Finance,TOPIX
+TSE:4992,4992,北興化学工業,Process Industries,TOPIX
+TSE:7276,7276,小糸製作所,Producer Manufacturing,TOPIX
+TSE:7599,7599,ＩＤＯＭ,Retail Trade,TOPIX
+TSE:7725,7725,インターアクション,Electronic Technology,TOPIX
+TSE:7823,7823,アートネイチャー,Consumer Non-Durables,TOPIX
+TSE:7979,7979,松風,Health Technology,TOPIX
+TSE:9503,9503,関西電力,Utilities,TOPIX・日経225
+TSE:1959,1959,クラフティア,Industrial Services,TOPIX
+TSE:2433,2433,博報堂ＤＹホールディングス,Commercial Services,TOPIX
+TSE:3561,3561,力の源ホールディングス,Consumer Services,TOPIX
+TSE:3903,3903,ＧＵＭＩ,Technology Services,TOPIX
+TSE:4109,4109,ステラ　ケミファ,Process Industries,TOPIX
+TSE:7034,7034,プロレドパートナーズ,Commercial Services,TOPIX
+TSE:7911,7911,ＴＯＰＰＡＮホールディングス,Commercial Services,TOPIX・日経225
+TSE:8058,8058,三菱商事,Distribution Services,TOPIX・日経225
+TSE:2209,2209,井村屋グループ,Consumer Non-Durables,TOPIX
+TSE:2301,2301,学情,Commercial Services,TOPIX
+TSE:2733,2733,あらた,Distribution Services,TOPIX
+TSE:3151,3151,バイタルケーエスケー・ホールディングス,Distribution Services,TOPIX
+TSE:4958,4958,長谷川香料,Consumer Non-Durables,TOPIX
+TSE:6564,6564,ミダックホールディングス,Transportation,TOPIX
+TSE:6632,6632,ＪＶＣケンウッド,Electronic Technology,TOPIX
+TSE:7187,7187,ジェイリース,Finance,TOPIX
+TSE:6178,6178,日本郵政,Finance,TOPIX・日経225
+TSE:6194,6194,アトラエ,Technology Services,TOPIX
+TSE:6622,6622,ダイヘン,Producer Manufacturing,TOPIX
+TSE:6701,6701,日本電気,Technology Services,TOPIX・日経225
+TSE:7282,7282,豊田合成,Producer Manufacturing,TOPIX
+TSE:7981,7981,タカラスタンダード,Producer Manufacturing,TOPIX
+TSE:8750,8750,第一ライフグループ,Finance,TOPIX・日経225
+TSE:9229,9229,サンウェルズ,Health Services,TOPIX
+TSE:4187,4187,大阪有機化学工業,Electronic Technology,TOPIX
+TSE:6877,6877,ＯＢＡＲＡ　ＧＲＯＵＰ,Producer Manufacturing,TOPIX
+TSE:7520,7520,エコス,Retail Trade,TOPIX
+TSE:9010,9010,富士急行,Consumer Services,TOPIX
+TSE:9069,9069,センコー,Transportation,TOPIX
+TSE:9449,9449,ＧＭＯインターネットグループ,Technology Services,TOPIX
+TSE:2791,2791,大黒天物産,Retail Trade,TOPIX
+TSE:285A,285A,キオクシアホールディングス,Electronic Technology,TOPIX・日経225
+TSE:4506,4506,住友ファーマ,Health Technology,TOPIX・日経225
+TSE:4662,4662,フォーカスシステムズ,Technology Services,TOPIX
+TSE:9304,9304,澁澤倉庫,Transportation,TOPIX
+TSE:9605,9605,東映,Consumer Services,TOPIX
+TSE:9766,9766,コナミグループ,Technology Services,TOPIX・日経225
+TSE:9830,9830,トラスコ中山,Distribution Services,TOPIX
+TSE:2353,2353,日本駐車場開発,Commercial Services,TOPIX
+TSE:3405,3405,クラレ,Process Industries,TOPIX・日経225
+TSE:4681,4681,リゾートトラスト,Consumer Services,TOPIX
+TSE:5408,5408,中山製鋼所,Non-Energy Minerals,TOPIX
+TSE:5970,5970,ジーテクト,Producer Manufacturing,TOPIX
+TSE:6490,6490,ＰＩＬＬＡＲ,Producer Manufacturing,TOPIX
+TSE:9048,9048,名古屋鉄道,Transportation,TOPIX
+TSE:9142,9142,九州旅客鉄道,Transportation,TOPIX
+TSE:2698,2698,キャンドゥ,Retail Trade,TOPIX
+TSE:3360,3360,シップヘルスケアホールディングス,Distribution Services,TOPIX
+TSE:5930,5930,文化シヤッター,Non-Energy Minerals,TOPIX
+TSE:6140,6140,旭ダイヤモンド工業,Producer Manufacturing,TOPIX
+TSE:6323,6323,ローツェ,Electronic Technology,TOPIX
+TSE:9303,9303,住友倉庫,Transportation,TOPIX
+TSE:9644,9644,タナベコンサルティンググループ,Commercial Services,TOPIX
+TSE:9900,9900,サガミホールディングス,Consumer Services,TOPIX
+TSE:1332,1332,ニッスイ,Consumer Non-Durables,TOPIX・日経225
+TSE:2935,2935,ピックルスホールディングス,Consumer Non-Durables,TOPIX
+TSE:3180,3180,ビューティガレージ,Distribution Services,TOPIX
+TSE:3475,3475,グッドコムアセット,Finance,TOPIX
+TSE:3941,3941,レンゴー,Process Industries,TOPIX
+TSE:7198,7198,ＳＢＩアルヒ,Finance,TOPIX
+TSE:7267,7267,本田技研工業,Consumer Durables,TOPIX・日経225
+TSE:8935,8935,ＦＪネクストホールディングス,Finance,TOPIX
+TSE:5110,5110,住友ゴム工業,Consumer Durables,TOPIX
+TSE:6458,6458,新晃工業,Producer Manufacturing,TOPIX
+TSE:6501,6501,日立製作所,Producer Manufacturing,TOPIX・日経225
+TSE:8219,8219,青山商事,Retail Trade,TOPIX
+TSE:8252,8252,丸井グループ,Finance,TOPIX・日経225
+TSE:9064,9064,ヤマトホールディングス,Transportation,TOPIX・日経225
