@@ -26,6 +26,7 @@ h1{font-size:18px;margin:0}
 .chip.on{outline:2px solid var(--text)}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.sel{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font-size:14px}
 input[type=search]{flex:1;min-width:180px;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font-size:14px}
 .tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);max-height:calc(100vh - 290px)}
 table{border-collapse:collapse;width:100%;min-width:980px}
@@ -54,7 +55,7 @@ footer{color:var(--sub);font-size:12px;margin-top:12px;line-height:1.7}
 <div class="wrap">
   <div class="status" id="status"></div>
   <div class="counts" id="counts"></div>
-  <div class="tools"><input type="search" id="q" placeholder="コード・銘柄名で絞り込み"></div>
+  <div class="tools"><select id="ix" class="sel"></select><input type="search" id="q" placeholder="コード・銘柄名で絞り込み"></div>
   <div class="tablewrap"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
   <footer id="foot"></footer>
 </div>
@@ -97,19 +98,24 @@ function render(){
   if(mkt==="jp") s.push(`<div class="card"><div class="k">G/V地合い（前日の米国）</div><div class="v">${GV[m.gv]||"—"}</div><div class="sub">底打ちレーダー 段階${m.b16??"—"}</div></div>`);
   s.push(`<div class="card"><div class="k">VIX</div><div class="v">${fmt(m.vix)}</div><div class="sub">${data.count}/${data.universe}銘柄</div></div>`);
   document.getElementById("status").innerHTML=s.join("");
-  const cnt=data.counts||{};
+  const ixs=mkt==="jp"?["すべて（TOPIX）","日経225"]:["すべて","S&P500","NDX100"];
+  const ixEl=document.getElementById("ix");
+  if(ixEl.dataset.m!==mkt){ixEl.innerHTML=ixs.map((x,i)=>`<option value="${i?x:''}">${x}</option>`).join("");ixEl.dataset.m=mkt;ixEl.onchange=render;}
+  const ix=ixEl.value;
+  const base=data.rows.filter(r=>!ix||(r.idx||"").includes(ix));
+  const cnt={}; base.forEach(r=>cnt[r.judge]=(cnt[r.judge]||0)+1);
   const pos=[1,2,3,4].reduce((a,j)=>a+(cnt[j]||0),0);
-  document.getElementById("counts").innerHTML=`<span class="chip ${sel==='pos'?'on':''}" data-j="pos">見送り以外 ${pos}</span>`+[4,3,2,1,0].map(j=>`<span class="chip ${sel===j?'on':''}" data-j="${j}"><span class="dot j${j}"></span>${J[j]} ${cnt[j]||0}</span>`).join("")+`<span class="chip ${sel==='all'?'on':''}" data-j="all">すべて ${data.count}</span>`;
+  document.getElementById("counts").innerHTML=`<span class="chip ${sel==='pos'?'on':''}" data-j="pos">見送り以外 ${pos}</span>`+[4,3,2,1,0].map(j=>`<span class="chip ${sel===j?'on':''}" data-j="${j}"><span class="dot j${j}"></span>${J[j]} ${cnt[j]||0}</span>`).join("")+`<span class="chip ${sel==='all'?'on':''}" data-j="all">すべて ${base.length}</span>`;
   document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{const v=c.dataset.j; sel=(v==='pos'||v==='all')?v:+v; render();});
   const C=cols();
   document.getElementById("head").innerHTML=C.map(c=>`<th class="${c.l?'l':''}" data-k="${c.k}">${c.t}${sortKey===c.k?(sortDir<0?' ▼':' ▲'):''}</th>`).join("");
   document.querySelectorAll("th").forEach(th=>th.onclick=()=>{const k=th.dataset.k; if(sortKey===k) sortDir*=-1; else {sortKey=k; sortDir=-1;} render();});
   const q=document.getElementById("q").value.trim().toLowerCase();
-  let rows=data.rows.filter(r=>sel==='all'?true:sel==='pos'?r.judge>=1:r.judge===sel);
+  let rows=base.filter(r=>sel==='all'?true:sel==='pos'?r.judge>=1:r.judge===sel);
   if(q) rows=rows.filter(r=>(r.code+" "+r.name).toLowerCase().includes(q));
   rows=[...rows].sort((a,b)=>{const x=a[sortKey],y=b[sortKey]; if(x==y) return (b.judge-a.judge)||((b.up??-99)-(a.up??-99)); if(x==null) return 1; if(y==null) return -1; return (x>y?1:-1)*sortDir;});
   document.getElementById("body").innerHTML=rows.length?rows.map(r=>`<tr class="r${r.judge}">${C.map(c=>`<td class="${c.l?'l':''} ${c.cls||''}">${c.f(r)}</td>`).join("")}</tr>`).join(""):`<tr><td class="empty" colspan="${C.length}">該当する銘柄はありません</td></tr>`;
-  document.getElementById("foot").innerHTML=`判定は TradingView の「A1_Decision Panel [Screener]」v18 と同じ計算を、Yahoo Finance の日足で毎日の引け後に計算したものです（${mkt==="jp"?"日経225":"S&P500＋ナスダック100"}）。データの違いで TradingView とまれにずれることがあります。<br>判定：4 買う候補（翌日の寄りで買う）／3 買える（合図から4日以内で、終値が合図の日の終値以下）／2 指値で待つ（「目安の値段」に指値、残り日まで）／1 あと少し（「目安の値段」を出来高1.5倍で超えれば買う候補）。注意＝週足がStage 2でない（検証で弱い）。<br>足りない条件：地合い・Stage 2・20日高値抜け・出来高1.5倍・月足MAクラウド・売買代金${mkt==="us"?"・RS80以上・ADR2%以上":""}。投資判断はご自身で行ってください。`;
+  document.getElementById("foot").innerHTML=`判定は TradingView の「A1_Decision Panel [Screener]」v18 と同じ計算を、Yahoo Finance の日足で毎日の引け後に計算したものです（${mkt==="jp"?"TOPIX構成銘柄（約1,600）":"S&P500＋ナスダック100"}）。データの違いで TradingView とまれにずれることがあります。<br>判定：4 買う候補（翌日の寄りで買う）／3 買える（合図から4日以内で、終値が合図の日の終値以下）／2 指値で待つ（「目安の値段」に指値、残り日まで）／1 あと少し（「目安の値段」を出来高1.5倍で超えれば買う候補）。注意＝週足がStage 2でない（検証で弱い）。<br>足りない条件：地合い・Stage 2・20日高値抜け・出来高1.5倍・月足MAクラウド・売買代金${mkt==="us"?"・RS80以上・ADR2%以上":""}。投資判断はご自身で行ってください。`;
 }
 async function load(){
   data=null; render();
