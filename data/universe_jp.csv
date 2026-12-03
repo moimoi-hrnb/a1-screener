@@ -1,0 +1,226 @@
+tv,code,name,sector,idx
+TSE:7911,7911,ＴＯＰＰＡＮホールディングス,Commercial Services,日経225
+TSE:8630,8630,ＳＯＭＰＯホールディングス,Finance,日経225
+TSE:9432,9432,ＮＴＴ,Communications,日経225
+TSE:1803,1803,清水建設,Industrial Services,日経225
+TSE:3401,3401,帝人,Process Industries,日経225
+TSE:4324,4324,電通,Commercial Services,日経225
+TSE:5333,5333,ＮＧＫ,Producer Manufacturing,日経225
+TSE:6752,6752,パナソニック　ホールディングス,Consumer Durables,日経225
+TSE:8035,8035,東京エレクトロン,Producer Manufacturing,日経225
+TSE:4063,4063,信越化学工業,Process Industries,日経225
+TSE:4188,4188,三菱ケミカルグループ,Process Industries,日経225
+TSE:6273,6273,ＳＭＣ,Producer Manufacturing,日経225
+TSE:7951,7951,ヤマハ,Consumer Durables,日経225
+TSE:9005,9005,東京急行電鉄,Retail Trade,日経225
+TSE:2768,2768,双日,Non-Energy Minerals,日経225
+TSE:5214,5214,日本電気硝子,Electronic Technology,日経225
+TSE:6988,6988,日東電工,Electronic Technology,日経225
+TSE:5108,5108,ブリヂストン,Consumer Durables,日経225
+TSE:6178,6178,日本郵政,Finance,日経225
+TSE:8331,8331,千葉銀行,Finance,日経225
+TSE:4661,4661,オリエンタルランド,Consumer Services,日経225
+TSE:5706,5706,三井金属,Non-Energy Minerals,日経225
+TSE:8308,8308,りそなホールディングス,Finance,日経225
+TSE:8601,8601,大和証券グループ本社,Finance,日経225
+TSE:8058,8058,三菱商事,Distribution Services,日経225
+TSE:8801,8801,三井不動産,Finance,日経225
+TSE:6504,6504,富士電機,Producer Manufacturing,日経225
+TSE:3402,3402,東レ,Process Industries,日経225
+TSE:4004,4004,レゾナック・ホールディングス,Process Industries,日経225
+TSE:4911,4911,資生堂,Consumer Non-Durables,日経225
+TSE:6902,6902,デンソー,Producer Manufacturing,日経225
+TSE:9984,9984,ソフトバンクグループ,Communications,日経225
+TSE:1605,1605,ＩＮＰＥＸ,Energy Minerals,日経225
+TSE:6113,6113,アマダホールディングス,Producer Manufacturing,日経225
+TSE:7012,7012,川崎重工業,Consumer Durables,日経225
+TSE:9104,9104,商船三井,Transportation,日経225
+TSE:285A,285A,キオクシアホールディングス,Electronic Technology,日経225
+TSE:3289,3289,東急不動産ホールディングス,Finance,日経225
+TSE:5101,5101,横浜ゴム,Consumer Durables,日経225
+TSE:6762,6762,ＴＤＫ,Electronic Technology,日経225
+TSE:7203,7203,トヨタ自動車,Consumer Durables,日経225
+TSE:8252,8252,丸井グループ,Finance,日経225
+TSE:9697,9697,カプコン,Technology Services,日経225
+TSE:2413,2413,エムスリー,Technology Services,日経225
+TSE:4543,4543,テルモ,Health Technology,日経225
+TSE:7211,7211,三菱自動車工業,Consumer Durables,日経225
+TSE:7733,7733,オリンパス,Health Technology,日経225
+TSE:9001,9001,東武鉄道,Transportation,日経225
+TSE:9433,9433,ＫＤＤＩ,Communications,日経225
+TSE:8604,8604,野村ホールディングス,Finance,日経225
+TSE:4062,4062,イビデン,Electronic Technology,日経225
+TSE:8002,8002,丸紅,Process Industries,日経225
+TSE:8697,8697,日本取引所グループ,Finance,日経225
+TSE:5233,5233,太平洋セメント,Non-Energy Minerals,日経225
+TSE:6702,6702,富士通,Technology Services,日経225
+TSE:7912,7912,大日本印刷,Commercial Services,日経225
+TSE:9007,9007,小田急電鉄,Transportation,日経225
+TSE:8233,8233,高島屋,Retail Trade,日経225
+TSE:9022,9022,東海旅客鉄道,Transportation,日経225
+TSE:2501,2501,サッポロビール,Consumer Non-Durables,日経225
+TSE:7741,7741,ＨＯＹＡ,Health Technology,日経225
+TSE:8253,8253,クレディセゾン,Finance,日経225
+TSE:3697,3697,ＳＨＩＦＴ,Technology Services,日経225
+TSE:6758,6758,ソニーグループ,Electronic Technology,日経225
+TSE:7267,7267,本田技研工業,Consumer Durables,日経225
+TSE:9502,9502,中部電力,Utilities,日経225
+TSE:9843,9843,ニトリホールディングス,Retail Trade,日経225
+TSE:5406,5406,神戸製鋼所,Non-Energy Minerals,日経225
+TSE:8804,8804,東京建物,Finance,日経225
+TSE:4208,4208,ＵＢＥ,Process Industries,日経225
+TSE:6841,6841,横河電機,Electronic Technology,日経225
+TSE:7453,7453,良品計画,Retail Trade,日経225
+TSE:3092,3092,ＺＯＺＯ,Retail Trade,日経225
+TSE:6753,6753,シャープ,Consumer Durables,日経225
+TSE:5714,5714,ＤＯＷＡホールディングス,Non-Energy Minerals,日経225
+TSE:9532,9532,大阪瓦斯,Utilities,日経225
+TSE:9735,9735,セコム,Commercial Services,日経225
+TSE:1928,1928,積水ハウス,Consumer Durables,日経225
+TSE:6501,6501,日立製作所,Producer Manufacturing,日経225
+TSE:6971,6971,京セラ,Electronic Technology,日経225
+TSE:7269,7269,スズキ,Consumer Durables,日経225
+TSE:9147,9147,ＮＩＰＰＯＮ　ＥＸＰＲＥＳＳ　ホールディングス,Transportation,日経225
+TSE:4901,4901,富士フイルムホールディングス,Health Technology,日経225
+TSE:6305,6305,日立建機,Producer Manufacturing,日経225
+TSE:9020,9020,東日本旅客鉄道,Transportation,日経225
+TSE:6479,6479,ミネベア,Electronic Technology,日経225
+TSE:9501,9501,東京電力ホールディングス,Utilities,日経225
+TSE:1808,1808,長谷工コーポレーション,Consumer Durables,日経225
+TSE:3407,3407,旭化成,Process Industries,日経225
+TSE:6723,6723,ルネサスエレクトロニクス,Electronic Technology,日経225
+TSE:3405,3405,クラレ,Process Industries,日経225
+TSE:4061,4061,デンカ,Process Industries,日経225
+TSE:7201,7201,日産自動車,Consumer Durables,日経225
+TSE:6506,6506,安川電機,Producer Manufacturing,日経225
+TSE:3086,3086,Ｊ．フロント　リテイリング,Retail Trade,日経225
+TSE:8802,8802,三菱地所,Finance,日経225
+TSE:2002,2002,日清製粉グループ本社,Process Industries,日経225
+TSE:3436,3436,ＳＵＭＣＯ,Producer Manufacturing,日経225
+TSE:8053,8053,住友商事,Distribution Services,日経225
+TSE:4183,4183,三井化学,Process Industries,日経225
+TSE:4506,4506,住友ファーマ,Health Technology,日経225
+TSE:5201,5201,旭硝子,Consumer Durables,日経225
+TSE:5332,5332,ＴＯＴＯ,Producer Manufacturing,日経225
+TSE:5411,5411,ＪＦＥホールディングス,Non-Energy Minerals,日経225
+TSE:6098,6098,リクルートホールディングス,Technology Services,日経225
+TSE:6146,6146,ディスコ,Producer Manufacturing,日経225
+TSE:7272,7272,ヤマハ発動機,Consumer Durables,日経225
+TSE:4502,4502,武田薬品工業,Health Technology,日経225
+TSE:7202,7202,いすゞ自動車,Consumer Durables,日経225
+TSE:7735,7735,ＳＣＲＥＥＮホールディングス,Producer Manufacturing,日経225
+TSE:9434,9434,ソフトバンク,Communications,日経225
+TSE:8354,8354,ふくおかフィナンシャルグループ,Finance,日経225
+TSE:8750,8750,第一ライフグループ,Finance,日経225
+TSE:4307,4307,野村総合研究所,Technology Services,日経225
+TSE:5016,5016,ＪＸ金属,Non-Energy Minerals,日経225
+TSE:5802,5802,住友電気工業,Producer Manufacturing,日経225
+TSE:5831,5831,しずおかフィナンシャルグループ,Finance,日経225
+TSE:6954,6954,ファナック,Producer Manufacturing,日経225
+TSE:7011,7011,三菱重工業,Producer Manufacturing,日経225
+TSE:6103,6103,オークマ,Producer Manufacturing,日経225
+TSE:8766,8766,東京海上ホールディングス,Finance,日経225
+TSE:6920,6920,レーザーテック,Electronic Technology,日経225
+TSE:9107,9107,川崎汽船,Transportation,日経225
+TSE:6473,6473,ジェイテクト,Producer Manufacturing,日経225
+TSE:8267,8267,イオン,Retail Trade,日経225
+TSE:4689,4689,ＬＩＮＥヤフー,Technology Services,日経225
+TSE:7261,7261,マツダ,Consumer Durables,日経225
+TSE:9766,9766,コナミグループ,Technology Services,日経225
+TSE:2802,2802,味の素,Consumer Non-Durables,日経225
+TSE:5301,5301,東海カーボン,Producer Manufacturing,日経225
+TSE:5713,5713,住友金属鉱山,Non-Energy Minerals,日経225
+TSE:6472,6472,ＮＴＮ,Producer Manufacturing,日経225
+TSE:7186,7186,横浜フィナンシャルグループ,Finance,日経225
+TSE:7832,7832,バンダイナムコホールディングス,Consumer Durables,日経225
+TSE:6526,6526,ソシオネクスト,Electronic Technology,日経225
+TSE:8830,8830,住友不動産,Finance,日経225
+TSE:2282,2282,日本ハム,Consumer Non-Durables,日経225
+TSE:5019,5019,出光興産,Energy Minerals,日経225
+TSE:6645,6645,オムロン,Producer Manufacturing,日経225
+TSE:2801,2801,キッコーマン,Consumer Non-Durables,日経225
+TSE:6367,6367,ダイキン工業,Producer Manufacturing,日経225
+TSE:9503,9503,関西電力,Utilities,日経225
+TSE:1925,1925,大和ハウス工業,Consumer Durables,日経225
+TSE:9201,9201,日本航空,Transportation,日経225
+TSE:9602,9602,東宝,Consumer Services,日経225
+TSE:4151,4151,協和発酵キリン,Health Technology,日経225
+TSE:5020,5020,ＪＸホールディングス,Energy Minerals,日経225
+TSE:6503,6503,三菱電機,Producer Manufacturing,日経225
+TSE:6857,6857,アドバンテスト,Electronic Technology,日経225
+TSE:8795,8795,Ｔ＆Ｄホールディングス,Finance,日経225
+TSE:1721,1721,コムシスホールディングス,Industrial Services,日経225
+TSE:5401,5401,日本製鉄,Non-Energy Minerals,日経225
+TSE:7751,7751,キヤノン,Electronic Technology,日経225
+TSE:7752,7752,リコー,Electronic Technology,日経225
+TSE:8591,8591,オリックス,Finance,日経225
+TSE:9064,9064,ヤマトホールディングス,Transportation,日経225
+TSE:3861,3861,王子ホールディングス,Process Industries,日経225
+TSE:4021,4021,日産化学工業,Process Industries,日経225
+TSE:6724,6724,セイコーエプソン,Electronic Technology,日経225
+TSE:6861,6861,キーエンス,Electronic Technology,日経225
+TSE:8031,8031,三井物産,Process Industries,日経225
+TSE:4452,4452,花王,Consumer Non-Durables,日経225
+TSE:5803,5803,フジクラ,Producer Manufacturing,日経225
+TSE:7731,7731,ニコン,Consumer Durables,日経225
+TSE:3099,3099,三越伊勢丹ホールディングス,Retail Trade,日経225
+TSE:1963,1963,日揮ホールディングス,Industrial Services,日経225
+TSE:3382,3382,セブン＆アイ・ホールディングス,Retail Trade,日経225
+TSE:6301,6301,小松製作所,Producer Manufacturing,日経225
+TSE:4005,4005,住友化学,Process Industries,日経225
+TSE:4578,4578,大塚ホールディングス,Health Technology,日経225
+TSE:8015,8015,豊田通商,Distribution Services,日経225
+TSE:8316,8316,三井住友フィナンシャルグループ,Finance,日経225
+TSE:2502,2502,アサヒグループホールディングス,Consumer Non-Durables,日経225
+TSE:4042,4042,東ソー,Process Industries,日経225
+TSE:4704,4704,トレンドマイクロ,Technology Services,日経225
+TSE:5631,5631,日本製鋼所,Producer Manufacturing,日経225
+TSE:2871,2871,ニチレイ,Process Industries,日経225
+TSE:4385,4385,メルカリ,Retail Trade,日経225
+TSE:6471,6471,日本精工,Producer Manufacturing,日経225
+TSE:8309,8309,三井住友トラストグループ,Finance,日経225
+TSE:9983,9983,ファーストリテイリング,Retail Trade,日経225
+TSE:2503,2503,キリンホールディングス,Consumer Non-Durables,日経225
+TSE:6326,6326,クボタ,Producer Manufacturing,日経225
+TSE:6976,6976,太陽誘電,Electronic Technology,日経225
+TSE:4503,4503,アステラス製薬,Health Technology,日経225
+TSE:4523,4523,エーザイ,Commercial Services,日経225
+TSE:7532,7532,パン・パシフィック・インターナショナルホールディングス,Retail Trade,日経225
+TSE:8411,8411,みずほフィナンシャルグループ,Finance,日経225
+TSE:9009,9009,京成電鉄,Transportation,日経225
+TSE:4568,4568,第一三共,Health Technology,日経225
+TSE:4751,4751,サイバーエージェント,Technology Services,日経225
+TSE:1802,1802,大林組,Consumer Durables,日経225
+TSE:4043,4043,トクヤマ,Process Industries,日経225
+TSE:6981,6981,村田製作所,Electronic Technology,日経225
+TSE:7974,7974,任天堂,Consumer Durables,日経225
+TSE:2432,2432,ディー・エヌ・エー,Technology Services,日経225
+TSE:2914,2914,日本たばこ産業,Consumer Non-Durables,日経225
+TSE:5801,5801,古河電気工業,Producer Manufacturing,日経225
+TSE:7270,7270,株式会社SUBARU,Consumer Durables,日経225
+TSE:8001,8001,伊藤忠商事,Distribution Services,日経225
+TSE:9008,9008,京王電鉄,Transportation,日経225
+TSE:1801,1801,大成建設,Industrial Services,日経225
+TSE:9021,9021,西日本旅客鉄道,Transportation,日経225
+TSE:1812,1812,鹿島建設,Industrial Services,日経225
+TSE:5711,5711,三菱マテリアル,Producer Manufacturing,日経225
+TSE:4755,4755,楽天グループ,Retail Trade,日経225
+TSE:8306,8306,三菱ＵＦＪフィナンシャル・グループ,Finance,日経225
+TSE:2269,2269,明治ホールディングス,Consumer Non-Durables,日経225
+TSE:8304,8304,あおぞら銀行,Finance,日経225
+TSE:9531,9531,東京瓦斯,Utilities,日経225
+TSE:9101,9101,日本郵船,Transportation,日経225
+TSE:6532,6532,ベイカレント,Commercial Services,日経225
+TSE:1332,1332,ニッスイ,Consumer Non-Durables,日経225
+TSE:4507,4507,塩野義製薬,Health Technology,日経225
+TSE:4519,4519,中外製薬,Health Technology,日経225
+TSE:6963,6963,ローム,Electronic Technology,日経225
+TSE:8725,8725,ＭＳ＆ＡＤインシュアランスグループホールディングス,Finance,日経225
+TSE:3659,3659,ネクソン,Technology Services,日経225
+TSE:6302,6302,住友重機械工業,Producer Manufacturing,日経225
+TSE:6361,6361,荏原製作所,Producer Manufacturing,日経225
+TSE:6525,6525,ＫＯＫＵＳＡＩ　ＥＬＥＣＴＲＩＣ,Producer Manufacturing,日経225
+TSE:6701,6701,日本電気,Technology Services,日経225
+TSE:7013,7013,ＩＨＩ,Producer Manufacturing,日経225
+TSE:9202,9202,ＡＮＡホールディングス,Transportation,日経225
+TSE:6770,6770,アルプス電気,Electronic Technology,日経225
