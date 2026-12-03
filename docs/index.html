@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>A1 判定ボード</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0f1115">
 <style>
 :root{--bg:#0f1115;--panel:#171a21;--line:#262b36;--text:#e6e8ee;--sub:#9aa3b2;--j4:#16a34a;--j3:#0ea5e9;--j2:#f59e0b;--j1:#a78bfa;--j0:#3a4150;--warn:#f97316;--bad:#ef4444}
 @media (prefers-color-scheme: light){:root{--bg:#f6f7f9;--panel:#fff;--line:#e3e6eb;--text:#151821;--sub:#5f6878;--j0:#cfd5de}}
@@ -120,7 +123,7 @@ function render(){
   if(q) rows=rows.filter(r=>(r.code+" "+r.name).toLowerCase().includes(q));
   rows=[...rows].sort((a,b)=>{const x=a[sortKey],y=b[sortKey]; if(x==y) return (b.judge-a.judge)||((b.up??-99)-(a.up??-99)); if(x==null) return 1; if(y==null) return -1; return (x>y?1:-1)*sortDir;});
   document.getElementById("body").innerHTML=rows.length?rows.map(r=>`<tr class="r${r.judge}">${C.map(c=>`<td class="${c.l?'l':''} ${c.cls||''}">${c.f(r)}</td>`).join("")}</tr>`).join(""):`<tr><td class="empty" colspan="${C.length}">該当する銘柄はありません</td></tr>`;
-  document.getElementById("foot").innerHTML=`判定は TradingView の「A1_Decision Panel [Screener]」v18 と同じ計算を、Yahoo Finance の日足で毎日の引け後に計算したものです（${mkt==="jp"?"東証プライム・スタンダード・グロースの普通株（約3,700）":"S&P500＋ナスダック100"}）。データの違いで TradingView とまれにずれることがあります。<br>判定：4 買う候補（翌日の寄りで買う）／3 買える（合図から4日以内で、終値が合図の日の終値以下）／2 指値で待つ（「目安の値段」に指値、残り日まで）／1 あと少し（「目安の値段」を出来高1.5倍で超えれば買う候補）。注意＝週足がStage 2でない（検証で弱い）。<br>足りない条件：地合い・Stage 2・20日高値抜け・出来高1.5倍・月足MAクラウド・売買代金${mkt==="us"?"・RS80以上・ADR2%以上":""}。投資判断はご自身で行ってください。`;
+  document.getElementById("foot").innerHTML=`判定は TradingView の「A1_Decision Panel [Screener]」v18 と同じ計算を、Yahoo Finance の日足で毎日の引け後に計算したものです（${mkt==="jp"?"東証プライム・スタンダード・グロースの普通株（約3,700）":"S&P500＋ナスダック100"}）。データの違いで TradingView とまれにずれることがあります。<br>判定：4 買う候補（翌日の寄りで買う）／3 買える（合図から4日以内で、終値が合図の日の終値以下）／2 指値で待つ（「目安の値段」に指値、残り日まで）／1 あと少し（「目安の値段」を出来高1.5倍で超えれば買う候補）。注意＝週足がStage 2でない（検証で弱い）。<br>足りない条件：地合い・Stage 2・20日高値抜け・出来高1.5倍・月足MAクラウド・売買代金${mkt==="us"?"・RS80以上・ADR2%以上":""}。<br><b>免責事項</b>：本サイトの情報は情報提供を目的としたもので、正確性・リアルタイム性・信頼性を保証するものではなく、投資助言を目的とするものではありません。投資判断はご自身の責任で行ってください。`;
 }
 async function load(){
   data=null; render();
