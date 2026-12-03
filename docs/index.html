@@ -70,7 +70,7 @@ const fmt=(v,d=2)=>v==null?"—":Number(v).toLocaleString("ja-JP",{minimumFracti
 const cols=()=>{
   const c=[
     {k:"judge",t:"判定",l:1,f:r=>`<span class="badge j${r.judge}">${J[r.judge]}</span>`},
-    {k:"code",t:"銘柄",l:1,cls:"name",f:r=>`<a href="https://jp.tradingview.com/chart/?symbol=${encodeURIComponent(r.tv)}" target="_blank" rel="noopener"><span class="code">${r.code}</span></a> <span class="sub">${r.name}</span>`},
+    {k:"code",t:"銘柄",l:1,cls:"name",f:r=>`<a href="https://jp.tradingview.com/chart/?symbol=${encodeURIComponent(r.sym||r.tv)}" target="_blank" rel="noopener"><span class="code">${r.code}</span></a> <span class="sub">${r.name}</span>`},
     {k:"up",t:"上げ%",f:r=>r.up==null?"—":`<span class="${r.up>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}</span>`},
     {k:"target",t:"目安の値段",f:r=>fmt(r.target,mkt==="jp"?1:2)},
     {k:"left",t:"残り日",f:r=>r.left==null?"—":r.left},
