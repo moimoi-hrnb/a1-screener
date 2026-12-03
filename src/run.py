@@ -204,6 +204,12 @@ def main(mkt: str) -> None:
     idx_tv = {"1306.T": "TSE:1306", "^GSPC": "SP:SPX"}.get(idx_t)
     if idx.index[-1] < last_day and idx_tv:
         need.append(idx_tv)
+    # 次の取引日の寄り付き後は TradingView の値が翌日のものになるので、補うのは寄り付き前だけ
+    cal = calendar(mkt)
+    sch = cal.schedule(start_date=last_day.date(), end_date=(last_day + pd.Timedelta(days=20)).date())
+    nopen = sch[sch.index.normalize() > last_day]["market_open"]
+    if len(nopen) and pd.Timestamp.now(tz="UTC") >= nopen.iloc[0]:
+        need = []
     bars = scanner_bars(scan_mkt, need) if need else {}
     print("filled from tradingview:", len(bars), "of", len(need))
     if idx_tv:
@@ -233,7 +239,7 @@ def main(mkt: str) -> None:
             continue
         u = uni.iloc[i]
         rec = {"code": str(u["code"]), "name": u["name"], "sector": u.get("sector", ""), "idx": u.get("idx", ""),
-               "tv": u["tv"]}
+               "sym": u["tv"]}
         for k, v in r.items():
             if isinstance(v, (float, np.floating)):
                 rec[k] = None if np.isnan(v) else round(float(v), 4)
