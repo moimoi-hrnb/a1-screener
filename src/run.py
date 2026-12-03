@@ -30,7 +30,7 @@ JST = dt.timezone(dt.timedelta(hours=9))
 # ───────────── 銘柄の一覧 ─────────────
 def scanner_list(market: str, symset: str) -> list[dict]:
     body = {"columns": ["name", "description", "sector"], "symbols": {"symbolset": [symset]},
-            "range": [0, 1000], "options": {"lang": "ja"}}
+            "range": [0, 3000], "options": {"lang": "ja"}}
     r = requests.post(f"https://scanner.tradingview.com/{market}/scan", json=body, timeout=30,
                       headers={"User-Agent": "Mozilla/5.0"})
     r.raise_for_status()
