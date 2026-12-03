@@ -1,0 +1,396 @@
+"""A1_Decision Panel [Screener] v18 の判定を Python で再現する。
+
+TradingView の Pine（A1 v18）と同じ式・同じ順番で、日足の終値の時点（引け後）の値を出す。
+場中の見込み（出来高の見積もり）は使わない（引け後だけ更新するため）。
+入力はすべて pandas.DataFrame（index＝日付、列 open/high/low/close/volume）。
+"""
+from __future__ import annotations
+
+import math
+
+import numpy as np
+import pandas as pd
+
+VOL_MULT = 1.5
+ADR_MIN = 2.0
+
+
+# ───────────── 小さな部品（Pine の ta.* と同じ動き） ─────────────
+def sma(s: pd.Series, n: int) -> pd.Series:
+    return s.rolling(n, min_periods=n).mean()
+
+
+def highest(s: pd.Series, n: int) -> pd.Series:
+    return s.rolling(n, min_periods=n).max()
+
+
+def stdev_pop(s: pd.Series, n: int) -> pd.Series:
+    return s.rolling(n, min_periods=n).std(ddof=0)
+
+
+def barssince(cond: np.ndarray) -> np.ndarray:
+    out = np.full(len(cond), np.nan)
+    last = -1
+    for i, c in enumerate(cond):
+        if c:
+            last = i
+        if last >= 0:
+            out[i] = i - last
+    return out
+
+
+def valuewhen(cond: np.ndarray, src: np.ndarray) -> np.ndarray:
+    out = np.full(len(cond), np.nan)
+    v = np.nan
+    for i, c in enumerate(cond):
+        if c:
+            v = src[i]
+        out[i] = v
+    return out
+
+
+# ───────────── G/V地合い（IWF÷IWD、配当調整後）：米国の日付ごとの状態 0〜6 ─────────────
+def gv_states(ratio: pd.Series) -> pd.Series:
+    r = ratio.dropna()
+    idx = r.index
+    vals = r.to_numpy(float)
+    n = len(vals)
+    wk: list[float] = []
+    m10 = np.full(n, np.nan)
+    weeks = idx.to_period("W-FRI")
+    for i in range(n):
+        if i > 0 and weeks[i] != weeks[i - 1]:
+            wk.append(vals[i - 1])
+        if len(wk) >= 9:
+            m10[i] = (sum(wk[-9:]) + vals[i]) / 10.0
+    gp = pd.Series(np.log(vals / m10), index=idx)
+    sg = stdev_pop(gp, 252) * math.sqrt(252 / 251.0)
+    g1 = (gp / sg).where(sg > 0)
+    mo = ((gp - gp.shift(10)) / sg).where(sg > 0)
+    up = False
+    ht = 0
+    st = np.zeros(n, int)
+    g1v, mov = g1.to_numpy(), mo.to_numpy()
+    for i in range(n):
+        a, b = g1v[i], mov[i]
+        if not (np.isnan(a) or np.isnan(b)):
+            if up:
+                if a < -0.05:
+                    up = False
+            elif a >= 0.15:
+                up = True
+            if ht == 0:
+                if a >= 1.3:
+                    ht = 1 if b >= 1.0 else 2
+            elif a < 1.2:
+                ht = 0
+            st[i] = 5 if ht == 1 else 6 if ht == 2 else (1 if b >= 0 else 2) if up else (3 if b >= 0 else 4)
+        else:
+            st[i] = 0
+    return pd.Series(st, index=idx)
+
+
+GV_NAME = {1: "リスクオン", 2: "強気・減速", 3: "回復の兆し", 4: "リスクオフ", 5: "強気・過熱", 6: "過熱・減速", 0: "計算中"}
+
+
+# ───────────── 月足・週足の「その日の引けまでに確定した足」 ─────────────
+def _period_last_flags(dates: pd.DatetimeIndex, freq: str, next_session: pd.Timestamp | None) -> np.ndarray:
+    """各日が、その期間（月・週）の最後の取引日か。最後の日は、次の取引日（暦から求めたもの）で判定する。"""
+    per = dates.to_period(freq)
+    last = np.zeros(len(dates), bool)
+    last[:-1] = per[1:] != per[:-1]
+    if len(dates):
+        if next_session is None:
+            last[-1] = False
+        else:
+            last[-1] = pd.Timestamp(next_session).to_period(freq) != per[-1]
+    return last
+
+
+def monthly_cloud(df: pd.DataFrame, next_session) -> np.ndarray:
+    """月足MAクラウド：2＝緑（終値が高値の6か月平均より上）、0＝赤（安値の6か月平均より下）、1＝灰。
+    その日が月の最後の取引日ならその月の値、それ以外は前の月の値（Pine の lookahead＋time_close と同じ）。"""
+    per = df.index.to_period("M")
+    m = df.groupby(per).agg(high=("high", "max"), low=("low", "min"), close=("close", "last"))
+    cH = m["high"].rolling(6, min_periods=6).mean()
+    cL = m["low"].rolling(6, min_periods=6).mean()
+    cs = pd.Series(np.where(m["close"] > cH, 2, np.where(m["close"] < cL, 0, 1)), index=m.index).astype(float)
+    cs[cH.isna() | cL.isna()] = np.nan
+    last = _period_last_flags(df.index, "M", next_session)
+    cur = cs.reindex(per).to_numpy()
+    prev = cs.shift(1).reindex(per).to_numpy()
+    out = np.where(last, cur, prev)
+    return np.where(np.isnan(out), 1, out)  # nz(…, 1)
+
+
+def weekly_stage(df: pd.DataFrame, next_session) -> np.ndarray:
+    per = df.index.to_period("W-FRI")
+    w = df.groupby(per).agg(close=("close", "last"))
+    c = w["close"]
+    m30 = c.rolling(30, min_periods=30).mean()
+    m10 = c.rolling(10, min_periods=10).mean()
+    sl = (m30 / m30.shift(4) - 1) * 100
+    a2 = (c > m30) & (sl > 0.5) & (m10 > m30)
+    a4 = (c < m30) & (sl < -0.5)
+    fl = sl.abs() <= 0.5
+    a1 = fl & (m30 < m30.shift(4)) & ~a2 & ~a4
+    a3 = fl & (m30 > m30.shift(4)) & ~a2 & ~a4
+    st2 = a2 | (~a1 & ~a2 & ~a3 & ~a4 & (c > m30))
+    stg = pd.Series(np.where(st2, 2, np.where(a4, 4, np.where(a1, 1, np.where(a3, 3, 0)))), index=w.index)
+    stg[m30.isna()] = 0
+    last = _period_last_flags(df.index, "W-FRI", next_session)
+    cur = stg.reindex(per).to_numpy()
+    prev = stg.shift(1).reindex(per).to_numpy()
+    out = np.where(last, cur, prev)
+    return np.nan_to_num(out, nan=0).astype(int)
+
+
+# ───────────── 本体 ─────────────
+def compute(df: pd.DataFrame, is_jp: bool, idx: pd.DataFrame, vix: pd.Series, spy: pd.Series | None,
+            gv: pd.Series | None, next_session) -> pd.DataFrame:
+    """1銘柄の各日の判定を返す。
+    idx：日本株は TOPIX、米国株は S&P500 の日足（close/low/volume）
+    vix：VIX の終値（米国の日付）
+    spy：SPY の終値（米国株だけ）
+    gv ：G/V の状態（米国の日付。日本株だけ）
+    """
+    df = df.sort_index()
+    d = df.index
+    c = df["close"]
+    h = df["high"]
+    lo = df["low"]
+    v = df["volume"].astype(float)
+    n = len(df)
+
+    # 指数（自分の足で計算してから日付で合わせる。同じ日の値。なければその前の値）
+    ix = idx.sort_index()
+    ix_c = ix["close"]
+    ix_feats = pd.DataFrame({
+        "C": ix_c, "L": ix["low"], "V": ix["volume"] if "volume" in ix else np.nan,
+        "M200": sma(ix_c, 200), "M50": sma(ix_c, 50), "HI": highest(ix_c, 252)})
+    A = ix_feats.reindex(d, method="ffill")
+    ixC, ixL, ixV = A["C"].to_numpy(), A["L"].to_numpy(), A["V"].to_numpy()
+    ix200, ix50, ixHi = A["M200"].to_numpy(), A["M50"].to_numpy(), A["HI"].to_numpy()
+
+    # VIX・G/V：日本株は「前日の米国の引け」（米国の日付が日本の日付より前のもの）、米国株は同じ日
+    def us_align(s: pd.Series) -> np.ndarray:
+        s = s.sort_index()
+        if is_jp:
+            pos = s.index.searchsorted(d, side="left") - 1
+        else:
+            pos = s.index.searchsorted(d, side="right") - 1
+        arr = s.to_numpy(float)
+        out = np.full(n, np.nan)
+        ok = pos >= 0
+        out[ok] = arr[pos[ok]]
+        return out
+
+    vixA = us_align(vix)
+    gvSt = np.nan_to_num(us_align(gv), nan=0).astype(int) if (is_jp and gv is not None) else np.zeros(n, int)
+    spyC = us_align(spy) if (not is_jp and spy is not None) else np.full(n, np.nan)
+
+    # ── 地合い：FTD（簡略版） ──
+    with np.errstate(invalid="ignore", divide="ignore"):
+        ixDD = np.where(ixHi > 0, (ixHi - ixC) / ixHi * 100.0, 0.0)
+    ixDD = np.nan_to_num(ixDD, nan=0.0)
+    corr = False
+    lowRef = np.nan
+    lowBar = None
+    day1 = None
+    attLow = np.nan
+    ftdLow = np.nan
+    ftdOK = np.zeros(n, bool)
+    for i in range(n):
+        C, L = ixC[i], ixL[i]
+        Cp = ixC[i - 1] if i > 0 else np.nan
+        ixUp = (not np.isnan(C)) and (not np.isnan(Cp)) and C > Cp
+        ixGain = (C / Cp - 1) * 100.0 if (i > 0 and Cp > 0) else 0.0
+        V, Vp = ixV[i], (ixV[i - 1] if i > 0 else np.nan)
+        ixVolUp = np.isnan(V) or V <= 0 or np.isnan(Vp) or V > Vp
+        hiNow = (not np.isnan(ixHi[i])) and C >= ixHi[i]
+        if not corr:
+            if (np.isnan(ftdLow) and ixDD[i] >= 8.0) or ((not np.isnan(ftdLow)) and C < ftdLow):
+                corr = True
+                lowRef = L
+                lowBar = i
+                day1 = None
+            elif hiNow:
+                ftdLow = np.nan
+        else:
+            if hiNow:
+                corr = False
+                ftdLow = np.nan
+                day1 = None
+            elif L < lowRef:
+                lowRef = L
+                lowBar = i
+                day1 = None
+            elif day1 is None:
+                if ixUp and lowBar is not None and i - lowBar <= 3:
+                    day1 = i
+                    attLow = lowRef
+            else:
+                k = i - day1 + 1
+                if 4 <= k <= 12 and ixGain >= 1.25 and ixVolUp:
+                    corr = False
+                    ftdLow = attLow
+                    day1 = None
+                elif k > 12:
+                    day1 = None
+        ftdOK[i] = not corr
+
+    # ── 地合い：底打ちレーダーの段階（簡略版） ──
+    b16 = 0
+    panic = False
+    cMin = np.nan
+    s3Low = np.nan
+    b16s = np.zeros(n, int)
+    for i in range(n):
+        C = ixC[i]
+        vx = vixA[i]
+        hiNow = (not np.isnan(ixHi[i])) and C >= ixHi[i]
+        if b16 == 0:
+            if ixDD[i] >= 10.0:
+                b16 = 1
+                panic = False
+                cMin = C
+        else:
+            if hiNow:
+                b16 = 0
+            else:
+                if b16 < 3:
+                    cMin = C if np.isnan(cMin) else min(cMin, C)
+                if b16 == 1 and (not np.isnan(vx)) and vx >= 30:
+                    b16 = 2
+                    panic = True
+                if b16 in (1, 2):
+                    if (panic and (not np.isnan(vx)) and vx <= 25) or ((not panic) and ftdOK[i] and (not np.isnan(vx)) and vx <= 25):
+                        b16 = 3
+                        s3Low = cMin
+                if b16 == 3 and (not np.isnan(ix50[i])) and C > ix50[i]:
+                    b16 = 4
+                if b16 in (3, 4) and C < s3Low:
+                    b16 = 5
+        b16s[i] = b16
+    with np.errstate(invalid="ignore"):
+        mIdx200 = ixC > ix200
+
+    # ── 銘柄：Stage 2 ──
+    sma50 = sma(c, 50)
+    sma150 = sma(c, 150)
+    ch150 = sma150 - sma150.shift(20)
+    sl150 = ch150 / sma150 * 100.0
+    s2a = (c > sma150) & (sl150 > 0.5) & (sma50 > sma150)
+    s4a = (c < sma150) & (sl150 < -0.5)
+    flatS = sl150.abs() <= 0.5
+    s1 = flatS & (sma150 < sma150.shift(20)) & ~s2a & ~s4a
+    s3 = flatS & (sma150 > sma150.shift(20)) & ~s2a & ~s4a
+    noneS = ~s1 & ~s2a & ~s3 & ~s4a
+    stage2 = s2a | (noneS & (c > sma150))
+    stNum = np.where(stage2, 2, np.where(s4a, 4, np.where(s1, 1, np.where(s3, 3, 0))))
+
+    clM = monthly_cloud(df, next_session)
+    redM = clM == 0
+    wStg = weekly_stage(df, next_session)
+
+    # ── RS（SPY比、直近26本の中の順位） ──
+    rsSpy = np.full(n, np.nan)
+    if not is_jp:
+        buf: list[float] = []
+        cv = c.to_numpy(float)
+        for i in range(n):
+            b = spyC[i]
+            if (not np.isnan(b)) and b > 0 and not np.isnan(cv[i]):
+                rs = cv[i] / b
+                buf.append(rs)
+                if len(buf) > 26:
+                    buf.pop(0)
+                if len(buf) >= 26:
+                    srt = sorted(buf)
+                    rk = len(srt) - 1
+                    for j, x in enumerate(srt):
+                        if rs <= x:
+                            rk = j
+                            break
+                    rsSpy[i] = rk / 25.0 * 100.0
+    rsOK = ~np.isnan(rsSpy) & (np.nan_to_num(rsSpy) >= 80)
+
+    # ── きっかけ・出来高・ADR・売買代金 ──
+    hh20p = highest(h, 20).shift(1)
+    brk = (c > hh20p).to_numpy()
+    vol50 = sma(v, 50)
+    vRatio = (v / vol50).where(vol50 > 0)
+    volx = (vRatio >= VOL_MULT).fillna(False).to_numpy()
+    adrP = 100.0 * (sma(h / lo, 20).shift(1) - 1)
+    adrOK = (adrP >= ADR_MIN).fillna(False).to_numpy()
+    gvHot = is_jp & (gvSt == 5)
+    mktOK = (b16s != 5) & ~gvHot if is_jp else np.nan_to_num(mIdx200, nan=0).astype(bool)
+    st2 = stage2.fillna(False).to_numpy()
+    b16p = np.r_[0, b16s[:-1]]
+    brSig = is_jp & (b16s != b16p) & (b16s >= 2) & (b16s <= 4) & ~gvHot & (gvSt == 4)
+    if not is_jp:
+        brSig = np.zeros(n, bool)
+    cldOK = ~redM
+    buyOK = mktOK & st2 & brk & volx
+    goStd = buyOK & (is_jp | rsOK) & (is_jp | adrOK)
+    goOK0 = (goStd | brSig) & cldOK
+    s3a, s4n = s3.fillna(False).to_numpy(), s4a.fillna(False).to_numpy()
+    stgOut = s3a | s4n
+    stgOutP = np.r_[False, stgOut[:-1]]
+    stgNew = stgOut & ~stgOutP
+    tv20 = sma(v * c, 20)
+    liqOK = (tv20 >= (1.0e9 if is_jp else 2.0e7)).fillna(False).to_numpy()
+    goOK = goOK0 & liqOK
+    othOK = mktOK & st2 & cldOK & liqOK & (is_jp | rsOK) & (is_jp | adrOK)
+    volP = volx
+    goP = (othOK & brk & volP) | (brSig & cldOK & liqOK)
+    thr = highest(h, 20).to_numpy()
+    cv = c.to_numpy(float)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        gapPct = np.where(thr > 0, (thr / cv - 1) * 100.0, np.nan)
+    nearOK = othOK & ~goP & (np.nan_to_num(gapPct, nan=1e9) <= 3.0)
+    goOKp = np.r_[False, goOK[:-1]]
+    goNew = goOK & ~goOKp
+    since = np.nan_to_num(barssince(goNew), nan=999)
+    sigC = valuewhen(goNew, cv)
+    lateIn = ~goP & (since >= 1) & (since <= 4) & mktOK & st2 & cldOK
+    lateOK = lateIn & (cv <= np.nan_to_num(sigC, nan=-1))
+    lateWt = lateIn & (cv > np.nan_to_num(sigC, nan=np.inf))
+    judge = np.where(goP, 4, np.where(lateOK, 3, np.where(lateWt, 2, np.where(nearOK, 1, 0))))
+    caut = (judge >= 1) & (wStg != 2) & ~(brSig & ~(othOK & brk & volP))
+    okRS = is_jp | rsOK
+    okADR = is_jp | adrOK
+    flags = [mktOK, st2, brk, volP, cldOK, liqOK, okRS, okADR]
+    miss = sum((~f).astype(int) for f in flags)
+    cd = np.zeros(n, int)
+    for k, f in enumerate(flags, start=1):
+        cd = np.where(f, cd, cd * 10 + k)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        upPct = (cv / np.r_[np.nan, cv[:-1]] - 1) * 100.0
+    sellUS = np.where(stgOut, np.where(stgNew, 2, 1), 0) if not is_jp else np.full(n, np.nan)
+
+    out = pd.DataFrame({
+        "judge": judge,
+        "target": np.where(judge == 2, sigC, np.where(judge == 1, thr, np.nan)),
+        "left": np.where(judge == 2, 5 - since, np.nan),
+        "up": upPct,
+        "caution": caut.astype(int),
+        "missCode": np.where((miss >= 1) & (miss <= 3), cd, np.nan),
+        "vol": vRatio.to_numpy(),
+        "sellUS": sellUS,
+        "since": np.where(since > 250, np.nan, since),
+        "gap": gapPct,
+        "miss": miss,
+        "stage": stNum,
+        "wStage": wStg,
+        "mCloud": clM,
+        "rs": rsSpy,
+        "adr": adrP.to_numpy(),
+        "tv": (tv20 / (1.0e8 if is_jp else 1.0e6)).to_numpy(),
+        "bottom": (brSig & goP).astype(int),
+        "gv": gvSt,
+        "mkt": mktOK.astype(int),
+        "b16": b16s,
+        "close": cv,
+    }, index=d)
+    return out
