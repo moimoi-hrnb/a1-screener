@@ -11,6 +11,9 @@
 <style>
 :root{--bg:#0f1115;--panel:#171a21;--line:#262b36;--text:#e6e8ee;--sub:#9aa3b2;--j5:#ca8a04;--j4:#16a34a;--j3:#65a30d;--j2:#0d9488;--j1:#ea580c;--j0:#3a4150;--warn:#f97316;--bad:#ef4444;--good:#22c55e}
 @media (prefers-color-scheme: light){:root{--bg:#f6f7f9;--panel:#fff;--line:#e3e6eb;--text:#151821;--sub:#5f6878;--j0:#cfd5de}}
+/* v27：背景を選べる（右上のボタン。ブラウザが覚える） */
+:root[data-theme=dark]{--bg:#0f1115;--panel:#171a21;--line:#262b36;--text:#e6e8ee;--sub:#9aa3b2;--j0:#3a4150;--good:#22c55e;color-scheme:dark}
+:root[data-theme=light]{--bg:#f6f7f9;--panel:#fff;--line:#e3e6eb;--text:#151821;--sub:#5f6878;--j0:#cfd5de;--good:#15803d;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}
 header{padding:14px 16px 6px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
@@ -18,6 +21,7 @@ h1{font-size:18px;margin:0}
 .tabs{display:flex;gap:6px}
 .tab{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:7px 14px;border-radius:999px;cursor:pointer;font-weight:600}
 .tab.on{background:var(--text);color:var(--bg)}
+.themeb{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:7px 12px;border-radius:999px;cursor:pointer;font-weight:600}
 .wrap{padding:0 16px 24px;max-width:1400px;margin:0 auto}
 .status{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0 12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -81,7 +85,7 @@ footer{color:var(--sub);font-size:12px;margin-top:12px;line-height:1.7}
 <body>
 <header>
   <h1>A1 判定ボード</h1>
-  <div class="tabs"><button class="tab" data-m="jp">日本株</button><button class="tab" data-m="us">米国株</button></div>
+  <div class="tabs"><button class="tab" data-m="jp">日本株</button><button class="tab" data-m="us">米国株</button><button id="theme" class="themeb" title="背景の色を切り替え（ブラウザが覚えます）"></button></div>
 </header>
 <div class="wrap">
   <div class="status" id="status"></div>
@@ -113,6 +117,9 @@ let data=null, sel="pos", sortKey="judge", sortDir=-1;
 const fmt=(v,d=2)=>v==null?"—":Number(v).toLocaleString("ja-JP",{minimumFractionDigits:d,maximumFractionDigits:d});
 // v9：最初から見せるのは売買に使う列だけ。ほかは「すべての列」で開く
 let allCols=false; try{allCols=localStorage.getItem("a1all")==="1"}catch(e){}
+let theme="dark"; try{theme=localStorage.getItem("a1theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")}catch(e){}
+const applyTheme=()=>{document.documentElement.dataset.theme=theme; document.getElementById("theme").textContent=theme==="light"?"☾ ダーク":"☀ ライト"; const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=theme==="light"?"#f6f7f9":"#0f1115";};
+applyTheme(); document.getElementById("theme").onclick=()=>{theme=theme==="light"?"dark":"light"; try{localStorage.setItem("a1theme",theme)}catch(e){}; applyTheme();};
 const px=v=>fmt(v,mkt==="jp"?0:2);
 const todo=r=>{  // すること（判定ごとに、次に何をするか）
   const stop=r.close!=null?`<span class="sub">損切り ${px(r.close*0.75)}</span>`:"";
