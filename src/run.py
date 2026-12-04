@@ -375,6 +375,14 @@ def main(mkt: str) -> None:
                 rec[k] = None if np.isnan(v) else round(float(v), 4)
             else:
                 rec[k] = int(v) if isinstance(v, (np.integer, np.bool_, bool, int)) else v
+        rec.pop("fg", None)
+        rec.pop("fgStop", None)
+        # 月足パラ（A パラボリック／B クラウドの中心／C クラウドの下限）が何か月目か。6年分の日足から作った月足で
+        try:
+            mp = A.month_states(df, nxt)
+        except Exception:  # noqa: BLE001
+            mp = None
+        rec["mpA"], rec["mpB"], rec["mpC"] = (mp["A"], mp["B"], mp["C"]) if mp else (None, None, None)
         rows.append(rec)
 
     # ★（日本株の優先）：買う候補（判定4）の銘柄だけ、月足を上場来で取って月足パラボリックを見る
@@ -388,6 +396,8 @@ def main(mkt: str) -> None:
             st = st or {}
             r["star"] = st.get("A")  # 既定（A 月足パラボリック）
             r["starB"], r["starC"] = st.get("B"), st.get("C")  # サイトで「優先」を B・C に切り替えたとき
+            if st:  # 判定4は上場来の月足で数え直す（★と列を一致させる）
+                r["mpA"], r["mpB"], r["mpC"] = st.get("An"), st.get("Bn"), st.get("Cn")
             if r["star"]:
                 r["judge"] = 5  # ★買う候補（既定の A）
         print("star A/B/C:", [sum(1 for r in cand.values() if r.get(k)) for k in ("star", "starB", "starC")], "of", len(cand))
