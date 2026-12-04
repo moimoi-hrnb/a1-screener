@@ -375,7 +375,7 @@ def compute(df: pd.DataFrame, is_jp: bool, idx: pd.DataFrame, vix: pd.Series, sp
         held = fgBlk & (judge == 0) & (jN >= 1)
         fj = np.where(held, jN, np.nan)
         fjT = np.where(held & (jN == 2), sigCN, np.where(held & (jN == 1), thr, np.nan))
-        fjL = np.where(held & (jN == 2), 5 - sinceN, np.nan)
+        fjL = np.where(held & ((jN == 2) | (jN == 3)), 5 - sinceN, np.nan)
     else:
         fj = fjT = fjL = np.full(n, np.nan)
     caut = (judge >= 1) & (wStg != 2) & ~(brSig & ~(othOK & brk & volP))
@@ -393,7 +393,7 @@ def compute(df: pd.DataFrame, is_jp: bool, idx: pd.DataFrame, vix: pd.Series, sp
     out = pd.DataFrame({
         "judge": judge,
         "target": np.where(judge == 2, sigC, np.where(judge == 1, thr, np.nan)),
-        "left": np.where(judge == 2, 5 - since, np.nan),
+        "left": np.where((judge == 2) | (judge == 3), 5 - since, np.nan),  # 3・2 の期限まであと何日（v19 から 3 も）
         "up": upPct,
         "caution": caut.astype(int),
         "missCode": np.where(miss >= 1, cd, np.nan),  # そろっていない条件を全部（v17 から 4つ以上も）
