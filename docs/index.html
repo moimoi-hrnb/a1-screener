@@ -119,8 +119,8 @@ const todo=r=>{  // すること（判定ごとに、次に何をするか）
 };
 const lim=(T,L,c)=>{const d=c&&T?(T/c-1)*100:null; return `<span title="この値段以下で指値（合図の日の終値）">値段 ${px(T)}${d==null?"":"（"+fmt(d,1)+"%）"}</span><span title="指値で待てる残りの日数">あと${L??"—"}日</span>`;};
 const near=(r,T)=>(r.missCode==null?[]:String(Math.round(r.missCode)).split("")).map(x=>T!=null&&x==="3"?`<span title="20日高値（目安の値段）を超える">高値抜け ${px(T)}（+${fmt(r.gap,1)}%）</span>`:T!=null&&x==="4"?`<span title="50日平均の1.5倍以上">出来高 ${fmt(r.vol)}倍→1.5倍</span>`:`<span>${MISS[x]}</span>`);
-const missOf=r=>{  // 今すぐ買うのに足りないもの（5・4・3 は無し／2＝値段／1＝高値抜け・出来高／0＝そろっていない条件／恐怖で見送り＝恐怖指数）
-  if(r.fj){const F=(data.marketInfo||{}).fear; const a=[`<span title="恐怖指数が40以上に戻れば買える">恐怖指数 ${F==null?"—":Math.round(F)}→40</span>`];
+const missOf=r=>{  // 今すぐ買うのに足りないもの（5・4・3 は無し／2＝値段／1＝高値抜け・出来高／0＝そろっていない条件）
+  if(r.fj){const a=[];  // 恐怖で見送り中：恐怖指数はカードでわかるので、元の判定で足りないものだけ
     if(r.fj===2) a.push(lim(r.fjT,r.fjL,r.close)); if(r.fj===1) a.push(...near(r,r.fjT)); return a.join("");}
   if(r.judge>=3) return "";
   if(r.judge===2) return lim(r.target,r.left,r.close);
@@ -129,7 +129,7 @@ const missOf=r=>{  // 今すぐ買うのに足りないもの（5・4・3 は無
   if(!it.length&&r.miss>0) it.push(`<span>${r.miss}つ</span>`);
   return it.join("");
 };
-const missN=r=>r.fj?1:r.judge>=3?0:r.judge===2?1:(r.miss||0);
+const missN=r=>r.fj?(r.fj>=3?0:1):r.judge>=3?0:r.judge===2?1:(r.miss||0);
 // v17：列は使う順（判定 → 銘柄 → 週足Stage で合図の確かさ → 月足パラ・月足雲で大きな流れ → 今日の動き → 買えない理由）。色は ● の色だけで、緑＝良い・赤＝悪い・灰＝どちらでもない
 const dot=(c,t,h)=>`<span class="tc" ${h?`title="${h}"`:""}><i class="d d${c}"></i>${t}</span>`;
 const stC=v=>v===2?2:v===4?0:1;
