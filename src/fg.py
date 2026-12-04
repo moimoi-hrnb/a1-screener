@@ -63,12 +63,17 @@ def compute(data: dict[str, pd.DataFrame]) -> pd.Series:
     spx = data["spx"]["close"].sort_index()
     d = spx.index
 
-    def al(k: str) -> pd.Series:
+    def al(k: str, prev: bool = False) -> pd.Series:
+        # チャートの request.security（先読みなし）と同じ：S&P500 の引けの時点で引けている足の値。
+        # VIX（16:15 に引ける）とハイイールド債の上乗せ金利（FRED、日付の終わりで区切る）は前の日の値になる
         s = data[k]["close"].sort_index()
         s = s[~s.index.duplicated(keep="last")]
+        if prev:
+            s = s.shift(1, freq="D")
         return s.reindex(s.index.union(d)).ffill().reindex(d)
 
-    hi, lo, uv, dv, pc, vx, hy, agg = (al(k) for k in ("hi", "lo", "uv", "dv", "pc", "vx", "hy", "agg"))
+    hi, lo, uv, dv, pc, agg = (al(k) for k in ("hi", "lo", "uv", "dv", "pc", "agg"))
+    vx, hy = al("vx", True), al("hy", True)
     c = spx
     s_mom = _z(c / c.rolling(125, min_periods=125).mean() - 1, 504, 1.0)
     with np.errstate(invalid="ignore", divide="ignore"):
