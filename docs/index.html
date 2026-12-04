@@ -38,7 +38,11 @@ h1{font-size:18px;margin:0}
 .sel{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font-size:14px}
 input[type=search]{flex:1;min-width:180px;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font-size:14px}
 .tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);max-height:calc(100vh - 290px)}
-table{border-collapse:collapse;width:100%;min-width:980px}
+table{border-collapse:collapse;width:100%;min-width:760px}table.wide{min-width:1300px}
+.btn{cursor:pointer;font-weight:600}
+.tag{font-size:11px;padding:0 5px;border-radius:4px;border:1px solid var(--j5);color:var(--j5);white-space:nowrap}
+.warnt{color:var(--warn);font-weight:600}
+td.mo{border-left:1px solid var(--line)}td.mo+td.mo{border-left:none}
 th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th{position:sticky;top:0;background:var(--panel);font-size:12px;color:var(--sub);cursor:pointer;z-index:2}
 td.l,th.l{text-align:left}
@@ -70,7 +74,7 @@ footer{color:var(--sub);font-size:12px;margin-top:12px;line-height:1.7}
 <div class="wrap">
   <div class="status" id="status"></div>
   <div class="counts" id="counts"></div>
-  <div class="tools"><select id="ix" class="sel"></select><select id="sg" class="sel"></select><select id="pr" class="sel" title="★（判定5）の数える期間。チャートの Decision Panel の設定「★（優先）の数える期間」と同じ"></select><input type="search" id="q" placeholder="コード・銘柄名で絞り込み"></div>
+  <div class="tools"><select id="ix" class="sel"></select><select id="sg" class="sel"></select><select id="pr" class="sel" title="★（判定5）の数える期間。チャートの Decision Panel の設定「★（優先）の数える期間」と同じ"></select><input type="search" id="q" placeholder="コード・銘柄名で絞り込み"><button id="allc" class="sel btn"></button></div>
   <div class="tablewrap"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
   <footer id="foot"></footer>
 </div>
@@ -95,23 +99,42 @@ const stPN=v=>v===2?"pos":v===4?"neg":"mid";
 let mkt=(location.hash||"#jp").slice(1); if(!["jp","us"].includes(mkt)) mkt="jp";
 let data=null, sel="pos", sortKey="judge", sortDir=-1;
 const fmt=(v,d=2)=>v==null?"—":Number(v).toLocaleString("ja-JP",{minimumFractionDigits:d,maximumFractionDigits:d});
+// v9：最初から見せるのは売買に使う列だけ。ほかは「すべての列」で開く
+let allCols=false; try{allCols=localStorage.getItem("a1all")==="1"}catch(e){}
+const px=v=>fmt(v,mkt==="jp"?0:2);
+const todo=r=>{  // すること（判定ごとに、次に何をするか）
+  const stop=r.close!=null?`<span class="sub">損切り ${px(r.close*0.75)}</span>`:"";
+  if(r.judge>=4) return `<b>翌朝 寄成で買う</b> ${stop}`;
+  if(r.judge===3) return `翌朝 寄成で買う <span class="sub">（合図の値段以下に戻った）</span> ${stop}`;
+  if(r.judge===2) return `<b>${px(r.target)}</b> に指値 <span class="sub">あと${r.left??"—"}営業日</span>`;
+  if(r.judge===1) return `<b>${px(r.target)}</b> 超え＋出来高1.5倍で候補 <span class="sub">（今は待つ）</span>`;
+  return "";
+};
+const missOf=r=>{  // 足りない条件（あと少し・見送りの理由。合図が出ている行は出さない）
+  if(r.judge>=2) return "";
+  const fear=mkt==="us"&&r.judge===0&&(data.marketInfo||{}).fear<40&&!(r.miss>3)?`<span>恐怖指数</span>`:"";
+  if(r.missCode==null) return fear+(r.miss>3?`<span class="sub">${r.miss}つ</span>`:"");
+  return fear+String(Math.round(r.missCode)).split("").map(x=>`<span>${MISS[x]}</span>`).join("");
+};
 const cols=()=>{
   const c=[
     {k:"judge",t:"判定",l:1,f:r=>`<span class="badge j${r.judge}" title="${evOf(r)?"1回の期待値 "+evOf(r):""}">${J[r.judge]}</span>`},
     {k:"code",t:"銘柄",l:1,cls:"name",f:r=>`<a href="https://jp.tradingview.com/chart/?symbol=${encodeURIComponent(r.sym||r.tv)}" target="_blank" rel="noopener"><span class="code">${r.code}</span></a> <span class="sub">${r.name}</span>${r.bars!=null&&r.bars<200?` <span class="new" title="上場から${r.bars}日。200日線などがまだ無いため判定は出ません">上場${r.bars}日</span>`:""}`},
-    {k:"mp",t:(mkt==="jp"&&pri==="B")?"雲の中心":(mkt==="jp"&&pri==="C")?"雲の下限":"月足パラ",l:1,f:r=>r.mp==null?"—":r.mp===0?`<span class="cl cl0">赤</span>`:`<span class="cl cl2">緑</span> <span class="sub" title="${r.mp<=3?"3か月目までが★の対象":""}">${r.mp}か月目${r.mp<=3&&mkt==="jp"?"（★の期間）":""}</span>`},
-    {k:"up",t:"上げ%",cls:"chg",f:r=>r.up==null?"—":`<span class="${r.up>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}</span>`},
-    {k:"target",t:"目安の値段",f:r=>fmt(r.target,mkt==="jp"?1:2)},
-    {k:"left",t:"残り日",f:r=>r.left==null?"—":r.left},
-    {k:"missCode",t:"足りない条件",l:1,cls:"miss",f:r=>(mkt==="us"&&r.judge===0&&(data.marketInfo||{}).fear<40&&!(r.miss>3)?`<span>恐怖指数</span>`:"")+(r.missCode==null?(r.miss>3?`<span class="sub">${r.miss}つ</span>`:(mkt==="us"&&r.judge===0&&(data.marketInfo||{}).fear<40?"":"—")):String(Math.round(r.missCode)).split("").map(x=>`<span>${MISS[x]}</span>`).join(""))},
+    {k:"target",t:"すること",l:1,f:todo},
+    {k:"mp",t:(mkt==="jp"&&pri==="B")?"雲の中心":(mkt==="jp"&&pri==="C")?"雲の下限":"月足パラ",l:1,cls:"mo",f:r=>r.mp==null?"—":r.mp===0?`<span class="cl cl0">赤</span>`:`<span class="cl cl2">緑</span> <span class="sub">${r.mp}か月目</span>${r.mp<=3&&mkt==="jp"?` <span class="tag" title="上向きに変わってから3か月以内。ここで「4 買う候補」が出ると★">★の期間</span>`:""}`},
+    {k:"mCloud",t:"月足雲",l:1,cls:"mo",f:r=>r.mCloud==null?"—":`<span class="cl cl${r.mCloud}">${CL[r.mCloud]??"—"}</span>`},
+    {k:"missCode",t:"足りない条件",l:1,cls:"miss",f:missOf},
+    {k:"caution",t:"注意",l:1,f:r=>r.caution?'<span class="warnt" title="週足がStage 2でない（検証で弱い合図）">週足×</span>':""},
+  ];
+  if(mkt==="us") c.push({k:"sellUS",t:"売り",l:1,f:r=>r.sellUS==2?'<span class="neg" title="今日Stage 3・4に変わった。持っていれば翌日の寄りで売る">今日 Stage3・4</span>':r.sellUS==1?'<span class="sub">Stage3・4</span>':""});
+  c.push({k:"up",t:"上げ%",cls:"chg",f:r=>r.up==null?"—":`<span class="${r.up>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}</span>`});
+  if(!allCols) return c;
+  c.push(
     {k:"vol",t:"出来高倍",f:r=>r.vol==null?"—":pn(r.vol>=1.5?"pos":"mid",fmt(r.vol))},
     {k:"gap",t:"高値まで%",f:r=>r.gap==null?"—":pn(r.judge>=2?"mid":r.gap<=0?"pos":r.gap<=3?"mid":"neg",fmt(r.gap,1))},
-    {k:"caution",t:"注意",f:r=>r.caution?'<span style="color:var(--warn)">週足×</span>':""},
     {k:"stage",t:"Stage",f:r=>r.stage==null?"—":pn(stPN(r.stage),ST[r.stage]??"—")},
-    {k:"wStage",t:"週足",f:r=>r.wStage==null?"—":pn(stPN(r.wStage),ST[r.wStage]??"—")},
-    {k:"mCloud",t:"月足雲",f:r=>r.mCloud==null?"—":`<span class="cl cl${r.mCloud}">${CL[r.mCloud]??"—"}</span>`},
-  ];
-  if(mkt==="us"){c.push({k:"rs",t:"RS",f:r=>r.rs==null?"—":pn(r.rs>=80?"pos":"neg",fmt(r.rs,0))},{k:"adr",t:"ADR%",f:r=>r.adr==null?"—":pn(r.adr>=2?"pos":"neg",fmt(r.adr,1))},{k:"sellUS",t:"売り",f:r=>r.sellUS==2?'<span class="neg">今日Stage3・4</span>':r.sellUS==1?'<span class="sub">Stage3・4</span>':""});}
+    {k:"wStage",t:"週足",f:r=>r.wStage==null?"—":pn(stPN(r.wStage),ST[r.wStage]??"—")});
+  if(mkt==="us") c.push({k:"rs",t:"RS",f:r=>r.rs==null?"—":pn(r.rs>=80?"pos":"neg",fmt(r.rs,0))},{k:"adr",t:"ADR%",f:r=>r.adr==null?"—":pn(r.adr>=2?"pos":"neg",fmt(r.adr,1))});
   c.push({k:"mcap",t:mkt==="jp"?"時価総額(億)":"時価総額(十億$)",f:r=>fmt(r.mcap,mkt==="jp"?0:1)},{k:"tv",t:mkt==="jp"?"代金(億)":"代金(百万$)",f:r=>r.tv==null?"—":pn(r.tv>=(mkt==="jp"?10:20)?"mid":"neg",fmt(r.tv,0))},{k:"since",t:"合図から日",f:r=>r.since==null?"—":r.since},{k:"idx",t:"指数",l:1,f:r=>`<span class="sub">${r.idx||""}</span>`});
   if(mkt==="jp") c.push({k:"seg",t:"市場",l:1,f:r=>`<span class="sub">${r.seg||""}</span>`});
   return c;
@@ -139,6 +162,9 @@ function render(){
   const prEl=document.getElementById("pr");
   if(!prEl.dataset.init){prEl.innerHTML=Object.entries(PRI).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");prEl.value=PRI[pri]?pri:"A";prEl.onchange=()=>{pri=prEl.value;try{localStorage.setItem("a1pri",pri)}catch(e){};render();};prEl.dataset.init=1;}
   prEl.style.display=mkt==="jp"?"":"none";
+  const ac=document.getElementById("allc"); ac.textContent=allCols?"列を減らす":"すべての列";
+  ac.onclick=()=>{allCols=!allCols;try{localStorage.setItem("a1all",allCols?"1":"0")}catch(e){};render();};
+  document.querySelector("table").classList.toggle("wide",allCols);
   const starOf=r=>pri==="B"?r.starB:pri==="C"?r.starC:r.star;
   const sg=mkt==="jp"?sgEl.value:"";
   const base=data.rows.map(r=>{const o=mkt==="jp"&&r.judge>=4?{...r,judge:starOf(r)?5:4,star:starOf(r)}:{...r}; o.mp=mkt==="jp"&&pri==="B"?r.mpB:mkt==="jp"&&pri==="C"?r.mpC:r.mpA; return o;}).filter(r=>(!ix||(ix==="指数外"?!r.idx:(r.idx||"").includes(ix)))&&(!sg||r.seg===sg));
