@@ -383,6 +383,7 @@ def main(mkt: str) -> None:
         except Exception:  # noqa: BLE001
             mp = None
         rec["mpA"], rec["mpB"], rec["mpC"] = (mp["A"], mp["B"], mp["C"]) if mp else (None, None, None)
+        rec["mcN"] = mp.get("CL") if mp else None  # 月足雲が今の状態になって何か月目か
         rows.append(rec)
 
     # ★（日本株の優先）：買う候補（判定4）の銘柄だけ、月足を上場来で取って月足パラボリックを見る
