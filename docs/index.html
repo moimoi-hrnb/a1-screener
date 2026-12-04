@@ -25,7 +25,7 @@ h1{font-size:18px;margin:0}
 .card .v{font-size:17px;font-weight:700;margin-top:2px}
 .ok{color:var(--good)}.ng{color:var(--bad)}
 /* v8：色は「買わない理由」（赤）と、買う判定（4・5）だけに付ける。ほかは文字の色のまま */
-.card.neg{border-left:3px solid var(--bad)}
+.card.pos,.card.mid,.card.neg{color:inherit}.card.neg{border-left:3px solid var(--bad)}
 .card.neg .v{color:var(--bad)}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:-4px 0 8px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
