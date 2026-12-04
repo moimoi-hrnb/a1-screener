@@ -297,13 +297,14 @@ def compute(df: pd.DataFrame, is_jp: bool, idx: pd.DataFrame, vix: pd.Series, sp
     redM = clM == 0
     wStg = weekly_stage(df, next_session)
 
-    # ── RS（SPY比、直近26本の中の順位） ──
+    # ── RS（SPY比、直近26本の中の順位）。v20：日本株も TOPIX 比で出す（参考の表示。日本株の判定には使わない） ──
     rsSpy = np.full(n, np.nan)
-    if not is_jp:
+    rsB = ixC if is_jp else spyC
+    if True:
         buf: list[float] = []
         cv = c.to_numpy(float)
         for i in range(n):
-            b = spyC[i]
+            b = rsB[i]
             if (not np.isnan(b)) and b > 0 and not np.isnan(cv[i]):
                 rs = cv[i] / b
                 buf.append(rs)
