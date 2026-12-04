@@ -187,7 +187,7 @@ function render(){
   prEl.style.display=mkt==="jp"?"":"none";
   // v24：週足Stage・月足パラ・月足雲の絞り込み（何か月目は 1〜3／4〜6／7〜12／13〜 のまとまりで選ぶ。1〜3M は★の期間）
   const mpT=(mkt==="jp"&&pri==="B")?"月足 雲の中心":(mkt==="jp"&&pri==="C")?"月足 雲の下限":"月足パラ";
-  const FS={wsf:[["","週足Stage：すべて"],["2","週足：Stage 2"],["n2","週足：Stage 2 以外"],["1","週足：Stage 1"],["3","週足：Stage 3"],["4","週足：Stage 4"]],
+  const FS={wsf:[["","週足Stage：すべて"],["2","週足：Stage 2"],["12","週足：Stage 1・2"],["n2","週足：Stage 2 以外"],["1","週足：Stage 1"],["3","週足：Stage 3"],["4","週足：Stage 4"]],
     mpf:[["",mpT+"：すべて"],["u13",mpT+"：上 1〜3M"+(mkt==="jp"?"（★期間）":"")],["u46",mpT+"：上 4〜6M"],["u712",mpT+"：上 7〜12M"],["u13p",mpT+"：上 13M〜"],["u",mpT+"：上（すべて）"],["d",mpT+"：下"]],
     mcf:[["","月足雲：すべて"],["u13","月足雲：上 1〜3M"],["u46","月足雲：上 4〜6M"],["u7","月足雲：上 7M〜"],["u","月足雲：上（すべて）"],["m","月足雲：中"],["d","月足雲：下"]]};
   for(const [id,opts] of Object.entries(FS)){const el=document.getElementById(id); const key=mkt+pri; if(el.dataset.k!==key){const v=el.value; el.innerHTML=opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join(""); el.value=opts.some(o=>o[0]===v)?v:""; el.dataset.k=key; el.onchange=render;}}
@@ -195,7 +195,7 @@ function render(){
   const inR=(n,a,b)=>n!=null&&n>=a&&n<=b;
   const mpOK=r=>{const n=r.mp; return mpf===""||(mpf==="u13"?inR(n,1,3):mpf==="u46"?inR(n,4,6):mpf==="u712"?inR(n,7,12):mpf==="u13p"?(n!=null&&n>=13):mpf==="u"?(n!=null&&n>=1):n===0);};
   const mcOK=r=>{const st=r.mCloud,n=r.mcN; return mcf===""||(mcf==="m"?st===1:mcf==="d"?st===0:st===2&&(mcf==="u"||(mcf==="u13"?inR(n,1,3):mcf==="u46"?inR(n,4,6):(n!=null&&n>=7))));};
-  const wsOK=r=>wsf===""||(wsf==="n2"?r.wStage!==2:r.wStage===+wsf);
+  const wsOK=r=>wsf===""||(wsf==="n2"?r.wStage!==2:wsf==="12"?(r.wStage===1||r.wStage===2):r.wStage===+wsf);
   const ac=document.getElementById("allc"); ac.textContent=allCols?"列を減らす":"すべての列";
   ac.onclick=()=>{allCols=!allCols;try{localStorage.setItem("a1all",allCols?"1":"0")}catch(e){};render();};
   document.querySelector("table").classList.toggle("wide",allCols);
