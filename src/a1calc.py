@@ -381,7 +381,7 @@ def compute(df: pd.DataFrame, is_jp: bool, idx: pd.DataFrame, vix: pd.Series, sp
         "left": np.where(judge == 2, 5 - since, np.nan),
         "up": upPct,
         "caution": caut.astype(int),
-        "missCode": np.where((miss >= 1) & (miss <= 3), cd, np.nan),
+        "missCode": np.where(miss >= 1, cd, np.nan),  # そろっていない条件を全部（v17 から 4つ以上も）
         "vol": vRatio.to_numpy(),
         "sellUS": sellUS,
         "since": np.where(since > 250, np.nan, since),
