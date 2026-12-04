@@ -146,6 +146,7 @@ const missOf=r=>{  // 今すぐ買うのに足りないもの（5・4・3 は無
   return it.join("");
 };
 const sinceOf=r=>{const j=r.fj||r.judge; return r.fj?(r.fj>=4?0:(r.fjL!=null?5-r.fjL:null)):(j>=4?0:(j===3||j===2)?r.since:null);};  // 合図から日（5・4＝0、3・2＝1〜4、ほかは出さない）
+const MPW=()=>(mkt==="jp"&&pri==="B")?["月足 雲の中心の向き","上向き","下向き","雲の中心（高値・安値の6か月平均の真ん中）が上向きになってから何か月目か"]:(mkt==="jp"&&pri==="C")?["月足 雲の下限の向き","下げ止まり","下げ中","雲の下限（安値の6か月平均）が下げ止まってから何か月目か"]:["月足パラ","上","下","月足パラボリックが上向きになってから何か月目か"];  // v38：優先の選択で月足パラの列の名前と言葉を変える（月足雲（位置）とは別のもの）
 const missN=r=>r.fj?(r.fj>=3?0:1):r.judge>=3?0:r.judge===2?1:(r.miss||0);
 // v17：列は使う順（判定 → 銘柄 → 週足Stage で合図の確かさ → 月足パラ・月足雲で大きな流れ → 今日の動き → 買えない理由）。色は ● の色だけで、緑＝良い・赤＝悪い・灰＝どちらでもない
 const dot=(c,t,h)=>`<span class="tc" ${h?`title="${h}"`:""}><i class="d d${c}"></i>${t}</span>`;
@@ -157,9 +158,9 @@ const cols=()=>{
     {k:"code",t:"コード",l:1,cls:"name",f:r=>`<a href="https://jp.tradingview.com/chart/?symbol=${encodeURIComponent(r.sym||r.tv)}" target="_blank" rel="noopener"><span class="code">${r.code}</span></a>`},
     {k:"name",t:"銘柄名",l:1,cls:"nm",f:r=>`<span class="sub" title="${r.name}">${r.name}</span>${r.bars!=null&&r.bars<200?` <span class="new" title="上場から${r.bars}日。200日線などがまだ無いため判定は出ません">上場${r.bars}日</span>`:""}`},
     {g:G1,k:"wStage",t:"週足Stage",l:1,h:"週足の Stage。2 以外のときの合図は検証で弱い（判定の5〜1は、底打ちレーダーの合図を除いて日足が Stage 2 のものだけなので、日足は「すべての列」へ）",f:r=>r.wStage==null||!r.wStage?"—":dot(stC(r.wStage),"Stage "+r.wStage)},
-    {g:G1,k:"mp",t:(mkt==="jp"&&pri==="B")?"月足 雲の中心":(mkt==="jp"&&pri==="C")?"月足 雲の下限":"月足パラ",l:1,h:"上向きに変わってから何か月目か（確定した月足）。1〜3か月目が★の期間",
-      f:r=>r.mp==null?"—":r.mp===0?dot(0,"下"):dot(2,`上 ${r.mp}M`)+(r.mp<=3&&mkt==="jp"?` <span class="tag" title="ここで「4 買う候補」が出ると★">★期間</span>`:"")},
-    {g:G1,k:"mCloud",t:"月足雲",l:1,h:"確定した月足の終値と、高値・安値の6か月平均の帯。上＝緑、中＝灰、下＝赤（赤は見送り）。M＝その状態になって何か月目か",
+    {g:G1,k:"mp",t:MPW()[0],l:1,h:MPW()[3]+"（確定した月足）。1〜3か月目が★の期間",
+      f:r=>r.mp==null?"—":r.mp===0?dot(0,MPW()[2]):dot(2,`${MPW()[1]} ${r.mp}M`)+(r.mp<=3&&mkt==="jp"?` <span class="tag" title="ここで「4 買う候補」が出ると★">★期間</span>`:"")},
+    {g:G1,k:"mCloud",t:"月足雲（位置）",l:1,h:"終値が雲（高値・安値の6か月平均の帯）の上・中・下のどこにあるか（確定した月足）。上＝緑、中＝灰、下＝赤（赤は見送り）。M＝その位置になって何か月目か。優先 B・C の「雲の向き」とは別のもの",
       f:r=>r.mCloud==null?"—":dot(r.mCloud,(r.mCloud===2?"上":r.mCloud===0?"下":"中")+(r.mcN?` ${r.mcN}M`:""))},
     {g:G2,k:"up",t:"上げ%",cls:"chg",f:r=>r.up==null?"—":`<span class="${r.up>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}</span>`},
     {g:G2,k:"vol",t:"出来高倍",h:"50日平均の何倍か（条件④：1.5倍以上）。1.5倍以上 緑・1.5倍未満 灰",f:r=>r.vol==null?"—":`<span style="color:${r.vol>=1.5?"var(--good)":"var(--sub)"}">${fmt(r.vol)}</span>`},
@@ -200,10 +201,10 @@ function render(){
   if(!prEl.dataset.init){prEl.innerHTML=Object.entries(PRI).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");prEl.value=PRI[pri]?pri:"A";prEl.onchange=()=>{pri=prEl.value;try{localStorage.setItem("a1pri",pri)}catch(e){};render();};prEl.dataset.init=1;}
   prEl.style.display=mkt==="jp"?"":"none";
   // v24：週足Stage・月足パラ・月足雲の絞り込み（何か月目は 1〜3／4〜6／7〜12／13〜 のまとまりで選ぶ。1〜3M は★の期間）
-  const mpT=(mkt==="jp"&&pri==="B")?"月足 雲の中心":(mkt==="jp"&&pri==="C")?"月足 雲の下限":"月足パラ";
+  const mpT=MPW()[0], mpU=MPW()[1], mpD=MPW()[2];
   const FS={wsf:[["","週足Stage：すべて"],["2","週足：Stage 2"],["12","週足：Stage 1・2"],["n2","週足：Stage 2 以外"],["1","週足：Stage 1"],["3","週足：Stage 3"],["4","週足：Stage 4"]],
-    mpf:[["",mpT+"：すべて"],["u13",mpT+"：上 1〜3M"+(mkt==="jp"?"（★期間）":"")],["u46",mpT+"：上 4〜6M"],["u712",mpT+"：上 7〜12M"],["u13p",mpT+"：上 13M〜"],["u",mpT+"：上（すべて）"],["d",mpT+"：下"]],
-    mcf:[["","月足雲：すべて"],["u13","月足雲：上 1〜3M"],["u46","月足雲：上 4〜6M"],["u7","月足雲：上 7M〜"],["u","月足雲：上（すべて）"],["m","月足雲：中"],["d","月足雲：下"]]};
+    mpf:[["",mpT+"：すべて"],["u13",mpT+"："+mpU+" 1〜3M"+(mkt==="jp"?"（★期間）":"")],["u46",mpT+"："+mpU+" 4〜6M"],["u712",mpT+"："+mpU+" 7〜12M"],["u13p",mpT+"："+mpU+" 13M〜"],["u",mpT+"："+mpU+"（すべて）"],["d",mpT+"："+mpD]],
+    mcf:[["","月足雲（位置）：すべて"],["u13","月足雲（位置）：上 1〜3M"],["u46","月足雲（位置）：上 4〜6M"],["u7","月足雲（位置）：上 7M〜"],["u","月足雲（位置）：上（すべて）"],["m","月足雲（位置）：中"],["d","月足雲（位置）：下"]]};
   for(const [id,opts] of Object.entries(FS)){const el=document.getElementById(id); const key=mkt+pri; if(el.dataset.k!==key){const v=el.value; el.innerHTML=opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join(""); el.value=opts.some(o=>o[0]===v)?v:""; el.dataset.k=key; el.onchange=render;}}
   const wsf=document.getElementById("wsf").value, mpf=document.getElementById("mpf").value, mcf=document.getElementById("mcf").value;
   const inR=(n,a,b)=>n!=null&&n>=a&&n<=b;
