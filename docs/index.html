@@ -98,7 +98,7 @@ const cols=()=>{
     {k:"up",t:"上げ%",f:r=>r.up==null?"—":`<span class="${r.up>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}</span>`},
     {k:"target",t:"目安の値段",f:r=>fmt(r.target,mkt==="jp"?1:2)},
     {k:"left",t:"残り日",f:r=>r.left==null?"—":r.left},
-    {k:"missCode",t:"足りない条件",l:1,cls:"miss",f:r=>r.missCode==null?(r.miss>3?`<span class="sub">${r.miss}つ</span>`:"—"):String(Math.round(r.missCode)).split("").map(x=>`<span>${MISS[x]}</span>`).join("")},
+    {k:"missCode",t:"足りない条件",l:1,cls:"miss",f:r=>(mkt==="us"&&r.judge===0&&(data.marketInfo||{}).fear<40&&!(r.miss>3)?`<span>恐怖指数</span>`:"")+(r.missCode==null?(r.miss>3?`<span class="sub">${r.miss}つ</span>`:(mkt==="us"&&r.judge===0&&(data.marketInfo||{}).fear<40?"":"—")):String(Math.round(r.missCode)).split("").map(x=>`<span>${MISS[x]}</span>`).join(""))},
     {k:"vol",t:"出来高倍",f:r=>r.vol==null?"—":pn(r.vol>=1.5?"pos":"mid",fmt(r.vol))},
     {k:"gap",t:"高値まで%",f:r=>r.gap==null?"—":pn(r.judge>=2?"mid":r.gap<=0?"pos":r.gap<=3?"mid":"neg",fmt(r.gap,1))},
     {k:"caution",t:"注意",f:r=>r.caution?'<span style="color:var(--warn)">週足×</span>':""},
