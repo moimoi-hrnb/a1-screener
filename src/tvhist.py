@@ -32,7 +32,6 @@ def history(symbol: str, n_bars: int = 2500, timeout: float = 30.0) -> pd.DataFr
         sym = json.dumps({"symbol": symbol, "adjustment": "splits", "session": "regular"}, separators=(",", ":"))
         ws.send(_msg("resolve_symbol", [cs, "sym1", "=" + sym]))
         ws.send(_msg("create_series", [cs, "s1", "s1", "sym1", "1D", n_bars]))
-        buf = ""
         rows = None
         while True:
             raw = ws.recv()
@@ -42,7 +41,6 @@ def history(symbol: str, n_bars: int = 2500, timeout: float = 30.0) -> pd.DataFr
                 if part.startswith("~h~"):
                     ws.send(f"~m~{len(part)}~m~{part}")
                     continue
-                buf = part
                 if '"timescale_update"' in part:
                     d = json.loads(part)
                     s = d["p"][1]["s1"]["s"]
@@ -52,8 +50,9 @@ def history(symbol: str, n_bars: int = 2500, timeout: float = 30.0) -> pd.DataFr
                         raise RuntimeError("no data for " + symbol)
                     df = pd.DataFrame([r[:6] + [None] * (6 - len(r[:6])) for r in rows],
                                       columns=["t", "open", "high", "low", "close", "volume"])
-                    tz = "Asia/Tokyo" if symbol.startswith("TSE:") else "America/New_York"
-                    df.index = pd.to_datetime(df["t"], unit="s", utc=True).dt.tz_convert(tz).dt.tz_localize(None).dt.normalize()
+                    # 日足の時刻は取引の始まり（東証 0:00 UTC、米国 13:30/14:30 UTC、VIX 0:15 UTC など）なので、UTC の日付がその足の日付
+                    df.index = pd.to_datetime(df["t"], unit="s", utc=True).dt.tz_localize(None).dt.normalize()
+                    df = df[~df.index.duplicated(keep="last")]
                     return df[["open", "high", "low", "close", "volume"]].astype(float)
                 if '"symbol_error"' in part or '"critical_error"' in part:
                     raise RuntimeError(part[:200])
