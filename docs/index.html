@@ -161,7 +161,7 @@ const cols=()=>{
     {g:G1,k:"mCloud",t:"月足雲",l:1,h:"確定した月足の終値と、高値・安値の6か月平均の帯。上＝緑、中＝灰、下＝赤（赤は見送り）。M＝その状態になって何か月目か",
       f:r=>r.mCloud==null?"—":dot(r.mCloud,(r.mCloud===2?"上":r.mCloud===0?"下":"中")+(r.mcN?` ${r.mcN}M`:""))},
     {g:G2,k:"up",t:"上げ%",cls:"chg",f:r=>r.up==null?"—":`<span class="${r.up>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}</span>`},
-    {g:G2,k:"vol",t:"出来高倍",h:"50日平均の何倍か（1.5倍以上が条件④）",f:r=>r.vol==null?"—":fmt(r.vol)},
+    {g:G2,k:"vol",t:"出来高倍",h:"50日平均の何倍か（条件④：1.5倍以上）。1.5倍以上 緑・1.5倍未満 灰",f:r=>r.vol==null?"—":`<span style="color:${r.vol>=1.5?"var(--good)":"var(--sub)"}">${fmt(r.vol)}</span>`},
     {g:G5,k:"left",t:"買えるのは",h:"3 買える（翌朝の寄り）・2 指値で待つ（指値）で買えるのは、あと何営業日か（合図から4営業日まで。検証で最良）。「明日まで」が最後で、明日の引けで判定が変わる",f:r=>{const L=r.fj?r.fjL:r.left; return L==null?"":(L===1?`<b>明日まで</b>`:`あと${L}日`);}},
     {g:G3,k:"missCode",t:mkt==="us"?"足りない条件・売り":"足りない条件",l:1,cls:"miss",h:"今すぐ買うのに足りないもの。2＝値段（この値段以下で指値・残り日数）／1＝高値抜け・出来高／0＝そろっていない条件",f:r=>missOf(r)+(mkt==="us"&&r.sellUS==2?'<span class="sell" title="今日Stage 3・4に変わった。持っていれば翌日の寄りで売る">売り：今日 Stage3・4</span>':"")},
   ];
