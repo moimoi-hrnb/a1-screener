@@ -31,15 +31,33 @@ JST = dt.timezone(dt.timedelta(hours=9))
 
 # ───────────── 銘柄の一覧 ─────────────
 def scanner_list(market: str, symset: str) -> list[dict]:
-    body = {"columns": ["name", "description", "sector"], "symbols": {"symbolset": [symset]},
+    body = {"columns": ["name", "description", "sector", "market_cap_basic"], "symbols": {"symbolset": [symset]},
             "range": [0, 3000], "options": {"lang": "ja"}}
     r = requests.post(f"https://scanner.tradingview.com/{market}/scan", json=body, timeout=30,
                       headers={"User-Agent": "Mozilla/5.0"})
     r.raise_for_status()
     out = []
     for x in r.json().get("data", []):
-        out.append({"tv": x["s"], "code": x["d"][0], "name": x["d"][1], "sector": x["d"][2] or ""})
+        out.append({"tv": x["s"], "code": x["d"][0], "name": x["d"][1], "sector": x["d"][2] or "", "mcap": x["d"][3]})
     return out
+
+
+US_MIN_CAP = 2e9  # 米国株：S&P500・NDX100 以外は時価総額20億ドル以上（小さすぎる銘柄は外す）
+
+
+def scanner_us_big(min_cap: float = US_MIN_CAP) -> list[dict]:
+    """NYSE・NASDAQ・NYSE American の普通株と ADR で、時価総額が min_cap 以上のもの。"""
+    body = {"columns": ["name", "description", "sector", "market_cap_basic"],
+            "filter": [{"left": "exchange", "operation": "in_range", "right": ["NYSE", "NASDAQ", "AMEX"]},
+                       {"left": "type", "operation": "in_range", "right": ["stock", "dr"]},
+                       {"left": "typespecs", "operation": "has_none_of", "right": ["preferred"]},
+                       {"left": "market_cap_basic", "operation": "egreater", "right": min_cap}],
+            "range": [0, 6000], "options": {"lang": "ja"}}
+    r = requests.post("https://scanner.tradingview.com/america/scan", json=body, timeout=60,
+                      headers={"User-Agent": "Mozilla/5.0"})
+    r.raise_for_status()
+    return [{"tv": x["s"], "code": x["d"][0], "name": x["d"][1], "sector": x["d"][2] or "", "mcap": x["d"][3]}
+            for x in r.json().get("data", [])]
 
 
 def scanner_bars(market: str, symbols: list[str]) -> dict[str, tuple]:
@@ -80,7 +98,7 @@ def fill_today(df: pd.DataFrame, day: pd.Timestamp, bar) -> pd.DataFrame:
 
 def scanner_jp_all() -> list[dict]:
     """東証の普通株すべて（TradingView の公開スクリーナー）。指数の採用（TOPIX・日経225）も一緒に取る。"""
-    body = {"columns": ["name", "description", "sector", "indexes"],
+    body = {"columns": ["name", "description", "sector", "indexes", "market_cap_basic"],
             "filter": [{"left": "exchange", "operation": "equal", "right": "TSE"},
                        {"left": "type", "operation": "equal", "right": "stock"},
                        {"left": "typespecs", "operation": "has", "right": ["common"]}],
@@ -93,7 +111,7 @@ def scanner_jp_all() -> list[dict]:
         ix = {i.get("proname") for i in (x["d"][3] or [])}
         tags = [n for p, n in (("TSE:TOPIX", "TOPIX"), ("TVC:NI225", "日経225")) if p in ix]
         out.append({"tv": x["s"], "code": x["d"][0], "name": x["d"][1], "sector": x["d"][2] or "",
-                    "idx": "・".join(tags)})
+                    "idx": "・".join(tags), "mcap": x["d"][4]})
     return out
 
 
@@ -143,8 +161,12 @@ def universe(mkt: str) -> pd.DataFrame:
                     sp[r["tv"]]["idx"] = "S&P500・NDX100"
                 else:
                     sp[r["tv"]] = dict(r, idx="NDX100")
+            for r in scanner_us_big():
+                if r["tv"] not in sp:
+                    sp[r["tv"]] = dict(r, idx="")
             rows = list(sp.values())
-        if len(rows) < (3000 if mkt == "jp" else 450):
+            print("us universe:", len(rows))
+        if len(rows) < (3000 if mkt == "jp" else 1200):
             raise RuntimeError(f"銘柄の一覧が少なすぎる: {len(rows)}")
         df = pd.DataFrame(rows)
         df.to_csv(fn, index=False)
@@ -152,6 +174,17 @@ def universe(mkt: str) -> pd.DataFrame:
     except Exception as e:  # 取れないときは前回の一覧を使う
         print("universe fetch failed:", e, file=sys.stderr)
         return pd.read_csv(fn, dtype=str)
+
+
+def _mcap(v, is_jp: bool):
+    """時価総額：日本株は億円、米国株は十億ドル。"""
+    try:
+        v = float(v)
+    except (TypeError, ValueError):
+        return None
+    if not np.isfinite(v) or v <= 0:
+        return None
+    return round(v / (1e8 if is_jp else 1e9), 1)
 
 
 def yahoo_ticker(mkt: str, code: str) -> str:
@@ -282,7 +315,7 @@ def main(mkt: str) -> None:
     rows = []
     for t, i in tick.items():
         df = prices.get(t)
-        if df is None or len(df) < 260:
+        if df is None or len(df) < 20:  # 上場まもない銘柄も出す（200日線などが無い間は見送りになる）
             continue
         df = df[df.index <= last_day]
         if df.index[-1] != last_day:  # 今日の足がない（売買停止など）
@@ -293,8 +326,10 @@ def main(mkt: str) -> None:
             print("compute failed", t, e, file=sys.stderr)
             continue
         u = uni.iloc[i]
-        rec = {"code": str(u["code"]), "name": u["name"], "sector": u.get("sector", ""), "idx": u.get("idx", ""),
-               "sym": u["tv"], "seg": u.get("seg", "") if isinstance(u.get("seg", ""), str) else ""}
+        _s = lambda k: u.get(k) if isinstance(u.get(k), str) else ""  # noqa: E731
+        rec = {"code": str(u["code"]), "name": _s("name"), "sector": _s("sector"), "idx": _s("idx"),
+               "sym": u["tv"], "seg": _s("seg"),
+               "mcap": _mcap(u.get("mcap"), is_jp), "bars": int((df.index <= last_day).sum())}
         for k, v in r.items():
             if isinstance(v, (float, np.floating)):
                 rec[k] = None if np.isnan(v) else round(float(v), 4)
