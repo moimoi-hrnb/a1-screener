@@ -134,22 +134,28 @@ def run_stock(df, is_jp, idx, vixc, spy, gv):
         tp = e * 1.25
         exit_px = None
         last = min(n - 1, t + hold)
+        xk = None
         for k in range(t + 1, last + 1):
             if lo[k] <= stop:
                 exit_px = min(o[k], stop) if k > t + 1 else stop
+                xk = k
                 break
             if is_jp and h[k] >= tp:
                 exit_px = max(o[k], tp) if k > t + 1 else tp
+                xk = k
                 break
             if (not is_jp) and stg[k] in (3, 4) and k + 1 < n:
                 exit_px = o[k + 1]
+                xk = k + 1
                 break
         if exit_px is None:
             if t + hold > n - 1:
                 continue  # まだ持っている
             exit_px = c[t + hold]
+            xk = t + hold
         ret = float(exit_px / e - 1 - 0.002)
-        rec = {"date": str(dates[t].date()), "ret": ret}
+        rec = {"date": str(dates[t].date()), "ret": ret, "ed": str(dates[t + 1].date()), "xd": str(dates[xk].date()),
+               "ep": float(e), "up": float(c[t] / c[t - 1] - 1) if t > 0 else 0.0}
         rec.update(info)
         rows.append(rec)
     return rows
@@ -157,6 +163,7 @@ def run_stock(df, is_jp, idx, vixc, spy, gv):
 
 def main():
     res = {}
+    closes = {}
     vix = dl(["^VIX"]).get("^VIX")
     vixc = vix["close"]
     for mkt in ("jp", "us"):
@@ -179,6 +186,8 @@ def main():
         print(mkt, "universe", len(tick), flush=True)
         prices = dl(tick)
         print(mkt, "downloaded", len(prices), flush=True)
+        for t, df in prices.items():
+            closes[(mkt, t)] = df["close"]
         allrows = []
         for t, df in prices.items():
             try:
@@ -188,12 +197,14 @@ def main():
                 continue
             for r in rows:
                 r["tic"] = t
+                r["mkt"] = mkt
             allrows += rows
         print(mkt, "trades", len(allrows), flush=True)
         res[mkt] = allrows
     with open(os.path.join(OUT, "cloud_trades.json"), "w") as f:
         json.dump(res, f)
     summarize(res)
+    portfolio(res, closes)
 
 
 def stats(x):
@@ -243,3 +254,141 @@ def summarize(res):
 
 if __name__ == "__main__":
     main()
+
+
+# ───────────── 運用（10銘柄）の検証 ─────────────
+def portfolio(res, closes, runs=40, slots=10, per_mkt=7):
+    """合図の25%をランダムに抜いた運用を runs 通り回した平均。日米合わせて10銘柄（各市場7まで）と、米国株だけ10銘柄。
+    同じ日の候補の順番：米国株（上げ%の大きい順）→ 日本株★（月足パラボリックが上向きになって3か月以内）→ 日本株。
+    試す形：P＝米国株のうち「クラウドの中心が上向きになって3か月以内」を米国株の中で先に、F＝米国株で「クラウドが上向きでない」合図は見送る。
+    資金は1枠＝その日の資産÷10、終値で毎日評価。為替は入れない（各市場の値動きのまま）。"""
+    trades = []
+    for mkt, rows in res.items():
+        for r in rows:
+            if "ed" not in r:
+                continue
+            a = r.get("A_sar")
+            b = r.get("B_cloudUp")
+            trades.append({"mkt": mkt, "tic": r["tic"], "ed": pd.Timestamp(r["ed"]), "xd": pd.Timestamp(r["xd"]),
+                           "ret": r["ret"], "ep": r["ep"], "up": r["up"],
+                           "jstar": mkt == "jp" and a is not None and a[1] <= 2,
+                           "uB": b is not None, "uBe": b is not None and b[1] <= 2})
+    cal = sorted(set(pd.Timestamp(d) for s_ in closes.values() for d in s_.index if d >= START))
+    cal = pd.DatetimeIndex(cal)
+    pos_of = {d: i for i, d in enumerate(cal)}
+    cl = {k: s_.reindex(cal, method="ffill").to_numpy(float) for k, s_ in closes.items()}
+    for tr in trades:
+        tr["ei"] = pos_of.get(tr["ed"])
+        tr["xi"] = pos_of.get(tr["xd"])
+    trades = [t for t in trades if t["ei"] is not None and t["xi"] is not None]
+    by_day = {}
+    for i, tr in enumerate(trades):
+        by_day.setdefault(tr["ei"], []).append(i)
+
+    def prio(tr, P):
+        if tr["mkt"] == "us":
+            return (0 if (P and tr["uBe"]) else 1, -tr["up"])
+        return (2 if tr["jstar"] else 3, 0)
+
+    def sim(keep, P, F, us_only):
+        eq = 1.0
+        cash = 1.0
+        held = []  # [tradeidx, size]
+        curve = np.empty(len(cal))
+        for di in range(len(cal)):
+            # 売り（この日に売る）
+            nh = []
+            for ti, sz in held:
+                tr = trades[ti]
+                if tr["xi"] <= di:
+                    cash += sz * (1 + tr["ret"])
+                else:
+                    nh.append((ti, sz))
+            held = nh
+            # 評価
+            val = cash
+            for ti, sz in held:
+                tr = trades[ti]
+                cnow = cl[(tr["mkt"], tr["tic"])][di]
+                val += sz * (cnow / tr["ep"]) if cnow == cnow else sz
+            eq = val
+            # 買い
+            cand = [ti for ti in by_day.get(di, []) if keep[ti]]
+            if cand:
+                if us_only:
+                    cand = [ti for ti in cand if trades[ti]["mkt"] == "us"]
+                if F:
+                    cand = [ti for ti in cand if not (trades[ti]["mkt"] == "us" and not trades[ti]["uB"])]
+                cand.sort(key=lambda ti: prio(trades[ti], P))
+                held_t = {trades[ti]["tic"] for ti, _ in held}
+                for ti in cand:
+                    if len(held) >= slots:
+                        break
+                    tr = trades[ti]
+                    if tr["tic"] in held_t:
+                        continue
+                    if not us_only and sum(1 for x, _ in held if trades[x]["mkt"] == tr["mkt"]) >= per_mkt:
+                        continue
+                    sz = min(eq / slots, cash)
+                    if sz <= 0:
+                        break
+                    cash -= sz
+                    held.append((ti, sz))
+                    held_t.add(tr["tic"])
+            curve[di] = eq
+        return curve
+
+    def metrics(curve):
+        out = {}
+        for name, a, b in [("全期間", "2000-01-01", "2100-01-01"), ("2000–14", "2000-01-01", "2015-01-01"),
+                           ("2015–19", "2015-01-01", "2020-01-01"), ("2020–26", "2020-01-01", "2100-01-01")]:
+            m = (cal >= a) & (cal < b)
+            cv = curve[m]
+            if len(cv) < 2:
+                continue
+            yrs = (cal[m][-1] - cal[m][0]).days / 365.25
+            cagr = (cv[-1] / cv[0]) ** (1 / yrs) - 1
+            dd = float((cv / np.maximum.accumulate(cv) - 1).min())
+            out[name] = (cagr * 100, dd * 100)
+        return out
+
+    rng = np.random.default_rng(7)
+    variants = [("合わせて・今のまま", False, False, False), ("合わせて・P（米国のクラウド3か月以内を先に）", True, False, False),
+                ("合わせて・F（米国のクラウド下向きは見送り）", False, True, False), ("合わせて・P＋F", True, True, False),
+                ("米国だけ・今のまま", False, False, True), ("米国だけ・P", True, False, True),
+                ("米国だけ・F", False, True, True), ("米国だけ・P＋F", True, True, True)]
+    acc = {v[0]: [] for v in variants}
+    for r in range(runs):
+        keep = rng.random(len(trades)) >= 0.25
+        for name, P, F, uo in variants:
+            acc[name].append(metrics(sim(keep, P, F, uo)))
+    lines = ["# 運用（10銘柄）の検証（自動生成）", "", f"合図 {len(trades)} 回、25%をランダムに抜いて {runs} 通りの平均（±は平均のぶれ＝標準誤差）。年率％／最大の落ち込み％。", ""]
+    lines.append("| 形 | 全期間 | 2000–14 | 2015–19 | 2020–26 |")
+    lines.append("|---|---|---|---|---|")
+    summ = {}
+    for name, *_ in variants:
+        cells = []
+        summ[name] = {}
+        for per in ["全期間", "2000–14", "2015–19", "2020–26"]:
+            xs = [m[per] for m in acc[name] if per in m]
+            c_ = np.array([x[0] for x in xs])
+            d_ = np.array([x[1] for x in xs])
+            summ[name][per] = {"cagr": round(float(c_.mean()), 2), "se": round(float(c_.std(ddof=1) / np.sqrt(len(c_))), 2),
+                               "dd": round(float(d_.mean()), 1)}
+            cells.append(f"{c_.mean():.1f}±{c_.std(ddof=1) / np.sqrt(len(c_)):.1f}／{d_.mean():.0f}")
+        lines.append(f"| {name} | " + " | ".join(cells) + " |")
+    # 同じ抜き方での差（対になる比べ）
+    lines.append("")
+    lines.append("同じ抜き方どうしの差（年率、全期間・平均±標準誤差）：")
+    for base, others in [("合わせて・今のまま", ["合わせて・P（米国のクラウド3か月以内を先に）", "合わせて・F（米国のクラウド下向きは見送り）", "合わせて・P＋F"]),
+                         ("米国だけ・今のまま", ["米国だけ・P", "米国だけ・F", "米国だけ・P＋F"])]:
+        for o in others:
+            for per in ["全期間", "2000–14", "2015–19", "2020–26"]:
+                dlt = np.array([acc[o][i][per][0] - acc[base][i][per][0] for i in range(runs)])
+                ddd = np.array([acc[o][i][per][1] - acc[base][i][per][1] for i in range(runs)])
+                lines.append(f"- {o}／{per}：年率 {dlt.mean():+.2f}±{dlt.std(ddof=1) / np.sqrt(runs):.2f}、落ち込み {ddd.mean():+.1f}")
+    with open(os.path.join(OUT, "port_summary.json"), "w") as f:
+        json.dump(summ, f, ensure_ascii=False, indent=1)
+    with open(os.path.join(OUT, "port_summary.md"), "w") as f:
+        f.write("\n".join(lines))
+    print("\n".join(lines))
