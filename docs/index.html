@@ -133,7 +133,7 @@ const todo=r=>{  // すること（判定ごとに、次に何をするか）
   if(r.judge===1) return `<b>${px(r.target)}</b> 超えで候補 <span class="sub">出来高1.5倍</span>`;
   return "";
 };
-const lim=(T,L,c)=>{const d=c&&T?(T/c-1)*100:null; return `<span title="この値段以下で指値（合図の日の終値）">値段 ${px(T)}${d==null?"":"（"+fmt(d,1)+"%）"}</span><span title="指値で待てる残りの日数">あと${L??"—"}日</span>`;};
+const lim=(T,L,c)=>{const d=c&&T?(T/c-1)*100:null; return `<span title="この値段以下で指値（合図の日の終値）">値段 ${px(T)}${d==null?"":"（"+fmt(d,1)+"%）"}</span>`;};
 const near=(r,T)=>(r.missCode==null?[]:String(Math.round(r.missCode)).split("")).map(x=>T!=null&&x==="3"?`<span title="20日高値（目安の値段）を超える">高値抜け ${px(T)}（+${fmt(r.gap,1)}%）</span>`:T!=null&&x==="4"?`<span title="50日平均の1.5倍以上">出来高 ${fmt(r.vol)}倍→1.5倍</span>`:`<span>${MISS[x]}</span>`);
 const missOf=r=>{  // 今すぐ買うのに足りないもの（5・4・3 は無し／2＝値段／1＝高値抜け・出来高／0＝そろっていない条件）
   if(r.fj){const a=[];  // 恐怖で見送り中：恐怖指数はカードでわかるので、元の判定で足りないものだけ
@@ -150,7 +150,7 @@ const missN=r=>r.fj?(r.fj>=3?0:1):r.judge>=3?0:r.judge===2?1:(r.miss||0);
 const dot=(c,t,h)=>`<span class="tc" ${h?`title="${h}"`:""}><i class="d d${c}"></i>${t}</span>`;
 const stC=v=>v===2?2:v===4?0:1;
 const cols=()=>{
-  const G1="トレンド（週足 → 月足）", G2="今日", G3="買えない理由", G4="詳しく";
+  const G1="トレンド（週足 → 月足）", G2="今日", G5="期限", G3="買えない理由", G4="詳しく";
   const c=[
     {k:"judge",t:"判定",l:1,f:r=>r.fj?`<span class="badge jh j${r.fj}" title="恐怖指数が40以上ならこの判定。40未満の日の合図は検証で弱いため見送り（参考に表示）">${J[r.fj]}</span>`:`<span class="badge j${r.judge}" title="${evOf(r)?"1回の期待値 "+evOf(r):""}">${J[r.judge]}</span>`},
     {k:"code",t:"コード",l:1,cls:"name",f:r=>`<a href="https://jp.tradingview.com/chart/?symbol=${encodeURIComponent(r.sym||r.tv)}" target="_blank" rel="noopener"><span class="code">${r.code}</span></a>`},
@@ -162,13 +162,12 @@ const cols=()=>{
       f:r=>r.mCloud==null?"—":dot(r.mCloud,(r.mCloud===2?"上":r.mCloud===0?"下":"中")+(r.mcN?` ${r.mcN}M`:""))},
     {g:G2,k:"up",t:"上げ%",cls:"chg",f:r=>r.up==null?"—":`<span class="${r.up>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}</span>`},
     {g:G2,k:"vol",t:"出来高倍",h:"50日平均の何倍か（1.5倍以上が条件④）",f:r=>r.vol==null?"—":fmt(r.vol)},
+    {g:G5,k:"left",t:"残り日",h:"3 買える・2 指値で待つ の期限まであと何日（合図から4営業日まで。検証で最良）。1＝今日が最後で、次の引けで判定が変わる",f:r=>{const L=r.fj?r.fjL:r.left; return L==null?"":(L===1?`<b>1</b> <span class="sub">最後</span>`:L);}},
     {g:G3,k:"missCode",t:mkt==="us"?"足りない条件・売り":"足りない条件",l:1,cls:"miss",h:"今すぐ買うのに足りないもの。2＝値段（この値段以下で指値・残り日数）／1＝高値抜け・出来高／0＝そろっていない条件",f:r=>missOf(r)+(mkt==="us"&&r.sellUS==2?'<span class="sell" title="今日Stage 3・4に変わった。持っていれば翌日の寄りで売る">売り：今日 Stage3・4</span>':"")},
   ];
   if(!allCols) return c;
   c.push(
     {g:G4,k:"target",t:"目安の値段",f:r=>r.target==null?"—":px(r.target)},
-    {g:G4,k:"left",t:"残り日",f:r=>r.left==null?"—":r.left},
-    {g:G4,k:"since",t:"合図から日",f:r=>r.since==null?"—":r.since},
     {g:G4,k:"gap",t:"高値まで%",f:r=>r.gap==null?"—":fmt(r.gap,1)});
   if(mkt==="us") c.push({g:G4,k:"rs",t:"RS",f:r=>r.rs==null?"—":fmt(r.rs,0)},{g:G4,k:"adr",t:"ADR%",f:r=>r.adr==null?"—":fmt(r.adr,1)});
   c.push({g:G4,k:"tv",t:mkt==="jp"?"代金(億)":"代金(百万$)",f:r=>r.tv==null?"—":fmt(r.tv,0)},{g:G4,k:"mcap",t:mkt==="jp"?"時価総額(億)":"時価総額(十億$)",f:r=>fmt(r.mcap,mkt==="jp"?0:1)},{g:G4,k:"idx",t:"指数",l:1,f:r=>`<span class="sub">${r.idx||""}</span>`});
