@@ -188,9 +188,9 @@ function render(){
   const starOf=r=>pri==="B"?r.starB:pri==="C"?r.starC:r.star;
   const sg=mkt==="jp"?sgEl.value:"";
   const base=data.rows.map(r=>{const o=mkt==="jp"&&r.judge>=4?{...r,judge:starOf(r)?5:4,star:starOf(r)}:{...r}; o.mp=mkt==="jp"&&pri==="B"?r.mpB:mkt==="jp"&&pri==="C"?r.mpC:r.mpA; return o;}).filter(r=>(!ix||(ix==="指数外"?!r.idx:(r.idx||"").includes(ix)))&&(!sg||r.seg===sg));
-  const cnt={}; base.forEach(r=>cnt[r.judge]=(cnt[r.judge]||0)+1);
+  const cnt={},hc={}; base.forEach(r=>{if(r.fj) hc[r.fj]=(hc[r.fj]||0)+1; else cnt[r.judge]=(cnt[r.judge]||0)+1;});  // hc：恐怖で見送った合図（元の判定ごと）
   const pos=[1,2,3,4,5].reduce((a,j)=>a+(cnt[j]||0),0), held=base.filter(r=>r.fj).length;
-  document.getElementById("counts").innerHTML=`<span class="chip ${sel==='pos'?'on':''}" data-j="pos">見送り以外 ${pos}${held?`<span class="tag fear">＋恐怖で見送り ${held}</span>`:""}</span>`+(mkt==="jp"?[5,4,3,2,1,0]:[4,3,2,1,0]).map(j=>`<span class="chip ${sel===j?'on':''}" data-j="${j}"><span class="dot j${j}"></span>${J[j]} ${cnt[j]||0}</span>`).join("")+`<span class="chip ${sel==='all'?'on':''}" data-j="all">すべて ${base.length}</span>`;
+  document.getElementById("counts").innerHTML=`<span class="chip ${sel==='pos'?'on':''}" data-j="pos">見送り以外 ${pos}${held?`<span class="tag fear">＋恐怖で見送り ${held}</span>`:""}</span>`+(mkt==="jp"?[5,4,3,2,1,0]:[4,3,2,1,0]).map(j=>`<span class="chip ${sel===j?'on':''}" data-j="${j}"><span class="dot j${j}"></span>${J[j]} ${cnt[j]||0}${hc[j]?`<span class="tag fear" title="恐怖指数が40未満のため見送り中。押すと一緒に出ます">＋恐怖 ${hc[j]}</span>`:""}</span>`).join("")+`<span class="chip ${sel==='all'?'on':''}" data-j="all">すべて ${base.length}</span>`;
   document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{const v=c.dataset.j; sel=(v==='pos'||v==='all')?v:+v; render();});
   const C=cols();
   C.forEach((c,i)=>{c.gs=c.g&&(i===0||C[i-1].g!==c.g);});
@@ -199,7 +199,7 @@ function render(){
   document.getElementById("head").innerHTML=C.map(c=>`<th class="${c.l?'l':''} ${c.gs?'gs':''}" data-k="${c.k}" ${c.h?`title="${c.h}"`:""}>${c.t}${sortKey===c.k?(sortDir<0?' ▼':' ▲'):''}</th>`).join("");
   document.querySelectorAll("#head th").forEach(th=>th.onclick=()=>{const k=th.dataset.k; if(sortKey===k) sortDir*=-1; else {sortKey=k; sortDir=-1;} render();});
   const q=document.getElementById("q").value.trim().toLowerCase();
-  let rows=base.filter(r=>sel==='all'?true:sel==='pos'?(r.judge>=1||r.fj>=1):r.judge===sel);
+  let rows=base.filter(r=>sel==='all'?true:sel==='pos'?(r.judge>=1||r.fj>=1):(r.fj?r.fj===sel:r.judge===sel));
   if(q) rows=rows.filter(r=>(r.code+" "+r.name).toLowerCase().includes(q));
   rows=[...rows].sort((a,b)=>{const V=r=>sortKey==="judge"?(r.fj?0.1+r.fj*0.1:r.judge+(r.star?0.5:0)):sortKey==="missCode"?missN(r):r[sortKey]; const x=V(a),y=V(b); if(x==y) return (b.judge-a.judge)||((b.fj||0)-(a.fj||0))||((b.star||0)-(a.star||0))||((b.up??-99)-(a.up??-99)); if(x==null) return 1; if(y==null) return -1; return (x>y?1:-1)*sortDir;});
   document.getElementById("body").innerHTML=rows.length?rows.map(r=>`<tr class="r${r.judge}">${C.map(c=>`<td class="${c.l?'l':''} ${c.cls||''} ${c.gs?'gs':''}">${c.f(r)}</td>`).join("")}</tr>`).join(""):`<tr><td class="empty" colspan="${C.length}">該当する銘柄はありません</td></tr>`;
