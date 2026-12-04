@@ -2,7 +2,7 @@ name: verify
 on:
   workflow_dispatch:
   push:
-    paths: ["src/verify_judge.py", ".github/workflows/verify.yml"]
+    paths: ["src/verify_judge.py", "src/probe_topix.py", ".github/workflows/verify.yml"]
 permissions:
   contents: write
 concurrency:
@@ -20,7 +20,9 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: verify
-        run: python src/verify_judge.py
+        run: |
+          python src/probe_topix.py || true
+          python src/verify_judge.py
       - name: commit
         run: |
           git config user.name "a1-bot"
