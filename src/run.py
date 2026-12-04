@@ -404,6 +404,8 @@ def main(mkt: str) -> None:
         "gv": any_row.get("gv"),
         "gvName": A.GV_NAME.get(any_row.get("gv", 0), "") if is_jp else None,
         "mktOK": any_row.get("mkt"),
+        "fear": (round(float(fgs[fgs.index <= last_day].dropna().iloc[-1]), 1)
+                 if (fgs is not None and len(fgs[fgs.index <= last_day].dropna())) else None),
     }
     out = {
         "market": mkt,
