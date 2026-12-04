@@ -192,13 +192,14 @@ def yahoo_ticker(mkt: str, code: str) -> str:
 
 
 # ───────────── 株価 ─────────────
-def download(tickers: list[str], adjusted: bool = False, period: str = "6y") -> dict[str, pd.DataFrame]:
+def download(tickers: list[str], adjusted: bool = False, period: str = "6y",
+             interval: str = "1d") -> dict[str, pd.DataFrame]:
     out: dict[str, pd.DataFrame] = {}
     for i in range(0, len(tickers), 100):
         chunk = tickers[i:i + 100]
         for attempt in range(3):
             try:
-                raw = yf.download(chunk, period=period, interval="1d", auto_adjust=adjusted, actions=False,
+                raw = yf.download(chunk, period=period, interval=interval, auto_adjust=adjusted, actions=False,
                                   group_by="ticker", threads=True, progress=False)
                 break
             except Exception as e:  # noqa: BLE001
@@ -222,6 +223,26 @@ def download(tickers: list[str], adjusted: bool = False, period: str = "6y") -> 
             d.index = pd.to_datetime(d.index).tz_localize(None).normalize()
             out[t] = d
     return out
+
+
+def star_flag(daily: pd.DataFrame, mon: pd.DataFrame | None, last_day: pd.Timestamp, nxt) -> int | None:
+    """★：確定した月足で、パラボリックが上向きに変わってから3か月以内（変わった月を1か月目）か。
+    月の最終営業日はその月の月足、それ以外の日は前の月までの月足で見る（チャートの Decision Panel と同じ）。"""
+    if mon is None or len(mon) < 3:
+        return None
+    cur = last_day.to_period("M")
+    m = mon[mon.index.to_period("M") < cur][["open", "high", "low", "close"]]
+    month_done = nxt is None or pd.Timestamp(nxt).to_period("M") != cur
+    if month_done:
+        d = daily[daily.index.to_period("M") == cur]
+        if len(d):
+            m = pd.concat([m, pd.DataFrame({"open": [d["open"].iloc[0]], "high": [d["high"].max()],
+                                            "low": [d["low"].min()], "close": [d["close"].iloc[-1]]},
+                                           index=[d.index[0]])])
+    if len(m) < 3:
+        return None
+    ps, psB = A.ps_state(m["high"].to_numpy(float), m["low"].to_numpy(float), m["close"].to_numpy(float))
+    return int(ps[-1] == 1 and psB[-1] <= 2)
 
 
 def first_ok(cands: list[str], adjusted: bool = False) -> tuple[str, pd.DataFrame]:
@@ -337,7 +358,16 @@ def main(mkt: str) -> None:
                 rec[k] = int(v) if isinstance(v, (np.integer, np.bool_, bool, int)) else v
         rows.append(rec)
 
-    rows.sort(key=lambda x: (-x["judge"], -(x["up"] or -99)))
+    # ★（日本株の優先）：買う候補（判定4）の銘柄だけ、月足を上場来で取って月足パラボリックを見る
+    if is_jp:
+        cand = {r["sym"]: r for r in rows if r["judge"] == 4}
+        tmap = {str(uni.iloc[i]["tv"]): t for t, i in tick.items()}
+        mons = download([tmap[s] for s in cand if s in tmap], period="max", interval="1mo") if cand else {}
+        for s, r in cand.items():
+            t = tmap.get(s)
+            r["star"] = star_flag(prices[t][prices[t].index <= last_day], mons.get(t), last_day, nxt) if t else None
+        print("star:", sum(1 for r in cand.values() if r.get("star")), "of", len(cand))
+    rows.sort(key=lambda x: (-x["judge"], -(x.get("star") or 0), -(x["up"] or -99)))
     # 地合いの説明（指数の終値と200日線、底打ちレーダー、G/V）
     ixc = idx["close"]
     m200 = ixc.rolling(200).mean().iloc[-1]
