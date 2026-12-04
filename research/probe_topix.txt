@@ -1,4 +1,4 @@
-OK TSE:TOPIX n=2500 2016-09-02..2026-12-04 last={'open': 3966.83, 'high': 3985.96, 'low': 3920.49, 'close': 3923.46, 'volume': nan}
+OK TSE:TOPIX n=2500 2016-09-02..2026-12-04 last={'open': 3966.83, 'high': 3985.96, 'low': 3914.84, 'close': 3915.42, 'volume': nan}
 OK TVC:VIX n=2500 2017-01-26..2026-12-03 last={'open': 18.61, 'high': 21.87, 'low': 18.06, 'close': 18.45, 'volume': nan}
 OK SP:SPX n=2500 2016-12-22..2026-12-03 last={'open': 7356.76, 'high': 7421.78, 'low': 7345.47, 'close': 7405.98, 'volume': 3076759637.0}
 OK INDEX:HIGN n=2500 2016-12-23..2026-12-03 last={'open': 36.0, 'high': 36.0, 'low': 36.0, 'close': 36.0, 'volume': nan}
