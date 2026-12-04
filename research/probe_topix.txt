@@ -1,5 +1,10 @@
-OK https://stooq.com/q/d/l/?s=^tpx&i=d 796 b'<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"></head><body><noscript>This site requires JavaScript to verify your browser. Please enable JavaScript an' ... b'y:"c="+encodeURIComponent(c)+"&n="+n,credentials:"same-origin"});if(r.ok)location.reload()})();\n</script></body></html>\n'
-OK https://stooq.pl/q/d/l/?s=^tpx&i=d 796 b'<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"></head><body><noscript>This site requires JavaScript to verify your browser. Please enable JavaScript an' ... b'y:"c="+encodeURIComponent(c)+"&n="+n,credentials:"same-origin"});if(r.ok)location.reload()})();\n</script></body></html>\n'
-NG https://query1.finance.yahoo.com/v8/finance/chart/%5ETOPX?range=10y&interval=1d HTTP Error 429: Too Many Requests
-NG https://query1.finance.yahoo.com/v8/finance/chart/998405.T?range=10y&interval=1d HTTP Error 429: Too Many Requests
-NG https://production.dataviz.cnn.io/index/fearandgreed/graphdata/2024-01-01 HTTP Error 418: Unknown Error
+OK TSE:TOPIX n=2500 2016-09-02..2026-12-04 last={'open': 3966.83, 'high': 3985.96, 'low': 3921.17, 'close': 3922.08, 'volume': nan}
+OK TVC:VIX n=2500 2017-01-26..2026-12-03 last={'open': 18.61, 'high': 21.87, 'low': 18.06, 'close': 18.45, 'volume': nan}
+OK SP:SPX n=2500 2016-12-22..2026-12-03 last={'open': 7356.76, 'high': 7421.78, 'low': 7345.47, 'close': 7405.98, 'volume': 3076759637.0}
+OK INDEX:HIGN n=2500 2016-12-23..2026-12-03 last={'open': 36.0, 'high': 36.0, 'low': 36.0, 'close': 36.0, 'volume': nan}
+OK INDEX:LOWN n=2500 2016-12-23..2026-12-03 last={'open': 50.0, 'high': 50.0, 'low': 50.0, 'close': 50.0, 'volume': nan}
+OK USI:UVOL n=2500 2016-12-22..2026-12-03 last={'open': 555319484.0, 'high': 555319484.0, 'low': 555319484.0, 'close': 555319484.0, 'volume': nan}
+OK USI:DVOL n=2500 2016-12-22..2026-12-03 last={'open': 758904097.0, 'high': 758904097.0, 'low': 758904097.0, 'close': 758904097.0, 'volume': nan}
+OK USI:PCC n=2500 2016-12-23..2026-12-03 last={'open': 0.688528, 'high': 0.789305, 'low': 0.678054, 'close': 0.786203, 'volume': nan}
+OK FRED:BAMLH0A0HYM2 n=2500 2017-05-11..2026-12-01 last={'open': 3.48, 'high': 3.48, 'low': 3.48, 'close': 3.48, 'volume': nan}
+OK AMEX:AGG n=2500 2016-12-22..2026-12-03 last={'open': 95.32, 'high': 95.34, 'low': 95.15, 'close': 95.23, 'volume': 13223904.0}
