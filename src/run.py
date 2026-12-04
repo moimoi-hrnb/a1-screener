@@ -245,6 +245,18 @@ def star_flag(daily: pd.DataFrame, mon: pd.DataFrame | None, last_day: pd.Timest
     return int(ps[-1] == 1 and psB[-1] <= 2)
 
 
+def topix() -> tuple[str, pd.DataFrame]:
+    """TOPIX（指数そのもの。Pine と同じ TSE:TOPIX）。取れなければ TOPIX 連動 ETF（1306）で代わりにする。"""
+    try:
+        import tvhist
+        d = tvhist.history("TSE:TOPIX", 2600)
+        if len(d) > 300:
+            return "TSE:TOPIX", d
+    except Exception as e:  # noqa: BLE001
+        print("topix from tradingview failed", e, file=sys.stderr)
+    return first_ok(["^TOPX", "1306.T"])
+
+
 def first_ok(cands: list[str], adjusted: bool = False) -> tuple[str, pd.DataFrame]:
     for t in cands:
         d = download([t], adjusted=adjusted).get(t)
@@ -280,8 +292,9 @@ def main(mkt: str) -> None:
 
     # 指数など
     vix_t, vix = first_ok(["^VIX"])
+    fgs = None
     if is_jp:
-        idx_t, idx = first_ok(["^TOPX", "1306.T"])
+        idx_t, idx = topix()
         _, iwf = first_ok(["IWF"], adjusted=True)
         _, iwd = first_ok(["IWD"], adjusted=True)
         ratio = (iwf["close"] / iwd["close"]).dropna()
@@ -296,6 +309,12 @@ def main(mkt: str) -> None:
         _, spyd = first_ok(["SPY"])
         spy = spyd["close"]
         gv = None
+        try:  # 恐怖指数（再現）：40 未満の日の合図は見送る（チャートの Decision Panel と同じ）
+            import fg as FG
+            fgs = FG.load()
+            print("fear & greed", fgs.index[-1].date(), round(float(fgs.iloc[-1]), 1))
+        except Exception as e:  # noqa: BLE001
+            print("fear & greed failed", e, file=sys.stderr)
     vixc = vix["close"]
     print("index", idx_t, idx.index[-1].date())
 
@@ -310,7 +329,7 @@ def main(mkt: str) -> None:
     print("last dates (yahoo):", dict(list(lastdates.astype(int).items())[:4]))
     scan_mkt = "japan" if is_jp else "america"
     need = [str(uni.iloc[i]["tv"]) for t, i in tick.items() if t in prices and prices[t].index[-1] < last_day]
-    idx_tv = {"1306.T": "TSE:1306", "^GSPC": "SP:SPX"}.get(idx_t)
+    idx_tv = {"TSE:TOPIX": "TSE:TOPIX", "1306.T": "TSE:1306", "^GSPC": "SP:SPX"}.get(idx_t)
     if idx.index[-1] < last_day and idx_tv:
         need.append(idx_tv)
     # 次の取引日の寄り付き後は TradingView の値が翌日のものになるので、補うのは寄り付き前だけ
@@ -342,7 +361,7 @@ def main(mkt: str) -> None:
         if len(df) == 0 or df.index[-1] != last_day:  # 今日の足がない（売買停止・翌日上場など）
             continue
         try:
-            r = A.compute(df, is_jp, idx, vixc, spy, gv, nxt).iloc[-1]
+            r = A.compute(df, is_jp, idx, vixc, spy, gv, nxt, fgs).iloc[-1]
         except Exception as e:  # noqa: BLE001
             print("compute failed", t, e, file=sys.stderr)
             continue
