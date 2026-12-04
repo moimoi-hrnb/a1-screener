@@ -453,3 +453,32 @@ def ps_state(h, l, c):
             last = i
         psB[i] = 99 if last is None else i - last
     return ps, psB
+
+
+def new_state(so) -> np.ndarray:
+    """so（1＝状態が立っている）が 0→1 に変わってからの本数（変わった本を0）。なければ99。Pine の ta.barssince と同じ。"""
+    so = np.asarray(so, int)
+    out = np.full(len(so), 99)
+    last = None
+    for i in range(len(so)):
+        if i > 0 and so[i] == 1 and so[i - 1] == 0:
+            last = i
+        out[i] = 99 if last is None else i - last
+    return out
+
+
+def star_states(h, l, c) -> dict:
+    """★（優先）の数える期間を3通りで。A：月足パラボリックが上向き／B：月足MAクラウドの中心が上向き／
+    C：月足MAクラウドの下限が下げ止まり。最後の月足で「始まってから3か月以内」なら1。"""
+    h, l, c = (np.asarray(x, float) for x in (h, l, c))
+    ps, psB = ps_state(h, l, c)
+    cH = pd.Series(h).rolling(6, min_periods=6).mean().to_numpy()
+    cL = pd.Series(l).rolling(6, min_periods=6).mean().to_numpy()
+    cM = (cH + cL) / 2
+    with np.errstate(invalid="ignore"):
+        bo = np.r_[0, (cM[1:] > cM[:-1]).astype(int)]
+        co = np.r_[0, (cL[1:] >= cL[:-1]).astype(int)]
+    out = {}
+    for k, so, sb in (("A", ps, psB), ("B", bo, new_state(bo)), ("C", co, new_state(co))):
+        out[k] = int(so[-1] == 1 and sb[-1] <= 2)
+    return out
