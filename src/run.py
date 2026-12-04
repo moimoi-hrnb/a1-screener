@@ -366,8 +366,10 @@ def main(mkt: str) -> None:
         for s, r in cand.items():
             t = tmap.get(s)
             r["star"] = star_flag(prices[t][prices[t].index <= last_day], mons.get(t), last_day, nxt) if t else None
+            if r["star"]:
+                r["judge"] = 5  # ★買う候補
         print("star:", sum(1 for r in cand.values() if r.get("star")), "of", len(cand))
-    rows.sort(key=lambda x: (-x["judge"], -(x.get("star") or 0), -(x["up"] or -99)))
+    rows.sort(key=lambda x: (-x["judge"], -(x["up"] or -99)))
     # 地合いの説明（指数の終値と200日線、底打ちレーダー、G/V）
     ixc = idx["close"]
     m200 = ixc.rolling(200).mean().iloc[-1]
@@ -390,7 +392,7 @@ def main(mkt: str) -> None:
         "updated": dt.datetime.now(JST).strftime("%Y-%m-%d %H:%M"),
         "count": len(rows),
         "universe": len(uni),
-        "counts": {str(j): sum(1 for x in rows if x["judge"] == j) for j in range(5)},
+        "counts": {str(j): sum(1 for x in rows if x["judge"] == j) for j in range(6)},
         "marketInfo": mkt_info,
         "rows": rows,
     }
