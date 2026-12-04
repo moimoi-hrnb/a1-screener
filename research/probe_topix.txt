@@ -1,0 +1,5 @@
+OK https://stooq.com/q/d/l/?s=^tpx&i=d 796 b'<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"></head><body><noscript>This site requires JavaScript to verify your browser. Please enable JavaScript an' ... b'y:"c="+encodeURIComponent(c)+"&n="+n,credentials:"same-origin"});if(r.ok)location.reload()})();\n</script></body></html>\n'
+OK https://stooq.pl/q/d/l/?s=^tpx&i=d 796 b'<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"></head><body><noscript>This site requires JavaScript to verify your browser. Please enable JavaScript an' ... b'y:"c="+encodeURIComponent(c)+"&n="+n,credentials:"same-origin"});if(r.ok)location.reload()})();\n</script></body></html>\n'
+NG https://query1.finance.yahoo.com/v8/finance/chart/%5ETOPX?range=10y&interval=1d HTTP Error 429: Too Many Requests
+NG https://query1.finance.yahoo.com/v8/finance/chart/998405.T?range=10y&interval=1d HTTP Error 429: Too Many Requests
+NG https://production.dataviz.cnn.io/index/fearandgreed/graphdata/2024-01-01 HTTP Error 418: Unknown Error
