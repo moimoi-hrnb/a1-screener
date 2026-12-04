@@ -68,6 +68,11 @@ tr.r0 td{color:var(--sub)}
 .badge.j3,.badge.j2,.badge.j1{background:color-mix(in srgb,currentColor 8%,transparent)}
 .badge.j0{background:transparent;color:var(--sub);font-weight:500}
 .badge.jh{background:transparent;border:1px dashed currentColor;font-weight:600}
+.badge.jh{border-color:color-mix(in srgb,currentColor 45%,transparent)}
+/* v28：ライトでは判定の色を一段濃く・地をうすく（白地で目が痛くならないように）。3・2・1 は色の文字だけ */
+:root[data-theme=light]{--j5:#a16207;--j4:#15803d;--j3:#4d7c0f;--j2:#0f766e;--j1:#c2410c}
+:root[data-theme=light] .badge.j5,:root[data-theme=light] .badge.j4{background:color-mix(in srgb,currentColor 9%,transparent);font-weight:600}
+:root[data-theme=light] .badge.j3,:root[data-theme=light] .badge.j2,:root[data-theme=light] .badge.j1,:root[data-theme=light] .badge.jh{background:transparent;font-weight:500}
 .tag.fear{border-color:var(--warn);color:var(--warn)}
 .code{font-weight:700}
 .sub{color:var(--sub);font-size:12px}
