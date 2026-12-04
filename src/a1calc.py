@@ -481,4 +481,21 @@ def star_states(h, l, c) -> dict:
     out = {}
     for k, so, sb in (("A", ps, psB), ("B", bo, new_state(bo)), ("C", co, new_state(co))):
         out[k] = int(so[-1] == 1 and sb[-1] <= 2)
+        out[k + "n"] = int(sb[-1] + 1) if so[-1] == 1 and sb[-1] < 99 else 0  # 何か月目（0＝立っていない）
     return out
+
+
+def month_states(daily: pd.DataFrame, next_session) -> dict | None:
+    """サイトの「月足パラ」の列：日足から月足を作り、A・B・C それぞれ何か月目か（0＝下・立っていない）。
+    確定した月足で見る（月の最後の取引日はその月、それ以外は前の月まで）。★と同じ数え方。"""
+    if daily is None or len(daily) < 60:
+        return None
+    per = daily.index.to_period("M")
+    m = daily.groupby(per).agg(high=("high", "max"), low=("low", "min"), close=("close", "last"))
+    last_done = _period_last_flags(daily.index, "M", next_session)[-1]
+    if not last_done:
+        m = m.iloc[:-1]
+    if len(m) < 8:
+        return None
+    st = star_states(m["high"].to_numpy(float), m["low"].to_numpy(float), m["close"].to_numpy(float))
+    return {k: st[k + "n"] for k in ("A", "B", "C")}
