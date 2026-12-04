@@ -145,12 +145,13 @@ const missOf=r=>{  // 今すぐ買うのに足りないもの（5・4・3 は無
   if(!it.length&&r.miss>0) it.push(`<span>${r.miss}つ</span>`);
   return it.join("");
 };
+const sinceOf=r=>{const j=r.fj||r.judge; return r.fj?(r.fj>=4?0:(r.fjL!=null?5-r.fjL:null)):(j>=4?0:(j===3||j===2)?r.since:null);};  // 合図から日（5・4＝0、3・2＝1〜4、ほかは出さない）
 const missN=r=>r.fj?(r.fj>=3?0:1):r.judge>=3?0:r.judge===2?1:(r.miss||0);
 // v17：列は使う順（判定 → 銘柄 → 週足Stage で合図の確かさ → 月足パラ・月足雲で大きな流れ → 今日の動き → 買えない理由）。色は ● の色だけで、緑＝良い・赤＝悪い・灰＝どちらでもない
 const dot=(c,t,h)=>`<span class="tc" ${h?`title="${h}"`:""}><i class="d d${c}"></i>${t}</span>`;
 const stC=v=>v===2?2:v===4?0:1;
 const cols=()=>{
-  const G1="トレンド（週足 → 月足）", G2="今日", G5="期限", G3="買えない理由", G4="詳しく";
+  const G1="トレンド（週足 → 月足）", G2="今日", G5="合図", G3="買えない理由", G4="詳しく";
   const c=[
     {k:"judge",t:"判定",l:1,f:r=>r.fj?`<span class="badge jh j${r.fj}" title="恐怖指数が40以上ならこの判定。40未満の日の合図は検証で弱いため見送り（参考に表示）">${J[r.fj]}</span>`:`<span class="badge j${r.judge}" title="${evOf(r)?"1回の期待値 "+evOf(r):""}">${J[r.judge]}</span>`},
     {k:"code",t:"コード",l:1,cls:"name",f:r=>`<a href="https://jp.tradingview.com/chart/?symbol=${encodeURIComponent(r.sym||r.tv)}" target="_blank" rel="noopener"><span class="code">${r.code}</span></a>`},
@@ -162,7 +163,7 @@ const cols=()=>{
       f:r=>r.mCloud==null?"—":dot(r.mCloud,(r.mCloud===2?"上":r.mCloud===0?"下":"中")+(r.mcN?` ${r.mcN}M`:""))},
     {g:G2,k:"up",t:"上げ%",cls:"chg",f:r=>r.up==null?"—":`<span class="${r.up>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}</span>`},
     {g:G2,k:"vol",t:"出来高倍",h:"50日平均の何倍か（条件④：1.5倍以上）。1.5倍以上 緑・1.5倍未満 灰",f:r=>r.vol==null?"—":`<span style="color:${r.vol>=1.5?"var(--good)":"var(--sub)"}">${fmt(r.vol)}</span>`},
-    {g:G5,k:"left",t:"買えるのは",h:"3 買える（翌朝の寄り）・2 指値で待つ（指値）で買えるのは、あと何営業日か（合図から4営業日まで。検証で最良）。「明日まで」が最後で、明日の引けで判定が変わる",f:r=>{const L=r.fj?r.fjL:r.left; return L==null?"":(L===1?`<b>明日まで</b>`:`あと${L}日`);}},
+    {g:G5,k:"since",t:"合図から日",h:"買う候補（4）の合図から何営業日目か。0＝合図の日（5・4）、1〜4＝3 買える・2 指値で待つ の日。4日目が最後で、次の引けで判定が変わる（合図から4営業日まで。検証で最良）",f:r=>{const d=sinceOf(r); return d==null?"":(d===4?`<b>4</b> <span class="sub">最後</span>`:d);}},
     {g:G3,k:"missCode",t:mkt==="us"?"足りない条件・売り":"足りない条件",l:1,cls:"miss",h:"今すぐ買うのに足りないもの。2＝値段（この値段以下で指値・残り日数）／1＝高値抜け・出来高／0＝そろっていない条件",f:r=>missOf(r)+(mkt==="us"&&r.sellUS==2?'<span class="sell" title="今日Stage 3・4に変わった。持っていれば翌日の寄りで売る">売り：今日 Stage3・4</span>':"")},
   ];
   if(!allCols) return c;
@@ -228,7 +229,7 @@ function render(){
   const q=document.getElementById("q").value.trim().toLowerCase();
   let rows=base.filter(r=>sel==='all'?true:sel==='pos'?(r.judge>=1||r.fj>=1):(r.fj?r.fj===sel:r.judge===sel));
   if(q) rows=rows.filter(r=>(r.code+" "+r.name).toLowerCase().includes(q));
-  rows=[...rows].sort((a,b)=>{const V=r=>sortKey==="judge"?(r.fj?0.1+r.fj*0.1:r.judge+(r.star?0.5:0)):sortKey==="missCode"?missN(r):r[sortKey]; const x=V(a),y=V(b); if(x==y) return (b.judge-a.judge)||((b.fj||0)-(a.fj||0))||((b.star||0)-(a.star||0))||((b.up??-99)-(a.up??-99)); if(x==null) return 1; if(y==null) return -1; return (x>y?1:-1)*sortDir;});
+  rows=[...rows].sort((a,b)=>{const V=r=>sortKey==="judge"?(r.fj?0.1+r.fj*0.1:r.judge+(r.star?0.5:0)):sortKey==="missCode"?missN(r):sortKey==="since"?sinceOf(r):r[sortKey]; const x=V(a),y=V(b); if(x==y) return (b.judge-a.judge)||((b.fj||0)-(a.fj||0))||((b.star||0)-(a.star||0))||((b.up??-99)-(a.up??-99)); if(x==null) return 1; if(y==null) return -1; return (x>y?1:-1)*sortDir;});
   document.getElementById("body").innerHTML=rows.length?rows.map(r=>`<tr class="r${r.judge}">${C.map(c=>`<td class="${c.l?'l':''} ${c.cls||''} ${c.gs?'gs':''}">${c.f(r)}</td>`).join("")}</tr>`).join(""):`<tr><td class="empty" colspan="${C.length}">該当する銘柄はありません</td></tr>`;
   document.getElementById("foot").innerHTML=`<b>免責事項</b>：本サイトの情報は情報提供を目的としたもので、正確性・リアルタイム性・信頼性を保証するものではなく、投資助言を目的とするものではありません。投資判断はご自身の責任で行ってください。`;
 }
