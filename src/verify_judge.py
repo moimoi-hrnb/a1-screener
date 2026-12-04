@@ -21,8 +21,9 @@ def main() -> None:
     info = {}
     for mkt, codes in (("jp", JP), ("us", US)):
         is_jp = mkt == "jp"
+        fgs = None
         if is_jp:
-            idx_t, idx = R.first_ok(["^TOPX", "1306.T"])
+            idx_t, idx = R.topix()
             _, iwf = R.first_ok(["IWF"], adjusted=True)
             _, iwd = R.first_ok(["IWD"], adjusted=True)
             gv = A.gv_states((iwf["close"] / iwd["close"]).dropna())
@@ -32,18 +33,21 @@ def main() -> None:
             _, spyd = R.first_ok(["SPY"])
             spy = spyd["close"]
             gv = None
+        if not is_jp:
+            import fg as FG
+            fgs = FG.load()
         info[mkt] = idx_t
         prices = R.download([R.yahoo_ticker(mkt, c) for c in codes])
         for c in codes:
             df = prices.get(R.yahoo_ticker(mkt, c))
             if df is None:
                 continue
-            r = A.compute(df, is_jp, idx, vix["close"], spy, gv, None)
+            r = A.compute(df, is_jp, idx, vix["close"], spy, gv, None, fgs)
             r = r[r.index >= "2023-06-01"]
             for d, x in r.iterrows():
                 rows.append({"date": d.strftime("%Y-%m-%d"), "sym": c, "judge": int(x["judge"]), "b16": int(x["b16"]),
                              "mkt": int(x["mkt"]), "gv": int(x["gv"]), "rs": x["rs"], "stage": int(x["stage"]),
-                             "mCloud": int(x["mCloud"]), "close": x["close"]})
+                             "mCloud": int(x["mCloud"]), "close": x["close"], "fg": x["fg"]})
     pd.DataFrame(rows).to_csv(os.path.join(OUT, "verify_judge.csv"), index=False)
     with open(os.path.join(OUT, "verify_judge_info.txt"), "w") as f:
         f.write(f"index jp={info.get('jp')} us={info.get('us')} vix={vix_t} rows={len(rows)}\n")
