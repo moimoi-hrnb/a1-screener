@@ -24,11 +24,9 @@ h1{font-size:18px;margin:0}
 .card .k{font-size:12px;color:var(--sub)}
 .card .v{font-size:17px;font-weight:700;margin-top:2px}
 .ok{color:var(--good)}.ng{color:var(--bad)}
-/* v7：良い（緑）・悪い（赤）・どちらでもない（灰）をひと目で */
-.card.pos{border-left:4px solid var(--good);background:color-mix(in srgb,var(--good) 10%,var(--panel))}
-.card.neg{border-left:4px solid var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--panel))}
-.card.mid{border-left:4px solid var(--line)}
-.card.pos .v{color:var(--good)}.card.neg .v{color:var(--bad)}
+/* v8：色は「買わない理由」（赤）と、買う判定（4・5）だけに付ける。ほかは文字の色のまま */
+.card.neg{border-left:3px solid var(--bad)}
+.card.neg .v{color:var(--bad)}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:-4px 0 8px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 .counts{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
@@ -48,13 +46,15 @@ td.name{position:sticky;left:0;background:var(--panel);z-index:1;max-width:220px
 .badge{display:inline-block;min-width:86px;text-align:center;border-radius:6px;padding:2px 8px;font-weight:700;color:#fff}
 .j5{background:var(--j5)}.j4{background:var(--j4)}.j3{background:var(--j3)}.j2{background:var(--j2)}.j1{background:var(--j1)}.j0{background:var(--j0);color:var(--sub)}
 tr.r0 td{color:var(--sub)}
-tr.r5 td.name{box-shadow:inset 4px 0 var(--j5)}tr.r4 td.name{box-shadow:inset 4px 0 var(--j4)}tr.r3 td.name{box-shadow:inset 4px 0 var(--j3)}tr.r2 td.name{box-shadow:inset 4px 0 var(--j2)}tr.r1 td.name{box-shadow:inset 4px 0 var(--j1)}
+.badge.j3,.badge.j2,.badge.j1{background:transparent;border:1px solid currentColor;padding:1px 7px}
+.badge.j3{color:var(--j3)}.badge.j2{color:var(--j2)}.badge.j1{color:var(--j1)}
+.badge.j0{background:transparent;font-weight:600}
 .code{font-weight:700}
 .sub{color:var(--sub);font-size:12px}
-.miss span{display:inline-block;border:1px solid color-mix(in srgb,var(--bad) 55%,var(--line));color:var(--bad);border-radius:4px;padding:0 5px;margin-left:3px;font-size:12px}
-.pos{color:var(--good)}.neg{color:var(--bad)}.mid{color:var(--sub)}
-/* 合図のあと（3・2）と買う候補（4・5）は、足りない条件・高値までの差は見送りの理由ではないので灰色 */
-tr.r5 .miss span,tr.r4 .miss span,tr.r3 .miss span,tr.r2 .miss span{color:var(--sub);border-color:var(--line)}
+.miss span{display:inline-block;border:1px solid var(--line);color:var(--sub);border-radius:4px;padding:0 5px;margin-left:3px;font-size:12px}
+.pos{color:var(--good)}.neg{color:#e06666}.mid{color:inherit}
+td .pos{color:inherit}td.chg .pos{color:var(--good)}
+tr.r5 td:not(.chg) .neg,tr.r4 td:not(.chg) .neg,tr.r3 td:not(.chg) .neg,tr.r2 td:not(.chg) .neg{color:inherit}
 a{color:inherit}
 footer{color:var(--sub);font-size:12px;margin-top:12px;line-height:1.7}
 .empty{padding:30px;text-align:center;color:var(--sub)}
@@ -69,7 +69,6 @@ footer{color:var(--sub);font-size:12px;margin-top:12px;line-height:1.7}
 <div class="wrap">
   <div class="status" id="status"></div>
   <div class="counts" id="counts"></div>
-  <div class="legend"><span><i style="background:var(--good)"></i>良い（条件を満たす）</span><span><i style="background:var(--bad)"></i>悪い（見送りの理由）</span><span><i style="background:var(--j0)"></i>どちらでもない</span></div>
   <div class="tools"><select id="ix" class="sel"></select><select id="sg" class="sel"></select><input type="search" id="q" placeholder="コード・銘柄名で絞り込み"></div>
   <div class="tablewrap"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
   <footer id="foot"></footer>
@@ -95,7 +94,7 @@ const cols=()=>{
   const c=[
     {k:"judge",t:"判定",l:1,f:r=>`<span class="badge j${r.judge}" title="${evOf(r)?"1回の期待値 "+evOf(r):""}">${J[r.judge]}</span>`},
     {k:"code",t:"銘柄",l:1,cls:"name",f:r=>`<a href="https://jp.tradingview.com/chart/?symbol=${encodeURIComponent(r.sym||r.tv)}" target="_blank" rel="noopener"><span class="code">${r.code}</span></a> <span class="sub">${r.name}</span>${r.bars!=null&&r.bars<200?` <span class="new" title="上場から${r.bars}日。200日線などがまだ無いため判定は出ません">上場${r.bars}日</span>`:""}`},
-    {k:"up",t:"上げ%",f:r=>r.up==null?"—":`<span class="${r.up>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}</span>`},
+    {k:"up",t:"上げ%",cls:"chg",f:r=>r.up==null?"—":`<span class="${r.up>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}</span>`},
     {k:"target",t:"目安の値段",f:r=>fmt(r.target,mkt==="jp"?1:2)},
     {k:"left",t:"残り日",f:r=>r.left==null?"—":r.left},
     {k:"missCode",t:"足りない条件",l:1,cls:"miss",f:r=>(mkt==="us"&&r.judge===0&&(data.marketInfo||{}).fear<40&&!(r.miss>3)?`<span>恐怖指数</span>`:"")+(r.missCode==null?(r.miss>3?`<span class="sub">${r.miss}つ</span>`:(mkt==="us"&&r.judge===0&&(data.marketInfo||{}).fear<40?"":"—")):String(Math.round(r.missCode)).split("").map(x=>`<span>${MISS[x]}</span>`).join(""))},
