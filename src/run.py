@@ -225,8 +225,9 @@ def download(tickers: list[str], adjusted: bool = False, period: str = "6y",
     return out
 
 
-def star_flag(daily: pd.DataFrame, mon: pd.DataFrame | None, last_day: pd.Timestamp, nxt) -> int | None:
-    """★：確定した月足で、パラボリックが上向きに変わってから3か月以内（変わった月を1か月目）か。
+def star_flag(daily: pd.DataFrame, mon: pd.DataFrame | None, last_day: pd.Timestamp, nxt) -> dict | None:
+    """★：確定した月足で、数える期間（A パラボリック／B クラウドの中心が上向き／C クラウドの下限が下げ止まり）が
+    始まってから3か月以内（始まった月を1か月目）か。{"A":0/1,"B":0/1,"C":0/1} を返す。
     月の最終営業日はその月の月足、それ以外の日は前の月までの月足で見る（チャートの Decision Panel と同じ）。"""
     if mon is None or len(mon) < 3:
         return None
@@ -241,8 +242,7 @@ def star_flag(daily: pd.DataFrame, mon: pd.DataFrame | None, last_day: pd.Timest
                                            index=[d.index[0]])])
     if len(m) < 3:
         return None
-    ps, psB = A.ps_state(m["high"].to_numpy(float), m["low"].to_numpy(float), m["close"].to_numpy(float))
-    return int(ps[-1] == 1 and psB[-1] <= 2)
+    return A.star_states(m["high"].to_numpy(float), m["low"].to_numpy(float), m["close"].to_numpy(float))
 
 
 def topix() -> tuple[str, pd.DataFrame]:
@@ -384,10 +384,13 @@ def main(mkt: str) -> None:
         mons = download([tmap[s] for s in cand if s in tmap], period="max", interval="1mo") if cand else {}
         for s, r in cand.items():
             t = tmap.get(s)
-            r["star"] = star_flag(prices[t][prices[t].index <= last_day], mons.get(t), last_day, nxt) if t else None
+            st = star_flag(prices[t][prices[t].index <= last_day], mons.get(t), last_day, nxt) if t else None
+            st = st or {}
+            r["star"] = st.get("A")  # 既定（A 月足パラボリック）
+            r["starB"], r["starC"] = st.get("B"), st.get("C")  # サイトで「優先」を B・C に切り替えたとき
             if r["star"]:
-                r["judge"] = 5  # ★買う候補
-        print("star:", sum(1 for r in cand.values() if r.get("star")), "of", len(cand))
+                r["judge"] = 5  # ★買う候補（既定の A）
+        print("star A/B/C:", [sum(1 for r in cand.values() if r.get(k)) for k in ("star", "starB", "starC")], "of", len(cand))
     rows.sort(key=lambda x: (-x["judge"], -(x["up"] or -99)))
     # 地合いの説明（指数の終値と200日線、底打ちレーダー、G/V）
     ixc = idx["close"]
