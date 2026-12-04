@@ -42,7 +42,7 @@ table{border-collapse:collapse;width:100%;min-width:760px}table.wide{min-width:1
 .btn{cursor:pointer;font-weight:600}
 .tag{font-size:11px;padding:0 5px;border-radius:4px;border:1px solid var(--j5);color:var(--j5);white-space:nowrap}
 .warnt{color:var(--warn);font-weight:600}
-td.mo{border-left:1px solid var(--line)}td.mo+td.mo{border-left:none}
+td.mo{border-left:1px solid var(--line)}td.mo+td.mo{border-left:none}td.todo{border-left:1px solid var(--line)}
 th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th{position:sticky;top:0;background:var(--panel);font-size:12px;color:var(--sub);cursor:pointer;z-index:2}
 td.l,th.l{text-align:left}
@@ -104,10 +104,9 @@ let allCols=false; try{allCols=localStorage.getItem("a1all")==="1"}catch(e){}
 const px=v=>fmt(v,mkt==="jp"?0:2);
 const todo=r=>{  // すること（判定ごとに、次に何をするか）
   const stop=r.close!=null?`<span class="sub">損切り ${px(r.close*0.75)}</span>`:"";
-  if(r.judge>=4) return `<b>翌朝 寄成で買う</b> ${stop}`;
-  if(r.judge===3) return `翌朝 寄成で買う <span class="sub">（合図の値段以下に戻った）</span> ${stop}`;
-  if(r.judge===2) return `<b>${px(r.target)}</b> に指値 <span class="sub">あと${r.left??"—"}営業日</span>`;
-  if(r.judge===1) return `<b>${px(r.target)}</b> 超え＋出来高1.5倍で候補 <span class="sub">（今は待つ）</span>`;
+  if(r.judge>=3) return `<b>翌朝 寄成</b> ${stop}`;
+  if(r.judge===2) return `<b>${px(r.target)}</b> に指値 <span class="sub">あと${r.left??"—"}日</span>`;
+  if(r.judge===1) return `<b>${px(r.target)}</b> 超えで候補 <span class="sub">出来高1.5倍</span>`;
   return "";
 };
 const missOf=r=>{  // 足りない条件（あと少し・見送りの理由。合図が出ている行は出さない）
@@ -120,9 +119,9 @@ const cols=()=>{
   const c=[
     {k:"judge",t:"判定",l:1,f:r=>`<span class="badge j${r.judge}" title="${evOf(r)?"1回の期待値 "+evOf(r):""}">${J[r.judge]}</span>`},
     {k:"code",t:"銘柄",l:1,cls:"name",f:r=>`<a href="https://jp.tradingview.com/chart/?symbol=${encodeURIComponent(r.sym||r.tv)}" target="_blank" rel="noopener"><span class="code">${r.code}</span></a> <span class="sub">${r.name}</span>${r.bars!=null&&r.bars<200?` <span class="new" title="上場から${r.bars}日。200日線などがまだ無いため判定は出ません">上場${r.bars}日</span>`:""}`},
-    {k:"target",t:"すること",l:1,f:todo},
     {k:"mp",t:(mkt==="jp"&&pri==="B")?"雲の中心":(mkt==="jp"&&pri==="C")?"雲の下限":"月足パラ",l:1,cls:"mo",f:r=>r.mp==null?"—":r.mp===0?`<span class="cl cl0">赤</span>`:`<span class="cl cl2">緑</span> <span class="sub">${r.mp}か月目</span>${r.mp<=3&&mkt==="jp"?` <span class="tag" title="上向きに変わってから3か月以内。ここで「4 買う候補」が出ると★">★の期間</span>`:""}`},
     {k:"mCloud",t:"月足雲",l:1,cls:"mo",f:r=>r.mCloud==null?"—":`<span class="cl cl${r.mCloud}">${CL[r.mCloud]??"—"}</span>`},
+    {k:"target",t:"すること",l:1,cls:"todo",f:todo},
     {k:"missCode",t:"足りない条件",l:1,cls:"miss",f:missOf},
     {k:"caution",t:"注意",l:1,f:r=>r.caution?'<span class="warnt" title="週足がStage 2でない（検証で弱い合図）">週足×</span>':""},
   ];
