@@ -69,7 +69,7 @@ footer{color:var(--sub);font-size:12px;margin-top:12px;line-height:1.7}
 <div class="wrap">
   <div class="status" id="status"></div>
   <div class="counts" id="counts"></div>
-  <div class="tools"><select id="ix" class="sel"></select><select id="sg" class="sel"></select><input type="search" id="q" placeholder="コード・銘柄名で絞り込み"></div>
+  <div class="tools"><select id="ix" class="sel"></select><select id="sg" class="sel"></select><select id="pr" class="sel" title="★（判定5）の数える期間。チャートの Decision Panel の設定「★（優先）の数える期間」と同じ"></select><input type="search" id="q" placeholder="コード・銘柄名で絞り込み"></div>
   <div class="tablewrap"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
   <footer id="foot"></footer>
 </div>
@@ -77,7 +77,11 @@ footer{color:var(--sub);font-size:12px;margin-top:12px;line-height:1.7}
 const J={5:"5 ★買う候補",4:"4 買う候補",3:"3 買える（乗り遅れ）",2:"2 指値で待つ",1:"1 あと少し",0:"0 見送り"};
 // 1回の期待値（2000〜2026年の検証：日本 +25%か60日、米国 Stage 3・4か180日、損切り−25%、費用0.2%）
 const EV={jp:{5:"+5.3%（勝率62%）",4:"+3.0%（勝率55%）",3:"+3.4%（勝率57%）",2:"+2.8%（勝率55%）",1:"+3.0%（勝率56%、買ったと仮定）"},us:{4:"+12.3%（勝率47%）",3:"+11.6%（勝率46%）",2:"+13.0%（勝率48%）",1:"+8.9%（勝率46%、買ったと仮定）"}};
-const evOf=r=>r.judge>0?((EV[mkt]||{})[r.judge]||""):"";
+// ★（優先）の数える期間（チャートの Decision Panel と同じ A・B・C）
+const PRI={A:"優先：A 月足パラボリック（おすすめ）",B:"優先：B 月足クラウドの中心が上向き",C:"優先：C 月足クラウドの下限が下げ止まり"};
+const PRN={A:"月足パラボリックが上向きに変わってから",B:"月足MAクラウドの中心が上向きになってから",C:"月足MAクラウドの下限が下げ止まってから"};
+let pri="A"; try{pri=localStorage.getItem("a1pri")||"A"}catch(e){}
+const evOf=r=>r.judge>0?(r.judge===5&&pri!=="A"?"（期待値は A で検証。日本株は B・C より A が高い）":((EV[mkt]||{})[r.judge]||"")):"";
 const MISS={1:"地合い",2:"Stage",3:"高値抜け",4:"出来高",5:"月足雲",6:"売買代金",7:"RS",8:"ADR"};
 const ST={0:"—",1:"1",2:"2",3:"3",4:"4"};
 const CL={2:"緑",1:"灰",0:"赤"};
@@ -130,8 +134,12 @@ function render(){
   const sgEl=document.getElementById("sg");
   if(sgEl.dataset.m!==mkt){sgEl.innerHTML=["市場：すべて","プライム","スタンダード","グロース"].map((x,i)=>`<option value="${i?x:''}">${x}</option>`).join("");sgEl.dataset.m=mkt;sgEl.onchange=render;}
   sgEl.style.display=mkt==="jp"?"":"none";
+  const prEl=document.getElementById("pr");
+  if(!prEl.dataset.init){prEl.innerHTML=Object.entries(PRI).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");prEl.value=PRI[pri]?pri:"A";prEl.onchange=()=>{pri=prEl.value;try{localStorage.setItem("a1pri",pri)}catch(e){};render();};prEl.dataset.init=1;}
+  prEl.style.display=mkt==="jp"?"":"none";
+  const starOf=r=>pri==="B"?r.starB:pri==="C"?r.starC:r.star;
   const sg=mkt==="jp"?sgEl.value:"";
-  const base=data.rows.filter(r=>(!ix||(ix==="指数外"?!r.idx:(r.idx||"").includes(ix)))&&(!sg||r.seg===sg));
+  const base=data.rows.map(r=>mkt==="jp"&&r.judge>=4?{...r,judge:starOf(r)?5:4,star:starOf(r)}:r).filter(r=>(!ix||(ix==="指数外"?!r.idx:(r.idx||"").includes(ix)))&&(!sg||r.seg===sg));
   const cnt={}; base.forEach(r=>cnt[r.judge]=(cnt[r.judge]||0)+1);
   const pos=[1,2,3,4,5].reduce((a,j)=>a+(cnt[j]||0),0);
   document.getElementById("counts").innerHTML=`<span class="chip ${sel==='pos'?'on':''}" data-j="pos">見送り以外 ${pos}</span>`+(mkt==="jp"?[5,4,3,2,1,0]:[4,3,2,1,0]).map(j=>`<span class="chip ${sel===j?'on':''}" data-j="${j}"><span class="dot j${j}"></span>${J[j]} ${cnt[j]||0}</span>`).join("")+`<span class="chip ${sel==='all'?'on':''}" data-j="all">すべて ${base.length}</span>`;
@@ -144,7 +152,7 @@ function render(){
   if(q) rows=rows.filter(r=>(r.code+" "+r.name).toLowerCase().includes(q));
   rows=[...rows].sort((a,b)=>{const V=r=>sortKey==="judge"?r.judge+(r.star?0.5:0):r[sortKey]; const x=V(a),y=V(b); if(x==y) return (b.judge-a.judge)||((b.star||0)-(a.star||0))||((b.up??-99)-(a.up??-99)); if(x==null) return 1; if(y==null) return -1; return (x>y?1:-1)*sortDir;});
   document.getElementById("body").innerHTML=rows.length?rows.map(r=>`<tr class="r${r.judge}">${C.map(c=>`<td class="${c.l?'l':''} ${c.cls||''}">${c.f(r)}</td>`).join("")}</tr>`).join(""):`<tr><td class="empty" colspan="${C.length}">該当する銘柄はありません</td></tr>`;
-  document.getElementById("foot").innerHTML=`判定は TradingView のチャートの「Decision Panel」と同じ計算を、Yahoo Finance の日足（指数・恐怖指数の材料は TradingView）で毎日の引け後に計算したものです（${mkt==="jp"?"東証プライム・スタンダード・グロースの普通株（約3,700）":"S&P500・ナスダック100の全銘柄と、それ以外で時価総額20億ドル以上の米国上場株（ADRを含む）"}）。データの違いで TradingView とまれにずれることがあります。<br>判定（数字が大きいほど優先）：${mkt==="jp"?"5 ★買う候補（買う候補のうち、月足パラボリックが上向きに変わってから3か月以内）／":""}4 買う候補（翌日の寄りで買う）／3 買える（合図から4日以内で、終値が合図の日の終値以下）／2 指値で待つ（「目安の値段」に指値、残り日まで）／1 あと少し（「目安の値段」を出来高1.5倍で超えれば買う候補。監視だけ）。<br>1回の期待値（2000〜2026年の検証）：${mkt==="jp"?"5 +5.3%／4 +3.0%／3 +3.4%／2 +2.8%／1 +3.0%（日本株は +25%か60営業日で売り）":"4 +12.3%／3 +11.6%／2 +13.0%／1 +8.9%（米国株は Stage 3・4か180営業日で売り）"}。損切り−25%・費用0.2%込み。10銘柄の運用では、買う候補だけを買うのが一番良い結果でした（3・2は枠が空いたとき、1は監視だけ）。注意＝週足がStage 2でない（検証で弱い）。${mkt==="us"?"恐怖指数（CNN Fear & Greed の再現）が40未満の日に出た合図は見送り（判定0）。":"地合いは TOPIX（指数そのもの）で判定。"}<br>足りない条件：地合い・Stage 2・20日高値抜け・出来高1.5倍・月足MAクラウド・売買代金${mkt==="us"?"・RS80以上・ADR2%以上":""}。<br><b>免責事項</b>：本サイトの情報は情報提供を目的としたもので、正確性・リアルタイム性・信頼性を保証するものではなく、投資助言を目的とするものではありません。投資判断はご自身の責任で行ってください。`;
+  document.getElementById("foot").innerHTML=`判定は TradingView のチャートの「Decision Panel」と同じ計算を、Yahoo Finance の日足（指数・恐怖指数の材料は TradingView）で毎日の引け後に計算したものです（${mkt==="jp"?"東証プライム・スタンダード・グロースの普通株（約3,700）":"S&P500・ナスダック100の全銘柄と、それ以外で時価総額20億ドル以上の米国上場株（ADRを含む）"}）。データの違いで TradingView とまれにずれることがあります。<br>判定（数字が大きいほど優先）：${mkt==="jp"?"5 ★買う候補（買う候補のうち、${PRN[pri]}3か月以内。上の「優先」で切り替え）／":""}4 買う候補（翌日の寄りで買う）／3 買える（合図から4日以内で、終値が合図の日の終値以下）／2 指値で待つ（「目安の値段」に指値、残り日まで）／1 あと少し（「目安の値段」を出来高1.5倍で超えれば買う候補。監視だけ）。<br>1回の期待値（2000〜2026年の検証）：${mkt==="jp"?"5 +5.3%／4 +3.0%／3 +3.4%／2 +2.8%／1 +3.0%（日本株は +25%か60営業日で売り）":"4 +12.3%／3 +11.6%／2 +13.0%／1 +8.9%（米国株は Stage 3・4か180営業日で売り）"}。損切り−25%・費用0.2%込み。10銘柄の運用では、買う候補だけを買うのが一番良い結果でした（3・2は枠が空いたとき、1は監視だけ）。注意＝週足がStage 2でない（検証で弱い）。${mkt==="us"?"恐怖指数（CNN Fear & Greed の再現）が40未満の日に出た合図は見送り（判定0）。":"地合いは TOPIX（指数そのもの）で判定。"}<br>足りない条件：地合い・Stage 2・20日高値抜け・出来高1.5倍・月足MAクラウド・売買代金${mkt==="us"?"・RS80以上・ADR2%以上":""}。<br><b>免責事項</b>：本サイトの情報は情報提供を目的としたもので、正確性・リアルタイム性・信頼性を保証するものではなく、投資助言を目的とするものではありません。投資判断はご自身の責任で行ってください。`;
 }
 async function load(){
   data=null; render();
