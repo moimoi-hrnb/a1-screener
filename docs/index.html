@@ -163,6 +163,8 @@ const cols=()=>{
       f:r=>r.mCloud==null?"—":dot(r.mCloud,(r.mCloud===2?"上":r.mCloud===0?"下":"中")+(r.mcN?` ${r.mcN}M`:""))},
     {g:G2,k:"up",t:"上げ%",cls:"chg",f:r=>r.up==null?"—":`<span class="${r.up>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}</span>`},
     {g:G2,k:"vol",t:"出来高倍",h:"50日平均の何倍か（条件④：1.5倍以上）。1.5倍以上 緑・1.5倍未満 灰",f:r=>r.vol==null?"—":`<span style="color:${r.vol>=1.5?"var(--good)":"var(--sub)"}">${fmt(r.vol)}</span>`},
+    // v36：RS・ADR%・ATR倍は「今日」に（参考。米国株の RS・ADR は条件⑦⑧）
+    {g:G2,k:"rs",t:"RS",h:mkt==="us"?"相対の強さ（S&P500比。条件⑦：80以上）。80以上 緑・80未満 灰":"相対の強さ（TOPIX比。参考：日本株では条件ではない）。80以上 緑・80未満 灰",f:r=>r.rs==null?"—":`<span style="color:${r.rs>=80?"var(--good)":"var(--sub)"}">${fmt(r.rs,0)}</span>`},{g:G2,k:"adr",t:"ADR%",h:mkt==="us"?"1日の値幅の平均（20日）。TradingView の ADR display と同じ区切り：3未満 灰・3〜5 黄・5以上 緑。2未満は条件⑧を満たさないので赤":"1日の値幅の平均（20日）。TradingView の ADR display と同じ区切り：3未満 灰・3〜5 黄・5以上 緑（参考：日本株では条件ではない）",f:r=>r.adr==null?"—":`<span style="color:${mkt==="us"&&r.adr<2?"#e06666":r.adr<3?"var(--sub)":r.adr<5?"var(--j5)":"var(--good)"}">${fmt(r.adr,1)}</span>`},{g:G2,k:"atrx",t:"ATR倍",h:"50日平均からの離れが ATR（14日）の何倍か（TradingView の ATR display と同じ）。0未満 灰・0〜4 緑・4〜7 黄・7以上 赤（伸びすぎ）",f:r=>r.atrx==null?"—":`<span style="color:${r.atrx<0?"var(--sub)":r.atrx<4?"var(--good)":r.atrx<7?"var(--j5)":"#e06666"}">${fmt(r.atrx,1)}×</span>`},
     {g:G5,k:"since",t:"合図から日",h:"買う候補（4）の合図から何営業日目か。0＝合図の日（5・4）、1〜4＝3 買える・2 指値で待つ の日。4日目が最後で、次の引けで判定が変わる（合図から4営業日まで。検証で最良）",f:r=>{const d=sinceOf(r); return d==null?"":(d===4?`<b>4</b> <span class="sub">最後</span>`:d);}},
     {g:G3,k:"missCode",t:mkt==="us"?"足りない条件・売り":"足りない条件",l:1,cls:"miss",h:"今すぐ買うのに足りないもの。2＝値段（この値段以下で指値・残り日数）／1＝高値抜け・出来高／0＝そろっていない条件",f:r=>missOf(r)+(mkt==="us"&&r.sellUS==2?'<span class="sell" title="今日Stage 3・4に変わった。持っていれば翌日の寄りで売る">売り：今日 Stage3・4</span>':"")},
   ];
@@ -170,8 +172,6 @@ const cols=()=>{
   c.push(
     {g:G4,k:"target",t:"目安の値段",f:r=>r.target==null?"—":px(r.target)},
     {g:G4,k:"gap",t:"高値まで%",f:r=>r.gap==null?"—":fmt(r.gap,1)});
-  // v34：RS・ADR%・ATR倍は日米とも出す（日本株の RS・ADR は条件ではないので参考。ADR の赤＝条件⑧未満は米国株だけ）
-  c.push({g:G4,k:"rs",t:"RS",h:mkt==="us"?"相対の強さ（S&P500比。条件⑦：80以上）。80以上 緑・80未満 灰":"相対の強さ（TOPIX比。参考：日本株では条件ではない）。80以上 緑・80未満 灰",f:r=>r.rs==null?"—":`<span style="color:${r.rs>=80?"var(--good)":"var(--sub)"}">${fmt(r.rs,0)}</span>`},{g:G4,k:"adr",t:"ADR%",h:mkt==="us"?"1日の値幅の平均（20日）。TradingView の ADR display と同じ区切り：3未満 灰・3〜5 黄・5以上 緑。2未満は条件⑧を満たさないので赤":"1日の値幅の平均（20日）。TradingView の ADR display と同じ区切り：3未満 灰・3〜5 黄・5以上 緑（参考：日本株では条件ではない）",f:r=>r.adr==null?"—":`<span style="color:${mkt==="us"&&r.adr<2?"#e06666":r.adr<3?"var(--sub)":r.adr<5?"var(--j5)":"var(--good)"}">${fmt(r.adr,1)}</span>`},{g:G4,k:"atrx",t:"ATR倍",h:"50日平均からの離れが ATR（14日）の何倍か（TradingView の ATR display と同じ）。0未満 灰・0〜4 緑・4〜7 黄・7以上 赤（伸びすぎ）",f:r=>r.atrx==null?"—":`<span style="color:${r.atrx<0?"var(--sub)":r.atrx<4?"var(--good)":r.atrx<7?"var(--j5)":"#e06666"}">${fmt(r.atrx,1)}×</span>`});
   c.push({g:G4,k:"tv",t:mkt==="jp"?"代金(億)":"代金(百万$)",f:r=>r.tv==null?"—":fmt(r.tv,0)},{g:G4,k:"mcap",t:mkt==="jp"?"時価総額(億)":"時価総額(十億$)",f:r=>fmt(r.mcap,mkt==="jp"?0:1)},{g:G4,k:"idx",t:"指数",l:1,f:r=>`<span class="sub">${r.idx||""}</span>`});
   if(mkt==="jp") c.push({g:G4,k:"seg",t:"市場",l:1,f:r=>`<span class="sub">${r.seg||""}</span>`});
   return c;
