@@ -54,13 +54,15 @@ th.gs,td.gs{border-left:1px solid var(--line)}
 td.l,th.l{text-align:left}
 td.name{position:sticky;left:0;background:var(--panel);z-index:1;white-space:nowrap}
 td.nm{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.badge{display:inline-block;min-width:86px;text-align:center;border-radius:6px;padding:2px 8px;font-weight:700;color:#fff}
+.badge{display:inline-block;min-width:86px;text-align:center;border-radius:5px;padding:1px 8px;font-weight:600;border:1px solid transparent}
 .j5{background:var(--j5)}.j4{background:var(--j4)}.j3{background:var(--j3)}.j2{background:var(--j2)}.j1{background:var(--j1)}.j0{background:var(--j0);color:var(--sub)}
 tr.r0 td{color:var(--sub)}
-.badge.j3,.badge.j2,.badge.j1{background:transparent;border:1px solid currentColor;padding:1px 7px}
-.badge.j3{color:var(--j3)}.badge.j2{color:var(--j2)}.badge.j1{color:var(--j1)}
-.badge.j0{background:transparent;font-weight:600}
-.badge.jh{background:transparent;border:1px dashed currentColor;padding:1px 7px}.badge.jh.j5{color:var(--j5)}.badge.jh.j4{color:var(--j4)}
+/* v25：判定は塗りつぶさず、色の文字＋うすい地（5・4 は少し濃く太く）。恐怖で見送り中は地なしの点線枠 */
+.badge.j5{color:var(--j5)}.badge.j4{color:var(--j4)}.badge.j3{color:var(--j3)}.badge.j2{color:var(--j2)}.badge.j1{color:var(--j1)}
+.badge.j5,.badge.j4{background:color-mix(in srgb,currentColor 16%,transparent);font-weight:700}
+.badge.j3,.badge.j2,.badge.j1{background:color-mix(in srgb,currentColor 8%,transparent)}
+.badge.j0{background:transparent;color:var(--sub);font-weight:500}
+.badge.jh{background:transparent;border:1px dashed currentColor;font-weight:600}
 .tag.fear{border-color:var(--warn);color:var(--warn)}
 .code{font-weight:700}
 .sub{color:var(--sub);font-size:12px}
