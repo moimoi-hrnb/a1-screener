@@ -109,6 +109,7 @@ const cols=()=>{
     {k:"stage",t:"Stage",f:r=>r.stage==null?"—":pn(stPN(r.stage),ST[r.stage]??"—")},
     {k:"wStage",t:"週足",f:r=>r.wStage==null?"—":pn(stPN(r.wStage),ST[r.wStage]??"—")},
     {k:"mCloud",t:"月足雲",f:r=>r.mCloud==null?"—":`<span class="cl cl${r.mCloud}">${CL[r.mCloud]??"—"}</span>`},
+    {k:"mp",t:(mkt==="jp"&&pri==="B")?"雲の中心":(mkt==="jp"&&pri==="C")?"雲の下限":"月足パラ",f:r=>r.mp==null?"—":r.mp===0?`<span class="sub">下</span>`:r.mp<=3?`<span class="cl cl2" title="上向きに変わってから${r.mp}か月目（3か月目までが★の対象）">上 ${r.mp}か月目</span>`:`上 ${r.mp}か月目`},
   ];
   if(mkt==="us"){c.push({k:"rs",t:"RS",f:r=>r.rs==null?"—":pn(r.rs>=80?"pos":"neg",fmt(r.rs,0))},{k:"adr",t:"ADR%",f:r=>r.adr==null?"—":pn(r.adr>=2?"pos":"neg",fmt(r.adr,1))},{k:"sellUS",t:"売り",f:r=>r.sellUS==2?'<span class="neg">今日Stage3・4</span>':r.sellUS==1?'<span class="sub">Stage3・4</span>':""});}
   c.push({k:"mcap",t:mkt==="jp"?"時価総額(億)":"時価総額(十億$)",f:r=>fmt(r.mcap,mkt==="jp"?0:1)},{k:"tv",t:mkt==="jp"?"代金(億)":"代金(百万$)",f:r=>r.tv==null?"—":pn(r.tv>=(mkt==="jp"?10:20)?"mid":"neg",fmt(r.tv,0))},{k:"since",t:"合図から日",f:r=>r.since==null?"—":r.since},{k:"idx",t:"指数",l:1,f:r=>`<span class="sub">${r.idx||""}</span>`});
@@ -140,7 +141,7 @@ function render(){
   prEl.style.display=mkt==="jp"?"":"none";
   const starOf=r=>pri==="B"?r.starB:pri==="C"?r.starC:r.star;
   const sg=mkt==="jp"?sgEl.value:"";
-  const base=data.rows.map(r=>mkt==="jp"&&r.judge>=4?{...r,judge:starOf(r)?5:4,star:starOf(r)}:r).filter(r=>(!ix||(ix==="指数外"?!r.idx:(r.idx||"").includes(ix)))&&(!sg||r.seg===sg));
+  const base=data.rows.map(r=>{const o=mkt==="jp"&&r.judge>=4?{...r,judge:starOf(r)?5:4,star:starOf(r)}:{...r}; o.mp=mkt==="jp"&&pri==="B"?r.mpB:mkt==="jp"&&pri==="C"?r.mpC:r.mpA; return o;}).filter(r=>(!ix||(ix==="指数外"?!r.idx:(r.idx||"").includes(ix)))&&(!sg||r.seg===sg));
   const cnt={}; base.forEach(r=>cnt[r.judge]=(cnt[r.judge]||0)+1);
   const pos=[1,2,3,4,5].reduce((a,j)=>a+(cnt[j]||0),0);
   document.getElementById("counts").innerHTML=`<span class="chip ${sel==='pos'?'on':''}" data-j="pos">見送り以外 ${pos}</span>`+(mkt==="jp"?[5,4,3,2,1,0]:[4,3,2,1,0]).map(j=>`<span class="chip ${sel===j?'on':''}" data-j="${j}"><span class="dot j${j}"></span>${J[j]} ${cnt[j]||0}</span>`).join("")+`<span class="chip ${sel==='all'?'on':''}" data-j="all">すべて ${base.length}</span>`;
