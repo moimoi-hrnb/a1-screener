@@ -394,3 +394,54 @@ def compute(df: pd.DataFrame, is_jp: bool, idx: pd.DataFrame, vix: pd.Series, sp
         "close": cv,
     }, index=d)
     return out
+
+
+# ───────────── 月足パラボリック（★：日本株の優先）─────────────
+# TradingView の ta.sar と同じ計算（Pine のリファレンスの pine_sar を写したもの）
+def pine_sar(h, l, c, start=0.02, inc=0.02, mx=0.2):
+    n = len(c); out = np.full(n, np.nan)
+    result = np.nan; maxMin = np.nan; acc = np.nan; isBelow = False
+    for i in range(n):
+        first = False
+        if i == 0:
+            continue
+        if i == 1:
+            if c[1] > c[0]:
+                isBelow = True; maxMin = h[1]; result = l[0]
+            else:
+                isBelow = False; maxMin = l[1]; result = h[0]
+            first = True; acc = start
+        result = result + acc * (maxMin - result)
+        if isBelow:
+            if result > l[i]:
+                first = True; isBelow = False; result = max(h[i], maxMin); maxMin = l[i]; acc = start
+        else:
+            if result < h[i]:
+                first = True; isBelow = True; result = min(l[i], maxMin); maxMin = h[i]; acc = start
+        if not first:
+            if isBelow:
+                if h[i] > maxMin:
+                    maxMin = h[i]; acc = min(acc + inc, mx)
+            else:
+                if l[i] < maxMin:
+                    maxMin = l[i]; acc = min(acc + inc, mx)
+        if isBelow:
+            result = min(result, l[i-1])
+            if i > 1: result = min(result, l[i-2])
+        else:
+            result = max(result, h[i-1])
+            if i > 1: result = max(result, h[i-2])
+        out[i] = result
+    return out
+
+def ps_state(h, l, c):
+    """ps (close>sar) と psB（上向きに変わってからの本数、なければ99）"""
+    s = pine_sar(h, l, c)
+    ps = np.where(np.isnan(s), 0, (c > s).astype(int))
+    psB = np.full(len(c), 99)
+    last = None
+    for i in range(len(c)):
+        if i > 0 and ps[i] == 1 and ps[i-1] == 0:
+            last = i
+        psB[i] = 99 if last is None else i - last
+    return ps, psB
