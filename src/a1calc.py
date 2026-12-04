@@ -147,12 +147,13 @@ def weekly_stage(df: pd.DataFrame, next_session) -> np.ndarray:
 
 # ───────────── 本体 ─────────────
 def compute(df: pd.DataFrame, is_jp: bool, idx: pd.DataFrame, vix: pd.Series, spy: pd.Series | None,
-            gv: pd.Series | None, next_session) -> pd.DataFrame:
+            gv: pd.Series | None, next_session, fg: pd.Series | None = None) -> pd.DataFrame:
     """1銘柄の各日の判定を返す。
     idx：日本株は TOPIX、米国株は S&P500 の日足（close/low/volume）
     vix：VIX の終値（米国の日付）
     spy：SPY の終値（米国株だけ）
     gv ：G/V の状態（米国の日付。日本株だけ）
+    fg ：恐怖指数（CNN Fear & Greed の再現。S&P500 の日付。米国株だけ。40 未満の日の合図は見送る）
     """
     df = df.sort_index()
     d = df.index
@@ -188,6 +189,9 @@ def compute(df: pd.DataFrame, is_jp: bool, idx: pd.DataFrame, vix: pd.Series, sp
     vixA = us_align(vix)
     gvSt = np.nan_to_num(us_align(gv), nan=0).astype(int) if (is_jp and gv is not None) else np.zeros(n, int)
     spyC = us_align(spy) if (not is_jp and spy is not None) else np.full(n, np.nan)
+    fgA = us_align(fg) if (not is_jp and fg is not None) else np.full(n, np.nan)
+    with np.errstate(invalid="ignore"):
+        fgBlk = (not is_jp) & ~np.isnan(fgA) & (np.nan_to_num(fgA, nan=100.0) < 40)
 
     # ── 地合い：FTD（簡略版） ──
     with np.errstate(invalid="ignore", divide="ignore"):
@@ -340,8 +344,9 @@ def compute(df: pd.DataFrame, is_jp: bool, idx: pd.DataFrame, vix: pd.Series, sp
     stgNew = stgOut & ~stgOutP
     tv20 = sma(v * c, 20)
     liqOK = (tv20 >= (1.0e9 if is_jp else 2.0e7)).fillna(False).to_numpy()
-    goOK = goOK0 & liqOK
-    othOK = mktOK & st2 & cldOK & liqOK & (is_jp | rsOK) & (is_jp | adrOK)
+    goOK = goOK0 & liqOK & ~fgBlk
+    fgStop = fgBlk & goOK0 & liqOK
+    othOK = ~fgBlk & mktOK & st2 & cldOK & liqOK & (is_jp | rsOK) & (is_jp | adrOK)
     volP = volx
     goP = (othOK & brk & volP) | (brSig & cldOK & liqOK)
     thr = highest(h, 20).to_numpy()
@@ -357,6 +362,7 @@ def compute(df: pd.DataFrame, is_jp: bool, idx: pd.DataFrame, vix: pd.Series, sp
     lateOK = lateIn & (cv <= np.nan_to_num(sigC, nan=-1))
     lateWt = lateIn & (cv > np.nan_to_num(sigC, nan=np.inf))
     judge = np.where(goP, 4, np.where(lateOK, 3, np.where(lateWt, 2, np.where(nearOK, 1, 0))))
+    judge = np.where(fgStop, 0, judge)  # 米国株：恐怖指数が40未満の日の合図は見送り（チャートと同じ）
     caut = (judge >= 1) & (wStg != 2) & ~(brSig & ~(othOK & brk & volP))
     okRS = is_jp | rsOK
     okADR = is_jp | adrOK
@@ -392,6 +398,8 @@ def compute(df: pd.DataFrame, is_jp: bool, idx: pd.DataFrame, vix: pd.Series, sp
         "mkt": mktOK.astype(int),
         "b16": b16s,
         "close": cv,
+        "fg": fgA,
+        "fgStop": fgStop.astype(int),
     }, index=d)
     return out
 
