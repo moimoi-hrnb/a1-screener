@@ -2,7 +2,7 @@ name: research-fear
 on:
   workflow_dispatch:
   push:
-    paths: ["src/research_fear.py", ".github/workflows/research_fear.yml"]
+    paths: ["src/research_fear.py", "src/research_fear_port.py", ".github/workflows/research_fear.yml"]
 permissions:
   contents: write
 concurrency:
@@ -11,7 +11,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,7 +20,7 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: research
-        run: python src/research_fear.py
+        run: python src/research_fear_port.py
       - name: commit
         run: |
           git config user.name "a1-bot"
