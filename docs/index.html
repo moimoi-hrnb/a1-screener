@@ -53,6 +53,8 @@ tr.r5 td.name{box-shadow:inset 4px 0 var(--j5)}tr.r4 td.name{box-shadow:inset 4p
 .sub{color:var(--sub);font-size:12px}
 .miss span{display:inline-block;border:1px solid color-mix(in srgb,var(--bad) 55%,var(--line));color:var(--bad);border-radius:4px;padding:0 5px;margin-left:3px;font-size:12px}
 .pos{color:var(--good)}.neg{color:var(--bad)}.mid{color:var(--sub)}
+/* 合図のあと（3・2）と買う候補（4・5）は、足りない条件・高値までの差は見送りの理由ではないので灰色 */
+tr.r5 .miss span,tr.r4 .miss span,tr.r3 .miss span,tr.r2 .miss span{color:var(--sub);border-color:var(--line)}
 a{color:inherit}
 footer{color:var(--sub);font-size:12px;margin-top:12px;line-height:1.7}
 .empty{padding:30px;text-align:center;color:var(--sub)}
@@ -98,7 +100,7 @@ const cols=()=>{
     {k:"left",t:"残り日",f:r=>r.left==null?"—":r.left},
     {k:"missCode",t:"足りない条件",l:1,cls:"miss",f:r=>r.missCode==null?(r.miss>3?`<span class="sub">${r.miss}つ</span>`:"—"):String(Math.round(r.missCode)).split("").map(x=>`<span>${MISS[x]}</span>`).join("")},
     {k:"vol",t:"出来高倍",f:r=>r.vol==null?"—":pn(r.vol>=1.5?"pos":"mid",fmt(r.vol))},
-    {k:"gap",t:"高値まで%",f:r=>r.gap==null?"—":pn(r.gap<=0?"pos":r.gap<=3?"mid":"neg",fmt(r.gap,1))},
+    {k:"gap",t:"高値まで%",f:r=>r.gap==null?"—":pn(r.judge>=2?"mid":r.gap<=0?"pos":r.gap<=3?"mid":"neg",fmt(r.gap,1))},
     {k:"caution",t:"注意",f:r=>r.caution?'<span style="color:var(--warn)">週足×</span>':""},
     {k:"stage",t:"Stage",f:r=>r.stage==null?"—":pn(stPN(r.stage),ST[r.stage]??"—")},
     {k:"wStage",t:"週足",f:r=>r.wStage==null?"—":pn(stPN(r.wStage),ST[r.wStage]??"—")},
