@@ -315,7 +315,7 @@ def main(mkt: str) -> None:
     rows = []
     for t, i in tick.items():
         df = prices.get(t)
-        if df is None or len(df) < 20:  # 上場まもない銘柄も出す（200日線などが無い間は見送りになる）
+        if df is None or len(df) == 0:  # 上場まもない銘柄も出す（200日線などが無い間は見送りになる）
             continue
         df = df[df.index <= last_day]
         if df.index[-1] != last_day:  # 今日の足がない（売買停止など）
