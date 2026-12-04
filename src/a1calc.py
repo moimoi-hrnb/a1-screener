@@ -327,6 +327,11 @@ def compute(df: pd.DataFrame, is_jp: bool, idx: pd.DataFrame, vix: pd.Series, sp
     volx = (vRatio >= VOL_MULT).fillna(False).to_numpy()
     adrP = 100.0 * (sma(h / lo, 20).shift(1) - 1)
     adrOK = (adrP >= ADR_MIN).fillna(False).to_numpy()
+    # v19：ATR 倍（TradingView の B3 ATR Display と同じ：(終値÷50日平均−1)÷(ATR14÷終値)。ATR はワイルダー平均）
+    _pc = c.shift(1)
+    _tr = pd.concat([h - lo, (h - _pc).abs(), (lo - _pc).abs()], axis=1).max(axis=1)
+    _atr = _tr.ewm(alpha=1 / 14, adjust=False).mean()
+    atrx = (c / sma(c, 50) - 1) / (_atr / c)
     gvHot = is_jp & (gvSt == 5)
     mktOK = (b16s != 5) & ~gvHot if is_jp else np.nan_to_num(mIdx200, nan=0).astype(bool)
     st2 = stage2.fillna(False).to_numpy()
@@ -407,6 +412,7 @@ def compute(df: pd.DataFrame, is_jp: bool, idx: pd.DataFrame, vix: pd.Series, sp
         "mCloud": clM,
         "rs": rsSpy,
         "adr": adrP.to_numpy(),
+        "atrx": atrx.to_numpy(),
         "tv": (tv20 / (1.0e8 if is_jp else 1.0e6)).to_numpy(),
         "bottom": (brSig & goP).astype(int),
         "gv": gvSt,
