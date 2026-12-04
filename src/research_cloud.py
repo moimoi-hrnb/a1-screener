@@ -252,9 +252,6 @@ def summarize(res):
     print("\n".join(lines))
 
 
-if __name__ == "__main__":
-    main()
-
 
 # ───────────── 運用（10銘柄）の検証 ─────────────
 def portfolio(res, closes, runs=40, slots=10, per_mkt=7):
@@ -392,3 +389,7 @@ def portfolio(res, closes, runs=40, slots=10, per_mkt=7):
     with open(os.path.join(OUT, "port_summary.md"), "w") as f:
         f.write("\n".join(lines))
     print("\n".join(lines))
+
+
+if __name__ == "__main__":
+    main()
