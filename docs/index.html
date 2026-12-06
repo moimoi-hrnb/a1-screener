@@ -167,7 +167,7 @@ const cols=()=>{
     {g:G7,k:"mpA",t:"パラボリック",l:1,h:"月足パラボリックが上向きになってから何か月目か（確定した月足）"+(mkt==="jp"?"。1〜3か月目が★の期間（ここで「4 買う候補」が出ると★）":""),f:r=>mpCell(r.mpA,"上向き","下向き",mkt==="jp")},
     {g:G7,k:"mCloud",t:"雲",l:1,h:"月足の終値が雲（高値の6か月平均〜安値の6か月平均の帯。チャートの月足雲）の上・中・下のどこにあるか（確定した月足）。▲＝雲の上（緑）、◆＝雲の中（灰）、▼＝雲の下（赤・見送り）。M＝その位置になって何か月目か",
       f:r=>{if(r.mCloud==null) return "—"; const [sy,cl,w]=r.mCloud===2?["▲","au","雲の上"]:r.mCloud===0?["▼","ad","雲の下"]:["◆","am","雲の中"]; return `<span class="tc" title="${w}${r.mcN?"になって"+r.mcN+"か月目":""}"><i class="ar ${cl}">${sy}</i>${r.mcN?r.mcN+"M":""}</span>`;}},  // v46：月足パラと同じ記号（▲上・◆中・▼下）
-    {g:G7,k:"mpB",t:"雲の向き",l:1,h:"月足雲の真ん中（高値・安値の6か月平均の真ん中）が上向きになってから何か月目か（確定した月足）。参考：判定や★には使わない。左の「雲」（株価が雲の上・中・下のどこか）とは別のもの",f:r=>mpCell(r.mpB,"上向き","下向き",false)},
+    {g:G6,ng:1,k:"mpB",t:"雲の向き",l:1,h:"月足雲の真ん中（高値・安値の6か月平均の真ん中）が上向きになってから何か月目か（確定した月足）。参考：判定や★には使わない。左の「雲」（株価が雲の上・中・下のどこか）とは別のもの",f:r=>mpCell(r.mpB,"上向き","下向き",false)},
     {g:G2,k:"up",t:"上げ%",cls:"chg",f:r=>r.up==null?"—":`<span class="${r.up>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}</span>`},
     {g:G2,k:"vol",t:"出来高倍",h:"50日平均の何倍か（条件④：1.5倍以上）。1.5倍以上 緑・1.5倍未満 灰",f:r=>r.vol==null?"—":`<span style="color:${r.vol>=1.5?"var(--good)":"var(--sub)"}">${fmt(r.vol)}</span>`},
     // v36：RS・ADR%・ATR倍は「今日」に（参考。米国株の RS・ADR は条件⑦⑧）
@@ -224,8 +224,8 @@ function render(){
   document.getElementById("counts").innerHTML=`<span class="chip ${sel==='pos'?'on':''}" data-j="pos">見送り以外 ${pos}</span>`+(mkt==="jp"?[5,4,3,2,1,0]:[4,3,2,1,0]).map(j=>`<span class="chip ${sel===j?'on':''}" data-j="${j}"><span class="dot j${j}"></span>${J[j]} ${cnt[j]||0}</span>`).join("")+`<span class="chip ${sel==='all'?'on':''}" data-j="all">すべて ${base.length}</span>`;
   document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{const v=c.dataset.j; sel=(v==='pos'||v==='all')?v:+v; render();});
   const C=cols();
-  C.forEach((c,i)=>{c.gs=c.g&&(i===0||C[i-1].g!==c.g);});
-  const gh=[]; C.forEach((c,i)=>{if(i>0&&(C[i-1].g||"")===(c.g||""))return; let n=1; while(i+n<C.length&&(C[i+n].g||"")===(c.g||"")) n++; gh.push(`<th colspan="${n}" class="grp ${c.g?'gs':''}">${c.g||""}</th>`);});
+  C.forEach((c,i)=>{c.gs=c.g&&!c.ng&&(i===0||C[i-1].g!==c.g);});  // v52：ng の列は上の見出しだけ分けて、縦の線は引かない
+  const gh=[]; C.forEach((c,i)=>{if(i>0&&(C[i-1].g||"")===(c.g||""))return; let n=1; while(i+n<C.length&&(C[i+n].g||"")===(c.g||"")) n++; gh.push(`<th colspan="${n}" class="grp ${c.g&&!c.ng?'gs':''}">${c.g||""}</th>`);});
   document.getElementById("ghead").innerHTML=gh.join("");
   document.getElementById("head").innerHTML=C.map(c=>`<th class="${c.l?'l':''} ${c.gs?'gs':''}" data-k="${c.k}" ${c.h?`title="${c.h}"`:""}>${c.t}${sortKey===c.k?(sortDir<0?' ▼':' ▲'):''}</th>`).join("");
   document.querySelectorAll("#head th").forEach(th=>th.onclick=()=>{const k=th.dataset.k; if(sortKey===k) sortDir*=-1; else {sortKey=k; sortDir=-1;} render();});
