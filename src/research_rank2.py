@@ -84,8 +84,9 @@ def fit_gbm(tr):
     from sklearn.ensemble import HistGradientBoostingRegressor
     m = HistGradientBoostingRegressor(max_iter=300, learning_rate=0.03, max_depth=3, min_samples_leaf=300,
                                       l2_regularization=1.0, random_state=0)
-    m.fit(tr[NUM].astype(float).to_numpy(), tr["yd"].to_numpy())
-    return m
+    cols = [c for c in NUM if tr[c].astype(float).nunique() >= 2]  # 全部が空・同じ値の指標は使わない（2008年の RS など）
+    m.fit(tr[cols].astype(float).to_numpy(), tr["yd"].to_numpy())
+    return m, cols
 
 
 METHODS = {
@@ -127,8 +128,8 @@ def walk(df, cfg):
             cols, beta = fit_ridge(tr, cfg["alpha"])
             s[te] = onehot(dte, cols).to_numpy() @ beta
         else:
-            m = fit_gbm(tr)
-            s[te] = m.predict(dte[NUM].astype(float).to_numpy())
+            m, cols = fit_gbm(tr)
+            s[te] = m.predict(dte[cols].astype(float).to_numpy())
     return s
 
 
