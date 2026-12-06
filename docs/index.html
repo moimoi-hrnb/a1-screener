@@ -56,7 +56,7 @@ th.gs,td.gs{border-left:1px solid var(--line)}
 .tc{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .d{display:inline-block;width:8px;height:8px;border-radius:50%}
 /* v44：月足パラ・雲の中心の向きは「向き」なので ▲（緑）▼（赤）。月足雲（位置）・週足Stage は ● */
-.ar{font-style:normal;font-size:15px;line-height:1;position:relative;top:-1px}.au{color:var(--good)}.ad{color:#e06666}.d2{background:var(--good)}.d0{background:#e06666}.d1{background:var(--sub)}
+.ar{font-style:normal;font-size:15px;line-height:1;position:relative;top:-1px}.au{color:var(--good)}.ad{color:#e06666}.am{color:var(--sub);font-size:12px;top:0}.d2{background:var(--good)}.d0{background:#e06666}.d1{background:var(--sub)}
 .sell{display:inline-block;border:1px solid #e06666;color:#e06666;border-radius:4px;padding:0 5px;margin-left:3px;font-size:12px}
 td.l,th.l{text-align:left}
 td.name{position:sticky;left:0;background:var(--panel);z-index:1;white-space:nowrap}
@@ -165,8 +165,8 @@ const cols=()=>{
     {k:"name",t:"銘柄名",l:1,cls:"nm",f:r=>`<span class="sub" title="${r.name}">${r.name}</span>${r.bars!=null&&r.bars<200?` <span class="new" title="上場から${r.bars}日。200日線などがまだ無いため判定は出ません">上場${r.bars}日</span>`:""}`},
     {g:G1,k:"wStage",t:"週足Stage",l:1,h:"週足の Stage。2 以外のときの合図は検証で弱い（判定の5〜1は、底打ちレーダーの合図を除いて日足が Stage 2 のものだけなので、日足は「すべての列」へ）",f:r=>r.wStage==null||!r.wStage?"—":dot(stC(r.wStage),String(r.wStage),"週足 Stage "+r.wStage)},
     {g:G1,k:"mpA",t:"月足パラ",l:1,h:"月足パラボリックが上向きになってから何か月目か（確定した月足）"+(mkt==="jp"?"。1〜3か月目が★の期間（ここで「4 買う候補」が出ると★）":""),f:r=>mpCell(r.mpA,"上向き","下向き",mkt==="jp")},
-    {g:G1,k:"mCloud",t:"月足雲（位置）",l:1,h:"終値が雲（高値・安値の6か月平均の帯）の上・中・下のどこにあるか（確定した月足）。上＝緑、中＝灰、下＝赤（赤は見送り）。M＝その位置になって何か月目か。「すべての列」の雲の中心の向きとは別のもの",
-      f:r=>r.mCloud==null?"—":dot(r.mCloud,(r.mCloud===2?"上":r.mCloud===0?"下":"中")+(r.mcN?` ${r.mcN}M`:""))},
+    {g:G1,k:"mCloud",t:"月足雲（位置）",l:1,h:"終値が雲（高値・安値の6か月平均の帯）の上・中・下のどこにあるか（確定した月足）。▲＝雲の上（緑）、◆＝雲の中（灰）、▼＝雲の下（赤・見送り）。M＝その位置になって何か月目か。「すべての列」の雲の中心の向きとは別のもの",
+      f:r=>{if(r.mCloud==null) return "—"; const [sy,cl,w]=r.mCloud===2?["▲","au","雲の上"]:r.mCloud===0?["▼","ad","雲の下"]:["◆","am","雲の中"]; return `<span class="tc" title="${w}${r.mcN?"になって"+r.mcN+"か月目":""}"><i class="ar ${cl}">${sy}</i>${r.mcN?r.mcN+"M":""}</span>`;}},  // v46：月足パラと同じ記号（▲上・◆中・▼下）
     {g:G2,k:"up",t:"上げ%",cls:"chg",f:r=>r.up==null?"—":`<span class="${r.up>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}</span>`},
     {g:G2,k:"vol",t:"出来高倍",h:"50日平均の何倍か（条件④：1.5倍以上）。1.5倍以上 緑・1.5倍未満 灰",f:r=>r.vol==null?"—":`<span style="color:${r.vol>=1.5?"var(--good)":"var(--sub)"}">${fmt(r.vol)}</span>`},
     // v36：RS・ADR%・ATR倍は「今日」に（参考。米国株の RS・ADR は条件⑦⑧）
@@ -207,7 +207,7 @@ function render(){
   const mpT=MPW()[0], mpU=MPW()[1], mpD=MPW()[2];
   const FS={wsf:[["","週足Stage：すべて"],["2","週足：Stage 2"],["12","週足：Stage 1・2"],["n2","週足：Stage 2 以外"],["1","週足：Stage 1"],["3","週足：Stage 3"],["4","週足：Stage 4"]],
     mpf:[["",mpT+"：すべて"],["u13",mpT+"："+mpU+" 1〜3M"+(mkt==="jp"?"（★期間）":"")],["u46",mpT+"："+mpU+" 4〜6M"],["u712",mpT+"："+mpU+" 7〜12M"],["u13p",mpT+"："+mpU+" 13M〜"],["u",mpT+"："+mpU+"（すべて）"],["d",mpT+"："+mpD]],
-    mcf:[["","月足雲（位置）：すべて"],["u13","月足雲（位置）：上 1〜3M"],["u46","月足雲（位置）：上 4〜6M"],["u7","月足雲（位置）：上 7M〜"],["u","月足雲（位置）：上（すべて）"],["m","月足雲（位置）：中"],["d","月足雲（位置）：下"]]};
+    mcf:[["","月足雲（位置）：すべて"],["u13","月足雲（位置）：▲ 雲の上 1〜3M"],["u46","月足雲（位置）：▲ 雲の上 4〜6M"],["u7","月足雲（位置）：▲ 雲の上 7M〜"],["u","月足雲（位置）：▲ 雲の上（すべて）"],["m","月足雲（位置）：◆ 雲の中"],["d","月足雲（位置）：▼ 雲の下"]]};
   for(const [id,opts] of Object.entries(FS)){const el=document.getElementById(id); const key=mkt; if(el.dataset.k!==key){const v=el.value; el.innerHTML=opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join(""); el.value=opts.some(o=>o[0]===v)?v:""; el.dataset.k=key; el.onchange=render;}}
   const wsf=document.getElementById("wsf").value, mpf=document.getElementById("mpf").value, mcf=document.getElementById("mcf").value;
   const inR=(n,a,b)=>n!=null&&n>=a&&n<=b;
