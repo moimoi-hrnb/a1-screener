@@ -118,14 +118,8 @@ const evOf=r=>r.judge>0?((EV[mkt]||{})[r.judge]||""):"";
 // v40：日本株は「時価総額1000億未満 かつ ★なし」の合図を見送る（10・20銘柄の運用で全期間・2020〜26年とも年率と最大の落ち込みが改善）
 const CAPMIN=1000;
 const starNow=r=>r.judge>=4?!!r.star:(r.mpA!=null&&r.mpA>=1&&r.mpA<=3);
-// v66：日本株の「見込み」＝同じ月の合図の平均と比べて1回あたり何%良いか（research/rank_model.json の日本株。指標ごとの区分の値を足す）
-const EVM={"週足Stage":{"Stage 0":0.168,"Stage 1":-0.434,"Stage 2":0.073,"Stage 3":-0.192,"Stage 4":-1.021},"パラボリック":{"13M〜":-0.157,"1〜3M":0.546,"4〜6M":0.406,"7〜12M":0.204,"下":-0.735},"雲の上抜け":{"na":-0.591,"上抜け 1〜3M":-0.03,"上抜け 4〜6M":0.393,"上抜け 7M〜":0.146,"雲の中":-0.158},"雲の向き":{"13M〜":-0.411,"1〜3M":-0.053,"4〜6M":0.235,"7〜12M":0.437,"下":-0.392},"上げ%":{"10%〜":-1.019,"2〜4%":0.166,"4〜6%":0.214,"6〜10%":-0.137,"〜2%":0.21},"出来高倍":{"1.5〜2":0.036,"2〜3":0.255,"3〜5":0.12,"5〜":-1.609,"na":-0.301},"RS":{"50〜70":0.947,"70〜80":0.264,"80〜90":-0.729,"90〜95":-0.194,"95〜":-0.118,"na":0.002,"〜50":1.001},"ADR%":{"2〜3":0.555,"3〜5":-0.358,"5〜8":-0.41,"8〜":-2.174,"〜2":0.113},"ATR倍":{"10〜":-1.207,"2〜4":0.161,"4〜7":0.079,"7〜10":-0.153,"na":-0.301,"〜2":0.301}};
-const evCut=(v,e,L)=>{if(v==null) return "na"; for(let i=0;i<e.length;i++) if(v<e[i]) return L[i]; return L[L.length-1];};
-const evMon=n=>n==null?"na":n===0?"下":n<=3?"1〜3M":n<=6?"4〜6M":n<=12?"7〜12M":"13M〜";
-const evJP=r=>{const B={"週足Stage":r.wStage==null?"na":"Stage "+r.wStage,"パラボリック":evMon(r.mpA),"雲の上抜け":r.mCloud==null?"na":r.mCloud===0?"下抜け":r.mCloud===1?"雲の中":(r.mcN||0)<=3?"上抜け 1〜3M":r.mcN<=6?"上抜け 4〜6M":"上抜け 7M〜","雲の向き":evMon(r.mpB),
-  "上げ%":evCut(r.up,[2,4,6,10],["〜2%","2〜4%","4〜6%","6〜10%","10%〜"]),"出来高倍":evCut(r.vol,[2,3,5],["1.5〜2","2〜3","3〜5","5〜"]),"RS":evCut(r.rs,[50,70,80,90,95],["〜50","50〜70","70〜80","80〜90","90〜95","95〜"]),
-  "ADR%":evCut(r.adr,[2,3,5,8],["〜2","2〜3","3〜5","5〜8","8〜"]),"ATR倍":evCut(r.atrx,[2,4,7,10],["〜2","2〜4","4〜7","7〜10","10〜"])};
-  let s=0; for(const f in EVM) s+=EVM[f][B[f]]||0; return Math.round(s*100)/100;};
+// v67：日本株は同じ判定の中を ADR% が 2.5% に近い順に（research/rank3_summary.md：値動きが荒いほど損益のばらつきが大きく、複利で増えにくい）
+const adrKey=r=>r.adr==null?null:-Math.abs(r.adr-2.5);
 const capSkip=r=>mkt==="jp"&&r.judge>=1&&r.mcap!=null&&r.mcap<CAPMIN&&!starNow(r);
 const MISS={1:"地合い",2:"Stage",3:"高値抜け",4:"出来高",5:"株価が月足雲の下",6:"売買代金",7:"RS",8:"ADR"};
 const ST={0:"—",1:"1",2:"2",3:"3",4:"4"};
@@ -185,7 +179,6 @@ const cols=()=>{
     {k:"judge",t:"判定",l:1,f:r=>r.fj?`<span class="badge jh j${r.fj}" title="${r.cap?"時価総額1000億以上か★ありならこの判定。時価総額1000億未満で★なしの合図は検証で弱いため見送り（参考に表示）":"恐怖指数が40以上ならこの判定。40未満の日の合図は検証で弱いため見送り（参考に表示）"}">${J[r.fj]}</span>`:`<span class="badge j${r.judge}" title="${JD[r.judge]}${evOf(r)?"。1回の期待値 "+evOf(r):""}">${J[r.judge]}</span>`},
     {k:"code",t:"コード",l:1,cls:"name",f:r=>`<a data-code="${r.code}" href="https://jp.tradingview.com/chart/?symbol=${encodeURIComponent(r.sym||r.tv)}" target="_blank" rel="noopener"><span class="code">${r.code}</span></a>`},
     {k:"name",t:"銘柄名",l:1,cls:"nm",f:r=>`<span class="sub" title="${r.name}">${r.name}</span>${r.bars!=null&&r.bars<200?` <span class="new" title="上場から${r.bars}日。200日線などがまだ無いため判定は出ません">上場${r.bars}日</span>`:""}`},
-    ...(mkt==="jp"?[{k:"ev",t:"見込み",h:"同じ判定の中はこの順に並ぶ（日本株）。週足Stage・パラボリック・雲の上抜け・雲の向き・上げ%・出来高倍・RS・ADR%・ATR倍の区分ごとに、2000年からの合図で「同じ月の合図の平均より1回あたり何%良かったか」を出して足したもの。＋が大きいほど期待値が高い見込み",f:r=>(r.judge>=1||r.fj>=1)&&r.ev!=null?`<span style="color:${r.ev>=1?"var(--good)":r.ev<=-1?"#e06666":"var(--sub)"}">${r.ev>0?"+":""}${r.ev.toFixed(1)}</span>`:""}]:[]),
     {g:G1,k:"wStage",t:"Stage",l:1,h:"週足の Stage。1 底固め（灰）・2 上昇（緑）・3 天井圏（橙）・4 下落（赤）。2 以外のときの合図は検証で弱い（判定の5〜1は、底打ちレーダーの合図を除いて日足が Stage 2 のものだけなので、日足は「すべての列」へ）",f:r=>r.wStage==null||!r.wStage?"—":dot(stC(r.wStage),String(r.wStage),"週足 Stage "+r.wStage+"："+(STN[r.wStage]||""))},
     {g:G7,k:"mpA",t:"パラボリック",l:1,h:"月足パラボリックが上向きになってから何か月目か（確定した月足）"+(mkt==="jp"?"。1〜3か月目が★の期間（ここで買いの合図が出ると「5 ★本命」）":""),f:r=>mpCell(r.mpA,"上向き","下向き",mkt==="jp",r.mpAd)},
     {g:G7,k:"mCloud",t:"雲の上抜け<br><small class=\"jsm\">（下抜け）</small>",l:1,h:"株価（月足の終値）が月足雲（高値の6か月平均〜安値の6か月平均の帯）を抜けたか（確定した月足）。▲上抜け＝雲の上にいる（緑）、◆雲の中（灰）、▼下抜け＝雲の下にいる（赤・見送り）。M＝そうなってから何か月目か",
@@ -194,7 +187,10 @@ const cols=()=>{
     {g:G2,k:"up",t:"上げ%",cls:"chg",f:r=>r.up==null?"—":`<span class="${r.up>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}</span>`},
     {g:G2,k:"vol",t:"出来高倍",h:"50日平均の何倍か（条件④：1.5倍以上）。1.5倍以上 緑・1.5倍未満 灰",f:r=>r.vol==null?"—":`<span style="color:${r.vol>=1.5?"var(--good)":"var(--sub)"}">${fmt(r.vol)}</span>`},
     // v36：RS・ADR%・ATR倍は「今日」に（参考。米国株の RS・ADR は条件⑦⑧）
-    {g:G6,k:"rs",t:"RS",h:mkt==="us"?"相対の強さ（S&P500比。条件⑦：80以上）。80以上 緑・80未満 灰":"相対の強さ（TOPIX比。参考：日本株では条件ではない）。80以上 緑・80未満 灰",f:r=>r.rs==null?"—":`<span style="color:${r.rs>=80?"var(--good)":"var(--sub)"}">${fmt(r.rs,0)}</span>`},{g:G6,k:"adr",t:"ADR%",h:mkt==="us"?"1日の値幅の平均（20日）。TradingView の ADR display と同じ区切り：3未満 灰・3〜5 黄・5以上 緑。2未満は条件⑧を満たさないので赤":"1日の値幅の平均（20日）。TradingView の ADR display と同じ区切り：3未満 灰・3〜5 黄・5以上 緑（参考：日本株では条件ではない）",f:r=>r.adr==null?"—":`<span style="color:${mkt==="us"&&r.adr<2?"#e06666":r.adr<3?"var(--sub)":r.adr<5?"var(--j5)":"var(--good)"}">${fmt(r.adr,1)}</span>`},{g:G6,k:"atrx",t:"ATR倍",h:"50日平均からの離れが ATR（14日）の何倍か（TradingView の ATR display と同じ）。0未満 灰・0〜4 緑・4〜7 黄・7以上 赤（伸びすぎ）",f:r=>r.atrx==null?"—":`<span style="color:${r.atrx<0?"var(--sub)":r.atrx<4?"var(--good)":r.atrx<7?"var(--j5)":"#e06666"}">${fmt(r.atrx,1)}</span>`},
+    {g:G6,k:"rs",t:"RS",h:mkt==="us"?"相対の強さ（S&P500比。条件⑦：80以上）。80以上 緑・80未満 灰":"相対の強さ（TOPIX比。参考：日本株では条件ではない）。80以上 緑・80未満 灰",f:r=>r.rs==null?"—":`<span style="color:${r.rs>=80?"var(--good)":"var(--sub)"}">${fmt(r.rs,0)}</span>`},{g:G6,k:"adr",t:"ADR%",h:mkt==="us"?"1日の値幅の平均（20日）。TradingView の ADR display と同じ区切り：3未満 灰・3〜5 黄・5以上 緑。2未満は条件⑧を満たさないので赤":"1日の値幅の平均（20日）。同じ判定の中は ADR% が 2.5% に近い順に並ぶ（検証：値動きが荒いほど損益のばらつきが大きく、複利で増えにくい。2008–26 の運用で年率 +1〜1.5%）。2〜3 緑（最適）・3〜5 灰・2未満 灰・5〜8 黄・8以上 赤（値動きが荒い）",
+      f:r=>{if(r.adr==null) return "—"; if(mkt==="us") return `<span style="color:${r.adr<2?"#e06666":r.adr<3?"var(--sub)":r.adr<5?"var(--j5)":"var(--good)"}">${fmt(r.adr,1)}</span>`;
+        const [c,t]=r.adr>=8?["#e06666","値動きが荒い（損益のばらつきが大きく、複利で不利）"]:r.adr>=5?["var(--j5)","値動きがやや荒い"]:r.adr>=2&&r.adr<3?["var(--good)","値動きがちょうどよい（2〜3%が最適）"]:["var(--sub)","ふつう"];
+        return `<span style="color:${c}${r.adr>=8?";font-weight:700":""}" title="${t}">${fmt(r.adr,1)}${r.adr>=8?" ⚠":""}</span>`;}},{g:G6,k:"atrx",t:"ATR倍",h:"50日平均からの離れが ATR（14日）の何倍か（TradingView の ATR display と同じ）。0未満 灰・0〜4 緑・4〜7 黄・7以上 赤（伸びすぎ）",f:r=>r.atrx==null?"—":`<span style="color:${r.atrx<0?"var(--sub)":r.atrx<4?"var(--good)":r.atrx<7?"var(--j5)":"#e06666"}">${fmt(r.atrx,1)}</span>`},
     {g:G5,k:"since",t:"合図から日",h:"買いの合図から何営業日目か。0＝合図の日（5 本命・4 エントリー）、1〜4＝3 後乗り・2 押し目待ち の日。4日目が最後で、次の引けで判定が変わる（合図から4営業日まで。検証で最良）",f:r=>{const d=sinceOf(r); return d==null?"":(d===4?`<b>4</b> <span class="sub">最後</span>`:d);}},
     {g:G5,k:"sigD",t:"合図の日",h:"買いの合図が出た日（終値で判定した日）。翌朝の寄りが買う日",f:r=>md(sigDay(r))},
     {g:G3,k:"missCode",t:mkt==="us"?"足りない条件・売り":"足りない条件",l:1,cls:"miss",h:"今すぐ買うのに足りないもの。2＝値段（この値段以下で指値・残り日数）／1＝高値抜け・出来高／0＝そろっていない条件",f:r=>missOf(r)+(mkt==="us"&&r.sellUS==2?'<span class="sell" title="今日Stage 3・4に変わった。持っていれば翌日の寄りで売る">売り：今日 Stage3・4</span>':"")},
@@ -242,7 +238,7 @@ function render(){
   ac.onclick=()=>{allCols=!allCols;try{localStorage.setItem("a1all",allCols?"1":"0")}catch(e){};render();};
   document.querySelector("table").classList.toggle("wide",allCols);
   const sg=mkt==="jp"?sgEl.value:"";
-  const base=data.rows.map(r=>{const o=mkt==="jp"&&r.judge>=4?{...r,judge:r.star?5:4,star:!!r.star}:{...r}; o.mp=r.mpA; if(mkt==="jp") o.ev=evJP(r); if(capSkip(o)){o.fj=o.judge; o.fjT=r.target; o.fjL=r.left; o.judge=0; o.cap=1; o.star=false;} return o;}).filter(r=>(!ix||(ix==="指数外"?!r.idx:(r.idx||"").includes(ix)))&&(!sg||r.seg===sg)&&wsOK(r)&&mpOK(r)&&mcOK(r));
+  const base=data.rows.map(r=>{const o=mkt==="jp"&&r.judge>=4?{...r,judge:r.star?5:4,star:!!r.star}:{...r}; o.mp=r.mpA; if(mkt==="jp") o.ev=adrKey(r); if(capSkip(o)){o.fj=o.judge; o.fjT=r.target; o.fjL=r.left; o.judge=0; o.cap=1; o.star=false;} return o;}).filter(r=>(!ix||(ix==="指数外"?!r.idx:(r.idx||"").includes(ix)))&&(!sg||r.seg===sg)&&wsOK(r)&&mpOK(r)&&mcOK(r));
   const cnt={}; base.forEach(r=>{const j=r.fj||r.judge; cnt[j]=(cnt[j]||0)+1;});  // 見送り中（米国＝恐怖指数、日本＝時価総額1000億未満で★なし）の合図は元の判定で数える（点線の枠で区別）
   const pos=[1,2,3,4,5].reduce((a,j)=>a+(cnt[j]||0),0);
   document.getElementById("counts").innerHTML=`<span class="chip ${sel==='pos'?'on':''}" data-j="pos">見送り以外 ${pos}</span>`+(mkt==="jp"?[5,4,3,2,1,0]:[4,3,2,1,0]).map(j=>`<span class="chip ${sel===j?'on':''}" data-j="${j}"><span class="dot j${j}"></span>${J[j]} ${cnt[j]||0}</span>`).join("")+`<span class="chip ${sel==='all'?'on':''}" data-j="all">すべて ${base.length}</span>`;
