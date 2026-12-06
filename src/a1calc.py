@@ -507,6 +507,13 @@ def star_states(h, l, c) -> dict:
     for k, so, sb in (("A", ps, psB), ("B", bo, new_state(bo)), ("C", co, new_state(co))):
         out[k] = int(so[-1] == 1 and sb[-1] <= 2)
         out[k + "n"] = int(sb[-1] + 1) if so[-1] == 1 and sb[-1] < 99 else 0  # 何か月目（0＝立っていない）
+        d = 0  # 下向き（立っていない）になって何か月目か（0＝上向き）
+        if so[-1] == 0:
+            for v in so[::-1]:
+                if v != 0:
+                    break
+                d += 1
+        out[k + "d"] = d
     return out
 
 
@@ -524,6 +531,7 @@ def month_states(daily: pd.DataFrame, next_session) -> dict | None:
         return None
     st = star_states(m["high"].to_numpy(float), m["low"].to_numpy(float), m["close"].to_numpy(float))
     out = {k: st[k + "n"] for k in ("A", "B", "C")}
+    out.update({k + "d": st[k + "d"] for k in ("A", "B", "C")})  # 下向きになって何か月目か
     # 月足雲（上・中・下）が今の状態になって何か月目か（monthly_cloud と同じ区分。確定した月足）
     cH = m["high"].rolling(6, min_periods=6).mean()
     cL = m["low"].rolling(6, min_periods=6).mean()
