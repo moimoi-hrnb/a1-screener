@@ -60,7 +60,8 @@ th.gs,td.gs{border-left:1px solid var(--line)}
 .sell{display:inline-block;border:1px solid #e06666;color:#e06666;border-radius:4px;padding:0 5px;margin-left:3px;font-size:12px}
 td.l,th.l{text-align:left}
 td.name{position:sticky;left:0;background:var(--panel);z-index:1;white-space:nowrap}
-td.nm{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+td.nm{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jsm{font-size:10px;font-weight:500}  /* v54：「（乗り遅れ）」は小さく */
 .badge{display:inline-block;min-width:86px;text-align:center;border-radius:5px;padding:1px 8px;font-weight:600;border:1px solid transparent}
 .j5{background:var(--j5)}.j4{background:var(--j4)}.j3{background:var(--j3)}.j2{background:var(--j2)}.j1{background:var(--j1)}.j0{background:var(--j0);color:var(--sub)}
 tr.r0 td{color:var(--sub)}
@@ -102,7 +103,7 @@ footer{color:var(--sub);font-size:12px;margin-top:12px;line-height:1.7}
   <footer id="foot"></footer>
 </div>
 <script>
-const J={5:"5 ★買う候補",4:"4 買う候補",3:"3 買える（乗り遅れ）",2:"2 指値で待つ",1:"1 あと少し",0:"0 見送り"};
+const J={5:"5 ★買う候補",4:"4 買う候補",3:"3 買える<small class=\"jsm\">（乗り遅れ）</small>",2:"2 指値で待つ",1:"1 あと少し",0:"0 見送り"};
 // 1回の期待値（2000〜2026年の検証：日本 +25%か60日、米国 Stage 3・4か180日、損切り−25%、費用0.2%）
 const EV={jp:{5:"+5.3%（勝率62%）",4:"+3.0%（勝率55%）",3:"+3.4%（勝率57%）",2:"+2.8%（勝率55%）",1:"+3.0%（勝率56%、買ったと仮定）"},us:{4:"+12.3%（勝率47%）",3:"+11.6%（勝率46%）",2:"+13.0%（勝率48%）",1:"+8.9%（勝率46%、買ったと仮定）"}};
 // v40：★は A（月足パラボリックが上向きになって1〜3か月目）に固定。B・C や組み合わせ（かつ・または）は2000〜2026年・単年の検証で A を上回らなかった
