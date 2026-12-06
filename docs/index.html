@@ -161,7 +161,7 @@ const cols=()=>{
     {k:"judge",t:"判定",l:1,f:r=>r.fj?`<span class="badge jh j${r.fj}" title="${r.cap?"時価総額1000億以上か★ありならこの判定。時価総額1000億未満で★なしの合図は検証で弱いため見送り（参考に表示）":"恐怖指数が40以上ならこの判定。40未満の日の合図は検証で弱いため見送り（参考に表示）"}">${J[r.fj]}</span>`:`<span class="badge j${r.judge}" title="${evOf(r)?"1回の期待値 "+evOf(r):""}">${J[r.judge]}</span>`},
     {k:"code",t:"コード",l:1,cls:"name",f:r=>`<a href="https://jp.tradingview.com/chart/?symbol=${encodeURIComponent(r.sym||r.tv)}" target="_blank" rel="noopener"><span class="code">${r.code}</span></a>`},
     {k:"name",t:"銘柄名",l:1,cls:"nm",f:r=>`<span class="sub" title="${r.name}">${r.name}</span>${r.bars!=null&&r.bars<200?` <span class="new" title="上場から${r.bars}日。200日線などがまだ無いため判定は出ません">上場${r.bars}日</span>`:""}`},
-    {g:G1,k:"wStage",t:"週足Stage",l:1,h:"週足の Stage。2 以外のときの合図は検証で弱い（判定の5〜1は、底打ちレーダーの合図を除いて日足が Stage 2 のものだけなので、日足は「すべての列」へ）",f:r=>r.wStage==null||!r.wStage?"—":dot(stC(r.wStage),"Stage "+r.wStage)},
+    {g:G1,k:"wStage",t:"週足Stage",l:1,h:"週足の Stage。2 以外のときの合図は検証で弱い（判定の5〜1は、底打ちレーダーの合図を除いて日足が Stage 2 のものだけなので、日足は「すべての列」へ）",f:r=>r.wStage==null||!r.wStage?"—":dot(stC(r.wStage),String(r.wStage),"週足 Stage "+r.wStage)},
     {g:G1,k:"mpA",t:"月足パラ",l:1,h:"月足パラボリックが上向きになってから何か月目か（確定した月足）"+(mkt==="jp"?"。1〜3か月目が★の期間（ここで「4 買う候補」が出ると★）":""),f:r=>mpCell(r.mpA,"上","下",mkt==="jp")},
     {g:G1,k:"mCloud",t:"月足雲（位置）",l:1,h:"終値が雲（高値・安値の6か月平均の帯）の上・中・下のどこにあるか（確定した月足）。上＝緑、中＝灰、下＝赤（赤は見送り）。M＝その位置になって何か月目か。「すべての列」の雲の中心の向きとは別のもの",
       f:r=>r.mCloud==null?"—":dot(r.mCloud,(r.mCloud===2?"上":r.mCloud===0?"下":"中")+(r.mcN?` ${r.mcN}M`:""))},
