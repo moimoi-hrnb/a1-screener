@@ -147,6 +147,7 @@ const missOf=r=>{  // 今すぐ買うのに足りないもの（5・4・3 は無
 };
 const sinceOf=r=>{const j=r.fj||r.judge; return r.fj?(r.fj>=4?0:(r.fjL!=null?5-r.fjL:null)):(j>=4?0:(j===3||j===2)?r.since:null);};  // 合図から日（5・4＝0、3・2＝1〜4、ほかは出さない）
 const MPW=()=>(mkt==="jp"&&pri==="B")?["月足 雲の中心の向き","上向き","下向き","雲の中心（高値・安値の6か月平均の真ん中）が上向きになってから何か月目か"]:(mkt==="jp"&&pri==="C")?["月足 雲の下限の向き","下げ止まり","下げ中","雲の下限（安値の6か月平均）が下げ止まってから何か月目か"]:["月足パラ","上","下","月足パラボリックが上向きになってから何か月目か"];  // v38：優先の選択で月足パラの列の名前と言葉を変える（月足雲（位置）とは別のもの）
+const mpCell=(n,up,dn,star)=>n==null?"—":n===0?dot(0,dn):dot(2,`${up} ${n}M`)+(star&&n<=3?` <span class="tag" title="ここで「4 買う候補」が出ると★">★期間</span>`:"");  // v39：月足パラ・雲の中心の向き（・雲の下限の向き）を並べて出す
 const missN=r=>r.fj?(r.fj>=3?0:1):r.judge>=3?0:r.judge===2?1:(r.miss||0);
 // v17：列は使う順（判定 → 銘柄 → 週足Stage で合図の確かさ → 月足パラ・月足雲で大きな流れ → 今日の動き → 買えない理由）。色は ● の色だけで、緑＝良い・赤＝悪い・灰＝どちらでもない
 const dot=(c,t,h)=>`<span class="tc" ${h?`title="${h}"`:""}><i class="d d${c}"></i>${t}</span>`;
@@ -158,8 +159,9 @@ const cols=()=>{
     {k:"code",t:"コード",l:1,cls:"name",f:r=>`<a href="https://jp.tradingview.com/chart/?symbol=${encodeURIComponent(r.sym||r.tv)}" target="_blank" rel="noopener"><span class="code">${r.code}</span></a>`},
     {k:"name",t:"銘柄名",l:1,cls:"nm",f:r=>`<span class="sub" title="${r.name}">${r.name}</span>${r.bars!=null&&r.bars<200?` <span class="new" title="上場から${r.bars}日。200日線などがまだ無いため判定は出ません">上場${r.bars}日</span>`:""}`},
     {g:G1,k:"wStage",t:"週足Stage",l:1,h:"週足の Stage。2 以外のときの合図は検証で弱い（判定の5〜1は、底打ちレーダーの合図を除いて日足が Stage 2 のものだけなので、日足は「すべての列」へ）",f:r=>r.wStage==null||!r.wStage?"—":dot(stC(r.wStage),"Stage "+r.wStage)},
-    {g:G1,k:"mp",t:MPW()[0],l:1,h:MPW()[3]+"（確定した月足）。1〜3か月目が★の期間",
-      f:r=>r.mp==null?"—":r.mp===0?dot(0,MPW()[2]):dot(2,`${MPW()[1]} ${r.mp}M`)+(r.mp<=3&&mkt==="jp"?` <span class="tag" title="ここで「4 買う候補」が出ると★">★期間</span>`:"")},
+    {g:G1,k:"mpA",t:"月足パラ",l:1,h:"月足パラボリックが上向きになってから何か月目か（確定した月足）"+(mkt==="jp"?"。優先 A のとき、1〜3か月目が★の期間":""),f:r=>mpCell(r.mpA,"上","下",mkt==="jp"&&pri==="A")},
+    {g:G1,k:"mpB",t:"雲の中心の向き",l:1,h:"月足雲の中心（高値・安値の6か月平均の真ん中）が上向きになってから何か月目か（確定した月足）"+(mkt==="jp"?"。優先 B のとき、1〜3か月目が★の期間":""),f:r=>mpCell(r.mpB,"上向き","下向き",mkt==="jp"&&pri==="B")},
+    ...(mkt==="jp"&&pri==="C"?[{g:G1,k:"mpC",t:"雲の下限の向き",l:1,h:"月足雲の下限（安値の6か月平均）が下げ止まってから何か月目か（確定した月足）。優先 C のとき、1〜3か月目が★の期間",f:r=>mpCell(r.mpC,"下げ止まり","下げ中",true)}]:[]),
     {g:G1,k:"mCloud",t:"月足雲（位置）",l:1,h:"終値が雲（高値・安値の6か月平均の帯）の上・中・下のどこにあるか（確定した月足）。上＝緑、中＝灰、下＝赤（赤は見送り）。M＝その位置になって何か月目か。優先 B・C の「雲の向き」とは別のもの",
       f:r=>r.mCloud==null?"—":dot(r.mCloud,(r.mCloud===2?"上":r.mCloud===0?"下":"中")+(r.mcN?` ${r.mcN}M`:""))},
     {g:G2,k:"up",t:"上げ%",cls:"chg",f:r=>r.up==null?"—":`<span class="${r.up>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}</span>`},
