@@ -54,7 +54,9 @@ th{position:sticky;top:0;background:var(--panel);font-size:12px;color:var(--sub)
 #head th{top:24px}
 th.gs,td.gs{border-left:1px solid var(--line)}
 .tc{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
-.d{display:inline-block;width:8px;height:8px;border-radius:50%}.d2{background:var(--good)}.d0{background:#e06666}.d1{background:var(--sub)}
+.d{display:inline-block;width:8px;height:8px;border-radius:50%}
+/* v44：月足パラ・雲の中心の向きは「向き」なので ▲（緑）▼（赤）。月足雲（位置）・週足Stage は ● */
+.ar{font-style:normal;font-size:10px;line-height:1}.au{color:var(--good)}.ad{color:#e06666}.d2{background:var(--good)}.d0{background:#e06666}.d1{background:var(--sub)}
 .sell{display:inline-block;border:1px solid #e06666;color:#e06666;border-radius:4px;padding:0 5px;margin-left:3px;font-size:12px}
 td.l,th.l{text-align:left}
 td.name{position:sticky;left:0;background:var(--panel);z-index:1;white-space:nowrap}
@@ -149,8 +151,8 @@ const missOf=r=>{  // 今すぐ買うのに足りないもの（5・4・3 は無
   return it.join("");
 };
 const sinceOf=r=>{const j=r.fj||r.judge; return r.fj?(r.fj>=4?0:(r.fjL!=null?5-r.fjL:null)):(j>=4?0:(j===3||j===2)?r.since:null);};  // 合図から日（5・4＝0、3・2＝1〜4、ほかは出さない）
-const MPW=()=>["月足パラ","上","下","月足パラボリックが上向きになってから何か月目か"];
-const mpCell=(n,up,dn,star)=>n==null?"—":n===0?dot(0,dn):dot(2,`${up} ${n}M`)+(star&&n<=3?` <span class="tag" title="ここで「4 買う候補」が出ると★">★期間</span>`:"");  // v39：月足パラ・雲の中心の向き（・雲の下限の向き）を並べて出す
+const MPW=()=>["月足パラ","▲","▼","月足パラボリックが上向きになってから何か月目か"];
+const mpCell=(n,up,dn,star)=>n==null?"—":n===0?`<span class="tc" title="${dn}"><i class="ar ad">▼</i></span>`:`<span class="tc" title="${up}になって${n}か月目"><i class="ar au">▲</i>${n}M</span>`+(star&&n<=3?` <span class="tag" title="ここで「4 買う候補」が出ると★">★期間</span>`:"");  // v39：月足パラ・雲の中心の向き（・雲の下限の向き）を並べて出す
 const missN=r=>r.fj?(r.fj>=3?0:1):r.judge>=3?0:r.judge===2?1:(r.miss||0);
 // v17：列は使う順（判定 → 銘柄 → 週足Stage で合図の確かさ → 月足パラ・月足雲で大きな流れ → 今日の動き → 買えない理由）。色は ● の色だけで、緑＝良い・赤＝悪い・灰＝どちらでもない
 const dot=(c,t,h)=>`<span class="tc" ${h?`title="${h}"`:""}><i class="d d${c}"></i>${t}</span>`;
@@ -162,7 +164,7 @@ const cols=()=>{
     {k:"code",t:"コード",l:1,cls:"name",f:r=>`<a href="https://jp.tradingview.com/chart/?symbol=${encodeURIComponent(r.sym||r.tv)}" target="_blank" rel="noopener"><span class="code">${r.code}</span></a>`},
     {k:"name",t:"銘柄名",l:1,cls:"nm",f:r=>`<span class="sub" title="${r.name}">${r.name}</span>${r.bars!=null&&r.bars<200?` <span class="new" title="上場から${r.bars}日。200日線などがまだ無いため判定は出ません">上場${r.bars}日</span>`:""}`},
     {g:G1,k:"wStage",t:"週足Stage",l:1,h:"週足の Stage。2 以外のときの合図は検証で弱い（判定の5〜1は、底打ちレーダーの合図を除いて日足が Stage 2 のものだけなので、日足は「すべての列」へ）",f:r=>r.wStage==null||!r.wStage?"—":dot(stC(r.wStage),String(r.wStage),"週足 Stage "+r.wStage)},
-    {g:G1,k:"mpA",t:"月足パラ",l:1,h:"月足パラボリックが上向きになってから何か月目か（確定した月足）"+(mkt==="jp"?"。1〜3か月目が★の期間（ここで「4 買う候補」が出ると★）":""),f:r=>mpCell(r.mpA,"上","下",mkt==="jp")},
+    {g:G1,k:"mpA",t:"月足パラ",l:1,h:"月足パラボリックが上向きになってから何か月目か（確定した月足）"+(mkt==="jp"?"。1〜3か月目が★の期間（ここで「4 買う候補」が出ると★）":""),f:r=>mpCell(r.mpA,"上向き","下向き",mkt==="jp")},
     {g:G1,k:"mCloud",t:"月足雲（位置）",l:1,h:"終値が雲（高値・安値の6か月平均の帯）の上・中・下のどこにあるか（確定した月足）。上＝緑、中＝灰、下＝赤（赤は見送り）。M＝その位置になって何か月目か。「すべての列」の雲の中心の向きとは別のもの",
       f:r=>r.mCloud==null?"—":dot(r.mCloud,(r.mCloud===2?"上":r.mCloud===0?"下":"中")+(r.mcN?` ${r.mcN}M`:""))},
     {g:G2,k:"up",t:"上げ%",cls:"chg",f:r=>r.up==null?"—":`<span class="${r.up>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}</span>`},
