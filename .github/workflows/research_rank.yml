@@ -1,0 +1,31 @@
+name: research-rank
+on:
+  workflow_dispatch:
+  push:
+    paths: ["src/research_rank.py", ".github/workflows/research_rank.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: research-rank
+  cancel-in-progress: true
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: research-rank
+        run: python src/research_rank.py
+      - name: commit
+        if: always()
+        run: |
+          git config user.name "a1-bot"
+          git config user.email "a1-bot@users.noreply.github.com"
+          git add research/rank_summary.md research/rank_model.json research/rank_trades.json || true
+          git diff --cached --quiet || git commit -m "research: 並び順（期待値スコア） $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done
