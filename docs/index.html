@@ -140,9 +140,10 @@ const missOf=r=>{  // 今すぐ買うのに足りないもの（5・4・3 は無
   if(r.fj){const a=[];  // 見送り中：恐怖指数はカードでわかるので、元の判定で足りないものだけ。時価総額で見送り中はその理由も
     if(r.cap) a.push(`<span title="時価総額1000億未満で★なしの合図は、検証で弱いため見送り">時価総額${fmt(r.mcap,0)}億（★なし）</span>`);
     if(r.fj===2) a.push(lim(r.fjT,r.fjL,r.close)); if(r.fj===1) a.push(...near(r,r.fjT)); return a.join("");}
-  if(r.judge>=3) return "";
-  if(r.judge===2) return lim(r.target,r.left,r.close);
-  if(r.judge===1) return near(r,r.target).join("");
+  const sm=mkt==="jp"&&r.judge>=1&&r.mcap!=null&&r.mcap<CAPMIN?`<span title="時価総額1000億未満の小型株。★ありのため候補に残す（2020〜26年の検証では大型株並みに良いが、2015〜19年は弱かった）">小型 ${fmt(r.mcap,0)}億</span>`:"";  // v42：★ありで残した小型株に印
+  if(r.judge>=3) return sm;
+  if(r.judge===2) return sm+lim(r.target,r.left,r.close);
+  if(r.judge===1) return sm+near(r,r.target).join("");
   const it=near(r,null);
   if(!it.length&&r.miss>0) it.push(`<span>${r.miss}つ</span>`);
   return it.join("");
