@@ -21,6 +21,7 @@ h1{font-size:18px;margin:0}
 .tabs{display:flex;gap:6px}
 .tab{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:7px 14px;border-radius:999px;cursor:pointer;font-weight:600}
 .tab.on{background:var(--text);color:var(--bg)}
+.ixsw{display:flex;gap:4px;margin-top:2px}.ixsw button{border:1px solid var(--line);background:var(--panel);color:var(--sub);padding:4px 10px;border-radius:999px;cursor:pointer;font-weight:700;font-size:13px}.ixsw button.on{background:var(--text);color:var(--bg)}
 .themeb{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:7px 12px;border-radius:999px;cursor:pointer;font-weight:600}
 .wrap{padding:0 16px 24px;max-width:1400px;margin:0 auto}
 .status{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0 12px}
@@ -131,6 +132,9 @@ const B16={0:"調整なし",1:"調整入り",2:"パニック",3:"落ち着き",4
 const pn=(c,t)=>`<span class="${c}">${t}</span>`;
 const stPN=v=>v===2?"pos":v===4?"neg":"mid";
 let mkt=(location.hash||"#jp").slice(1); if(!["jp","us"].includes(mkt)) mkt="jp";
+// v69：日本株の基準の指数（TOPIX／日経225）。地合い①・底打ちレーダー・RS に使う。ブラウザが覚える
+let ixSel="topix"; try{ixSel=localStorage.getItem("a1ix")==="n225"?"n225":"topix"}catch(e){}
+let ixFallback=false;
 let data=null, sel="pos", sortKey="judge", sortDir=-1;
 const fmt=(v,d=2)=>v==null?"—":Number(v).toLocaleString("ja-JP",{minimumFractionDigits:d,maximumFractionDigits:d});
 // v9：最初から見せるのは売買に使う列だけ。ほかは「すべての列」で開く
@@ -187,7 +191,7 @@ const cols=()=>{
     {g:G2,k:"up",t:"上げ%",cls:"chg",f:r=>r.up==null?"—":`<span class="${r.up>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}</span>`},
     {g:G2,k:"vol",t:"出来高倍",h:"50日平均の何倍か（条件④：1.5倍以上）。1.5倍以上 緑・1.5倍未満 灰",f:r=>r.vol==null?"—":`<span style="color:${r.vol>=1.5?"var(--good)":"var(--sub)"}">${fmt(r.vol)}</span>`},
     // v36：RS・ADR%・ATR倍は「今日」に（参考。米国株の RS・ADR は条件⑦⑧）
-    {g:G6,k:"rs",t:"RS",h:mkt==="us"?"相対の強さ（S&P500比。条件⑦：80以上）。80以上 緑・80未満 灰":"相対の強さ（TOPIX比。参考：日本株では条件ではない）。80以上 緑・80未満 灰",f:r=>r.rs==null?"—":`<span style="color:${r.rs>=80?"var(--good)":"var(--sub)"}">${fmt(r.rs,0)}</span>`},{g:G6,k:"adr",t:"ADR%",h:mkt==="us"?"1日の値幅の平均（20日）。2未満 赤（条件⑧を満たさない）・2〜3 灰・3〜8 緑・8以上 赤＋⚠（値動きが荒い。検証で同じ月の平均より1回 −3.2%）":"1日の値幅の平均（20日）。同じ判定の中は ADR% が 2.5% に近い順に並ぶ（検証：値動きが荒いほど損益のばらつきが大きく、複利で増えにくい。2008–26 の運用で年率 +1〜1.5%）。2〜3 緑（最適）・3〜5 灰・2未満 灰・5〜8 黄・8以上 赤（値動きが荒い）",
+    {g:G6,k:"rs",t:"RS",h:mkt==="us"?"相対の強さ（S&P500比。条件⑦：80以上）。80以上 緑・80未満 灰":"相対の強さ（"+((data&&data.marketInfo&&data.marketInfo.index)||"TOPIX")+"比。参考：日本株では条件ではない）。80以上 緑・80未満 灰",f:r=>r.rs==null?"—":`<span style="color:${r.rs>=80?"var(--good)":"var(--sub)"}">${fmt(r.rs,0)}</span>`},{g:G6,k:"adr",t:"ADR%",h:mkt==="us"?"1日の値幅の平均（20日）。2未満 赤（条件⑧を満たさない）・2〜3 灰・3〜8 緑・8以上 赤＋⚠（値動きが荒い。検証で同じ月の平均より1回 −3.2%）":"1日の値幅の平均（20日）。同じ判定の中は ADR% が 2.5% に近い順に並ぶ（検証：値動きが荒いほど損益のばらつきが大きく、複利で増えにくい。2008–26 の運用で年率 +1〜1.5%）。2〜3 緑（最適）・3〜5 灰・2未満 灰・5〜8 黄・8以上 赤（値動きが荒い）",
       f:r=>{if(r.adr==null) return "—"; if(mkt==="us") return r.adr>=8?`<span style="color:#e06666;font-weight:700" title="値動きが荒い（検証：同じ月の平均より1回 −3.2%）">${fmt(r.adr,1)} ⚠</span>`:`<span style="color:${r.adr<2?"#e06666":r.adr<3?"var(--sub)":"var(--good)"}">${fmt(r.adr,1)}</span>`;
         const [c,t]=r.adr>=8?["#e06666","値動きが荒い（損益のばらつきが大きく、複利で不利）"]:r.adr>=5?["var(--j5)","値動きがやや荒い"]:r.adr>=2&&r.adr<3?["var(--good)","値動きがちょうどよい（2〜3%が最適）"]:["var(--sub)","ふつう"];
         return `<span style="color:${c}${r.adr>=8?";font-weight:700":""}" title="${t}">${fmt(r.adr,1)}${r.adr>=8?" ⚠":""}</span>`;}},{g:G6,k:"atrx",t:"ATR倍",h:"50日平均からの離れが ATR（14日）の何倍か（TradingView の ATR display と同じ）。0未満 灰・0〜4 緑・4〜7 黄・7以上 赤（伸びすぎ）",f:r=>r.atrx==null?"—":`<span style="color:${r.atrx<0?"var(--sub)":r.atrx<4?"var(--good)":r.atrx<7?"var(--j5)":"#e06666"}">${fmt(r.atrx,1)}</span>`},
@@ -209,11 +213,12 @@ function render(){
   const m=data.marketInfo||{};
   const s=[];
   s.push(`<div class="card"><div class="k">データの日付</div><div class="v">${data.date}</div><div class="sub">更新 ${data.updated}</div></div>`);
+  if(mkt==="jp") s.push(`<div class="card"><div class="k">基準の指数</div><div class="ixsw"><button data-ix="topix" class="${ixSel==="topix"?"on":""}" title="既定。2020–26年の検証で年率 +1〜1.5% 良い">TOPIX</button><button data-ix="n225" class="${ixSel==="n225"?"on":""}" title="2000–26年の検証では年率 +4%・最大の落ち込みが約27ポイント浅い（2020–26年は TOPIX が上）">日経225</button></div><div class="sub">${ixFallback?"日経225のデータがまだ無いので TOPIX で表示":"地合い①・底打ちレーダー・RS に使う（ブラウザが覚えます）"}</div></div>`);
   s.push(`<div class="card ${m.above200?'pos':'neg'}"><div class="k">${m.index} と200日線</div><div class="v">${m.above200?'上':'下'}</div><div class="sub">${fmt(m.indexClose)} / ${fmt(m.index200)}</div></div>`);
   s.push(`<div class="card ${m.mktOK?'pos':'neg'}"><div class="k">地合い（判定の①）</div><div class="v">${m.mktOK?'○ 買える':'× 見送り'}</div><div class="sub">${mkt==="us"?"S&P500が200日線の上":"底打ちレーダーが段階5でない・G/Vが過熱でない"}</div></div>`);
   if(mkt==="us") s.push(`<div class="card ${m.fear==null?'mid':(m.fear<40?'neg':'pos')}"><div class="k">恐怖指数（再現）</div><div class="v">${m.fear==null?'—':Math.round(m.fear)+(m.fear<40?' 見送り':' 買える')}</div><div class="sub">${m.fear!=null&&m.fear<40?"40まであと "+fmt(40-m.fear,1)+"。見送り中の合図は表に参考で表示":"40未満の日は新しい買いを見送り"}</div></div>`);
   if(mkt==="jp") s.push(`<div class="card ${GVPN[m.gv]||'mid'}"><div class="k">G/V地合い（前日の米国）</div><div class="v">${GV[m.gv]||"—"}</div><div class="sub">${m.gv===5?"強気・過熱の日は買わない":m.gv===4?"底打ちレーダーの買いはこの日だけ":"&nbsp;"}</div></div>`);
-  if(mkt==="jp") s.push(`<div class="card ${m.b16===5?'neg':m.b16>=2&&m.b16<=4?'pos':'mid'}"><div class="k">底打ちレーダー（TOPIX）</div><div class="v">${m.b16==null?"—":m.b16+" "+(B16[m.b16]||"")}</div><div class="sub">${m.b16===5?"底割れの間は買わない":m.b16>=2&&m.b16<=4?"段階が進んだ日は買いの合図":"&nbsp;"}</div></div>`);
+  if(mkt==="jp") s.push(`<div class="card ${m.b16===5?'neg':m.b16>=2&&m.b16<=4?'pos':'mid'}"><div class="k">底打ちレーダー（${m.index}）</div><div class="v">${m.b16==null?"—":m.b16+" "+(B16[m.b16]||"")}</div><div class="sub">${m.b16===5?"底割れの間は買わない":m.b16>=2&&m.b16<=4?"段階が進んだ日は買いの合図":"&nbsp;"}</div></div>`);
   s.push(`<div class="card ${m.vix==null?'mid':m.vix>=30?'neg':m.vix<20?'pos':'mid'}"><div class="k">VIX</div><div class="v">${fmt(m.vix)}</div><div class="sub">${data.count}/${data.universe}銘柄</div></div>`);
   document.getElementById("status").innerHTML=s.join("");
   const ixs=mkt==="jp"?["指数：すべて","TOPIX","日経225"]:["指数：すべて","S&P500","NDX100","指数外"];
@@ -259,12 +264,19 @@ function render(){
 }
 async function load(){
   data=null; render();
-  try{ const r=await fetch(`data/${mkt}.json?t=${Date.now()}`); data=await r.json(); }
+  ixFallback=false;
+  try{
+    let r=null;
+    if(mkt==="jp"&&ixSel==="n225"){ try{ r=await fetch(`data/jp_n225.json?t=${Date.now()}`); if(!r.ok) r=null; }catch(e){ r=null; } if(!r) ixFallback=true; }
+    if(!r) r=await fetch(`data/${mkt}.json?t=${Date.now()}`);
+    data=await r.json();
+  }
   catch(e){ document.getElementById("status").innerHTML='<div class="card">データがまだありません（初回の計算が終わると表示されます）</div>'; document.getElementById("body").innerHTML=""; return; }
   render();
 }
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{mkt=b.dataset.m; location.hash=mkt; sel='pos'; load();});
 document.getElementById("q").oninput=render;
+document.getElementById("status").addEventListener("click",e=>{const b=e.target.closest("[data-ix]"); if(!b||b.dataset.ix===ixSel) return; ixSel=b.dataset.ix; try{localStorage.setItem("a1ix",ixSel)}catch(e){}; load();});
 // ───── v63：コードにマウスを乗せるとチャート（6か月の日足・50日線・200日線・合図・指値・損切り） ─────
 let ROWS=new Map(); const CH={}; const CHP={};
 const loadCharts=m=>CHP[m]||(CHP[m]=fetch(`data/${m}_charts.json?t=${Date.now()}`).then(r=>r.ok?r.json():{}).then(j=>(CH[m]=j.charts||{})).catch(()=>(CH[m]={})));
