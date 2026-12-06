@@ -271,16 +271,46 @@ def calendar(mkt: str):
     return mcal.get_calendar("XTKS" if mkt == "jp" else "XNYS")
 
 
-def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 130) -> dict:
-    """サイトのチャート（コードにマウスを乗せると出る）：直近 n 本の日足と50日線・200日線。"""
+def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 130, nw: int = 104, nm: int = 72) -> dict:
+    """サイトのチャート（コードにマウスを乗せると出る）。
+    日足：直近 n 本と50日線・200日線。w 週足：直近 nw 本と10週線・30週線（週足Stageと同じ線）。
+    m 月足：直近 nm 本と月足雲（高値・安値の6か月平均）・月足パラボリック。週足・月足は作りかけの足も含む（TradingView と同じ）。"""
+    nd = 1 if is_jp else 2
+    rr = lambda s: [None if not (x == x) else round(float(x), nd) for x in s]  # noqa: E731
+    vv = lambda s: [int(x) if x == x else 0 for x in s]  # noqa: E731
     c = df["close"]
     m50 = c.rolling(50, min_periods=50).mean().iloc[-n:]
     m200 = c.rolling(200, min_periods=200).mean().iloc[-n:]
     d = df.iloc[-n:]
-    nd = 1 if is_jp else 2
-    rr = lambda s: [None if not (x == x) else round(float(x), nd) for x in s]  # noqa: E731
-    return {"t": [int(x.strftime("%y%m%d")) for x in d.index], "o": rr(d["open"]), "h": rr(d["high"]), "l": rr(d["low"]),
-            "c": rr(d["close"]), "v": [int(x) if x == x else 0 for x in d["volume"]], "a": rr(m50), "b": rr(m200)}
+    out = {"t": [int(x.strftime("%y%m%d")) for x in d.index], "o": rr(d["open"]), "h": rr(d["high"]), "l": rr(d["low"]),
+           "c": rr(d["close"]), "v": vv(d["volume"]), "a": rr(m50), "b": rr(m200)}
+
+    def agg(freq):
+        g = df.groupby(df.index.to_period(freq))
+        x = g.agg(open=("open", "first"), high=("high", "max"), low=("low", "min"), close=("close", "last"),
+                  volume=("volume", "sum"))
+        x["day"] = g.apply(lambda z: z.index[-1])
+        return x.dropna(subset=["close"])
+    try:
+        w = agg("W-FRI")
+        a10 = w["close"].rolling(10, min_periods=10).mean()
+        a30 = w["close"].rolling(30, min_periods=30).mean()
+        w, a10, a30 = w.iloc[-nw:], a10.iloc[-nw:], a30.iloc[-nw:]
+        out["w"] = {"t": [int(x.strftime("%y%m%d")) for x in w["day"]], "o": rr(w["open"]), "h": rr(w["high"]),
+                    "l": rr(w["low"]), "c": rr(w["close"]), "v": vv(w["volume"]), "a": rr(a10), "b": rr(a30)}
+    except Exception as e:  # noqa: BLE001
+        print("weekly chart failed", e, file=sys.stderr)
+    try:
+        m = agg("M")
+        cH = m["high"].rolling(6, min_periods=6).mean()
+        cL = m["low"].rolling(6, min_periods=6).mean()
+        sar = pd.Series(A.pine_sar(m["high"].to_numpy(float), m["low"].to_numpy(float), m["close"].to_numpy(float)), index=m.index)
+        m, cH, cL, sar = m.iloc[-nm:], cH.iloc[-nm:], cL.iloc[-nm:], sar.iloc[-nm:]
+        out["m"] = {"t": [int(x.strftime("%y%m")) for x in m.index], "o": rr(m["open"]), "h": rr(m["high"]),
+                    "l": rr(m["low"]), "c": rr(m["close"]), "v": vv(m["volume"]), "u": rr(cH), "d": rr(cL), "p": rr(sar)}
+    except Exception as e:  # noqa: BLE001
+        print("monthly chart failed", e, file=sys.stderr)
+    return out
 
 
 def recent_days(mkt: str, last_date: pd.Timestamp) -> list[str]:
