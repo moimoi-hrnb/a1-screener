@@ -271,6 +271,18 @@ def calendar(mkt: str):
     return mcal.get_calendar("XTKS" if mkt == "jp" else "XNYS")
 
 
+def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 130) -> dict:
+    """サイトのチャート（コードにマウスを乗せると出る）：直近 n 本の日足と50日線・200日線。"""
+    c = df["close"]
+    m50 = c.rolling(50, min_periods=50).mean().iloc[-n:]
+    m200 = c.rolling(200, min_periods=200).mean().iloc[-n:]
+    d = df.iloc[-n:]
+    nd = 1 if is_jp else 2
+    rr = lambda s: [None if not (x == x) else round(float(x), nd) for x in s]  # noqa: E731
+    return {"t": [int(x.strftime("%y%m%d")) for x in d.index], "o": rr(d["open"]), "h": rr(d["high"]), "l": rr(d["low"]),
+            "c": rr(d["close"]), "v": [int(x) if x == x else 0 for x in d["volume"]], "a": rr(m50), "b": rr(m200)}
+
+
 def recent_days(mkt: str, last_date: pd.Timestamp) -> list[str]:
     """直近の取引日（古い順、最後が last_date）。サイトの「合図の日」を出すのに使う。"""
     try:
@@ -362,6 +374,7 @@ def main(mkt: str) -> None:
     print("compute day", last_day.date())
 
     rows = []
+    charts = {}
     for t, i in tick.items():
         df = prices.get(t)
         if df is None or len(df) == 0:  # 上場まもない銘柄も出す（200日線などが無い間は見送りになる）
@@ -394,6 +407,11 @@ def main(mkt: str) -> None:
         rec["mpA"], rec["mpB"], rec["mpC"] = (mp["A"], mp["B"], mp["C"]) if mp else (None, None, None)
         rec["mcN"] = mp.get("CL") if mp else None  # 月足雲が今の状態になって何か月目か
         rows.append(rec)
+        if (rec.get("judge") or 0) >= 1 or (rec.get("fj") or 0) >= 1:  # 見送り以外の銘柄だけチャートを作る
+            try:
+                charts[rec["code"]] = chart_data(df, is_jp)
+            except Exception as e:  # noqa: BLE001
+                print("chart failed", t, e, file=sys.stderr)
 
     # ★（日本株の優先）：買う候補（判定4）の銘柄だけ、月足を上場来で取って月足パラボリックを見る
     if is_jp:
@@ -443,6 +461,9 @@ def main(mkt: str) -> None:
     }
     with open(os.path.join(DOCS, f"{mkt}.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+    with open(os.path.join(DOCS, f"{mkt}_charts.json"), "w", encoding="utf-8") as f:  # サイトのチャート（マウスを乗せたときだけ読む）
+        json.dump({"date": out["date"], "charts": charts}, f, separators=(",", ":"))
+    print("charts", len(charts))
     # 判定の履歴（日付ごとの件数）
     hist_fn = os.path.join(DOCS, f"{mkt}_history.json")
     hist = json.load(open(hist_fn, encoding="utf-8")) if os.path.exists(hist_fn) else []
