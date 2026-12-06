@@ -257,6 +257,18 @@ def topix() -> tuple[str, pd.DataFrame]:
     return first_ok(["^TOPX", "1306.T"])
 
 
+def nikkei() -> tuple[str, pd.DataFrame]:
+    """日経225（TradingView の TVC:NI225）。取れなければ Yahoo の ^N225。サイトの設定で基準を日経225に切り替えたとき用。"""
+    try:
+        import tvhist
+        d = tvhist.history("TVC:NI225", 2600)
+        if len(d) > 300:
+            return "TVC:NI225", d
+    except Exception as e:  # noqa: BLE001
+        print("nikkei from tradingview failed", e, file=sys.stderr)
+    return first_ok(["^N225"])
+
+
 def first_ok(cands: list[str], adjusted: bool = False) -> tuple[str, pd.DataFrame]:
     for t in cands:
         d = download([t], adjusted=adjusted).get(t)
@@ -346,6 +358,11 @@ def main(mkt: str) -> None:
     fgs = None
     if is_jp:
         idx_t, idx = topix()
+        try:  # 基準を日経225にしたときの判定も一緒に作る（サイトの設定で切り替え）
+            idx2_t, idx2 = nikkei()
+        except Exception as e:  # noqa: BLE001
+            print("nikkei failed", e, file=sys.stderr)
+            idx2_t, idx2 = None, None
         _, iwf = first_ok(["IWF"], adjusted=True)
         _, iwd = first_ok(["IWD"], adjusted=True)
         ratio = (iwf["close"] / iwd["close"]).dropna()
@@ -357,6 +374,7 @@ def main(mkt: str) -> None:
         spy = None
     else:
         idx_t, idx = first_ok(["^GSPC"])
+        idx2_t, idx2 = None, None
         _, spyd = first_ok(["SPY"])
         spy = spyd["close"]
         gv = None
@@ -401,9 +419,16 @@ def main(mkt: str) -> None:
         last_day = idx.index[-1]
         _, nxt = finished_and_next(mkt, last_day)
     idx = idx[idx.index <= last_day]
-    print("compute day", last_day.date())
+    if idx2 is not None:
+        if idx2.index[-1] < last_day:  # 日経225 の今日の足がまだ無いときは、日経225 の判定は前回のまま（作らない）
+            print("nikkei has no bar for", last_day.date(), "-> skip nikkei rows", file=sys.stderr)
+            idx2 = None
+        else:
+            idx2 = idx2[idx2.index <= last_day]
+    print("compute day", last_day.date(), "nikkei rows:", idx2 is not None)
 
     rows = []
+    rows2 = []  # 日経225 基準（日本株だけ）
     charts = {}
     for t, i in tick.items():
         df = prices.get(t)
@@ -417,18 +442,29 @@ def main(mkt: str) -> None:
         except Exception as e:  # noqa: BLE001
             print("compute failed", t, e, file=sys.stderr)
             continue
+        r2 = None
+        if idx2 is not None:
+            try:
+                r2 = A.compute(df, is_jp, idx2, vixc, spy, gv, nxt, fgs).iloc[-1]
+            except Exception as e:  # noqa: BLE001
+                print("compute (nikkei) failed", t, e, file=sys.stderr)
         u = uni.iloc[i]
         _s = lambda k: u.get(k) if isinstance(u.get(k), str) else ""  # noqa: E731
-        rec = {"code": str(u["code"]), "name": _s("name"), "sector": _s("sector"), "idx": _s("idx"),
-               "sym": u["tv"], "seg": _s("seg"),
-               "mcap": _mcap(u.get("mcap"), is_jp), "bars": int((df.index <= last_day).sum())}
-        for k, v in r.items():
-            if isinstance(v, (float, np.floating)):
-                rec[k] = None if np.isnan(v) else round(float(v), 4)
-            else:
-                rec[k] = int(v) if isinstance(v, (np.integer, np.bool_, bool, int)) else v
-        rec.pop("fg", None)
-        rec.pop("fgStop", None)
+
+        def to_rec(rr):
+            rec = {"code": str(u["code"]), "name": _s("name"), "sector": _s("sector"), "idx": _s("idx"),
+                   "sym": u["tv"], "seg": _s("seg"),
+                   "mcap": _mcap(u.get("mcap"), is_jp), "bars": int((df.index <= last_day).sum())}
+            for k, v in rr.items():
+                if isinstance(v, (float, np.floating)):
+                    rec[k] = None if np.isnan(v) else round(float(v), 4)
+                else:
+                    rec[k] = int(v) if isinstance(v, (np.integer, np.bool_, bool, int)) else v
+            rec.pop("fg", None)
+            rec.pop("fgStop", None)
+            return rec
+        rec = to_rec(r)
+        rec2 = to_rec(r2) if r2 is not None else None
         # 月足パラ（A パラボリック／B クラウドの中心／C クラウドの下限）が何か月目か。6年分の日足から作った月足で
         try:
             mp = A.month_states(df, nxt)
@@ -438,7 +474,11 @@ def main(mkt: str) -> None:
         rec["mpAd"], rec["mpBd"] = (mp.get("Ad"), mp.get("Bd")) if mp else (None, None)  # 下向きになって何か月目か
         rec["mcN"] = mp.get("CL") if mp else None  # 月足雲が今の状態になって何か月目か
         rows.append(rec)
-        if (rec.get("judge") or 0) >= 1 or (rec.get("fj") or 0) >= 1:  # 見送り以外の銘柄だけチャートを作る
+        if rec2 is not None:
+            for k in ("mpA", "mpB", "mpC", "mpAd", "mpBd", "mcN"):
+                rec2[k] = rec[k]
+            rows2.append(rec2)
+        if any((x.get("judge") or 0) >= 1 or (x.get("fj") or 0) >= 1 for x in (rec, rec2) if x):  # 見送り以外の銘柄だけチャートを作る（どちらかの基準で）
             try:
                 charts[rec["code"]] = chart_data(df, is_jp)
             except Exception as e:  # noqa: BLE001
@@ -446,39 +486,46 @@ def main(mkt: str) -> None:
 
     # ★（日本株の優先）：買う候補（判定4）の銘柄だけ、月足を上場来で取って月足パラボリックを見る
     if is_jp:
-        cand = {r["sym"]: r for r in rows if r["judge"] == 4}
         tmap = {str(uni.iloc[i]["tv"]): t for t, i in tick.items()}
-        mons = download([tmap[s] for s in cand if s in tmap], period="max", interval="1mo") if cand else {}
-        for s, r in cand.items():
+        need_s = {r["sym"] for rs in (rows, rows2) for r in rs if r["judge"] == 4}
+        mons = download([tmap[s] for s in need_s if s in tmap], period="max", interval="1mo") if need_s else {}
+        stc = {}
+        for s in need_s:
             t = tmap.get(s)
-            st = star_flag(prices[t][prices[t].index <= last_day], mons.get(t), last_day, nxt) if t else None
-            st = st or {}
-            r["star"] = st.get("A")  # 既定（A 月足パラボリック）
-            r["starB"], r["starC"] = st.get("B"), st.get("C")  # サイトで「優先」を B・C に切り替えたとき
-            if st:  # 判定4は上場来の月足で数え直す（★と列を一致させる）
-                r["mpA"], r["mpB"], r["mpC"] = st.get("An"), st.get("Bn"), st.get("Cn")
-            if r["star"]:
-                r["judge"] = 5  # ★買う候補（既定の A）
-        print("star A/B/C:", [sum(1 for r in cand.values() if r.get(k)) for k in ("star", "starB", "starC")], "of", len(cand))
+            stc[s] = (star_flag(prices[t][prices[t].index <= last_day], mons.get(t), last_day, nxt) if t else None) or {}
+        for rs in (rows, rows2):
+            cand = [r for r in rs if r["judge"] == 4]
+            for r in cand:
+                st = stc.get(r["sym"], {})
+                r["star"] = st.get("A")  # 既定（A 月足パラボリック）
+                r["starB"], r["starC"] = st.get("B"), st.get("C")
+                if st:  # 判定4は上場来の月足で数え直す（★と列を一致させる）
+                    r["mpA"], r["mpB"], r["mpC"] = st.get("An"), st.get("Bn"), st.get("Cn")
+                if r["star"]:
+                    r["judge"] = 5  # ★買う候補（既定の A）
+            print("star A/B/C:", [sum(1 for r in cand if r.get(k)) for k in ("star", "starB", "starC")], "of", len(cand))
     rows.sort(key=lambda x: (-x["judge"], -(x["up"] or -99)))
+    rows2.sort(key=lambda x: (-x["judge"], -(x["up"] or -99)))
     # 地合いの説明（指数の終値と200日線、底打ちレーダー、G/V）
-    ixc = idx["close"]
-    m200 = ixc.rolling(200).mean().iloc[-1]
-    any_row = rows[0] if rows else {}
-    mkt_info = {
-        "index": "TOPIX" if is_jp else "S&P500",
-        "indexTicker": idx_t,
-        "indexClose": round(float(ixc.iloc[-1]), 2),
-        "index200": round(float(m200), 2),
-        "above200": bool(ixc.iloc[-1] > m200),
-        "vix": round(float(vixc.iloc[-1]), 2),
-        "b16": any_row.get("b16"),
-        "gv": any_row.get("gv"),
-        "gvName": A.GV_NAME.get(any_row.get("gv", 0), "") if is_jp else None,
-        "mktOK": any_row.get("mkt"),
-        "fear": (round(float(fgs[fgs.index <= last_day].dropna().iloc[-1]), 1)
-                 if (fgs is not None and len(fgs[fgs.index <= last_day].dropna())) else None),
-    }
+    def market_info(rows, idx, idx_t, name):
+        ixc = idx["close"]
+        m200 = ixc.rolling(200).mean().iloc[-1]
+        any_row = rows[0] if rows else {}
+        return {
+            "index": name,
+            "indexTicker": idx_t,
+            "indexClose": round(float(ixc.iloc[-1]), 2),
+            "index200": round(float(m200), 2),
+            "above200": bool(ixc.iloc[-1] > m200),
+            "vix": round(float(vixc.iloc[-1]), 2),
+            "b16": any_row.get("b16"),
+            "gv": any_row.get("gv"),
+            "gvName": A.GV_NAME.get(any_row.get("gv", 0), "") if is_jp else None,
+            "mktOK": any_row.get("mkt"),
+            "fear": (round(float(fgs[fgs.index <= last_day].dropna().iloc[-1]), 1)
+                     if (fgs is not None and len(fgs[fgs.index <= last_day].dropna())) else None),
+        }
+    mkt_info = market_info(rows, idx, idx_t, "TOPIX" if is_jp else "S&P500")
     out = {
         "market": mkt,
         "date": str(last_day.date()),
@@ -492,6 +539,12 @@ def main(mkt: str) -> None:
     }
     with open(os.path.join(DOCS, f"{mkt}.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+    if is_jp and rows2:  # 基準を日経225にしたときの判定（サイトの設定で切り替え）
+        out2 = dict(out, count=len(rows2), counts={str(j): sum(1 for x in rows2 if x["judge"] == j) for j in range(6)},
+                    marketInfo=market_info(rows2, idx2, idx2_t, "日経225"), rows=rows2)
+        with open(os.path.join(DOCS, f"{mkt}_n225.json"), "w", encoding="utf-8") as f:
+            json.dump(out2, f, ensure_ascii=False, separators=(",", ":"))
+        print("n225 counts", out2["counts"])
     with open(os.path.join(DOCS, f"{mkt}_charts.json"), "w", encoding="utf-8") as f:  # サイトのチャート（マウスを乗せたときだけ読む）
         json.dump({"date": out["date"], "charts": charts}, f, separators=(",", ":"))
     print("charts", len(charts))
