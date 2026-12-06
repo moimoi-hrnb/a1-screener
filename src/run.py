@@ -271,6 +271,15 @@ def calendar(mkt: str):
     return mcal.get_calendar("XTKS" if mkt == "jp" else "XNYS")
 
 
+def recent_days(mkt: str, last_date: pd.Timestamp) -> list[str]:
+    """直近の取引日（古い順、最後が last_date）。サイトの「合図の日」を出すのに使う。"""
+    try:
+        sch = calendar(mkt).schedule(start_date=last_date - pd.Timedelta(days=20), end_date=last_date)
+        return [str(d.date()) for d in sch.index.normalize()][-10:]
+    except Exception:  # noqa: BLE001
+        return []
+
+
 def finished_and_next(mkt: str, last_date: pd.Timestamp):
     """最新の足が引けているか、次の取引日。"""
     cal = calendar(mkt)
@@ -429,6 +438,7 @@ def main(mkt: str) -> None:
         "universe": len(uni),
         "counts": {str(j): sum(1 for x in rows if x["judge"] == j) for j in range(6)},
         "marketInfo": mkt_info,
+        "days": recent_days(mkt, last_day),
         "rows": rows,
     }
     with open(os.path.join(DOCS, f"{mkt}.json"), "w", encoding="utf-8") as f:
