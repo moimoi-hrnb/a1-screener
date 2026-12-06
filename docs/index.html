@@ -164,7 +164,7 @@ const cols=()=>{
     {k:"code",t:"コード",l:1,cls:"name",f:r=>`<a href="https://jp.tradingview.com/chart/?symbol=${encodeURIComponent(r.sym||r.tv)}" target="_blank" rel="noopener"><span class="code">${r.code}</span></a>`},
     {k:"name",t:"銘柄名",l:1,cls:"nm",f:r=>`<span class="sub" title="${r.name}">${r.name}</span>${r.bars!=null&&r.bars<200?` <span class="new" title="上場から${r.bars}日。200日線などがまだ無いため判定は出ません">上場${r.bars}日</span>`:""}`},
     {g:G1,k:"wStage",t:"Stage",l:1,h:"週足の Stage。2 以外のときの合図は検証で弱い（判定の5〜1は、底打ちレーダーの合図を除いて日足が Stage 2 のものだけなので、日足は「すべての列」へ）",f:r=>r.wStage==null||!r.wStage?"—":dot(stC(r.wStage),String(r.wStage),"週足 Stage "+r.wStage)},
-    {g:G7,k:"mpA",t:"パラボリック",l:1,h:"月足パラボリックが上向きになってから何か月目か（確定した月足）"+(mkt==="jp"?"。1〜3か月目が★の期間（ここで「4 買う候補」が出ると★）":""),f:r=>mpCell(r.mpA,"上向き","下向き",mkt==="jp")},
+    {g:G7,k:"mpA",t:"パラ",l:1,h:"月足パラボリックが上向きになってから何か月目か（確定した月足）"+(mkt==="jp"?"。1〜3か月目が★の期間（ここで「4 買う候補」が出ると★）":""),f:r=>mpCell(r.mpA,"上向き","下向き",mkt==="jp")},
     {g:G7,k:"mCloud",t:"雲の位置",l:1,h:"終値が雲（高値・安値の6か月平均の帯）の上・中・下のどこにあるか（確定した月足）。▲＝雲の上（緑）、◆＝雲の中（灰）、▼＝雲の下（赤・見送り）。M＝その位置になって何か月目か。「すべての列」の「月足 雲の向き」（雲そのものが上がっているか）とは別のもの",
       f:r=>{if(r.mCloud==null) return "—"; const [sy,cl,w]=r.mCloud===2?["▲","au","雲の上"]:r.mCloud===0?["▼","ad","雲の下"]:["◆","am","雲の中"]; return `<span class="tc" title="${w}${r.mcN?"になって"+r.mcN+"か月目":""}"><i class="ar ${cl}">${sy}</i>${r.mcN?r.mcN+"M":""}</span>`;}},  // v46：月足パラと同じ記号（▲上・◆中・▼下）
     {g:G2,k:"up",t:"上げ%",cls:"chg",f:r=>r.up==null?"—":`<span class="${r.up>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}</span>`},
