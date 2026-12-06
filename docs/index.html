@@ -103,7 +103,8 @@ footer{color:var(--sub);font-size:12px;margin-top:12px;line-height:1.7}
   <footer id="foot"></footer>
 </div>
 <script>
-const J={5:"5 ★買う候補",4:"4 買う候補",3:"3 買える<small class=\"jsm\">（乗り遅れ）</small>",2:"2 指値で待つ",1:"1 あと少し",0:"0 見送り"};
+const J={5:"5 ★本命",4:"4 エントリー",3:"3 追撃",2:"2 押し目待ち",1:"1 スタンバイ",0:"0 見送り"};  // v59：相場の言い方に
+const JD={5:"本命：買いの合図＋月足パラが上向き1〜3か月目（★）。翌朝の寄りで買う",4:"エントリー：買いの合図。翌朝の寄りで買う",3:"追撃：合図から1〜4日目で、まだ合図の日の終値以下。翌朝の寄りで買える",2:"押し目待ち：合図から1〜4日目で上がりすぎ。合図の日の終値まで下がったら指値で買う",1:"スタンバイ：高値抜け・出来高があと少しで買いの合図",0:"見送り：条件がそろっていない"};
 // 1回の期待値（2000〜2026年の検証：日本 +25%か60日、米国 Stage 3・4か180日、損切り−25%、費用0.2%）
 const EV={jp:{5:"+5.3%（勝率62%）",4:"+3.0%（勝率55%）",3:"+3.4%（勝率57%）",2:"+2.8%（勝率55%）",1:"+3.0%（勝率56%、買ったと仮定）"},us:{4:"+12.3%（勝率47%）",3:"+11.6%（勝率46%）",2:"+13.0%（勝率48%）",1:"+8.9%（勝率46%、買ったと仮定）"}};
 // v40：★は A（月足パラボリックが上向きになって1〜3か月目）に固定。B・C や組み合わせ（かつ・または）は2000〜2026年・単年の検証で A を上回らなかった
@@ -153,7 +154,7 @@ const missOf=r=>{  // 今すぐ買うのに足りないもの（5・4・3 は無
 };
 const sinceOf=r=>{const j=r.fj||r.judge; return r.fj?(r.fj>=4?0:(r.fjL!=null?5-r.fjL:null)):(j>=4?0:(j===3||j===2)?r.since:null);};  // 合図から日（5・4＝0、3・2＝1〜4、ほかは出さない）
 const MPW=()=>["月足パラボリック","▲","▼","月足パラボリックが上向きになってから何か月目か"];
-const mpCell=(n,up,dn,star)=>n==null?"—":n===0?`<span class="tc" title="${dn}"><i class="ar ad">▼</i></span>`:`<span class="tc" title="${up}になって${n}か月目"><i class="ar au">▲</i>${n}M</span>`+(star&&n<=3?` <span class="tag" title="ここで「4 買う候補」が出ると★">★期間</span>`:"");  // v39：月足パラ・雲の中心の向き（・雲の下限の向き）を並べて出す
+const mpCell=(n,up,dn,star)=>n==null?"—":n===0?`<span class="tc" title="${dn}"><i class="ar ad">▼</i></span>`:`<span class="tc" title="${up}になって${n}か月目"><i class="ar au">▲</i>${n}M</span>`+(star&&n<=3?` <span class="tag" title="ここで買いの合図（4 エントリー）が出ると「5 ★本命」">★期間</span>`:"");  // v39：月足パラ・雲の中心の向き（・雲の下限の向き）を並べて出す
 const missN=r=>r.fj?(r.fj>=3?0:1):r.judge>=3?0:r.judge===2?1:(r.miss||0);
 // v17：列は使う順（判定 → 銘柄 → 週足Stage で合図の確かさ → 月足パラ・月足雲で大きな流れ → 今日の動き → 買えない理由）。色は ● の色だけで、緑＝良い・赤＝悪い・灰＝どちらでもない
 const dot=(c,t,h)=>`<span class="tc" ${h?`title="${h}"`:""}><i class="d d${c}"></i>${t}</span>`;
@@ -162,11 +163,11 @@ const STN={1:"底固め",2:"上昇",3:"天井圏（注意）",4:"下落"};
 const cols=()=>{
   const G1="週足", G7="月足", G2="今日", G5="合図", G6="（参考）", G3="買えない理由", G4="詳しく";
   const c=[
-    {k:"judge",t:"判定",l:1,f:r=>r.fj?`<span class="badge jh j${r.fj}" title="${r.cap?"時価総額1000億以上か★ありならこの判定。時価総額1000億未満で★なしの合図は検証で弱いため見送り（参考に表示）":"恐怖指数が40以上ならこの判定。40未満の日の合図は検証で弱いため見送り（参考に表示）"}">${J[r.fj]}</span>`:`<span class="badge j${r.judge}" title="${evOf(r)?"1回の期待値 "+evOf(r):""}">${J[r.judge]}</span>`},
+    {k:"judge",t:"判定",l:1,f:r=>r.fj?`<span class="badge jh j${r.fj}" title="${r.cap?"時価総額1000億以上か★ありならこの判定。時価総額1000億未満で★なしの合図は検証で弱いため見送り（参考に表示）":"恐怖指数が40以上ならこの判定。40未満の日の合図は検証で弱いため見送り（参考に表示）"}">${J[r.fj]}</span>`:`<span class="badge j${r.judge}" title="${JD[r.judge]}${evOf(r)?"。1回の期待値 "+evOf(r):""}">${J[r.judge]}</span>`},
     {k:"code",t:"コード",l:1,cls:"name",f:r=>`<a href="https://jp.tradingview.com/chart/?symbol=${encodeURIComponent(r.sym||r.tv)}" target="_blank" rel="noopener"><span class="code">${r.code}</span></a>`},
     {k:"name",t:"銘柄名",l:1,cls:"nm",f:r=>`<span class="sub" title="${r.name}">${r.name}</span>${r.bars!=null&&r.bars<200?` <span class="new" title="上場から${r.bars}日。200日線などがまだ無いため判定は出ません">上場${r.bars}日</span>`:""}`},
     {g:G1,k:"wStage",t:"Stage",l:1,h:"週足の Stage。1 底固め（灰）・2 上昇（緑）・3 天井圏（橙）・4 下落（赤）。2 以外のときの合図は検証で弱い（判定の5〜1は、底打ちレーダーの合図を除いて日足が Stage 2 のものだけなので、日足は「すべての列」へ）",f:r=>r.wStage==null||!r.wStage?"—":dot(stC(r.wStage),String(r.wStage),"週足 Stage "+r.wStage+"："+(STN[r.wStage]||""))},
-    {g:G7,k:"mpA",t:"パラボリック",l:1,h:"月足パラボリックが上向きになってから何か月目か（確定した月足）"+(mkt==="jp"?"。1〜3か月目が★の期間（ここで「4 買う候補」が出ると★）":""),f:r=>mpCell(r.mpA,"上向き","下向き",mkt==="jp")},
+    {g:G7,k:"mpA",t:"パラボリック",l:1,h:"月足パラボリックが上向きになってから何か月目か（確定した月足）"+(mkt==="jp"?"。1〜3か月目が★の期間（ここで買いの合図が出ると「5 ★本命」）":""),f:r=>mpCell(r.mpA,"上向き","下向き",mkt==="jp")},
     {g:G7,k:"mCloud",t:"雲の上抜け<small class=\"jsm\">（下抜け）</small>",l:1,h:"株価（月足の終値）が月足雲（高値の6か月平均〜安値の6か月平均の帯）を抜けたか（確定した月足）。▲上抜け＝雲の上にいる（緑）、◆雲の中（灰）、▼下抜け＝雲の下にいる（赤・見送り）。M＝そうなってから何か月目か",
       f:r=>{if(r.mCloud==null) return "—"; const [sy,cl,w,t]=r.mCloud===2?["▲","au","上抜け","雲を上抜けして"]:r.mCloud===0?["▼","ad","下抜け","雲を下抜けして"]:["◆","am","雲の中","雲の中に入って"]; return `<span class="tc" title="${t}${r.mcN?r.mcN+"か月目":""}"><i class="ar ${cl}">${sy}</i>${r.mcN?r.mcN+"M":""}</span>`;}},  // v57：見出しで分かるので記号＋何か月目だけ（▲上抜け・◆雲の中・▼下抜け はマウスで）
     {g:G6,ng:1,k:"mpB",t:"雲の向き",l:1,h:"月足雲の真ん中（高値・安値の6か月平均の真ん中）が上向きになってから何か月目か（確定した月足）。参考：判定や★には使わない。左の「雲の上抜け（下抜け）」（株価が雲を抜けたか）とは別のもの",f:r=>mpCell(r.mpB,"上向き","下向き",false)},
@@ -174,7 +175,7 @@ const cols=()=>{
     {g:G2,k:"vol",t:"出来高倍",h:"50日平均の何倍か（条件④：1.5倍以上）。1.5倍以上 緑・1.5倍未満 灰",f:r=>r.vol==null?"—":`<span style="color:${r.vol>=1.5?"var(--good)":"var(--sub)"}">${fmt(r.vol)}</span>`},
     // v36：RS・ADR%・ATR倍は「今日」に（参考。米国株の RS・ADR は条件⑦⑧）
     {g:G6,k:"rs",t:"RS",h:mkt==="us"?"相対の強さ（S&P500比。条件⑦：80以上）。80以上 緑・80未満 灰":"相対の強さ（TOPIX比。参考：日本株では条件ではない）。80以上 緑・80未満 灰",f:r=>r.rs==null?"—":`<span style="color:${r.rs>=80?"var(--good)":"var(--sub)"}">${fmt(r.rs,0)}</span>`},{g:G6,k:"adr",t:"ADR%",h:mkt==="us"?"1日の値幅の平均（20日）。TradingView の ADR display と同じ区切り：3未満 灰・3〜5 黄・5以上 緑。2未満は条件⑧を満たさないので赤":"1日の値幅の平均（20日）。TradingView の ADR display と同じ区切り：3未満 灰・3〜5 黄・5以上 緑（参考：日本株では条件ではない）",f:r=>r.adr==null?"—":`<span style="color:${mkt==="us"&&r.adr<2?"#e06666":r.adr<3?"var(--sub)":r.adr<5?"var(--j5)":"var(--good)"}">${fmt(r.adr,1)}</span>`},{g:G6,k:"atrx",t:"ATR倍",h:"50日平均からの離れが ATR（14日）の何倍か（TradingView の ATR display と同じ）。0未満 灰・0〜4 緑・4〜7 黄・7以上 赤（伸びすぎ）",f:r=>r.atrx==null?"—":`<span style="color:${r.atrx<0?"var(--sub)":r.atrx<4?"var(--good)":r.atrx<7?"var(--j5)":"#e06666"}">${fmt(r.atrx,1)}</span>`},
-    {g:G5,k:"since",t:"合図から日",h:"買う候補（4）の合図から何営業日目か。0＝合図の日（5・4）、1〜4＝3 買える・2 指値で待つ の日。4日目が最後で、次の引けで判定が変わる（合図から4営業日まで。検証で最良）",f:r=>{const d=sinceOf(r); return d==null?"":(d===4?`<b>4</b> <span class="sub">最後</span>`:d);}},
+    {g:G5,k:"since",t:"合図から日",h:"買いの合図から何営業日目か。0＝合図の日（5 本命・4 エントリー）、1〜4＝3 追撃・2 押し目待ち の日。4日目が最後で、次の引けで判定が変わる（合図から4営業日まで。検証で最良）",f:r=>{const d=sinceOf(r); return d==null?"":(d===4?`<b>4</b> <span class="sub">最後</span>`:d);}},
     {g:G3,k:"missCode",t:mkt==="us"?"足りない条件・売り":"足りない条件",l:1,cls:"miss",h:"今すぐ買うのに足りないもの。2＝値段（この値段以下で指値・残り日数）／1＝高値抜け・出来高／0＝そろっていない条件",f:r=>missOf(r)+(mkt==="us"&&r.sellUS==2?'<span class="sell" title="今日Stage 3・4に変わった。持っていれば翌日の寄りで売る">売り：今日 Stage3・4</span>':"")},
   ];
   if(!allCols) return c;
@@ -195,7 +196,7 @@ function render(){
   s.push(`<div class="card ${m.mktOK?'pos':'neg'}"><div class="k">地合い（判定の①）</div><div class="v">${m.mktOK?'○ 買える':'× 見送り'}</div><div class="sub">${mkt==="us"?"S&P500が200日線の上":"底打ちレーダーが段階5でない・G/Vが過熱でない"}</div></div>`);
   if(mkt==="us") s.push(`<div class="card ${m.fear==null?'mid':(m.fear<40?'neg':'pos')}"><div class="k">恐怖指数（再現）</div><div class="v">${m.fear==null?'—':Math.round(m.fear)+(m.fear<40?' 見送り':' 買える')}</div><div class="sub">${m.fear!=null&&m.fear<40?"40まであと "+fmt(40-m.fear,1)+"。見送り中の合図は表に参考で表示":"40未満の日は新しい買いを見送り"}</div></div>`);
   if(mkt==="jp") s.push(`<div class="card ${GVPN[m.gv]||'mid'}"><div class="k">G/V地合い（前日の米国）</div><div class="v">${GV[m.gv]||"—"}</div><div class="sub">${m.gv===5?"強気・過熱の日は買わない":m.gv===4?"底打ちレーダーの買いはこの日だけ":"&nbsp;"}</div></div>`);
-  if(mkt==="jp") s.push(`<div class="card ${m.b16===5?'neg':m.b16>=2&&m.b16<=4?'pos':'mid'}"><div class="k">底打ちレーダー（TOPIX）</div><div class="v">${m.b16==null?"—":m.b16+" "+(B16[m.b16]||"")}</div><div class="sub">${m.b16===5?"底割れの間は買わない":m.b16>=2&&m.b16<=4?"段階が進んだ日は買う候補":"&nbsp;"}</div></div>`);
+  if(mkt==="jp") s.push(`<div class="card ${m.b16===5?'neg':m.b16>=2&&m.b16<=4?'pos':'mid'}"><div class="k">底打ちレーダー（TOPIX）</div><div class="v">${m.b16==null?"—":m.b16+" "+(B16[m.b16]||"")}</div><div class="sub">${m.b16===5?"底割れの間は買わない":m.b16>=2&&m.b16<=4?"段階が進んだ日は買いの合図":"&nbsp;"}</div></div>`);
   s.push(`<div class="card ${m.vix==null?'mid':m.vix>=30?'neg':m.vix<20?'pos':'mid'}"><div class="k">VIX</div><div class="v">${fmt(m.vix)}</div><div class="sub">${data.count}/${data.universe}銘柄</div></div>`);
   document.getElementById("status").innerHTML=s.join("");
   const ixs=mkt==="jp"?["指数：すべて","TOPIX","日経225"]:["指数：すべて","S&P500","NDX100","指数外"];
