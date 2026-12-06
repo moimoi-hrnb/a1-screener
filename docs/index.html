@@ -89,7 +89,7 @@ footer{color:var(--sub);font-size:12px;margin-top:12px;line-height:1.7}
 .empty{padding:30px;text-align:center;color:var(--sub)}
 @media (max-width:600px){.badge{min-width:0;font-size:12px;padding:2px 6px}.status{grid-template-columns:repeat(2,1fr)}.card .v{font-size:15px}th,td{padding:6px 7px}}
 /* v63：コードにマウスを乗せるとチャート */
-#chartpop{position:fixed;z-index:50;display:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.35);padding:8px 10px 6px;width:460px;pointer-events:none}
+#chartpop{position:fixed;z-index:50;display:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.35);padding:8px 10px 6px;width:480px;pointer-events:none}#chartpop.wide{width:832px}#chartpop .cwrap{display:flex;gap:14px;align-items:flex-start}#chartpop .cside{display:flex;flex-direction:column;gap:4px;border-left:1px solid var(--line);padding-left:12px}
 #chartpop .ct{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;margin-bottom:2px}
 #chartpop .ct b{font-size:14px}#chartpop .cl{font-size:11px;color:var(--sub);display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}
 #chartpop svg{display:block}#chartpop .cl i{display:inline-block;width:14px;height:0;border-top:2px solid;vertical-align:middle;margin-right:3px}#chartpop .cl i.dash{border-top-style:dashed}
@@ -263,23 +263,28 @@ document.getElementById("q").oninput=render;
 // ───── v63：コードにマウスを乗せるとチャート（6か月の日足・50日線・200日線・合図・指値・損切り） ─────
 let ROWS=new Map(); const CH={}; const CHP={};
 const loadCharts=m=>CHP[m]||(CHP[m]=fetch(`data/${m}_charts.json?t=${Date.now()}`).then(r=>r.ok?r.json():{}).then(j=>(CH[m]=j.charts||{})).catch(()=>(CH[m]={})));
-const chartSVG=(r,d)=>{
-  const W=440,PR=44,H1=180,H2=38,G=6,n=d.c.length,cw=(W-PR)/n,j=r.fj||r.judge;
-  const lim=j===2?r.target:null, brk=j===1?r.target:null, base=j===2?r.target:(j>=3?r.close:null), stop=base?base*0.75:null;
+const chartSVG=(r,d,o={})=>{
+  const W=o.W||460,PR=o.PR||46,H1=o.H1||230,H2=o.H2||40,G=6,n=d.c.length,cw=(W-PR)/n,j=r.fj||r.judge,lv=o.levels;
+  const lim=lv&&j===2?r.target:null, brk=lv&&j===1?r.target:null, base=lv?(j===2?r.target:(j>=3?r.close:null)):null, stop=base?base*0.75:null;
   let lo=Infinity,hi=-Infinity; for(let i=0;i<n;i++){if(d.l[i]!=null)lo=Math.min(lo,d.l[i]); if(d.h[i]!=null)hi=Math.max(hi,d.h[i]);}
   [lim,brk,stop].forEach(v=>{if(v){lo=Math.min(lo,v);hi=Math.max(hi,v);}}); const pd=(hi-lo)*0.04||1; lo-=pd; hi+=pd;
-  const y=v=>G+(hi-v)/(hi-lo)*(H1-G), x=i=>i*cw+cw/2, vmax=Math.max(...d.v,1);
+  const y=v=>G+(hi-v)/(hi-lo)*(H1-G), x=i=>i*cw+cw/2, vmax=Math.max(...d.v,1), fs=o.fs||10;
   const up="var(--good)",dn="#e06666"; let s=`<svg width="${W}" height="${H1+H2+4}" viewBox="0 0 ${W} ${H1+H2+4}">`;
-  for(const f of [0,0.5,1]){const v=hi-(hi-lo)*f, yy=y(v); s+=`<line x1="0" x2="${W-PR}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width="1"/><text x="${W-PR+4}" y="${yy+4}" font-size="10" fill="var(--sub)">${px(v)}</text>`;}
-  for(let i=0;i<n;i++){ if(d.c[i]==null) continue; const o=d.o[i]??d.c[i], c=d.c[i], col=c>=o?up:dn, bw=Math.max(1,cw*0.65);
-    s+=`<line x1="${x(i)}" x2="${x(i)}" y1="${y(d.h[i]??c)}" y2="${y(d.l[i]??c)}" stroke="${col}" stroke-width="1"/><rect x="${x(i)-bw/2}" y="${Math.min(y(o),y(c))}" width="${bw}" height="${Math.max(1,Math.abs(y(o)-y(c)))}" fill="${col}"/>`;
+  for(const f of [0,0.5,1]){const v=hi-(hi-lo)*f, yy=y(v); s+=`<line x1="0" x2="${W-PR}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width="1"/><text x="${W-PR+4}" y="${yy+4}" font-size="${fs}" fill="var(--sub)">${px(v)}</text>`;}
+  if(o.band&&d.u&&d.d){const pts=[]; for(let i=0;i<n;i++) if(d.u[i]!=null&&d.d[i]!=null) pts.push(i);
+    if(pts.length>1) s+=`<polygon points="${pts.map(i=>`${x(i).toFixed(1)},${y(d.u[i]).toFixed(1)}`).join(" ")} ${pts.slice().reverse().map(i=>`${x(i).toFixed(1)},${y(d.d[i]).toFixed(1)}`).join(" ")}" fill="#8b9cff" opacity=".16" stroke="#8b9cff" stroke-opacity=".45" stroke-width="1"/>`;}
+  for(let i=0;i<n;i++){ if(d.c[i]==null) continue; const op=d.o[i]??d.c[i], c=d.c[i], col=c>=op?up:dn, bw=Math.max(1,cw*0.65);
+    s+=`<line x1="${x(i)}" x2="${x(i)}" y1="${y(d.h[i]??c)}" y2="${y(d.l[i]??c)}" stroke="${col}" stroke-width="1"/><rect x="${x(i)-bw/2}" y="${Math.min(y(op),y(c))}" width="${bw}" height="${Math.max(1,Math.abs(y(op)-y(c)))}" fill="${col}"/>`;
     const vh=d.v[i]/vmax*(H2-4); s+=`<rect x="${x(i)-bw/2}" y="${H1+4+H2-vh}" width="${bw}" height="${vh}" fill="${col}" opacity=".35"/>`;}
-  const line=(a,col)=>{const p=a.map((v,i)=>v==null?null:`${x(i).toFixed(1)},${y(v).toFixed(1)}`).filter(Boolean).join(" "); return p?`<polyline points="${p}" fill="none" stroke="${col}" stroke-width="1.4"/>`:"";};
-  s+=line(d.a,"var(--j5)")+line(d.b,"#8b9cff");
+  const line=(a,col)=>{if(!a) return ""; const p=a.map((v,i)=>v==null?null:`${x(i).toFixed(1)},${y(v).toFixed(1)}`).filter(Boolean).join(" "); return p?`<polyline points="${p}" fill="none" stroke="${col}" stroke-width="1.4"/>`:"";};
+  if(!o.band) s+=line(d.a,"var(--j5)")+line(d.b,"#8b9cff");
+  if(o.sar&&d.p){const rr=Math.max(1.4,Math.min(2.6,cw*0.22)); for(let i=0;i<n;i++){const p=d.p[i]; if(p==null||d.c[i]==null) continue; s+=`<circle cx="${x(i)}" cy="${y(p)}" r="${rr}" fill="${d.c[i]>p?up:dn}"/>`;}}
   const hl=(v,col,lab)=>v?`<line x1="0" x2="${W-PR}" y1="${y(v)}" y2="${y(v)}" stroke="${col}" stroke-width="1.2" stroke-dasharray="4 3"/><text x="2" y="${y(v)-3}" font-size="10" fill="${col}">${lab} ${px(v)}</text>`:"";
   s+=hl(lim,"var(--j2)","指値")+hl(brk,"var(--j1)","高値抜け")+hl(stop,"#e06666","損切り");
-  const sd=sinceOf(r); if(sd!=null&&n-1-sd>=0){const i=n-1-sd; s+=`<text x="${x(i)}" y="${Math.min(H1-2,y(d.l[i]??d.c[i])+14)}" font-size="12" text-anchor="middle" fill="var(--j4)">▲</text>`;}
+  if(lv){const sd=sinceOf(r); if(sd!=null&&n-1-sd>=0){const i=n-1-sd; s+=`<text x="${x(i)}" y="${Math.min(H1-2,y(d.l[i]??d.c[i])+14)}" font-size="12" text-anchor="middle" fill="var(--j4)">▲</text>`;}}
+  if(o.title) s+=`<text x="4" y="${G+10}" font-size="11" font-weight="700" fill="var(--sub)">${o.title}</text>`;
   return s+`</svg>`;};
+const LG=(c,t,dash)=>`<span><i${dash?' class="dash"':''} style="color:${c}"></i>${t}</span>`;
 const pop=document.getElementById("chartpop");
 const placePop=e=>{const w=pop.offsetWidth,h=pop.offsetHeight; let l=e.clientX+18,t=e.clientY+14; if(l+w>innerWidth-8) l=e.clientX-w-18; if(t+h>innerHeight-8) t=innerHeight-h-8; pop.style.left=Math.max(8,l)+"px"; pop.style.top=Math.max(8,t)+"px";};
 let popCode=null;
@@ -287,9 +292,12 @@ document.getElementById("body").addEventListener("mouseover",async e=>{const a=e
   const r=ROWS.get(code); if(!r) return; pop.innerHTML=`<div class="ct"><b>${r.code} <span class="sub">${r.name}</span></b><span class="sub">読み込み中…</span></div>`; pop.style.display="block"; placePop(e);
   const cs=await loadCharts(m); if(popCode!==code) return; const d=cs[code];
   if(!d){pop.innerHTML=`<div class="ct"><b>${r.code} <span class="sub">${r.name}</span></b></div><div class="sub">チャートは見送り以外の銘柄だけです（次の更新から出ます）</div>`; placePop(e); return;}
-  const j=r.fj||r.judge;
-  pop.innerHTML=`<div class="ct"><b>${r.code} <span class="sub">${r.name}</span></b><span>${J[j]||""}　終値 <b>${px(r.close)}</b> <span class="${(r.up||0)>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}%</span></span></div>`+chartSVG(r,d)+
-    `<div class="cl"><span><i style="color:var(--j5)"></i>50日線</span><span><i style="color:#8b9cff"></i>200日線</span>${j===2?'<span><i class="dash" style="color:var(--j2)"></i>指値</span>':''}${j===1?'<span><i class="dash" style="color:var(--j1)"></i>高値抜け</span>':''}${j>=2?'<span><i class="dash" style="color:#e06666"></i>損切り（−25%）</span>':''}${j>=2?'<span style="color:var(--j4)">▲ 合図の日</span>':''}<span>6か月・日足</span></div>`;
+  const j=r.fj||r.judge, wide=innerWidth>=860&&(d.w||d.m);
+  const dl=`<div class="cl">${LG("var(--j5)","50日線")}${LG("#8b9cff","200日線")}${j===2?LG("var(--j2)","指値",1):''}${j===1?LG("var(--j1)","高値抜け",1):''}${j>=2?LG("#e06666","損切り（−25%）",1):''}${j>=2?'<span style="color:var(--j4)">▲ 合図の日</span>':''}</div>`;
+  const side=wide?`<div class="cside">${d.w?chartSVG(r,d.w,{W:330,PR:42,H1:104,H2:20,fs:9,title:"週足 2年"})+`<div class="cl">${LG("var(--j5)","10週線")}${LG("#8b9cff","30週線（Stageの基準）")}</div>`:''}${d.m?chartSVG(r,d.m,{W:330,PR:42,H1:104,H2:20,fs:9,band:1,sar:1,title:"月足 6年"})+`<div class="cl"><span><i style="color:#8b9cff;border-top-width:6px;opacity:.5"></i>雲</span><span><b style="color:var(--good)">•</b><b style="color:#e06666">•</b> パラボリック</span></div>`:''}</div>`:'';
+  pop.classList.toggle("wide",!!wide);
+  pop.innerHTML=`<div class="ct"><b>${r.code} <span class="sub">${r.name}</span></b><span>${J[j]||""}　終値 <b>${px(r.close)}</b> <span class="${(r.up||0)>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}%</span></span></div>`+
+    `<div class="cwrap"><div>${chartSVG(r,d,{levels:1,title:"日足 6か月"})}${dl}</div>${side}</div>`;
   placePop(e);});
 document.getElementById("body").addEventListener("mousemove",e=>{if(pop.style.display==="block"&&e.target.closest("a[data-code]")) placePop(e);});
 document.getElementById("body").addEventListener("mouseout",e=>{const a=e.target.closest("a[data-code]"); if(a&&!a.contains(e.relatedTarget)){popCode=null; pop.style.display="none";}});
