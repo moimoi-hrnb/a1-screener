@@ -405,6 +405,7 @@ def main(mkt: str) -> None:
         except Exception:  # noqa: BLE001
             mp = None
         rec["mpA"], rec["mpB"], rec["mpC"] = (mp["A"], mp["B"], mp["C"]) if mp else (None, None, None)
+        rec["mpAd"], rec["mpBd"] = (mp.get("Ad"), mp.get("Bd")) if mp else (None, None)  # 下向きになって何か月目か
         rec["mcN"] = mp.get("CL") if mp else None  # 月足雲が今の状態になって何か月目か
         rows.append(rec)
         if (rec.get("judge") or 0) >= 1 or (rec.get("fj") or 0) >= 1:  # 見送り以外の銘柄だけチャートを作る
