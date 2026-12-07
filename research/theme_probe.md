@@ -144,23 +144,23 @@ Code,Name,ISIN,Exchange,Currency,Shares Amount,Stock Price
 
 https://solactive.com/downloads/etfservices/tse-pcf/single/2644.csv
 
-status 200・text/csv・2720 bytes
+status 200・text/csv・2721 bytes
 
 行数 47
 
 ```
 ETF Code,ETF Name,Fund Cash Component,Shares Outstanding,Fund Date
-2644,Global X Japan Semiconductor ETF,184220106.0,24465582,20261207
+2644,Global X Japan Semiconductor ETF,116001491.0,24644626,20261208
 
 Code,Name,ISIN,Exchange,Currency,Shares Amount,Stock Price
-167A,RYOYO RYOSAN HOLDINGS INC,JP3975410006,TSE,JPY,85200,3100.0
-255A,GLTECHNO HLDG ORD,JP3386930006,TSE,JPY,22000,3755.0
-268A,RIGAKU HLDG CORP ORD,JP3969750003,TSE,JPY,224500,1389.0
-2737,TOMEN DEVICES CORP,JP3553900006,TSE,JPY,8000,25100.0
-2760,TOKYO ELECTRON,JP3571600000,TSE,JPY,53400,4170.0
-285A,KIOXIA HLDG CORP ORD,JP3236330001,TSE,JPY,463000,9743.0
-3132,MACNICA HOLDINGS INC,JP3862960006,TSE,JPY,420800,3541.0
-3436,SUMCO CORP,JP3322930003,TSE,JPY,1100800,2246.0
+167A,RYOYO RYOSAN HOLDINGS INC,JP3975410006,TSE,JPY,85900,3100.0
+255A,GLTECHNO HLDG ORD,JP3386930006,TSE,JPY,22200,3755.0
+268A,RIGAKU HLDG CORP ORD,JP3969750003,TSE,JPY,226300,1403.0
+2737,TOMEN DEVICES CORP,JP3553900006,TSE,JPY,8100,26130.0
+2760,TOKYO ELECTRON,JP3571600000,TSE,JPY,53800,4130.0
+285A,KIOXIA HLDG CORP ORD,JP3236330001,TSE,JPY,466800,10140.0
+3132,MACNICA HOLDINGS INC,JP3862960006,TSE,JPY,424300,3453.0
+3436,SUMCO CORP,JP3322930003,TSE,JPY,1109900,2220.0
 ```
 
 ### PCF 2645
@@ -684,9 +684,9 @@ status 200・application/vnd.openxmlformats-officedocument.spreadsheetml.sheet�
 
 https://www.ishares.com/us/products/239705/ishares-phlx-semiconductor-etf/1467271812596.ajax?fileType=csv&fileName=SOXX_holdings&dataType=fund
 
-status 200・text/csv;charset=UTF-8・1580474 bytes
+status 200・text/csv;charset=UTF-8・1580334 bytes
 
-行数 1104
+行数 1102
 
 ```
 <!DOCTYPE html>
@@ -707,9 +707,9 @@ status 200・text/csv;charset=UTF-8・1580474 bytes
 
 https://www.ishares.com/us/products/239771/ishares-north-american-techsoftware-etf/1467271812596.ajax?fileType=csv&fileName=IGV_holdings&dataType=fund
 
-status 200・text/csv;charset=UTF-8・1580655 bytes
+status 200・text/csv;charset=UTF-8・1580515 bytes
 
-行数 1104
+行数 1102
 
 ```
 <!DOCTYPE html>
@@ -730,9 +730,9 @@ status 200・text/csv;charset=UTF-8・1580655 bytes
 
 https://www.ishares.com/us/products/239502/ishares-us-aerospace-defense-etf/1467271812596.ajax?fileType=csv&fileName=ITA_holdings&dataType=fund
 
-status 200・text/csv;charset=UTF-8・1578682 bytes
+status 200・text/csv;charset=UTF-8・1578542 bytes
 
-行数 1104
+行数 1102
 
 ```
 <!DOCTYPE html>
@@ -753,9 +753,9 @@ status 200・text/csv;charset=UTF-8・1578682 bytes
 
 https://www.ishares.com/us/products/239738/ishares-global-clean-energy-etf/1467271812596.ajax?fileType=csv&fileName=ICLN_holdings&dataType=fund
 
-status 200・text/csv;charset=UTF-8・1711046 bytes
+status 200・text/csv;charset=UTF-8・1710906 bytes
 
-行数 1104
+行数 1102
 
 ```
 <!DOCTYPE html>
@@ -776,9 +776,9 @@ status 200・text/csv;charset=UTF-8・1711046 bytes
 
 https://www.ishares.com/us/products/239699/ishares-nasdaq-biotechnology-etf/1467271812596.ajax?fileType=csv&fileName=IBB_holdings&dataType=fund
 
-status 200・text/csv;charset=UTF-8・1611603 bytes
+status 200・text/csv;charset=UTF-8・1611463 bytes
 
-行数 1104
+行数 1102
 
 ```
 <!DOCTYPE html>
@@ -799,9 +799,9 @@ status 200・text/csv;charset=UTF-8・1611603 bytes
 
 https://www.ishares.com/us/products/239512/ishares-us-home-construction-etf/1467271812596.ajax?fileType=csv&fileName=ITB_holdings&dataType=fund
 
-status 200・text/csv;charset=UTF-8・1566910 bytes
+status 200・text/csv;charset=UTF-8・1566770 bytes
 
-行数 1104
+行数 1102
 
 ```
 <!DOCTYPE html>
