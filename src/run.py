@@ -369,6 +369,77 @@ def sector_strength(prices: dict, tick: dict, uni: pd.DataFrame, last_day) -> tu
     return out, mp
 
 
+def code_metrics(p: pd.DataFrame | None, last_day) -> dict | None:
+    """1銘柄の 1か月・3か月の騰落率、50日線の上か、売買代金20日・120日平均。"""
+    if p is None:
+        return None
+    p = p[p.index <= last_day]
+    if len(p) < 64:
+        return None
+    c = p["close"].to_numpy(float)
+    tv = (p["close"] * p["volume"]).to_numpy(float)
+    m = {"r1": c[-1] / c[-22] - 1, "r3": c[-1] / c[-64] - 1, "ab": float(c[-1] > c[-50:].mean()),
+         "tv20": float(np.nanmean(tv[-20:])), "tv120": float(np.nanmean(tv[-120:])),
+         "hi": float(c[-1] >= np.nanmax(c[-252:]) * 0.97)}
+    return m if all(np.isfinite([m["r1"], m["r3"]])) else None
+
+
+def theme_strength(mkt: str, prices: dict, tick: dict, uni: pd.DataFrame, last_day, extra: dict) -> tuple[list, dict]:
+    """テーマの強さ（v71）。テーマの表（data/themes_{mkt}.json：テーマETFの全保有銘柄＋自作、毎週土曜に更新）から。
+    強さは「主力」の銘柄（5つ未満なら全員）の騰落率の中央値をテーマどうしで順位にしたもの（業種と同じ作り方）。
+    リーダー：売買代金がテーマの中央値以上で3か月の上げが大きい上位3銘柄。資金の中心：売買代金の上位2銘柄。
+    検証：テーマは今の構成銘柄なので過去に当てはめられず、成績への効き目は検証できない。監視用（絞り込みには使わない）。
+    返り値：(ランキング, 銘柄コード→[(テーマ名, 主力か)])"""
+    fn = os.path.join(CACHE, f"themes_{mkt}.json")
+    js = json.load(open(fn, encoding="utf-8"))
+    names = {str(c): (n if isinstance(n, str) else "") for c, n in zip(uni["code"], uni.get("name", pd.Series(dtype=str)))}
+    cache: dict = {}
+
+    def met(code):
+        if code not in cache:
+            t = yahoo_ticker(mkt, code)
+            cache[code] = code_metrics(prices.get(t) if t in prices else extra.get(t), last_day)
+        return cache[code]
+    recs, cmap = [], {}
+    for th in js.get("themes", []):
+        mem = th.get("members", [])
+        for m in mem:
+            cmap.setdefault(str(m["code"]), []).append((th["name"], m.get("role") == "主力", m.get("w", 0)))
+        main = [m for m in mem if m.get("role") == "主力"]
+        use = main if len(main) >= 5 else mem
+        rows = []
+        for m in use:
+            x = met(str(m["code"]))
+            if x:
+                rows.append(dict(x, code=str(m["code"]), name=names.get(str(m["code"])) or m.get("name", "")))
+        if len(rows) < 3:
+            continue
+        d = pd.DataFrame(rows)
+        tv120 = d["tv120"].sum()
+        srcs = [f"{s['etf']}（{s.get('date', '')}{'' if s.get('ok', True) else '・前回分'}）" for s in th.get("sources", [])]
+        lead = d[d["tv20"] >= d["tv20"].median()].sort_values("r3", ascending=False).head(3)
+        big = d.sort_values("tv20", ascending=False).head(2)
+        recs.append({"name": th["name"], "kind": th.get("kind", "ETF"), "n": len(d), "nAll": len(mem),
+                     "r1": float(d["r1"].median()), "r3": float(d["r3"].median()), "br": float(d["ab"].mean()),
+                     "hi": float(d["hi"].mean()), "flow": float(d["tv20"].sum() / tv120) if tv120 > 0 else None,
+                     "src": srcs,
+                     "lead": [{"code": r["code"], "name": r["name"], "r3": round(float(r["r3"]) * 100, 1)} for _, r in lead.iterrows()],
+                     "big": [{"code": r["code"], "name": r["name"], "tv": round(float(r["tv20"]) / (1e8 if mkt == "jp" else 1e6), 1)} for _, r in big.iterrows()]})
+    if not recs:
+        return [], cmap
+    s = pd.DataFrame(recs)
+    s["k1"] = s["r1"].rank(pct=True)
+    s["k3"] = s["r3"].rank(pct=True)
+    out = []
+    for _, x in s.sort_values("r3", ascending=False).iterrows():
+        out.append({"name": x["name"], "kind": x["kind"], "n": int(x["n"]), "nAll": int(x["nAll"]),
+                    "r1": round(float(x["r1"]) * 100, 1), "r3": round(float(x["r3"]) * 100, 1),
+                    "k1": round(float(x["k1"]), 3), "k3": round(float(x["k3"]), 3), "br": round(float(x["br"]) * 100),
+                    "hi": round(float(x["hi"]) * 100), "flow": round(float(x["flow"]), 2) if x["flow"] is not None and x["flow"] == x["flow"] else None,
+                    "src": x["src"], "lead": x["lead"], "big": x["big"]})
+    return out, cmap
+
+
 def recent_days(mkt: str, last_date: pd.Timestamp) -> list[str]:
     """直近の取引日（古い順、最後が last_date）。サイトの「合図の日」を出すのに使う。"""
     try:
@@ -579,6 +650,29 @@ def main(mkt: str) -> None:
         for r in rs:
             m = smap.get(r.get("sector") or "")
             r["secR3"], r["secR1"] = (m["k3"], m["k1"]) if m else (None, None)
+    themes, tk = [], {}
+    try:  # v71：テーマの強さ（テーマランキング、行にテーマ名）
+        fn = os.path.join(CACHE, f"themes_{mkt}.json")
+        extra = {}
+        if os.path.exists(fn):
+            js = json.load(open(fn, encoding="utf-8"))
+            need = sorted({yahoo_ticker(mkt, str(m["code"])) for th in js.get("themes", []) for m in th.get("members", [])} - set(prices))
+            if need:  # 判定の対象外の銘柄（米国の小型株など）も、テーマの強さのためだけに株価を取る
+                extra = download(need, period="1y")
+                print("theme extra prices", len(need), len(extra))
+            themes, tk = theme_strength(mkt, prices, tick, uni, last_day, extra)
+            print("themes", len(themes))
+    except Exception as e:  # noqa: BLE001
+        print("theme strength failed", e, file=sys.stderr)
+        themes, tk = [], {}
+    kmap = {t["name"]: t["k3"] for t in themes}
+    for rs in (rows, rows2):
+        for r in rs:
+            ts = sorted(tk.get(str(r.get("code")), []), key=lambda z: (not z[1], -z[2]))
+            r["themes"] = [t[0] for t in ts]
+            r["themesM"] = [t[0] for t in ts if t[1]]
+            ks = [kmap[t[0]] for t in ts if t[1] and t[0] in kmap]
+            r["thR3"] = max(ks) if ks else None
     out = {
         "market": mkt,
         "date": str(last_day.date()),
@@ -589,6 +683,7 @@ def main(mkt: str) -> None:
         "marketInfo": mkt_info,
         "days": recent_days(mkt, last_day),
         "sectors": sectors,
+        "themes": themes,
         "rows": rows,
     }
     with open(os.path.join(DOCS, f"{mkt}.json"), "w", encoding="utf-8") as f:
