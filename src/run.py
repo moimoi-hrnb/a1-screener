@@ -347,13 +347,14 @@ def sector_strength(prices: dict, tick: dict, uni: pd.DataFrame, last_day) -> tu
         recs.append({"sec": sec, "code": str(u["code"]), "name": u.get("name") if isinstance(u.get("name"), str) else "",
                      "r1": c[-1] / c[-22] - 1, "r3": c[-1] / c[-64] - 1, "ab": float(c[-1] > c[-50:].mean()),
                      "d1": c[-1] / c[-2] - 1, "d5": c[-1] / c[-6] - 1, "d10": c[-1] / c[-11] - 1,
+                     "hi": float(c[-1] >= np.nanmax(c[-252:]) * 0.97),
                      "tv20": float(np.nanmean(tv[-20:])), "tv120": float(np.nanmean(tv[-120:]))})
     if not recs:
         return [], {}
     d = pd.DataFrame(recs).replace([np.inf, -np.inf], np.nan)
     g = d.groupby("sec")
     s = pd.DataFrame({"n": g.size(), "r1": g["r1"].median(), "r3": g["r3"].median(), "br": g["ab"].mean(),
-                      "d1": g["d1"].median(), "d5": g["d5"].median(), "d10": g["d10"].median(),
+                      "d1": g["d1"].median(), "d5": g["d5"].median(), "d10": g["d10"].median(), "hi": g["hi"].mean(),
                       "flow": g["tv20"].sum() / g["tv120"].sum()})
     s = s[s["n"] >= 5].copy()
     s["k1"] = s["r1"].rank(pct=True)
@@ -365,6 +366,7 @@ def sector_strength(prices: dict, tick: dict, uni: pd.DataFrame, last_day) -> tu
         rec = {"name": sec, "n": int(x["n"]), "r1": round(float(x["r1"]) * 100, 1), "r3": round(float(x["r3"]) * 100, 1),
                **{k: (round(float(x[k]) * 100, 1) if x[k] == x[k] else None) for k in ("d1", "d5", "d10")},
                "k1": round(float(x["k1"]), 3), "k3": round(float(x["k3"]), 3), "br": round(float(x["br"]) * 100),
+               "hi": round(float(x["hi"]) * 100),
                "flow": round(float(x["flow"]), 2) if x["flow"] == x["flow"] else None,
                "lead": [{"code": r["code"], "name": r["name"], "r3": round(float(r["r3"]) * 100, 1)} for _, r in m.iterrows()]}
         out.append(rec)
@@ -783,6 +785,17 @@ def main(mkt: str) -> None:
         with open(os.path.join(DOCS, f"{mkt}_n225.json"), "w", encoding="utf-8") as f:
             json.dump(out2, f, ensure_ascii=False, separators=(",", ":"))
         print("n225 counts", out2["counts"])
+    # v78：業種・テーマランキングのリーダー・資金の中心の銘柄にもチャート（ランキングでマウスを乗せたとき）
+    rk_codes = {str(l["code"]) for x in sectors for l in x.get("lead", [])} | \
+               {str(l["code"]) for x in themes for k in ("lead", "big") for l in x.get(k, [])}
+    for code in sorted(rk_codes - set(charts)):
+        p = prices.get(yahoo_ticker(mkt, code))
+        if p is None:
+            continue
+        try:
+            charts[code] = chart_data(p[p.index <= last_day], is_jp)
+        except Exception as e:  # noqa: BLE001
+            print("rank chart failed", code, e, file=sys.stderr)
     with open(os.path.join(DOCS, f"{mkt}_charts.json"), "w", encoding="utf-8") as f:  # サイトのチャート（マウスを乗せたときだけ読む）
         json.dump({"date": out["date"], "charts": charts}, f, separators=(",", ":"))
     print("charts", len(charts))
