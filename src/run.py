@@ -445,7 +445,7 @@ def theme_strength(mkt: str, prices: dict, tick: dict, uni: pd.DataFrame, last_d
         chlog = []
     since = str((last_day - pd.Timedelta(days=30)).date())
 
-    recs, cmap = [], {}
+    recs, cmap, allci = [], {}, {}
     for th in js.get("themes", []):
         mem = th.get("members", [])
         for m in mem:
@@ -468,17 +468,18 @@ def theme_strength(mkt: str, prices: dict, tick: dict, uni: pd.DataFrame, last_d
         big = d.sort_values("tv20", ascending=False).head(2)
         cand, weak = [], []
         if RR is not None:
-            mc = [str(m["code"]) for m in use if str(m["code"]) in RR.columns]
-            if len(mc) >= 4:
+            # 検証（research/themes_pca_summary.md）どおり：指数は構成銘柄全部の残差の平均、市場の動きだけ除く
+            mc = [str(m["code"]) for m in mem if str(m["code"]) in RR.columns and str(m["code"]) in liq]
+            if len(mc) >= 5:
                 tot = RR[mc].sum(axis=1)
                 ci = corr_with(tot / len(mc), [c for c in RR.columns if c in liq and c not in {str(m["code"]) for m in mem}
                                                 and (mkt != "jp" or c in names)])
-                for c, v in ci[ci >= 0.5].sort_values(ascending=False).head(5).items():
-                    cand.append({"code": c, "name": names.get(c, c), "c": round(float(v), 2)})
-                for c in mc:
+                allci[th["name"]] = ci[ci >= 0.5]
+                for c in mc:  # 連動弱：自分を除いた指数との相関が0未満（その後も構成外と同じ程度しか連動しない）
                     v = corr_with((tot - RR[c]) / (len(mc) - 1), [c]).iloc[0]
-                    if v == v and v < 0.1:
+                    if v == v and v < 0.0:
                         weak.append({"code": c, "name": names.get(c, c), "c": round(float(v), 2)})
+                weak.sort(key=lambda w: w["c"])
         ch = [x for x in chlog if x.get("theme") == th["name"] and x.get("date", "") >= since]
         chg = {"add": [a for x in ch for a in x.get("add", [])][:12], "del": [a for x in ch for a in x.get("del", [])][:12],
                "new": any(x.get("new") for x in ch)}
@@ -490,6 +491,15 @@ def theme_strength(mkt: str, prices: dict, tick: dict, uni: pd.DataFrame, last_d
                      "big": [{"code": r["code"], "name": r["name"], "tv": round(float(r["tv20"]) / (1e8 if mkt == "jp" else 1e6), 1)} for _, r in big.iterrows()]})
     if not recs:
         return [], cmap
+    # 追加候補は1銘柄＝1テーマ（いちばん相関が高いテーマだけ）。検証で当たりの割合は変わらず、同じ銘柄が並ぶのを防ぐ
+    bestth = {}
+    for nm_, ci in allci.items():
+        for c, v in ci.items():
+            if v > bestth.get(c, (-9, ""))[0]:
+                bestth[c] = (float(v), nm_)
+    for r in recs:
+        cs = sorted([(v, c) for c, (v, t_) in bestth.items() if t_ == r["name"]], reverse=True)[:5]
+        r["cand"] = [{"code": c, "name": names.get(c, c), "c": round(v, 2)} for v, c in cs]
     s = pd.DataFrame(recs)
     s["k1"] = s["r1"].rank(pct=True)
     s["k3"] = s["r3"].rank(pct=True)
