@@ -21,6 +21,7 @@ h1{font-size:18px;margin:0}
 .tabs{display:flex;gap:6px}
 .tab{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:7px 14px;border-radius:999px;cursor:pointer;font-weight:600}
 .tab.on{background:var(--text);color:var(--bg)}
+#secbox details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:0 0 10px}#secbox summary{cursor:pointer;font-weight:700;font-size:13px}#secbox .sbw{max-height:340px;overflow:auto;margin-top:6px}#secbox table{width:100%;font-size:12px}#secbox td,#secbox th{padding:3px 6px;white-space:nowrap}#secbox tr[data-sec]{cursor:pointer}#secbox tr[data-sec]:hover{background:var(--line)}#secbox tr.on{outline:2px solid var(--j4)}#secbox .ld{white-space:normal;color:var(--sub)}
 .ixsw{display:flex;gap:4px;margin-top:2px}.ixsw button{border:1px solid var(--line);background:var(--panel);color:var(--sub);padding:4px 10px;border-radius:999px;cursor:pointer;font-weight:700;font-size:13px}.ixsw button.on{background:var(--text);color:var(--bg)}
 .themeb{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:7px 12px;border-radius:999px;cursor:pointer;font-weight:600}
 .wrap{padding:0 16px 24px;max-width:1400px;margin:0 auto}
@@ -103,8 +104,9 @@ footer{color:var(--sub);font-size:12px;margin-top:12px;line-height:1.7}
 </header>
 <div class="wrap">
   <div class="status" id="status"></div>
+  <div id="secbox"></div>
   <div class="counts" id="counts"></div>
-  <div class="tools"><select id="ix" class="sel"></select><select id="sg" class="sel"></select><select id="wsf" class="sel" title="週足Stageで絞り込み"></select><select id="mpf" class="sel" title="月足パラボリック（上向きになって何か月目か）で絞り込み。1〜3M は★の期間"></select><select id="mcf" class="sel" title="月足雲（高値・安値の6か月平均の帯）に対する位置で絞り込み"></select><input type="search" id="q" placeholder="コード・銘柄名で絞り込み"><button id="allc" class="sel btn"></button></div>
+  <div class="tools"><select id="ix" class="sel"></select><select id="sg" class="sel"></select><select id="secf" class="sel" title="業種の強さ（東証33業種などの3か月の強さの順位）で絞り込み。日本株は2020–26年の検証で「上位40%か★」が年 +4% 前後良かったので既定"></select><select id="wsf" class="sel" title="週足Stageで絞り込み"></select><select id="mpf" class="sel" title="月足パラボリック（上向きになって何か月目か）で絞り込み。1〜3M は★の期間"></select><select id="mcf" class="sel" title="月足雲（高値・安値の6か月平均の帯）に対する位置で絞り込み"></select><input type="search" id="q" placeholder="コード・銘柄名で絞り込み"><button id="allc" class="sel btn"></button></div>
   <div class="tablewrap"><table><thead><tr id="ghead"></tr><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
   <footer id="foot"></footer>
   <div id="chartpop"></div>
@@ -135,6 +137,8 @@ let mkt=(location.hash||"#jp").slice(1); if(!["jp","us"].includes(mkt)) mkt="jp"
 // v69：日本株の基準の指数（TOPIX／日経225）。地合い①・底打ちレーダー・RS に使う。ブラウザが覚える
 let ixSel="topix"; try{ixSel=localStorage.getItem("a1ix")==="n225"?"n225":"topix"}catch(e){}
 let ixFallback=false;
+// v70：業種の強さ（絞り込み・ランキング・業種を選んで絞る）
+let secPick="", secOpen=true;
 let data=null, sel="pos", sortKey="judge", sortDir=-1;
 const fmt=(v,d=2)=>v==null?"—":Number(v).toLocaleString("ja-JP",{minimumFractionDigits:d,maximumFractionDigits:d});
 // v9：最初から見せるのは売買に使う列だけ。ほかは「すべての列」で開く
@@ -183,6 +187,7 @@ const cols=()=>{
     {k:"judge",t:"判定",l:1,f:r=>r.fj?`<span class="badge jh j${r.fj}" title="${r.cap?"時価総額1000億以上か★ありならこの判定。時価総額1000億未満で★なしの合図は検証で弱いため見送り（参考に表示）":"恐怖指数が40以上ならこの判定。40未満の日の合図は検証で弱いため見送り（参考に表示）"}">${J[r.fj]}</span>`:`<span class="badge j${r.judge}" title="${JD[r.judge]}${evOf(r)?"。1回の期待値 "+evOf(r):""}">${J[r.judge]}</span>`},
     {k:"code",t:"コード",l:1,cls:"name",f:r=>`<a data-code="${r.code}" href="https://jp.tradingview.com/chart/?symbol=${encodeURIComponent(r.sym||r.tv)}" target="_blank" rel="noopener"><span class="code">${r.code}</span></a>`},
     {k:"name",t:"銘柄名",l:1,cls:"nm",f:r=>`<span class="sub" title="${r.name}">${r.name}</span>${r.bars!=null&&r.bars<200?` <span class="new" title="上場から${r.bars}日。200日線などがまだ無いため判定は出ません">上場${r.bars}日</span>`:""}`},
+    {k:"secR3",t:"業種",h:"業種の強さ：3か月の値動き（業種の銘柄の中央値）が全業種の中で上位何%か。緑＝上位40%（日本株の検証で2020–26年に有利）、赤＝下位20%。マウスを乗せると業種名と1か月の順位",f:r=>{if(r.secR3==null) return "—"; const t=Math.max(1,Math.round((1-r.secR3)*100)+1), t1=r.secR1==null?"":`（1か月 上位${Math.max(1,Math.round((1-r.secR1)*100)+1)}%）`; return `<span style="color:${r.secR3>0.6?"var(--good)":r.secR3<=0.2?"#e06666":"var(--sub)"};font-weight:${r.secR3>0.6?700:400}" title="${r.sector}：3か月 上位${t}%${t1}">上位${t}%</span>`;}},
     {g:G1,k:"wStage",t:"Stage",l:1,h:"週足の Stage。1 底固め（灰）・2 上昇（緑）・3 天井圏（橙）・4 下落（赤）。2 以外のときの合図は検証で弱い（判定の5〜1は、底打ちレーダーの合図を除いて日足が Stage 2 のものだけなので、日足は「すべての列」へ）",f:r=>r.wStage==null||!r.wStage?"—":dot(stC(r.wStage),String(r.wStage),"週足 Stage "+r.wStage+"："+(STN[r.wStage]||""))},
     {g:G7,k:"mpA",t:"パラボリック",l:1,h:"月足パラボリックが上向きになってから何か月目か（確定した月足）"+(mkt==="jp"?"。1〜3か月目が★の期間（ここで買いの合図が出ると「5 ★本命」）":""),f:r=>mpCell(r.mpA,"上向き","下向き",mkt==="jp",r.mpAd)},
     {g:G7,k:"mCloud",t:"雲の上抜け<br><small class=\"jsm\">（下抜け）</small>",l:1,h:"株価（月足の終値）が月足雲（高値の6か月平均〜安値の6か月平均の帯）を抜けたか（確定した月足）。▲上抜け＝雲の上にいる（緑）、◆雲の中（灰）、▼下抜け＝雲の下にいる（赤・見送り）。M＝そうなってから何か月目か",
@@ -221,6 +226,11 @@ function render(){
   if(mkt==="jp") s.push(`<div class="card ${m.b16===5?'neg':m.b16>=2&&m.b16<=4?'pos':'mid'}"><div class="k">底打ちレーダー（${m.index}）</div><div class="v">${m.b16==null?"—":m.b16+" "+(B16[m.b16]||"")}</div><div class="sub">${m.b16===5?"底割れの間は買わない":m.b16>=2&&m.b16<=4?"段階が進んだ日は買いの合図":"&nbsp;"}</div></div>`);
   s.push(`<div class="card ${m.vix==null?'mid':m.vix>=30?'neg':m.vix<20?'pos':'mid'}"><div class="k">VIX</div><div class="v">${fmt(m.vix)}</div><div class="sub">${data.count}/${data.universe}銘柄</div></div>`);
   document.getElementById("status").innerHTML=s.join("");
+  const SB=data.sectors||[]; const sbx=document.getElementById("secbox");
+  if(!SB.length){sbx.innerHTML="";} else {
+    const pc=v=>v==null?"—":`<span class="${v>=0?'pos':'neg'}">${v>0?'+':''}${fmt(v,1)}%</span>`;
+    sbx.innerHTML=`<details ${secOpen?"open":""}><summary>業種ランキング（${mkt==="jp"?"東証33業種":"業種"}・3か月の強い順）　行を押すとその業種だけを表示</summary><div class="sbw"><table><thead><tr><th>順位</th><th>業種</th><th>3か月</th><th>1か月</th><th title="50日線の上にいる銘柄の割合">ブレッドス</th><th title="売買代金の20日平均÷120日平均。1より大きいほど資金が増えている">資金流入</th><th>銘柄数</th><th style="text-align:left">リーダー（売買代金が中央値以上で3か月の上げが大きい順）</th></tr></thead><tbody>${SB.map((x,i)=>`<tr data-sec="${x.name}" class="${x.name===secPick?'on':''}"><td>${i+1}</td><td style="font-weight:700;color:${x.k3>0.6?'var(--good)':x.k3<=0.2?'#e06666':'var(--text)'}">${x.name}</td><td>${pc(x.r3)}</td><td>${pc(x.r1)}</td><td>${x.br}%</td><td class="${x.flow>=1?'pos':''}">${x.flow==null?"—":fmt(x.flow,2)}</td><td>${x.n}</td><td class="ld">${(x.lead||[]).map(l=>`${l.code} ${l.name}（${l.r3>0?'+':''}${fmt(l.r3,0)}%）`).join("、")}</td></tr>`).join("")}</tbody></table></div></details>`;
+    const dt=sbx.querySelector("details"); dt.ontoggle=()=>{secOpen=dt.open;};}
   const ixs=mkt==="jp"?["指数：すべて","TOPIX","日経225"]:["指数：すべて","S&P500","NDX100","指数外"];
   const ixEl=document.getElementById("ix");
   if(ixEl.dataset.m!==mkt){ixEl.innerHTML=ixs.map((x,i)=>`<option value="${i?x:''}">${x}</option>`).join("");ixEl.dataset.m=mkt;ixEl.onchange=render;}
@@ -243,7 +253,15 @@ function render(){
   ac.onclick=()=>{allCols=!allCols;try{localStorage.setItem("a1all",allCols?"1":"0")}catch(e){};render();};
   document.querySelector("table").classList.toggle("wide",allCols);
   const sg=mkt==="jp"?sgEl.value:"";
-  const base=data.rows.map(r=>{const o=mkt==="jp"&&r.judge>=4?{...r,judge:r.star?5:4,star:!!r.star}:{...r}; o.mp=r.mpA; if(mkt==="jp") o.ev=adrKey(r); if(capSkip(o)){o.fj=o.judge; o.fjT=r.target; o.fjL=r.left; o.judge=0; o.cap=1; o.star=false;} return o;}).filter(r=>(!ix||(ix==="指数外"?!r.idx:(r.idx||"").includes(ix)))&&(!sg||r.seg===sg)&&wsOK(r)&&mpOK(r)&&mcOK(r));
+  const sfEl=document.getElementById("secf"), sfk=mkt+"|"+secPick;
+  if(sfEl.dataset.k!==sfk){const prev=sfEl.dataset.k&&sfEl.dataset.k.split("|")[0]===mkt?sfEl.value:null;
+    const o=mkt==="jp"?[["strong","業種：強い業種（上位40%）と★"],["","業種：すべて"]]:[["","業種：すべて"],["strong","業種：強い業種（上位40%）"]];
+    if(secPick) o.unshift(["pick","業種："+secPick+"（ランキングで選択中）"]);
+    sfEl.innerHTML=o.map(([v,t])=>`<option value="${v}">${t}</option>`).join(""); sfEl.value=secPick?"pick":(prev!=null&&prev!=="pick"?prev:o[0][0]); sfEl.dataset.k=sfk;
+    sfEl.onchange=()=>{if(sfEl.value!=="pick"&&secPick){secPick="";} render();};}
+  const sf=sfEl.value;
+  const secOK=r=>sf==="pick"?r.sector===secPick:sf!=="strong"||r.star||r.secR3==null||r.secR3>0.6;
+  const base=data.rows.map(r=>{const o=mkt==="jp"&&r.judge>=4?{...r,judge:r.star?5:4,star:!!r.star}:{...r}; o.mp=r.mpA; if(mkt==="jp") o.ev=adrKey(r); if(capSkip(o)){o.fj=o.judge; o.fjT=r.target; o.fjL=r.left; o.judge=0; o.cap=1; o.star=false;} return o;}).filter(r=>(!ix||(ix==="指数外"?!r.idx:(r.idx||"").includes(ix)))&&(!sg||r.seg===sg)&&wsOK(r)&&mpOK(r)&&mcOK(r)&&secOK(r));
   const cnt={}; base.forEach(r=>{const j=r.fj||r.judge; cnt[j]=(cnt[j]||0)+1;});  // 見送り中（米国＝恐怖指数、日本＝時価総額1000億未満で★なし）の合図は元の判定で数える（点線の枠で区別）
   const pos=[1,2,3,4,5].reduce((a,j)=>a+(cnt[j]||0),0);
   document.getElementById("counts").innerHTML=`<span class="chip ${sel==='pos'?'on':''}" data-j="pos">見送り以外 ${pos}</span>`+(mkt==="jp"?[5,4,3,2,1,0]:[4,3,2,1,0]).map(j=>`<span class="chip ${sel===j?'on':''}" data-j="${j}"><span class="dot j${j}"></span>${J[j]} ${cnt[j]||0}</span>`).join("")+`<span class="chip ${sel==='all'?'on':''}" data-j="all">すべて ${base.length}</span>`;
@@ -263,7 +281,7 @@ function render(){
   document.getElementById("foot").innerHTML=`<b>免責事項</b>：本サイトの情報は情報提供を目的としたもので、正確性・リアルタイム性・信頼性を保証するものではなく、投資助言を目的とするものではありません。投資判断はご自身の責任で行ってください。`;
 }
 async function load(){
-  data=null; render();
+  data=null; secPick=""; render();
   ixFallback=false;
   try{
     let r=null;
@@ -276,6 +294,7 @@ async function load(){
 }
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{mkt=b.dataset.m; location.hash=mkt; sel='pos'; load();});
 document.getElementById("q").oninput=render;
+document.getElementById("secbox").addEventListener("click",e=>{const tr=e.target.closest("tr[data-sec]"); if(!tr) return; secPick=secPick===tr.dataset.sec?"":tr.dataset.sec; render();});
 document.getElementById("status").addEventListener("click",e=>{const b=e.target.closest("[data-ix]"); if(!b||b.dataset.ix===ixSel) return; ixSel=b.dataset.ix; try{localStorage.setItem("a1ix",ixSel)}catch(e){}; load();});
 // ───── v63：コードにマウスを乗せるとチャート（6か月の日足・50日線・200日線・合図・指値・損切り） ─────
 let ROWS=new Map(); const CH={}; const CHP={};
