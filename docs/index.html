@@ -230,12 +230,17 @@ function render(){
   const SB=data.sectors||[], TB=data.themes||[]; const sbx=document.getElementById("secbox");
   const pc=v=>v==null?"—":`<span class="${v>=0?'pos':'neg'}">${v>0?'+':''}${fmt(v,1)}%</span>`;
   const kc=k=>k>0.6?'var(--good)':k<=0.2?'#e06666':'var(--text)';
-  const ldr=a=>(a||[]).map(l=>`${l.code} ${l.name}（${l.r3>0?'+':''}${fmt(l.r3,0)}%）`).join("、");
-  const FLH=`<th title="売買代金の20日平均÷120日平均。1より大きいほど資金が増えている">資金流入</th>`, BRH=`<th title="50日線の上にいる銘柄の割合">ブレッドス</th>`;
+  ALLR=new Map(data.rows.map(r=>[String(r.code),r]));
+  const ca=code=>{const r=ALLR.get(String(code)); return `<a data-code="${code}" href="https://jp.tradingview.com/chart/?symbol=${encodeURIComponent((r&&(r.sym||r.tv))||code)}" target="_blank" rel="noopener">${code}</a>`;};  // v78：ランキングのコードにもチャート
+  const ldr=a=>(a||[]).map(l=>`${ca(l.code)} ${l.name}（${l.r3>0?'+':''}${fmt(l.r3,0)}%）`).join("、");
+  // v78：ブレッドス・高値圏・資金流入・銘柄数も押すと並べ替え（もう一度押すと逆順）
+  const SH=(k,l,t)=>`<th data-per="${k}" title="${t}。押すとこの順、もう一度押すと逆順" style="cursor:pointer;${k===rkP?'color:var(--j4)':''}">${l}${k===rkP?(rkD===1?'▲':'▼'):''}</th>`;
+  const FLH=SH("flow","資金流入","売買代金の20日平均÷120日平均。1より大きいほど資金が増えている"), BRH=SH("br","ブレッドス","50日線の上にいる銘柄の割合"), HIH=SH("hi","高値圏","1年の高値の3%以内にいる銘柄の割合");
   const NE=(data.themesNewEtf||[]).filter(e=>!e.same);
   // v75：期間（1D・5D・10D・1M・3M）を選んで並べ替え（見出しを押す）。色はその期間の順位
   const PER=[["d1","1D","前日比"],["d5","5D","5営業日"],["d10","10D","10営業日"],["r1","1M","1か月（21営業日）"],["r3","3M","3か月（63営業日）"]];
-  const PL=Object.fromEntries(PER.map(q=>[q[0],q[1]]));
+  const PL={...Object.fromEntries(PER.map(q=>[q[0],q[1]])),br:"ブレッドス",hi:"高値圏",flow:"資金流入",n:"銘柄数"};
+  const ORD=PER.some(q=>q[0]===rkP)?(rkD===1?"弱い順":"強い順"):(rkD===1?"低い順":"高い順");
   // 順位・色はいつも「強い順」で決め、並びだけを降順（▼）／昇順（▲）で切り替える（同じ見出しをもう一度押すと反転）
   const srt=A=>{const v=A.filter(x=>x[rkP]!=null).sort((a,b)=>b[rkP]-a[rkP]), n=v.length; v.forEach((x,i)=>{x._k=n>1?1-i/(n-1):1; x._r=i+1;}); if(rkD===1) v.reverse(); return v.concat(A.filter(x=>x[rkP]==null).map(x=>{x._k=0.5; x._r="—"; return x;}));};
   const PH=PER.map(([k,l,t])=>`<th data-per="${k}" title="${t}の騰落率（銘柄の中央値）。押すとこの期間の強い順、もう一度押すと弱い順" style="cursor:pointer;${k===rkP?'color:var(--j4)':''}">${l}${k===rkP?(rkD===1?'▲':'▼'):''}</th>`).join("");
@@ -248,8 +253,8 @@ function render(){
     if((x.weak||[]).length) o.push(`<span style="color:#e06666" title="連動が弱い構成銘柄：${nm(x.weak)}">連動弱 ${x.weak.length}</span>`);
     return o.join("　")||"—";};
   let html="";
-  if(SB.length) html+=`<details id="dsec" ${secOpen?"open":""}><summary>業種ランキング（${mkt==="jp"?"東証33業種":"業種"}・${PL[rkP]}の${rkD===1?"弱い順":"強い順"}${rkP!=="r3"?"。絞り込みの「強い業種」は3Mで判定":""}）　行を押すとその業種だけを表示</summary><div class="sbw"><table><thead><tr><th>順位</th><th>業種</th>${PH}${BRH}${FLH}<th>銘柄数</th><th style="text-align:left">リーダー（売買代金が中央値以上で3か月の上げが大きい順）</th></tr></thead><tbody>${SB2.map((x,i)=>`<tr data-sec="${x.name}" class="${x.name===secPick?'on':''}"><td>${x._r}</td><td style="font-weight:700;color:${kc(x._k)}">${x.name}</td>${PD(x)}<td>${x.br}%</td><td class="${x.flow>=1?'pos':''}">${x.flow==null?"—":fmt(x.flow,2)}</td><td>${x.n}</td><td class="ld">${ldr(x.lead)}</td></tr>`).join("")}</tbody></table></div></details>`;
-  if(TB.length) html+=`<details id="dth" ${thOpen?"open":""}><summary>テーマランキング（${TB.length}テーマ・${PL[rkP]}の${rkD===1?"弱い順":"強い順"}）　行を押すとそのテーマの銘柄だけを表示</summary><div class="sbw"><table><thead><tr><th>順位</th><th>テーマ</th>${PH}${BRH}<th title="1年の高値の3%以内にいる銘柄の割合">高値圏</th>${FLH}<th title="強さの計算に使った銘柄数（主力）／テーマの全銘柄数">銘柄数</th><th style="text-align:left">リーダー（売買代金が中央値以上で3か月の上げが大きい順）</th><th style="text-align:left">資金の中心（売買代金20日平均）</th><th style="text-align:left" title="テーマの銘柄の見直し。入替＝運用会社の保有銘柄の入れ替え（30日以内）。追加候補＝テーマに入っていないが値動きがテーマと強く連動（市場の動きを除いた60日の相関0.5以上。1銘柄は相関がいちばん高いテーマにだけ出す）。連動弱＝テーマに入っているが値動きが逆向き（相関0未満）で、その後もテーマと連動しにくい。マウスを乗せると銘柄">見直し</th></tr></thead><tbody>${TB2.map((x,i)=>`<tr data-th="${x.name}" class="${x.name===thPick?'on':''}" title="出どころ：${(x.src||[]).join("、")}"><td>${x._r}</td><td style="font-weight:700;color:${kc(x._k)}">${x.name}${x.kind==="自作"?' <span class="sub" style="font-weight:400">自作</span>':''}</td>${PD(x)}<td>${x.br}%</td><td>${x.hi}%</td><td class="${x.flow>=1?'pos':''}">${x.flow==null?"—":fmt(x.flow,2)}</td><td>${x.n}/${x.nAll}</td><td class="ld">${ldr(x.lead)}</td><td class="ld">${(x.big||[]).map(l=>`${l.code} ${l.name}（${fmt(l.tv,0)}${mkt==="jp"?"億円":"百万ドル"}）`).join("、")}</td><td class="ld">${revw(x)}</td></tr>`).join("")}</tbody></table>${NE.length?`<div class="sub" style="font-size:11px;margin-top:4px">テーマの表にまだ入っていない東証のテーマ型ETF：${NE.map(e=>`${e.code} ${e.name}${e.pcf?`（日本株${e.n}銘柄）`:"（中身の一覧は自動では取れない）"}`).join("、")}（確認して取り込みます）</div>`:""}<div class="sub" style="font-size:11px;margin-top:4px">テーマの銘柄は運用会社が公開しているテーマETFの全保有銘柄（毎営業日に更新し、入れ替えを記録）と自作。3つ以上のテーマに入る銘柄は組入比率がいちばん大きいテーマだけ「主力」とし、強さは主力の銘柄で計算。テーマは今の構成銘柄なので過去の成績での検証ができず、監視用です（絞り込みの既定には使いません）。行にマウスを乗せると出どころ。</div></div></details>`;
+  if(SB.length) html+=`<details id="dsec" ${secOpen?"open":""}><summary>業種ランキング（${mkt==="jp"?"東証33業種":"業種"}・${PL[rkP]}の${ORD}${rkP!=="r3"?"。絞り込みの「強い業種」は3Mで判定":""}）　行を押すとその業種だけを表示</summary><div class="sbw"><table><thead><tr><th>順位</th><th>業種</th>${PH}${BRH}${HIH}${FLH}${SH("n","銘柄数","業種の銘柄数")}<th style="text-align:left">リーダー（売買代金が中央値以上で3か月の上げが大きい順）</th></tr></thead><tbody>${SB2.map((x,i)=>`<tr data-sec="${x.name}" class="${x.name===secPick?'on':''}"><td>${x._r}</td><td style="font-weight:700;color:${kc(x._k)}">${x.name}</td>${PD(x)}<td>${x.br}%</td><td>${x.hi==null?"—":x.hi+"%"}</td><td class="${x.flow>=1?'pos':''}">${x.flow==null?"—":fmt(x.flow,2)}</td><td>${x.n}</td><td class="ld">${ldr(x.lead)}</td></tr>`).join("")}</tbody></table></div></details>`;
+  if(TB.length) html+=`<details id="dth" ${thOpen?"open":""}><summary>テーマランキング（${TB.length}テーマ・${PL[rkP]}の${ORD}）　行を押すとそのテーマの銘柄だけを表示</summary><div class="sbw"><table><thead><tr><th>順位</th><th>テーマ</th>${PH}${BRH}${HIH}${FLH}${SH("n","銘柄数","強さの計算に使った銘柄数（主力）／テーマの全銘柄数")}<th style="text-align:left">リーダー（売買代金が中央値以上で3か月の上げが大きい順）</th><th style="text-align:left">資金の中心（売買代金20日平均）</th><th style="text-align:left" title="テーマの銘柄の見直し。入替＝運用会社の保有銘柄の入れ替え（30日以内）。追加候補＝テーマに入っていないが値動きがテーマと強く連動（市場の動きを除いた60日の相関0.5以上。1銘柄は相関がいちばん高いテーマにだけ出す）。連動弱＝テーマに入っているが値動きが逆向き（相関0未満）で、その後もテーマと連動しにくい。マウスを乗せると銘柄">見直し</th></tr></thead><tbody>${TB2.map((x,i)=>`<tr data-th="${x.name}" class="${x.name===thPick?'on':''}" title="出どころ：${(x.src||[]).join("、")}"><td>${x._r}</td><td style="font-weight:700;color:${kc(x._k)}">${x.name}${x.kind==="自作"?' <span class="sub" style="font-weight:400">自作</span>':''}</td>${PD(x)}<td>${x.br}%</td><td>${x.hi}%</td><td class="${x.flow>=1?'pos':''}">${x.flow==null?"—":fmt(x.flow,2)}</td><td>${x.n}/${x.nAll}</td><td class="ld">${ldr(x.lead)}</td><td class="ld">${(x.big||[]).map(l=>`${ca(l.code)} ${l.name}（${fmt(l.tv,0)}${mkt==="jp"?"億円":"百万ドル"}）`).join("、")}</td><td class="ld">${revw(x)}</td></tr>`).join("")}</tbody></table>${NE.length?`<div class="sub" style="font-size:11px;margin-top:4px">テーマの表にまだ入っていない東証のテーマ型ETF：${NE.map(e=>`${e.code} ${e.name}${e.pcf?`（日本株${e.n}銘柄）`:"（中身の一覧は自動では取れない）"}`).join("、")}（確認して取り込みます）</div>`:""}<div class="sub" style="font-size:11px;margin-top:4px">テーマの銘柄は運用会社が公開しているテーマETFの全保有銘柄（毎営業日に更新し、入れ替えを記録）と自作。3つ以上のテーマに入る銘柄は組入比率がいちばん大きいテーマだけ「主力」とし、強さは主力の銘柄で計算。テーマは今の構成銘柄なので過去の成績での検証ができず、監視用です（絞り込みの既定には使いません）。行にマウスを乗せると出どころ。</div></div></details>`;
   sbx.innerHTML=html;
   {const a=document.getElementById("dsec"); if(a) a.ontoggle=()=>{secOpen=a.open;}; const b=document.getElementById("dth"); if(b) b.ontoggle=()=>{thOpen=b.open;};}
   const ixs=mkt==="jp"?["指数：すべて","TOPIX","日経225"]:["指数：すべて","S&P500","NDX100","指数外"];
@@ -316,10 +321,10 @@ async function load(){
 }
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{mkt=b.dataset.m; location.hash=mkt; sel='pos'; load();});
 document.getElementById("q").oninput=render;
-document.getElementById("secbox").addEventListener("click",e=>{const ph=e.target.closest("th[data-per]"); if(ph){if(rkP===ph.dataset.per) rkD=-rkD; else {rkP=ph.dataset.per; rkD=-1;} try{localStorage.setItem("rkP",rkP); localStorage.setItem("rkD",String(rkD))}catch(_){} render(); return;} const tr=e.target.closest("tr[data-sec],tr[data-th]"); if(!tr) return; if(tr.dataset.sec!=null){secPick=secPick===tr.dataset.sec?"":tr.dataset.sec; thPick="";} else {thPick=thPick===tr.dataset.th?"":tr.dataset.th; secPick="";} render();});
+document.getElementById("secbox").addEventListener("click",e=>{const ph=e.target.closest("th[data-per]"); if(e.target.closest("a[data-code]")) return; if(ph){if(rkP===ph.dataset.per) rkD=-rkD; else {rkP=ph.dataset.per; rkD=-1;} try{localStorage.setItem("rkP",rkP); localStorage.setItem("rkD",String(rkD))}catch(_){} render(); return;} const tr=e.target.closest("tr[data-sec],tr[data-th]"); if(!tr) return; if(tr.dataset.sec!=null){secPick=secPick===tr.dataset.sec?"":tr.dataset.sec; thPick="";} else {thPick=thPick===tr.dataset.th?"":tr.dataset.th; secPick="";} render();});
 document.getElementById("status").addEventListener("click",e=>{const b=e.target.closest("[data-ix]"); if(!b||b.dataset.ix===ixSel) return; ixSel=b.dataset.ix; try{localStorage.setItem("a1ix",ixSel)}catch(e){}; load();});
 // ───── v63：コードにマウスを乗せるとチャート（6か月の日足・50日線・200日線・合図・指値・損切り） ─────
-let ROWS=new Map(); const CH={}; const CHP={};
+let ROWS=new Map(), ALLR=new Map(); const CH={}; const CHP={};
 const loadCharts=m=>CHP[m]||(CHP[m]=fetch(`data/${m}_charts.json?t=${Date.now()}`).then(r=>r.ok?r.json():{}).then(j=>(CH[m]=j.charts||{})).catch(()=>(CH[m]={})));
 const chartSVG=(r,d,o={})=>{
   const W=o.W||460,PR=o.PR||46,H1=o.H1||230,H2=o.H2||40,G=6,n=d.c.length,cw=(W-PR)/n,j=r.fj||r.judge,lv=o.levels;
@@ -346,8 +351,8 @@ const LG=(c,t,dash)=>`<span><i${dash?' class="dash"':''} style="color:${c}"></i>
 const pop=document.getElementById("chartpop");
 const placePop=e=>{const w=pop.offsetWidth,h=pop.offsetHeight; let l=e.clientX+18,t=e.clientY+14; if(l+w>innerWidth-8) l=e.clientX-w-18; if(t+h>innerHeight-8) t=innerHeight-h-8; pop.style.left=Math.max(8,l)+"px"; pop.style.top=Math.max(8,t)+"px";};
 let popCode=null;
-document.getElementById("body").addEventListener("mouseover",async e=>{const a=e.target.closest("a[data-code]"); if(!a) return; const code=a.dataset.code, m=mkt; popCode=code;
-  const r=ROWS.get(code); if(!r) return; pop.innerHTML=`<div class="ct"><b>${r.code} <span class="sub">${r.name}</span></b><span class="sub">読み込み中…</span></div>`; pop.style.display="block"; placePop(e);
+["body","secbox"].forEach(id=>document.getElementById(id).addEventListener("mouseover",async e=>{const a=e.target.closest("a[data-code]"); if(!a) return; const code=a.dataset.code, m=mkt; popCode=code;
+  const r=ROWS.get(code)||ALLR.get(code); if(!r) return; pop.innerHTML=`<div class="ct"><b>${r.code} <span class="sub">${r.name}</span></b><span class="sub">読み込み中…</span></div>`; pop.style.display="block"; placePop(e);
   const cs=await loadCharts(m); if(popCode!==code) return; const d=cs[code];
   if(!d){pop.innerHTML=`<div class="ct"><b>${r.code} <span class="sub">${r.name}</span></b></div><div class="sub">チャートは見送り以外の銘柄だけです（次の更新から出ます）</div>`; placePop(e); return;}
   const j=r.fj||r.judge, wide=innerWidth>=860&&(d.w||d.m);
@@ -356,9 +361,9 @@ document.getElementById("body").addEventListener("mouseover",async e=>{const a=e
   pop.classList.toggle("wide",!!wide);
   pop.innerHTML=`<div class="ct"><b>${r.code} <span class="sub">${r.name}</span></b><span>${J[j]||""}　終値 <b>${px(r.close)}</b> <span class="${(r.up||0)>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}%</span></span></div>`+
     `<div class="cwrap"><div>${chartSVG(r,d,{levels:1,title:"日足 6か月"})}${dl}</div>${side}</div>`;
-  placePop(e);});
-document.getElementById("body").addEventListener("mousemove",e=>{if(pop.style.display==="block"&&e.target.closest("a[data-code]")) placePop(e);});
-document.getElementById("body").addEventListener("mouseout",e=>{const a=e.target.closest("a[data-code]"); if(a&&!a.contains(e.relatedTarget)){popCode=null; pop.style.display="none";}});
+  placePop(e);}));
+["body","secbox"].forEach(id=>document.getElementById(id).addEventListener("mousemove",e=>{if(pop.style.display==="block"&&e.target.closest("a[data-code]")) placePop(e);}));
+["body","secbox"].forEach(id=>document.getElementById(id).addEventListener("mouseout",e=>{const a=e.target.closest("a[data-code]"); if(a&&!a.contains(e.relatedTarget)){popCode=null; pop.style.display="none";}}));
 load();
 </script>
 </body>
