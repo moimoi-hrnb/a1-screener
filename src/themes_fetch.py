@@ -1,4 +1,4 @@
-"""テーマの表を作る（日本株・米国株）。毎週土曜と手動で動かす。
+"""テーマの表を作る（日本株・米国株）。平日の毎日（日本株・米国株の更新の前）と手動で動かす。入れ替え（入った・外れた銘柄）を記録する。
 土台は運用会社・指数会社が公開しているテーマETFの全保有銘柄（PCF・保有銘柄ファイル）。
 ETF のないテーマは「自作」（THEMES_SELF）。取れなかった出どころは前回の銘柄を使い続ける（消さない）。
 
@@ -16,6 +16,7 @@ import json
 import os
 import re
 import time
+import unicodedata
 
 import pandas as pd
 import requests
@@ -372,10 +373,11 @@ def fetch(kind, key):
 
 def build(mkt, themes, self_made):
     fn = os.path.join(DATA, f"themes_{mkt}.json")
-    prev = {}
+    prev, oldmem = {}, {}
     try:
         old = json.load(open(fn, encoding="utf-8"))
         for th in old.get("themes", []):
+            oldmem[th["name"]] = {m["code"]: m.get("name", "") for m in th.get("members", [])}
             for s in th.get("sources", []):
                 prev[(th["name"], s["etf"])] = s
     except Exception:  # noqa: BLE001
@@ -386,6 +388,9 @@ def build(mkt, themes, self_made):
         for kind, key, label in srcs:
             try:
                 rows, url = fetch(kind, key)
+                pv = prev.get((name, label))
+                if pv and len(rows) < 0.5 * len(pv.get("members", [])):  # 取れた銘柄が前回の半分未満なら壊れたファイルとみなす
+                    raise RuntimeError(f"銘柄が前回の半分未満（{len(rows)}／{len(pv['members'])}）")
                 S_.append({"etf": label, "url": url, "date": str(TODAY), "ok": True,
                            "members": [{"code": c, "name": n, "w": round(w, 5)} for c, n, w in rows]})
                 rep.append(f"| {mkt} | {name} | {label} | 取れた | {len(rows)} |")
@@ -446,13 +451,72 @@ def build(mkt, themes, self_made):
     js = {"market": mkt, "updated": str(TODAY), "themes": out}
     os.makedirs(DATA, exist_ok=True)
     json.dump(js, open(fn, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    # 入れ替えの記録（v72）：前回の表と比べて、テーマごとに入った銘柄・外れた銘柄を日付つきで残す（直近180日）
+    cfn = os.path.join(DATA, f"themes_changes_{mkt}.json")
+    try:
+        log = json.load(open(cfn, encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        log = []
+    if oldmem:
+        for th in out:
+            now = {m["code"]: m.get("name", "") for m in th["members"]}
+            was = oldmem.get(th["name"])
+            if was is None:
+                log.append({"date": str(TODAY), "theme": th["name"], "new": True, "add": [], "del": []})
+                rep.append(f"| {mkt} | {th['name']} | 新しいテーマ | — | {len(now)} |")
+                continue
+            add = [{"code": c, "name": now[c]} for c in now if c not in was]
+            dele = [{"code": c, "name": was[c]} for c in was if c not in now]
+            if add or dele:
+                log.append({"date": str(TODAY), "theme": th["name"], "add": add, "del": dele})
+                rep.append(f"| {mkt} | {th['name']} | 入れ替え | 入 {len(add)}・出 {len(dele)} | {len(now)} |")
+    lim = str(TODAY - dt.timedelta(days=180))
+    log = [x for x in log if x["date"] >= lim]
+    json.dump(log, open(cfn, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     return rep
+
+
+ETF_SKIP = re.compile(r"TOPIX|日経平均|日経225|日経300|225|JPX|400|高配当|配当|REIT|リート|債|金|ゴールド|銀|原油|商品|為替|ドル|ユーロ|インバース|ベア|ブル|レバ|"
+                      r"S&P|NASDAQ|ナスダック|ダウ|米国|全世界|先進国|新興国|中国|インド|韓国|台湾|欧州|豪州|MSCI|FTSE|ESG|"
+                      r"TOPIX|コア|バリュー|グロース|小型|中型|大型|インカム|マネー|キャッシュ|短期|国債|社債|物価", re.I)
+
+
+def discover_jp(known: set[str]) -> list[dict]:
+    """東証のETFのうち、テーマの表に入っていないテーマ型らしいものを探す（新しいテーマETFの見落としを防ぐ）。"""
+    body = {"columns": ["name", "description"], "filter": [{"left": "exchange", "operation": "equal", "right": "TSE"},
+                                                          {"left": "typespecs", "operation": "has", "right": ["etf"]}],
+            "range": [0, 2000], "options": {"lang": "ja"}}
+    r = S.post("https://scanner.tradingview.com/japan/scan", json=body, timeout=60)
+    r.raise_for_status()
+    out = []
+    for x in r.json().get("data", []):
+        code, name = str(x["d"][0]), unicodedata.normalize("NFKC", str(x["d"][1] or ""))
+        if code in known or ETF_SKIP.search(name):
+            continue
+        pcf = False
+        try:
+            q = S.get(SOL.format(code), timeout=30)
+            pcf = q.status_code == 200 and b"Code,Name" in q.content
+        except Exception:  # noqa: BLE001
+            pass
+        out.append({"code": code, "name": name, "pcf": pcf})
+        time.sleep(0.3)
+    return out
 
 
 def main():
     rep = ["# テーマの表の取り込み（自動生成）", "", f"{TODAY}", "", "| 市場 | テーマ | 出どころ | 結果 | 銘柄数 |", "|---|---|---|---|---|"]
     rep += build("jp", THEMES_JP, THEMES_SELF_JP)
     rep += build("us", THEMES_US, {})
+    try:  # 新しいテーマETFの候補（テーマの表に入っていない東証のETF）
+        known = {k for v in THEMES_JP.values() for _, k, _ in v}
+        cand = discover_jp(known)
+        json.dump({"date": str(TODAY), "etfs": cand}, open(os.path.join(DATA, "themes_new_etf_jp.json"), "w", encoding="utf-8"),
+                  ensure_ascii=False, separators=(",", ":"))
+        rep += ["", "## 表に入っていない東証のテーマ型らしいETF（確認して、テーマならTHEMES_JPに足す）", ""]
+        rep += [f"- {c['code']} {c['name']}{'（PCFあり：すぐ取り込める）' if c['pcf'] else ''}" for c in cand]
+    except Exception as e:  # noqa: BLE001
+        rep += ["", f"新しいテーマETFの確認に失敗：{e}"]
     os.makedirs(os.path.join(ROOT, "research"), exist_ok=True)
     open(os.path.join(ROOT, "research", "themes_report.md"), "w").write("\n".join(rep) + "\n")
     print("\n".join(rep))
