@@ -483,7 +483,7 @@ ETF_THEME = re.compile(r"半導|AI|人工知能|ビッグデータ|防衛|宇宙
                        r"メドテック|ヘルスケア|フィンテック|eコマース|テック|サイバー|セキュリティ|レアアース|メタル|商社|資源|造船|電線|電力|通信|"
                        r"クラウド|ドローン|スポーツ|農業|食料|物流|介護", re.I)
 ETF_FOREIGN = re.compile(r"US|米|チャイナ|中国|グローバル(?!X)|除く日本|全世界|先進国|新興国|インド|サウジ|ブラジル|タイ|上海|CSI|FANG|QQQ|ナス|"
-                         r"S&P|SP5|欧州|ASEAN|インバース|ベア|ブル|レバ|カバード|カバコ|投資法人", re.I)
+                         r"S&P|SP5|欧州|ASEAN|台湾|韓国|外国|インバース|ベア|ブル|レバ|カバード|カバコ|投資法人|REIT|TOPIX|MSCI|債", re.I)
 ETF_SAME_IDX = re.compile(r"日経半導体株|日経エンタメ")  # すでに取り込んでいる指数と同じもの
 
 
@@ -510,10 +510,10 @@ def discover_jp(known: set[str]) -> list[dict]:
             if q.status_code == 200 and b"Code,Name" in q.content:
                 t = q.content.decode("utf-8", "ignore").splitlines()
                 k = next(i for i, l in enumerate(t) if l.startswith("Code,Name"))
-                rows = [y for y in csv.reader(t[k + 1:]) if len(y) >= 7 and y[0].strip()]
+                rows = [y for y in csv.reader(t[k + 1:]) if len(y) >= 2 and y[0].strip()]
                 jp = {y[0].strip() for y in rows if re.fullmatch(r"\d{3}[0-9A-Z]", y[0].strip())}
-                if rows and len(jp) / len(rows) < 0.8:
-                    continue  # 外国株が中心
+                if len(jp) < 10 or len(jp) / max(len(rows), 1) < 0.8:
+                    continue  # 外国株が中心（日本株が10銘柄未満か8割未満）
                 best = max(((len(jp & v) / max(len(jp), 1), n) for n, v in tsets.items()), default=(0, ""))
                 rec.update(pcf=True, n=len(jp), same=best[1] if best[0] >= 0.7 else "", ov=round(best[0], 2))
         except Exception:  # noqa: BLE001
