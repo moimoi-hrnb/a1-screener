@@ -409,6 +409,8 @@ def theme_strength(mkt: str, prices: dict, tick: dict, uni: pd.DataFrame, last_d
         use = main if len(main) >= 5 else mem
         rows = []
         for m in use:
+            if mkt == "jp" and str(m["code"]) not in names:  # 日本は普通株だけ（ETF・REIT を除く）
+                continue
             x = met(str(m["code"]))
             if x:
                 rows.append(dict(x, code=str(m["code"]), name=names.get(str(m["code"])) or m.get("name", "")))
@@ -419,7 +421,7 @@ def theme_strength(mkt: str, prices: dict, tick: dict, uni: pd.DataFrame, last_d
         srcs = [f"{s['etf']}（{s.get('date', '')}{'' if s.get('ok', True) else '・前回分'}）" for s in th.get("sources", [])]
         lead = d[d["tv20"] >= d["tv20"].median()].sort_values("r3", ascending=False).head(3)
         big = d.sort_values("tv20", ascending=False).head(2)
-        recs.append({"name": th["name"], "kind": th.get("kind", "ETF"), "n": len(d), "nAll": len(mem),
+        recs.append({"name": th["name"], "kind": th.get("kind", "ETF"), "n": len(d), "nAll": len([m for m in mem if mkt != "jp" or str(m["code"]) in names]),
                      "r1": float(d["r1"].median()), "r3": float(d["r3"].median()), "br": float(d["ab"].mean()),
                      "hi": float(d["hi"].mean()), "flow": float(d["tv20"].sum() / tv120) if tv120 > 0 else None,
                      "src": srcs,
