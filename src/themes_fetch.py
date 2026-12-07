@@ -476,30 +476,49 @@ def build(mkt, themes, self_made):
     return rep
 
 
-ETF_SKIP = re.compile(r"TOPIX|日経平均|日経225|日経300|225|JPX|400|高配当|配当|REIT|リート|債|金|ゴールド|銀|原油|商品|為替|ドル|ユーロ|インバース|ベア|ブル|レバ|"
-                      r"S&P|NASDAQ|ナスダック|ダウ|米国|全世界|先進国|新興国|中国|インド|韓国|台湾|欧州|豪州|MSCI|FTSE|ESG|"
-                      r"TOPIX|コア|バリュー|グロース|小型|中型|大型|インカム|マネー|キャッシュ|短期|国債|社債|物価", re.I)
+# 新しいテーマETFの見つけ方（v72b）：名前に「テーマの言葉」があり、外国株・商品・指数連動のくくりでないもの。
+# 中身（PCF）が取れるものは、日本株が8割以上か・いまのテーマとどれだけ重なるかまで確かめる。
+ETF_THEME = re.compile(r"半導|AI|人工知能|ビッグデータ|防衛|宇宙|データセンター|インバウンド|観光|ロボ|自動運転|EV|電池|バッテリー|ウラン|原子力|"
+                       r"量子|メモリ|ゲーム|アニメ|エンタメ|コンテンツ|デジタル|DX|クリーン|脱炭素|気候|水素|再エネ|インフラ|国土|強靭|バイオ|医療|"
+                       r"メドテック|ヘルスケア|フィンテック|eコマース|テック|サイバー|セキュリティ|レアアース|メタル|商社|資源|造船|電線|電力|通信|"
+                       r"クラウド|ドローン|スポーツ|農業|食料|物流|介護", re.I)
+ETF_FOREIGN = re.compile(r"US|米|チャイナ|中国|グローバル(?!X)|除く日本|全世界|先進国|新興国|インド|サウジ|ブラジル|タイ|上海|CSI|FANG|QQQ|ナス|"
+                         r"S&P|SP5|欧州|ASEAN|インバース|ベア|ブル|レバ|カバード|カバコ|投資法人", re.I)
+ETF_SAME_IDX = re.compile(r"日経半導体株|日経エンタメ")  # すでに取り込んでいる指数と同じもの
 
 
 def discover_jp(known: set[str]) -> list[dict]:
-    """東証のETFのうち、テーマの表に入っていないテーマ型らしいものを探す（新しいテーマETFの見落としを防ぐ）。"""
+    """東証のETF・ETNのうち、テーマの表に入っていないテーマ型のものを探す（新しいテーマの見落としを防ぐ）。"""
     body = {"columns": ["name", "description"], "filter": [{"left": "exchange", "operation": "equal", "right": "TSE"},
                                                           {"left": "typespecs", "operation": "has", "right": ["etf"]}],
             "range": [0, 2000], "options": {"lang": "ja"}}
     r = S.post("https://scanner.tradingview.com/japan/scan", json=body, timeout=60)
     r.raise_for_status()
+    try:
+        cur = json.load(open(os.path.join(DATA, "themes_jp.json"), encoding="utf-8"))
+        tsets = {t["name"]: {str(m["code"]) for m in t.get("members", [])} for t in cur.get("themes", [])}
+    except Exception:  # noqa: BLE001
+        tsets = {}
     out = []
     for x in r.json().get("data", []):
         code, name = str(x["d"][0]), unicodedata.normalize("NFKC", str(x["d"][1] or ""))
-        if code in known or ETF_SKIP.search(name):
+        if code in known or not ETF_THEME.search(name) or ETF_FOREIGN.search(name) or ETF_SAME_IDX.search(name):
             continue
-        pcf = False
+        rec = {"code": code, "name": name, "pcf": False}
         try:
             q = S.get(SOL.format(code), timeout=30)
-            pcf = q.status_code == 200 and b"Code,Name" in q.content
+            if q.status_code == 200 and b"Code,Name" in q.content:
+                t = q.content.decode("utf-8", "ignore").splitlines()
+                k = next(i for i, l in enumerate(t) if l.startswith("Code,Name"))
+                rows = [y for y in csv.reader(t[k + 1:]) if len(y) >= 7 and y[0].strip()]
+                jp = {y[0].strip() for y in rows if re.fullmatch(r"\d{3}[0-9A-Z]", y[0].strip())}
+                if rows and len(jp) / len(rows) < 0.8:
+                    continue  # 外国株が中心
+                best = max(((len(jp & v) / max(len(jp), 1), n) for n, v in tsets.items()), default=(0, ""))
+                rec.update(pcf=True, n=len(jp), same=best[1] if best[0] >= 0.7 else "", ov=round(best[0], 2))
         except Exception:  # noqa: BLE001
             pass
-        out.append({"code": code, "name": name, "pcf": pcf})
+        out.append(rec)
         time.sleep(0.3)
     return out
 
@@ -513,8 +532,13 @@ def main():
         cand = discover_jp(known)
         json.dump({"date": str(TODAY), "etfs": cand}, open(os.path.join(DATA, "themes_new_etf_jp.json"), "w", encoding="utf-8"),
                   ensure_ascii=False, separators=(",", ":"))
-        rep += ["", "## 表に入っていない東証のテーマ型らしいETF（確認して、テーマならTHEMES_JPに足す）", ""]
-        rep += [f"- {c['code']} {c['name']}{'（PCFあり：すぐ取り込める）' if c['pcf'] else ''}" for c in cand]
+        rep += ["", "## 表に入っていない東証のテーマ型ETF・ETN（確認して、テーマならTHEMES_JPに足す）", ""]
+        for c in cand:
+            if c.get("pcf"):
+                note = f"（中身あり・日本株{c['n']}銘柄" + (f"・「{c['same']}」と{int(c['ov']*100)}%重なる" if c.get("same") else "・いまのテーマと別物") + "）"
+            else:
+                note = "（中身の一覧は取れない：名前だけで判断）"
+            rep.append(f"- {c['code']} {c['name']}{note}")
     except Exception as e:  # noqa: BLE001
         rep += ["", f"新しいテーマETFの確認に失敗：{e}"]
     os.makedirs(os.path.join(ROOT, "research"), exist_ok=True)
