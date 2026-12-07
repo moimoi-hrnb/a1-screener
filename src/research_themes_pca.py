@@ -31,7 +31,7 @@ import research_cloud as RC  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "research")
 W = 60
-KS = ["m", 1, 3, 5, 8]
+KS = ["m", 1, 3]
 
 
 def resid_m(Rw, mw):
@@ -120,7 +120,7 @@ def main():
         pos = {g: i for i, g in enumerate(ok)}
         for k in KS:
             ra, rb = res_of(A, ok, ok, k), res_of(B, ok, ok, k)
-            dup = {}
+            dup, best, cur05 = {}, {}, []
             for nm_, mem0 in themes.items():
                 mem = [pos[g] for g in mem0 if g in pos]
                 if len(mem) < 5:
@@ -137,13 +137,20 @@ def main():
                     for j in o:
                         cands.append((t.year, k, thr, nm_, j, float(cb[j]), float(cb[j] >= mmed)))
                         if thr == 0.5:
+                            cur05.append((nm_, j, float(cb[j]), float(cb[j] >= mmed)))
                             dup[j] = dup.get(j, 0) + 1
+                            if ca[j] > best.get(j, (-9, ""))[0]:
+                                best[j] = (float(ca[j]), nm_)
                 for wt in (0.0, 0.1):
                     for j in mem:
                         if np.isfinite(ca[j]) and np.isfinite(cb[j]):
                             weaks.append((t.year, k, wt, bool(ca[j] < wt), float(cb[j])))
             for j, n in dup.items():
                 cands.append((t.year, k, "dup", "", j, float(n), np.nan))
+            # いちばん相関が高いテーマだけに候補を出した場合（1銘柄＝1テーマ）
+            for th_, j, cbv, hit in cur05:
+                if best[j][1] == th_:
+                    cands.append((t.year, k, "best", th_, j, cbv, hit))
         print("t", t.date(), len(rows), flush=True)
 
     d = pd.DataFrame(rows, columns=["y", "k", "auc"])
@@ -167,6 +174,12 @@ def main():
                          f"{dd.cb.mean() if thr == 0.5 and len(dd) else float('nan'):.2f} |")
     L += ["", "## 連動弱（構成銘柄で相関A<しきい値）", "", "| 除き方 | しきい値 | 期間 | 付いた割合 | 付いた銘柄のその後の相関B | 付かない銘柄のその後の相関B |",
           "|---|---|---|---|---|---|"]
+    L += ["", "## 追加候補を「いちばん相関が高いテーマ」だけに出した場合（しきい値0.5、1銘柄＝1テーマ）", "",
+          "| 除き方 | 期間 | 候補の数 | その後の相関B | 当たり |", "|---|---|---|---|---|"]
+    for k in KS:
+        for pn, a, z in per:
+            o = c[(c.k == k) & (c.thr == "best") & (c.y >= a) & (c.y < z)]
+            L.append(f"| {k} | {pn} | {len(o)} | {o.cb.mean():.2f} | {o.hit.mean() * 100:.0f}% |")
     for k in KS:
         for wt in (0.0, 0.1):
             for pn, a, z in per:
@@ -181,7 +194,24 @@ def main():
     L += ["", f"## 直近（{idx[p].date()}）の追加候補と連動弱（目で確かめる用）", ""]
     for k in KS:
         ra = res_of(A, ok, ok, k)
-        L += [f"### 除き方 {k}", "", "| テーマ | 追加候補（相関≥0.5、上位5） | 連動弱（相関<0.1）の数／構成 |", "|---|---|---|"]
+        allc = {}
+        for nm_, mem0 in themes.items():
+            mem = [pos[g] for g in mem0 if g in pos]
+            if len(mem) >= 5:
+                allc[nm_] = theme_corr(ra, mem)
+        bestth = {}
+        for nm_, ca in allc.items():
+            ms = np.zeros(len(ok), bool)
+            ms[[pos[g] for g in themes[nm_] if g in pos]] = True
+            for j in np.where(~ms & np.isfinite(ca) & (ca >= 0.5))[0]:
+                if ca[j] > bestth.get(j, (-9, ""))[0]:
+                    bestth[j] = (ca[j], nm_)
+        L += [f"### 除き方 {k}（1銘柄＝1テーマにした候補）", "", "| テーマ | 候補 |", "|---|---|"]
+        for nm_ in allc:
+            js_ = sorted([j for j, v in bestth.items() if v[1] == nm_], key=lambda j: -bestth[j][0])[:5]
+            L.append(f"| {nm_} | " + "、".join(f"{nm.get(cols[ok[j]], cols[ok[j]])}({bestth[j][0]:.2f})" for j in js_) + " |")
+        L.append("")
+        L += [f"### 除き方 {k}", "", "| テーマ | 追加候補（相関≥0.5、上位5） | 連動弱（相関<0.0）の数／構成 |", "|---|---|---|"]
         for nm_, mem0 in themes.items():
             mem = [pos[g] for g in mem0 if g in pos]
             if len(mem) < 5:
@@ -191,7 +221,7 @@ def main():
             ms[mem] = True
             o = np.where(~ms & np.isfinite(ca) & (ca >= 0.5))[0]
             o = o[np.argsort(-ca[o])][:5]
-            nw = int(np.sum(ca[mem] < 0.1))
+            nw = f"{int(np.sum(ca[mem] < 0.0))}（<0.1は{int(np.sum(ca[mem] < 0.1))}）"
             L.append(f"| {nm_} | " + "、".join(f"{nm.get(cols[ok[j]], cols[ok[j]])}({ca[j]:.2f})" for j in o) + f" | {nw}／{len(mem)} |")
         L.append("")
     open(os.path.join(OUT, "themes_pca_summary.md"), "w").write("\n".join(L))
