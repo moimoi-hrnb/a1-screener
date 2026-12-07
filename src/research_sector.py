@@ -57,9 +57,8 @@ def group_metrics(C, V, gmap, bench):
     for nm, n in (("RS3M", 63), ("RS1M", 21)):
         r = C / C.shift(n) - 1
         med = r.T.groupby(g).median().T
-        b = bench / bench.shift(n) - 1
-        rel = med.sub(b.reindex(med.index), axis=0).where(ok)
-        out[nm] = rel.rank(axis=1, pct=True)
+        # 順位はどの業種からも同じ指数を引くので、指数を引かなくても同じ。指数の欠け（2008年より前の 1306）に左右されないよう、中央値そのものの順位にする
+        out[nm] = med.where(ok).rank(axis=1, pct=True)
     ma = C.rolling(50, min_periods=50).mean()
     above = (C > ma).where(ma.notna())
     out["ブレッドス"] = above.T.groupby(g).mean().T.where(ok)
@@ -119,7 +118,7 @@ def main():
     del C, V, liq
 
     lr = np.log1p(df["ret"].clip(-0.99, None))
-    L = ["# トップダウン（業種・テーマ・資金・流動性）で絞ると良くなるか：日本株（自動生成）", "",
+    L = ["# トップダウン検証 2回目：業種・テーマの強さ（指数に左右されない順位で 2000年から）で絞ると良くなるか（自動生成）", "",
          f"合図 {len(df)} 回。業種＝東証33業種、テーマ＝TradingView の industry（{len(set(ind.values()))}区分）。値はすべて合図の日の終値まで。", "",
          "## (1) 指標の5分位ごとの1回の損益：同じ月の平均との差（％）／対数平均（％、複利で効く値）／回数", ""]
     for k in feats:
@@ -146,21 +145,19 @@ def main():
     V3 = rk("業種RS3M"); T3 = rk("テーマRS3M") if "テーマRS3M" in df else np.full(len(df), np.nan)
     FL = rk("業種資金流入"); BR = rk("業種ブレッドス"); LQ = rk("個別売買代金（億円）")
     nz = lambda a, d: np.where(np.isnan(a), d, a)  # noqa: E731
+    V1 = rk("業種RS1M")
     variants = {
         "今のサイト（ADR% 2.5に近い順）": (adr, base_keep),
         "業種RS 下位20%を除く": (adr, nz(V3, 1) > 0.2),
-        "業種RS 下位40%を除く": (adr, nz(V3, 1) > 0.4),
-        "業種RS 上位40%だけ": (adr, nz(V3, 0) > 0.6),
-        "テーマRS 下位20%を除く": (adr, nz(T3, 1) > 0.2),
-        "テーマRS 下位40%を除く": (adr, nz(T3, 1) > 0.4),
-        "テーマRS 上位40%だけ": (adr, nz(T3, 0) > 0.6),
+        "業種RS 上位60%だけ": (adr, nz(V3, 1) > 0.4),
+        "業種RS 上位50%だけ": (adr, nz(V3, 1) > 0.5),
+        "業種RS 上位40%だけ": (adr, nz(V3, 1) > 0.6),
+        "業種RS 上位30%だけ": (adr, nz(V3, 1) > 0.7),
+        "業種RS1M 上位40%だけ": (adr, nz(V1, 1) > 0.6),
+        "テーマRS 上位50%だけ": (adr, nz(T3, 1) > 0.5),
+        "テーマRS 上位40%だけ": (adr, nz(T3, 1) > 0.6),
+        "業種RS 上位40%か★": (adr, (nz(V3, 1) > 0.6) | df["star"].astype(bool).to_numpy()),
         "業種ブレッドス50%以上だけ": (adr, nz(BR, 1) >= 0.5),
-        "業種の資金流入1以上だけ": (adr, nz(FL, 1) >= 1.0),
-        "売買代金1億円以上だけ": (adr, nz(LQ, 0) >= 1),
-        "売買代金3億円以上だけ": (adr, nz(LQ, 0) >= 3),
-        "売買代金10億円以上だけ": (adr, nz(LQ, 0) >= 10),
-        "並び：業種RSの強い順": (nz(V3, 0), base_keep),
-        "並び：テーマRSの強い順": (nz(T3, 0), base_keep),
         "並び：ADR%の区分→業種RS": (np.round(adr * 2) * 10 + nz(V3, 0), base_keep),
         "ランダム": (np.random.default_rng(5).random(len(df)), base_keep),
     }
