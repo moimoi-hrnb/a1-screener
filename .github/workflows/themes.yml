@@ -2,7 +2,8 @@ name: themes
 on:
   workflow_dispatch:
   schedule:
-    - cron: "17 22 * * 5"   # 毎週土曜 7:17（日本時間）
+    - cron: "12 7 * * 1-5"   # 平日 16:12（日本時間）：日本株の更新（16:45）の前
+    - cron: "4 22 * * 1-5"   # 平日 7:04（日本時間）：米国株の更新（7:30）の前
   push:
     paths: ["src/themes_fetch.py", ".github/workflows/themes.yml"]
 permissions:
@@ -26,6 +27,6 @@ jobs:
         run: |
           git config user.name "a1-bot"
           git config user.email "a1-bot@users.noreply.github.com"
-          git add data/themes_jp.json data/themes_us.json research/themes_report.md || true
+          git add data/themes_jp.json data/themes_us.json data/themes_changes_jp.json data/themes_changes_us.json data/themes_new_etf_jp.json research/themes_report.md || true
           git diff --cached --quiet || git commit -m "themes: テーマの表を更新 $(date -u +%F)"
           for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done
