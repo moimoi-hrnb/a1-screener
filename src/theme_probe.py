@@ -1,8 +1,9 @@
-"""テーマETFの全保有銘柄を、運用会社などの公開ファイルから取れるかを確かめる（1回だけの下調べ）。
-出力：research/theme_probe.md（URLごとの結果・先頭の行・ページ内の保有銘柄ファイルへのリンク）
+"""テーマETFの保有銘柄ファイルの中身を確かめる（下調べ2回目：取れなかったものの形を見る）。
+出力：research/theme_probe.md
 """
 from __future__ import annotations
 
+import io
 import os
 import re
 
@@ -10,82 +11,72 @@ import requests
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "research", "theme_probe.md")
 UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"}
-SOL = "https://solactive.com/downloads/etfservices/tse-pcf/single/{}.csv"
-JP = ["2626", "2627", "2637", "2638", "2639", "2640", "2644", "2645", "282A", "2836", "2847", "513A", "651A", "2646", "609A",
-      "200A", "586A", "1489", "1615", "2243", "213A"]
-PAGES = {
-    # 日本：運用会社のページ（保有銘柄ファイルへのリンクを探す）
-    "NF 200A": "https://nextfunds.jp/lineup/200A/",
-    "NF 586A": "https://nextfunds.jp/lineup/586A/",
-    "日経 半導体 構成": "https://indexes.nikkei.co.jp/nkave/index/component?idx=nkscd",
-    "日経 エンタメ 構成": "https://indexes.nikkei.co.jp/nkave/index/component?idx=nkentc",
-    "日経 銀行 構成": "https://indexes.nikkei.co.jp/nkave/index/component?idx=nkbnk10",
-    # 米国
-    "GX BOTZ": "https://www.globalxetfs.com/funds/botz/",
-    "GX SHLD": "https://www.globalxetfs.com/funds/shld/",
-    "GX URA": "https://www.globalxetfs.com/funds/ura/",
-    "GX DTCR": "https://www.globalxetfs.com/funds/dtcr/",
-    "VanEck SMH": "https://www.vaneck.com/us/en/investments/semiconductor-etf-smh/holdings/",
-    "VanEck NLR": "https://www.vaneck.com/us/en/investments/uranium-nuclear-energy-etf-nlr/holdings/",
-    "Defiance QTUM": "https://www.defianceetfs.com/qtum/",
-    "Defiance QTUM full": "https://defianceetfs.com/qtum-full-holdings",
-    "FT CIBR": "https://www.ftportfolios.com/Retail/Etf/EtfHoldings.aspx?Ticker=CIBR",
-    "FT GRID": "https://www.ftportfolios.com/Retail/Etf/EtfHoldings.aspx?Ticker=GRID",
-    "FT SKYY": "https://www.ftportfolios.com/Retail/Etf/EtfHoldings.aspx?Ticker=SKYY",
-    "ARK ARKX": "https://assets.ark-funds.com/fund-documents/funds-etf-csv/ARK_SPACE_EXPLORATION_&_INNOVATION_ETF_ARKX_HOLDINGS.csv",
-    "SPDR KRE": "https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/etfs/us/holdings-daily-us-en-kre.xlsx",
-    "SPDR XBI": "https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/etfs/us/holdings-daily-us-en-xbi.xlsx",
-    "iShares SOXX": "https://www.ishares.com/us/products/239705/ishares-phlx-semiconductor-etf/1467271812596.ajax?fileType=csv&fileName=SOXX_holdings&dataType=fund",
-    "iShares IGV": "https://www.ishares.com/us/products/239771/ishares-north-american-techsoftware-etf/1467271812596.ajax?fileType=csv&fileName=IGV_holdings&dataType=fund",
-    "iShares ITA": "https://www.ishares.com/us/products/239502/ishares-us-aerospace-defense-etf/1467271812596.ajax?fileType=csv&fileName=ITA_holdings&dataType=fund",
-    "iShares ICLN": "https://www.ishares.com/us/products/239738/ishares-global-clean-energy-etf/1467271812596.ajax?fileType=csv&fileName=ICLN_holdings&dataType=fund",
-    "iShares IBB": "https://www.ishares.com/us/products/239699/ishares-nasdaq-biotechnology-etf/1467271812596.ajax?fileType=csv&fileName=IBB_holdings&dataType=fund",
-    "iShares ITB": "https://www.ishares.com/us/products/239512/ishares-us-home-construction-etf/1467271812596.ajax?fileType=csv&fileName=ITB_holdings&dataType=fund",
-    "Invesco TAN": "https://www.invesco.com/us/financial-products/etfs/holdings/main/holdings/0?audienceType=Investor&action=download&ticker=TAN",
-    "Amplify BLOK": "https://amplifyetfs.com/blok-holdings/",
-    "Amplify HACK": "https://amplifyetfs.com/hack-holdings/",
-    "Amplify IPAY": "https://amplifyetfs.com/ipay-holdings/",
-    "Procure UFO": "https://www.procureetfs.com/ufo",
-}
 
 
-def probe(name, url, L):
+def show(L, name, url, n=3000, binary=False):
     try:
-        r = requests.get(url, headers=UA, timeout=40)
-        ct = r.headers.get("content-type", "")
-        body = r.content[:400000]
-        L.append(f"### {name}\n\n{url}\n\nstatus {r.status_code}・{ct}・{len(r.content)} bytes\n")
-        if "html" in ct:
-            t = body.decode("utf-8", "ignore")
-            links = sorted(set(re.findall(r'href="([^"]*(?:csv|xlsx|xls|holding|Holding|pcf|PCF|download)[^"]*)"', t)))[:25]
-            L.append("リンク：\n" + "\n".join(f"- {x}" for x in links) + "\n")
-            codes = re.findall(r">\s*(\d{3}[0-9A-Z])\s*<", t)
-            if codes:
-                L.append(f"ページ内の4桁コード {len(codes)} 個：{' '.join(codes[:60])}\n")
-        else:
+        r = requests.get(url, headers=UA, timeout=60)
+        L.append(f"### {name}\n\n{url}\n\nstatus {r.status_code}・{r.headers.get('content-type', '')}・{len(r.content)} bytes\n")
+        b = r.content
+        if binary:
+            L.append(f"先頭のバイト：{b[:16]!r}\n")
+        for enc in ("cp932", "utf-8"):
             try:
-                txt = body.decode("utf-8")
+                t = b.decode(enc)
+                break
             except UnicodeDecodeError:
-                txt = body.decode("cp932", "ignore")
-            if "spreadsheet" in ct or url.endswith(".xlsx"):
-                txt = "(xlsx)"
-            lines = txt.splitlines()
-            L.append(f"行数 {len(lines)}\n\n```\n" + "\n".join(lines[:12]) + "\n```\n")
+                t = b.decode("utf-8", "ignore")
+        return r, t
     except Exception as e:  # noqa: BLE001
         L.append(f"### {name}\n\n{url}\n\n失敗：{e}\n")
+        return None, ""
 
 
 def main():
-    L = ["# テーマETFの保有銘柄の取り方（下調べ・自動生成）", ""]
-    L.append("## 日本：Solactive の TSE PCF（Global X Japan が「全銘柄情報」として案内しているファイル）\n")
-    for c in JP:
-        probe(f"PCF {c}", SOL.format(c), L)
-    L.append("## その他のページ・ファイル\n")
-    for k, u in PAGES.items():
-        probe(k, u, L)
+    L = ["# テーマETFの保有銘柄ファイル（下調べ2回目・自動生成）", ""]
+    for code in ("200A", "586A", "605A"):
+        r, t = show(L, f"NF ページ {code}", f"https://nextfunds.jp/lineup/{code}/")
+        links = sorted(set(re.findall(r'(?:https?:)?//[^"\s]*nomura-am\.co\.jp/fund/[^"\s]*\.(?:csv|xlsx|xls)', t)))
+        L.append("ノムラのファイル：\n" + "\n".join(f"- {x}" for x in links) + "\n")
+        pcf = [x for x in links if "/portfolio/" in x]
+        if pcf:
+            u = "https:" + pcf[0] if pcf[0].startswith("//") else pcf[0]
+            r2, t2 = show(L, f"PCF {code}", u)
+            L.append("```\n" + "\n".join(t2.splitlines()[:25]) + "\n```\n")
+        for x in links:
+            if "monthly_holdings" in x:
+                u = "https:" + x if x.startswith("//") else x
+                r3, _ = show(L, f"月次の保有 {code}", u, binary=True)
+                if r3 is not None and r3.status_code == 200:
+                    try:
+                        import pandas as pd
+                        df = pd.read_excel(io.BytesIO(r3.content), header=None)
+                        L.append("```\n" + df.head(15).to_string()[:2500] + "\n```\n")
+                    except Exception as e:  # noqa: BLE001
+                        L.append(f"読めない：{e}\n")
+    for tk in ("CIBR", "GRID"):
+        r, t = show(L, f"FT {tk}", f"https://www.ftportfolios.com/Retail/Etf/EtfHoldings.aspx?Ticker={tk}")
+        i = t.find("Identifier")
+        L.append(f"'Identifier' の位置 {i}\n\n```\n{t[max(0, i - 1500):i + 1500] if i >= 0 else t[:1500]}\n```\n")
+        try:
+            import pandas as pd
+            tabs = pd.read_html(io.StringIO(t))
+            L.append(f"read_html の表 {len(tabs)} 個：" + "；".join(str(list(x.columns)[:8]) for x in tabs[:12]) + "\n")
+        except Exception as e:  # noqa: BLE001
+            L.append(f"read_html 失敗：{e}\n")
+    r, t = show(L, "VanEck NLR", "https://www.vaneck.com/us/en/etf/equity/nlr/holdings/download/xlsx/", binary=True)
+    L.append("```\n" + t[:800] + "\n```\n")
+    r, t = show(L, "VanEck NLR ページ", "https://www.vaneck.com/us/en/investments/uranium-nuclear-energy-etf-nlr/holdings/")
+    L.append("リンク：\n" + "\n".join(f"- {x}" for x in sorted(set(re.findall(r'href="([^"]*(?:download|xlsx|csv)[^"]*)"', t)))[:20]) + "\n")
+    for fid in ("991", "1001", "1005"):
+        r, t = show(L, f"Amplify {fid}", f"https://amplifyetfs.com/wp-json/wp/v2/fund-holding/{fid}")
+        L.append("```\n" + t[:2500] + "\n```\n")
+    r, t = show(L, "Amplify HACK ページ", "https://amplifyetfs.com/hack-holdings/")
+    i = t.find("<table")
+    L.append(f"<table の位置 {i}\n\n```\n{t[i:i + 2000] if i >= 0 else ''}\n```\n")
+    L.append("リンク：\n" + "\n".join(f"- {x}" for x in sorted(set(re.findall(r'(https?://[^"\s]*(?:csv|xlsx|holding)[^"\s]*)', t)))[:30]) + "\n")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     open(OUT, "w").write("\n".join(L))
-    print("\n".join(L)[:3000])
 
 
 if __name__ == "__main__":
