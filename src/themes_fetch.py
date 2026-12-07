@@ -424,15 +424,21 @@ def build(mkt, themes, self_made):
                     a["name"] = m.get("name", "")
         th["members"] = sorted(agg.values(), key=lambda x: -x["w"])
     # 主力／関連
+    # 比率は ETF のものだけで比べる（自作は等ウェイトで比率に意味がないので、自作のテーマでは全員「主力」）
     memb = {}
     for th in out:
+        if th["kind"] == "自作":
+            continue
         for m in th["members"]:
             memb.setdefault(m["code"], []).append((m["w"], th["name"]))
     for th in out:
         for m in th["members"]:
-            ts = memb[m["code"]]
-            top = max(ts)[1]
-            m["role"] = "主力" if (len(ts) < 3 or top == th["name"]) else "関連"
+            ts = memb.get(m["code"], [])
+            if th["kind"] == "自作" or not ts:
+                m["role"] = "主力"
+            else:
+                top = max(ts)[1]
+                m["role"] = "主力" if (len(ts) < 3 or top == th["name"]) else "関連"
             m["w"] = round(m["w"], 5)
     for th in out:
         for s in th["sources"]:
