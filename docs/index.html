@@ -106,7 +106,7 @@ footer{color:var(--sub);font-size:12px;margin-top:12px;line-height:1.7}
   <div class="status" id="status"></div>
   <div id="secbox"></div>
   <div class="counts" id="counts"></div>
-  <div class="tools"><select id="ix" class="sel"></select><select id="sg" class="sel"></select><select id="secf" class="sel" title="業種の強さ（東証33業種などの3か月の強さの順位）で絞り込み。日本株は2020–26年の検証で「上位40%か★」が年 +4% 前後良かったので既定"></select><select id="wsf" class="sel" title="週足Stageで絞り込み"></select><select id="mpf" class="sel" title="月足パラボリック（上向きになって何か月目か）で絞り込み。1〜3M は★の期間"></select><select id="mcf" class="sel" title="月足雲（高値・安値の6か月平均の帯）に対する位置で絞り込み"></select><input type="search" id="q" placeholder="コード・銘柄名で絞り込み"><button id="allc" class="sel btn"></button></div>
+  <div class="tools"><select id="ix" class="sel"></select><select id="sg" class="sel"></select><select id="secf" class="sel" title="業種・テーマの強さ（3か月の騰落率の中央値の順位）で絞り込み。日本株の検証（research/strength_summary.md）では「強いテーマ（上位40%）か★」が今までの「強い業種」より 2008–19・2020–26 とも年 +2〜4% 良かったので既定（テーマは今の構成銘柄なので後知恵を含む）"></select><select id="wsf" class="sel" title="週足Stageで絞り込み"></select><select id="mpf" class="sel" title="月足パラボリック（上向きになって何か月目か）で絞り込み。1〜3M は★の期間"></select><select id="mcf" class="sel" title="月足雲（高値・安値の6か月平均の帯）に対する位置で絞り込み"></select><input type="search" id="q" placeholder="コード・銘柄名で絞り込み"><button id="allc" class="sel btn"></button></div>
   <div class="tablewrap"><table><thead><tr id="ghead"></tr><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
   <footer id="foot"></footer>
   <div id="chartpop"></div>
@@ -188,7 +188,7 @@ const cols=()=>{
     {k:"code",t:"コード",l:1,cls:"name",f:r=>`<a data-code="${r.code}" href="https://jp.tradingview.com/chart/?symbol=${encodeURIComponent(r.sym||r.tv)}" target="_blank" rel="noopener"><span class="code">${r.code}</span></a>`},
     {k:"name",t:"銘柄名",l:1,cls:"nm",f:r=>`<span class="sub" title="${r.name}">${r.name}</span>${r.bars!=null&&r.bars<200?` <span class="new" title="上場から${r.bars}日。200日線などがまだ無いため判定は出ません">上場${r.bars}日</span>`:""}`},
     {k:"secR3",t:"業種",h:"業種の強さ：3か月の値動き（業種の銘柄の中央値）が全業種の中で上位何%か。緑＝上位40%（日本株の検証で2020–26年に有利）、赤＝下位20%。マウスを乗せると業種名と1か月の順位",f:r=>{if(r.secR3==null) return "—"; const t=Math.max(1,Math.round((1-r.secR3)*100)+1), t1=r.secR1==null?"":`（1か月 上位${Math.max(1,Math.round((1-r.secR1)*100)+1)}%）`; return `<span style="color:${r.secR3>0.6?"var(--good)":r.secR3<=0.2?"#e06666":"var(--sub)"};font-weight:${r.secR3>0.6?700:400}" title="${r.sector}：3か月 上位${t}%${t1}">上位${t}%</span>`;}},
-    {k:"thR3",t:"テーマ",h:"その銘柄が入っているテーマ（主力のテーマを先に）。色はいちばん強い主力テーマの3か月の順位（緑＝上位40%、赤＝下位20%）。マウスを乗せるとすべてのテーマ",f:r=>{const T=r.themes||[]; if(!T.length) return "—"; const M=r.themesM||[]; const first=M[0]||T[0]; const c=r.thR3==null?"var(--sub)":r.thR3>0.6?"var(--good)":r.thR3<=0.2?"#e06666":"var(--sub)"; const tt=T.map(t=>t+(M.includes(t)?"（主力）":"（関連）")).join("、"); return `<span style="color:${c};font-weight:${r.thR3>0.6?700:400}" title="${tt}">${first}${T.length>1?` <span class="sub">+${T.length-1}</span>`:""}</span>`;}},
+    {k:"thA3",t:"テーマ",h:"その銘柄が入っているテーマ（主力のテーマを先に）。色は入っているテーマのうちいちばん強いテーマの3か月の順位（緑＝上位40%＝絞り込み「強いテーマ」に残る、赤＝下位20%）。マウスを乗せるとすべてのテーマ",f:r=>{const T=r.themes||[]; if(!T.length) return "—"; const M=r.themesM||[]; const first=M[0]||T[0]; const c=r.thA3==null?"var(--sub)":r.thA3>0.6?"var(--good)":r.thA3<=0.2?"#e06666":"var(--sub)"; const tt=T.map(t=>t+(M.includes(t)?"（主力）":"（関連）")).join("、"); return `<span style="color:${c};font-weight:${r.thA3>0.6?700:400}" title="${tt}">${first}${T.length>1?` <span class="sub">+${T.length-1}</span>`:""}</span>`;}},
     {g:G1,k:"wStage",t:"Stage",l:1,h:"週足の Stage。1 底固め（灰）・2 上昇（緑）・3 天井圏（橙）・4 下落（赤）。2 以外のときの合図は検証で弱い（判定の5〜1は、底打ちレーダーの合図を除いて日足が Stage 2 のものだけなので、日足は「すべての列」へ）",f:r=>r.wStage==null||!r.wStage?"—":dot(stC(r.wStage),String(r.wStage),"週足 Stage "+r.wStage+"："+(STN[r.wStage]||""))},
     {g:G7,k:"mpA",t:"パラボリック",l:1,h:"月足パラボリックが上向きになってから何か月目か（確定した月足）"+(mkt==="jp"?"。1〜3か月目が★の期間（ここで買いの合図が出ると「5 ★本命」）":""),f:r=>mpCell(r.mpA,"上向き","下向き",mkt==="jp",r.mpAd)},
     {g:G7,k:"mCloud",t:"雲の上抜け<br><small class=\"jsm\">（下抜け）</small>",l:1,h:"株価（月足の終値）が月足雲（高値の6か月平均〜安値の6か月平均の帯）を抜けたか（確定した月足）。▲上抜け＝雲の上にいる（緑）、◆雲の中（灰）、▼下抜け＝雲の下にいる（赤・見送り）。M＝そうなってから何か月目か",
@@ -276,13 +276,13 @@ function render(){
   const sg=mkt==="jp"?sgEl.value:"";
   const sfEl=document.getElementById("secf"), sfk=mkt+"|"+secPick+"|"+thPick;
   if(sfEl.dataset.k!==sfk){const prev=sfEl.dataset.k&&sfEl.dataset.k.split("|")[0]===mkt?sfEl.value:null;
-    const o=mkt==="jp"?[["strong","業種：強い業種（上位40%）と★"],["","業種：すべて"]]:[["","業種：すべて"],["strong","業種：強い業種（上位40%）"]];
+    const o=mkt==="jp"?[["tstrong","強いテーマ（3M上位40%）と★"],["strong","強い業種（3M上位40%）と★"],["","業種・テーマ：すべて"]]:[["","業種・テーマ：すべて"],["strong","強い業種（3M上位40%）"],["tstrong","強いテーマ（3M上位40%）"]];
     if(secPick) o.unshift(["pick","業種："+secPick+"（ランキングで選択中）"]);
     if(thPick) o.unshift(["tpick","テーマ："+thPick+"（ランキングで選択中）"]);
     sfEl.innerHTML=o.map(([v,t])=>`<option value="${v}">${t}</option>`).join(""); sfEl.value=thPick?"tpick":secPick?"pick":(prev!=null&&prev!=="pick"&&prev!=="tpick"?prev:o[0][0]); sfEl.dataset.k=sfk;
     sfEl.onchange=()=>{if(sfEl.value!=="pick"&&sfEl.value!=="tpick"){secPick="";thPick="";} render();};}
   const sf=sfEl.value;
-  const secOK=r=>sf==="tpick"?(r.themes||[]).includes(thPick):sf==="pick"?r.sector===secPick:sf!=="strong"||r.star||r.secR3==null||r.secR3>0.6;
+  const secOK=r=>sf==="tpick"?(r.themes||[]).includes(thPick):sf==="pick"?r.sector===secPick:sf==="tstrong"?(r.star||(r.thA3!=null&&r.thA3>0.6)):sf!=="strong"||r.star||r.secR3==null||r.secR3>0.6;
   const base=data.rows.map(r=>{const o=mkt==="jp"&&r.judge>=4?{...r,judge:r.star?5:4,star:!!r.star}:{...r}; o.mp=r.mpA; if(mkt==="jp") o.ev=adrKey(r); if(capSkip(o)){o.fj=o.judge; o.fjT=r.target; o.fjL=r.left; o.judge=0; o.cap=1; o.star=false;} return o;}).filter(r=>(!ix||(ix==="指数外"?!r.idx:(r.idx||"").includes(ix)))&&(!sg||r.seg===sg)&&wsOK(r)&&mpOK(r)&&mcOK(r)&&secOK(r));
   const cnt={}; base.forEach(r=>{const j=r.fj||r.judge; cnt[j]=(cnt[j]||0)+1;});  // 見送り中（米国＝恐怖指数、日本＝時価総額1000億未満で★なし）の合図は元の判定で数える（点線の枠で区別）
   const pos=[1,2,3,4,5].reduce((a,j)=>a+(cnt[j]||0),0);
