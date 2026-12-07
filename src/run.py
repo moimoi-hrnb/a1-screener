@@ -400,6 +400,51 @@ def theme_strength(mkt: str, prices: dict, tick: dict, uni: pd.DataFrame, last_d
             t = yahoo_ticker(mkt, code)
             cache[code] = code_metrics(prices.get(t) if t in prices else extra.get(t), last_day)
         return cache[code]
+    # v72：テーマの見直し候補（値動きの相関）。市場の動きを除いた残差リターンの60日相関で
+    #   追加候補＝構成外で、テーマの指数（主力の残差の平均）との相関が0.5以上
+    #   連動が弱い＝構成銘柄で、自分を除いた指数との相関が0.1未満
+    # 検証（research/themes_dyn_summary.md、2020–26）：相関0.5以上の構成外は次の60日も相関0.35（構成銘柄の0.3〜0.4台並み）、
+    #   0.1未満の構成銘柄は次の60日も0.09（構成外とほぼ同じ）。どちらも続きやすい。全期間（2015–19）も同じ傾向。
+    lthr = 1e8 if mkt == "jp" else 1e7
+    pool = set(names) | {str(m["code"]) for th in js.get("themes", []) for m in th.get("members", [])}
+    closes, liq = {}, set()
+    for c in pool:
+        if mkt == "jp" and c not in names:
+            continue
+        t = yahoo_ticker(mkt, c)
+        p = prices.get(t) if t in prices else extra.get(t)
+        if p is None:
+            continue
+        p = p[p.index <= last_day]
+        if len(p) < 62 or p.index[-1] < last_day - pd.Timedelta(days=7):
+            continue
+        closes[c] = p["close"].iloc[-61:]
+        if float((p["close"] * p["volume"]).iloc[-20:].mean()) >= lthr:
+            liq.add(c)
+    RR = None
+    if len(liq) >= 50:
+        Cm = pd.DataFrame(closes).sort_index().ffill()
+        RR = Cm.pct_change(fill_method=None).iloc[-60:].clip(-0.5, 0.5)
+        RR = RR.loc[:, RR.notna().sum() >= 54]
+        mk = RR[[c for c in RR.columns if c in liq]].median(axis=1)
+        mm = mk - mk.mean()
+        beta = ((RR - RR.mean()) .mul(mm, axis=0)).sum() / float((mm ** 2).sum())
+        RR = RR - np.outer(mk.to_numpy(), beta.to_numpy())
+        RR = RR.fillna(0.0)
+
+    def corr_with(idx_ser, cols):
+        X = RR[cols]
+        Xc = X - X.mean()
+        y = idx_ser - idx_ser.mean()
+        den = np.sqrt((Xc ** 2).sum() * float((y ** 2).sum()))
+        return (Xc.mul(y, axis=0).sum() / den.replace(0, np.nan))
+
+    try:
+        chlog = json.load(open(os.path.join(CACHE, f"themes_changes_{mkt}.json"), encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        chlog = []
+    since = str((last_day - pd.Timedelta(days=30)).date())
+
     recs, cmap = [], {}
     for th in js.get("themes", []):
         mem = th.get("members", [])
@@ -421,7 +466,23 @@ def theme_strength(mkt: str, prices: dict, tick: dict, uni: pd.DataFrame, last_d
         srcs = [f"{s['etf']}（{s.get('date', '')}{'' if s.get('ok', True) else '・前回分'}）" for s in th.get("sources", [])]
         lead = d[d["tv20"] >= d["tv20"].median()].sort_values("r3", ascending=False).head(3)
         big = d.sort_values("tv20", ascending=False).head(2)
-        recs.append({"name": th["name"], "kind": th.get("kind", "ETF"), "n": len(d), "nAll": len([m for m in mem if mkt != "jp" or str(m["code"]) in names]),
+        cand, weak = [], []
+        if RR is not None:
+            mc = [str(m["code"]) for m in use if str(m["code"]) in RR.columns]
+            if len(mc) >= 4:
+                tot = RR[mc].sum(axis=1)
+                ci = corr_with(tot / len(mc), [c for c in RR.columns if c in liq and c not in {str(m["code"]) for m in mem}
+                                                and (mkt != "jp" or c in names)])
+                for c, v in ci[ci >= 0.5].sort_values(ascending=False).head(5).items():
+                    cand.append({"code": c, "name": names.get(c, c), "c": round(float(v), 2)})
+                for c in mc:
+                    v = corr_with((tot - RR[c]) / (len(mc) - 1), [c]).iloc[0]
+                    if v == v and v < 0.1:
+                        weak.append({"code": c, "name": names.get(c, c), "c": round(float(v), 2)})
+        ch = [x for x in chlog if x.get("theme") == th["name"] and x.get("date", "") >= since]
+        chg = {"add": [a for x in ch for a in x.get("add", [])][:12], "del": [a for x in ch for a in x.get("del", [])][:12],
+               "new": any(x.get("new") for x in ch)}
+        recs.append({"name": th["name"], "kind": th.get("kind", "ETF"), "n": len(d), "cand": cand, "weak": weak, "chg": chg, "nAll": len([m for m in mem if mkt != "jp" or str(m["code"]) in names]),
                      "r1": float(d["r1"].median()), "r3": float(d["r3"].median()), "br": float(d["ab"].mean()),
                      "hi": float(d["hi"].mean()), "flow": float(d["tv20"].sum() / tv120) if tv120 > 0 else None,
                      "src": srcs,
@@ -438,7 +499,7 @@ def theme_strength(mkt: str, prices: dict, tick: dict, uni: pd.DataFrame, last_d
                     "r1": round(float(x["r1"]) * 100, 1), "r3": round(float(x["r3"]) * 100, 1),
                     "k1": round(float(x["k1"]), 3), "k3": round(float(x["k3"]), 3), "br": round(float(x["br"]) * 100),
                     "hi": round(float(x["hi"]) * 100), "flow": round(float(x["flow"]), 2) if x["flow"] is not None and x["flow"] == x["flow"] else None,
-                    "src": x["src"], "lead": x["lead"], "big": x["big"]})
+                    "src": x["src"], "lead": x["lead"], "big": x["big"], "cand": x["cand"], "weak": x["weak"], "chg": x["chg"]})
     return out, cmap
 
 
@@ -686,6 +747,8 @@ def main(mkt: str) -> None:
         "days": recent_days(mkt, last_day),
         "sectors": sectors,
         "themes": themes,
+        "themesNewEtf": (json.load(open(os.path.join(CACHE, "themes_new_etf_jp.json"), encoding="utf-8")).get("etfs", [])
+                         if is_jp and os.path.exists(os.path.join(CACHE, "themes_new_etf_jp.json")) else []),
         "rows": rows,
     }
     with open(os.path.join(DOCS, f"{mkt}.json"), "w", encoding="utf-8") as f:
