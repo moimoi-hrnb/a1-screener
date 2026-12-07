@@ -62,6 +62,8 @@ THEMES_SELF_JP = {
 # ───── 米国株 ─────
 SPDR = "https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/etfs/us/holdings-daily-us-en-{}.xlsx"
 VANECK = "https://www.vaneck.com/us/en/etf/equity/{}/holdings/download/xlsx/"
+VANECK_PAGE = {"smh": "https://www.vaneck.com/us/en/investments/semiconductor-etf-smh/holdings/",
+               "nlr": "https://www.vaneck.com/us/en/investments/uranium-nuclear-energy-etf-nlr/holdings/"}
 ARK = "https://assets.ark-funds.com/fund-documents/funds-etf-csv/{}"
 FT = "https://www.ftportfolios.com/Retail/Etf/EtfHoldings.aspx?Ticker={}"
 DEF = "https://www.defianceetfs.com/{}-full-holdings/"
@@ -70,8 +72,8 @@ GX = "https://assets.globalxetfs.com/funds/holdings/{}_full-holdings_{}.csv"
 THEMES_US = {
     "半導体": [("vaneck", "smh", "VanEck SMH"), ("spdr", "xsd", "SPDR XSD")],
     "ソフトウェア": [("spdr", "xsw", "SPDR XSW")],
-    "クラウド": [("ft", "SKYY", "First Trust SKYY")],
-    "サイバーセキュリティ": [("ft", "CIBR", "First Trust CIBR"), ("amp", "1001", "Amplify HACK")],
+    "クラウド": [("ft", "SKYY", "First Trust SKYY"), ("gx", "clou", "Global X CLOU")],
+    "サイバーセキュリティ": [("ft", "CIBR", "First Trust CIBR"), ("gx", "bug", "Global X BUG")],
     "AI・ロボット": [("gx", "botz", "Global X BOTZ"), ("gx", "aiq", "Global X AIQ"), ("ark", "ARK_AUTONOMOUS_TECH._&_ROBOTICS_ETF_ARKQ_HOLDINGS.csv", "ARK ARKQ")],
     "データセンター・AIインフラ": [("gx", "dtcr", "Global X DTCR")],
     "量子コンピュータ": [("def", "qtum", "Defiance QTUM")],
@@ -82,8 +84,8 @@ THEMES_US = {
     "インフラ（米国内投資）": [("gx", "pave", "Global X PAVE")],
     "電池・リチウム": [("gx", "lit", "Global X LIT")],
     "バイオ": [("spdr", "xbi", "SPDR XBI"), ("ark", "ARK_GENOMIC_REVOLUTION_ETF_ARKG_HOLDINGS.csv", "ARK ARKG")],
-    "フィンテック・決済": [("amp", "1005", "Amplify IPAY"), ("ark", "ARK_BLOCKCHAIN_&_FINTECH_INNOVATION_ETF_ARKF_HOLDINGS.csv", "ARK ARKF")],
-    "暗号資産関連": [("amp", "991", "Amplify BLOK")],
+    "フィンテック・決済": [("gx", "finx", "Global X FINX"), ("ark", "ARK_BLOCKCHAIN_&_FINTECH_INNOVATION_ETF_ARKF_HOLDINGS.csv", "ARK ARKF")],
+    "暗号資産関連": [("gx", "bkch", "Global X BKCH")],
     "住宅建設": [("spdr", "xhb", "SPDR XHB")],
     "地方銀行": [("spdr", "kre", "SPDR KRE")],
     "金属・鉱業": [("spdr", "xme", "SPDR XME")],
@@ -128,9 +130,48 @@ def jp_sol(code):
     return norm_w(rows), SOL.format(code)
 
 
+def jp_prices(codes):
+    """TradingView の公開スクリーナーで東証の終値を取る（比率の計算用）。"""
+    body = {"columns": ["close"], "symbols": {"tickers": [f"TSE:{c}" for c in codes]}}
+    r = S.post("https://scanner.tradingview.com/japan/scan", json=body, timeout=60)
+    r.raise_for_status()
+    return {x["s"].split(":")[1]: float(x["d"][0] or 0) for x in r.json().get("data", [])}
+
+
+def jp_nf_monthly(code, page):
+    """アクティブETF（605A など）は PCF がないので、月次の保有銘柄ファイル（xlsx）の「銘柄一覧」から取る。"""
+    m = re.search(r'//www\.nomura-am\.co\.jp/fund/monthly_holdings/[^"\s]+\.xlsx', page)
+    if not m:
+        raise RuntimeError("月次の保有銘柄ファイルが見つからない")
+    u = "https:" + m.group(0)
+    r = get(u)
+    r.raise_for_status()
+    sheets = pd.read_excel(io.BytesIO(r.content), sheet_name=None, header=None)
+    rows = []
+    for nm, df in sheets.items():
+        for _, x in df.iterrows():
+            vals = [str(v).strip() for v in x.tolist()]
+            c = next((v for v in vals if re.fullmatch(r"\d{3}[0-9A-Z]", v)), None)
+            if not c:
+                continue
+            nums = [float(v) for v in vals if re.fullmatch(r"\d+(\.\d+)?", v) and v != c]
+            name = next((v for v in vals if re.search(r"[ぁ-んァ-ン一-龥Ａ-Ｚ]", v)), "")
+            rows.append((c, name, max(nums) if nums else 1.0))
+    seen, out = set(), []
+    for c, n, w in rows:
+        if c not in seen:
+            seen.add(c)
+            out.append((c, n, w))
+    if len(out) < 5:
+        raise RuntimeError(f"銘柄が少ない（{len(out)}）：シート {list(sheets)[:6]}")
+    return norm_w(out), u
+
+
 def jp_nf(code):
     r = get(NF.format(code))
     r.raise_for_status()
+    if "/fund/etf/portfolio/" not in r.text:
+        return jp_nf_monthly(code, r.text)
     links = sorted(set(re.findall(r'https://www\.nomura-am\.co\.jp/fund/etf/portfolio/[A-Z0-9]+-(\d{8})-00(\d)\.csv', r.text)))
     urls = sorted(set(re.findall(r'(https://www\.nomura-am\.co\.jp/fund/etf/portfolio/[A-Z0-9]+-\d{8}-001\.csv)', r.text)))
     if not urls:
@@ -152,6 +193,11 @@ def jp_nf(code):
     except UnicodeDecodeError:
         txt = b.decode("utf-8", "ignore")
     lines = list(csv.reader(txt.splitlines()))
+    simple = [(x[0].strip(), x[1].strip(), float(re.sub(r"[^\d.]", "", x[2]) or 0)) for x in lines
+              if len(x) >= 3 and re.fullmatch(r"\d{3}[0-9A-Z]", x[0].strip())]
+    if simple:  # 野村の PCF：見出しなしで「コード,銘柄名,株数」。比率は株数×株価で出す
+        px = jp_prices([c for c, _, _ in simple])
+        return norm_w([(c, n, sh * px.get(c, 0.0)) for c, n, sh in simple]), u
     hi = next(k for k, l in enumerate(lines) if any(re.search(r"コード|Code", c) for c in l) and any(re.search(r"株数|Shares|数量", c) for c in l))
     h = lines[hi]
     ci = next(k for k, c in enumerate(h) if re.search(r"コード|Code", c))
@@ -249,7 +295,10 @@ def us_html(url):
         try:
             rows = from_frame(tb)
         except Exception:  # noqa: BLE001
-            continue
+            try:  # 見出しが <td> の表（First Trust など）
+                rows = from_frame(header_frame(tb.astype(str)))
+            except Exception:  # noqa: BLE001
+                continue
         if best is None or len(rows) > len(best):
             best = rows
     if not best:
@@ -304,7 +353,10 @@ def fetch(kind, key):
     if kind == "spdr":
         return us_xlsx(SPDR.format(key))
     if kind == "vaneck":
-        return us_xlsx(VANECK.format(key))
+        try:
+            return us_xlsx(VANECK.format(key))
+        except Exception:  # noqa: BLE001
+            return us_html(VANECK_PAGE[key])
     if kind == "ark":
         return us_csv(ARK.format(key))
     if kind == "ft":
