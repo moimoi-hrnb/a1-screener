@@ -467,6 +467,9 @@ def theme_strength(mkt: str, prices: dict, tick: dict, uni: pd.DataFrame, last_d
             continue
         d = pd.DataFrame(rows)
         tv120 = d["tv120"].sum()
+        # v77：絞り込み用の強さ＝テーマの全銘柄（主力・関連とも）の3か月の騰落率の中央値（research/strength_summary.md と同じ作り方）
+        ra = [x["r3"] for x in (met(str(m["code"])) for m in mem if mkt != "jp" or str(m["code"]) in names) if x]
+        r3a = float(np.median(ra)) if len(ra) >= 5 else np.nan
         srcs = [f"{s['etf']}（{s.get('date', '')}{'' if s.get('ok', True) else '・前回分'}）" for s in th.get("sources", [])]
         lead = d[d["tv20"] >= d["tv20"].median()].sort_values("r3", ascending=False).head(3)
         big = d.sort_values("tv20", ascending=False).head(2)
@@ -488,7 +491,7 @@ def theme_strength(mkt: str, prices: dict, tick: dict, uni: pd.DataFrame, last_d
         chg = {"add": [a for x in ch for a in x.get("add", [])][:12], "del": [a for x in ch for a in x.get("del", [])][:12],
                "new": any(x.get("new") for x in ch)}
         recs.append({"name": th["name"], "kind": th.get("kind", "ETF"), "n": len(d), "cand": cand, "weak": weak, "chg": chg, "nAll": len([m for m in mem if mkt != "jp" or str(m["code"]) in names]),
-                     "r1": float(d["r1"].median()), "r3": float(d["r3"].median()), "br": float(d["ab"].mean()),
+                     "r1": float(d["r1"].median()), "r3": float(d["r3"].median()), "br": float(d["ab"].mean()), "r3a": r3a,
                      "d1": float(d["d1"].median()), "d5": float(d["d5"].median()), "d10": float(d["d10"].median()),
                      "hi": float(d["hi"].mean()), "flow": float(d["tv20"].sum() / tv120) if tv120 > 0 else None,
                      "src": srcs,
@@ -508,6 +511,7 @@ def theme_strength(mkt: str, prices: dict, tick: dict, uni: pd.DataFrame, last_d
     s = pd.DataFrame(recs)
     s["k1"] = s["r1"].rank(pct=True)
     s["k3"] = s["r3"].rank(pct=True)
+    s["k3a"] = s["r3a"].rank(pct=True)
     out = []
     for _, x in s.sort_values("r3", ascending=False).iterrows():
         out.append({"name": x["name"], "kind": x["kind"], "n": int(x["n"]), "nAll": int(x["nAll"]),
@@ -515,7 +519,8 @@ def theme_strength(mkt: str, prices: dict, tick: dict, uni: pd.DataFrame, last_d
                     **{k: (round(float(x[k]) * 100, 1) if x[k] == x[k] else None) for k in ("d1", "d5", "d10")},
                     "k1": round(float(x["k1"]), 3), "k3": round(float(x["k3"]), 3), "br": round(float(x["br"]) * 100),
                     "hi": round(float(x["hi"]) * 100), "flow": round(float(x["flow"]), 2) if x["flow"] is not None and x["flow"] == x["flow"] else None,
-                    "src": x["src"], "lead": x["lead"], "big": x["big"], "cand": x["cand"], "weak": x["weak"], "chg": x["chg"]})
+                    "src": x["src"], "lead": x["lead"], "big": x["big"], "cand": x["cand"], "weak": x["weak"], "chg": x["chg"],
+                    "k3a": round(float(x["k3a"]), 3) if x["k3a"] == x["k3a"] else None})
     return out, cmap
 
 
@@ -745,6 +750,7 @@ def main(mkt: str) -> None:
         print("theme strength failed", e, file=sys.stderr)
         themes, tk = [], {}
     kmap = {t["name"]: t["k3"] for t in themes}
+    kmapA = {t["name"]: t.get("k3a") for t in themes}
     for rs in (rows, rows2):
         for r in rs:
             ts = sorted(tk.get(str(r.get("code")), []), key=lambda z: (not z[1], -z[2]))
@@ -752,6 +758,8 @@ def main(mkt: str) -> None:
             r["themesM"] = [t[0] for t in ts if t[1]]
             ks = [kmap[t[0]] for t in ts if t[1] and t[0] in kmap]
             r["thR3"] = max(ks) if ks else None
+            ka = [kmapA[t[0]] for t in ts if kmapA.get(t[0]) is not None]
+            r["thA3"] = max(ka) if ka else None  # v77：入っているテーマのうち、いちばん強いテーマの順位（絞り込み「強いテーマ」用）
     out = {
         "market": mkt,
         "date": str(last_day.date()),
