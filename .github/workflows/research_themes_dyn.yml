@@ -1,0 +1,31 @@
+name: research-themes-dyn
+on:
+  workflow_dispatch:
+  push:
+    paths: ["src/research_themes_dyn.py", ".github/workflows/research_themes_dyn.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: research-themes-dyn
+  cancel-in-progress: true
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt scikit-learn
+      - name: research-themes-dyn
+        run: python src/research_themes_dyn.py
+      - name: commit
+        if: always()
+        run: |
+          git config user.name "a1-bot"
+          git config user.email "a1-bot@users.noreply.github.com"
+          git add research/themes_dyn_summary.md || true
+          git diff --cached --quiet || git commit -m "research: テーマの入れ替え・新テーマの検証 $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done
