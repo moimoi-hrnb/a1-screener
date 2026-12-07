@@ -325,6 +325,50 @@ def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 130, nw: int = 104, nm: i
     return out
 
 
+def sector_strength(prices: dict, tick: dict, uni: pd.DataFrame, last_day) -> tuple[list, dict]:
+    """業種の強さ（v70）。同じ業種の銘柄（5銘柄以上）の値動きから毎日計算する。
+    1か月・3か月の騰落率の中央値（業種どうしの順位 0〜1、1が最強）、ブレッドス（50日線の上にいる割合）、
+    資金流入（売買代金の20日平均÷120日平均）、リーダー（売買代金が業種の中央値以上で3か月の上げが大きい上位3銘柄）。
+    検証（research/sector_summary.md）：2020–26 は 3か月の強さで上位40%か★に絞ると年 +4% 前後（2008–19 は効かず）。"""
+    recs = []
+    for t, i in tick.items():
+        p = prices.get(t)
+        if p is None:
+            continue
+        p = p[p.index <= last_day]
+        if len(p) < 64:
+            continue
+        c = p["close"].to_numpy(float)
+        tv = (p["close"] * p["volume"]).to_numpy(float)
+        u = uni.iloc[i]
+        sec = u.get("sector") if isinstance(u.get("sector"), str) else ""
+        if not sec:
+            continue
+        recs.append({"sec": sec, "code": str(u["code"]), "name": u.get("name") if isinstance(u.get("name"), str) else "",
+                     "r1": c[-1] / c[-22] - 1, "r3": c[-1] / c[-64] - 1, "ab": float(c[-1] > c[-50:].mean()),
+                     "tv20": float(np.nanmean(tv[-20:])), "tv120": float(np.nanmean(tv[-120:]))})
+    if not recs:
+        return [], {}
+    d = pd.DataFrame(recs).replace([np.inf, -np.inf], np.nan)
+    g = d.groupby("sec")
+    s = pd.DataFrame({"n": g.size(), "r1": g["r1"].median(), "r3": g["r3"].median(), "br": g["ab"].mean(),
+                      "flow": g["tv20"].sum() / g["tv120"].sum()})
+    s = s[s["n"] >= 5].copy()
+    s["k1"] = s["r1"].rank(pct=True)
+    s["k3"] = s["r3"].rank(pct=True)
+    out, mp = [], {}
+    for sec, x in s.sort_values("r3", ascending=False).iterrows():
+        m = d[d["sec"] == sec]
+        m = m[m["tv20"] >= m["tv20"].median()].sort_values("r3", ascending=False).head(3)
+        rec = {"name": sec, "n": int(x["n"]), "r1": round(float(x["r1"]) * 100, 1), "r3": round(float(x["r3"]) * 100, 1),
+               "k1": round(float(x["k1"]), 3), "k3": round(float(x["k3"]), 3), "br": round(float(x["br"]) * 100),
+               "flow": round(float(x["flow"]), 2) if x["flow"] == x["flow"] else None,
+               "lead": [{"code": r["code"], "name": r["name"], "r3": round(float(r["r3"]) * 100, 1)} for _, r in m.iterrows()]}
+        out.append(rec)
+        mp[sec] = rec
+    return out, mp
+
+
 def recent_days(mkt: str, last_date: pd.Timestamp) -> list[str]:
     """直近の取引日（古い順、最後が last_date）。サイトの「合図の日」を出すのに使う。"""
     try:
@@ -526,6 +570,15 @@ def main(mkt: str) -> None:
                      if (fgs is not None and len(fgs[fgs.index <= last_day].dropna())) else None),
         }
     mkt_info = market_info(rows, idx, idx_t, "TOPIX" if is_jp else "S&P500")
+    try:  # v70：業種の強さ（行に順位、データに業種ランキング）
+        sectors, smap = sector_strength(prices, tick, uni, last_day)
+    except Exception as e:  # noqa: BLE001
+        print("sector strength failed", e, file=sys.stderr)
+        sectors, smap = [], {}
+    for rs in (rows, rows2):
+        for r in rs:
+            m = smap.get(r.get("sector") or "")
+            r["secR3"], r["secR1"] = (m["k3"], m["k1"]) if m else (None, None)
     out = {
         "market": mkt,
         "date": str(last_day.date()),
@@ -535,6 +588,7 @@ def main(mkt: str) -> None:
         "counts": {str(j): sum(1 for x in rows if x["judge"] == j) for j in range(6)},
         "marketInfo": mkt_info,
         "days": recent_days(mkt, last_day),
+        "sectors": sectors,
         "rows": rows,
     }
     with open(os.path.join(DOCS, f"{mkt}.json"), "w", encoding="utf-8") as f:
