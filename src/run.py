@@ -346,12 +346,14 @@ def sector_strength(prices: dict, tick: dict, uni: pd.DataFrame, last_day) -> tu
             continue
         recs.append({"sec": sec, "code": str(u["code"]), "name": u.get("name") if isinstance(u.get("name"), str) else "",
                      "r1": c[-1] / c[-22] - 1, "r3": c[-1] / c[-64] - 1, "ab": float(c[-1] > c[-50:].mean()),
+                     "d1": c[-1] / c[-2] - 1, "d5": c[-1] / c[-6] - 1, "d10": c[-1] / c[-11] - 1,
                      "tv20": float(np.nanmean(tv[-20:])), "tv120": float(np.nanmean(tv[-120:]))})
     if not recs:
         return [], {}
     d = pd.DataFrame(recs).replace([np.inf, -np.inf], np.nan)
     g = d.groupby("sec")
     s = pd.DataFrame({"n": g.size(), "r1": g["r1"].median(), "r3": g["r3"].median(), "br": g["ab"].mean(),
+                      "d1": g["d1"].median(), "d5": g["d5"].median(), "d10": g["d10"].median(),
                       "flow": g["tv20"].sum() / g["tv120"].sum()})
     s = s[s["n"] >= 5].copy()
     s["k1"] = s["r1"].rank(pct=True)
@@ -361,6 +363,7 @@ def sector_strength(prices: dict, tick: dict, uni: pd.DataFrame, last_day) -> tu
         m = d[d["sec"] == sec]
         m = m[m["tv20"] >= m["tv20"].median()].sort_values("r3", ascending=False).head(3)
         rec = {"name": sec, "n": int(x["n"]), "r1": round(float(x["r1"]) * 100, 1), "r3": round(float(x["r3"]) * 100, 1),
+               **{k: (round(float(x[k]) * 100, 1) if x[k] == x[k] else None) for k in ("d1", "d5", "d10")},
                "k1": round(float(x["k1"]), 3), "k3": round(float(x["k3"]), 3), "br": round(float(x["br"]) * 100),
                "flow": round(float(x["flow"]), 2) if x["flow"] == x["flow"] else None,
                "lead": [{"code": r["code"], "name": r["name"], "r3": round(float(r["r3"]) * 100, 1)} for _, r in m.iterrows()]}
@@ -379,6 +382,7 @@ def code_metrics(p: pd.DataFrame | None, last_day) -> dict | None:
     c = p["close"].to_numpy(float)
     tv = (p["close"] * p["volume"]).to_numpy(float)
     m = {"r1": c[-1] / c[-22] - 1, "r3": c[-1] / c[-64] - 1, "ab": float(c[-1] > c[-50:].mean()),
+         "d1": c[-1] / c[-2] - 1, "d5": c[-1] / c[-6] - 1, "d10": c[-1] / c[-11] - 1,
          "tv20": float(np.nanmean(tv[-20:])), "tv120": float(np.nanmean(tv[-120:])),
          "hi": float(c[-1] >= np.nanmax(c[-252:]) * 0.97)}
     return m if all(np.isfinite([m["r1"], m["r3"]])) else None
@@ -485,6 +489,7 @@ def theme_strength(mkt: str, prices: dict, tick: dict, uni: pd.DataFrame, last_d
                "new": any(x.get("new") for x in ch)}
         recs.append({"name": th["name"], "kind": th.get("kind", "ETF"), "n": len(d), "cand": cand, "weak": weak, "chg": chg, "nAll": len([m for m in mem if mkt != "jp" or str(m["code"]) in names]),
                      "r1": float(d["r1"].median()), "r3": float(d["r3"].median()), "br": float(d["ab"].mean()),
+                     "d1": float(d["d1"].median()), "d5": float(d["d5"].median()), "d10": float(d["d10"].median()),
                      "hi": float(d["hi"].mean()), "flow": float(d["tv20"].sum() / tv120) if tv120 > 0 else None,
                      "src": srcs,
                      "lead": [{"code": r["code"], "name": r["name"], "r3": round(float(r["r3"]) * 100, 1)} for _, r in lead.iterrows()],
@@ -507,6 +512,7 @@ def theme_strength(mkt: str, prices: dict, tick: dict, uni: pd.DataFrame, last_d
     for _, x in s.sort_values("r3", ascending=False).iterrows():
         out.append({"name": x["name"], "kind": x["kind"], "n": int(x["n"]), "nAll": int(x["nAll"]),
                     "r1": round(float(x["r1"]) * 100, 1), "r3": round(float(x["r3"]) * 100, 1),
+                    **{k: (round(float(x[k]) * 100, 1) if x[k] == x[k] else None) for k in ("d1", "d5", "d10")},
                     "k1": round(float(x["k1"]), 3), "k3": round(float(x["k3"]), 3), "br": round(float(x["br"]) * 100),
                     "hi": round(float(x["hi"]) * 100), "flow": round(float(x["flow"]), 2) if x["flow"] is not None and x["flow"] == x["flow"] else None,
                     "src": x["src"], "lead": x["lead"], "big": x["big"], "cand": x["cand"], "weak": x["weak"], "chg": x["chg"]})
