@@ -390,6 +390,9 @@ def code_metrics(p: pd.DataFrame | None, last_day) -> dict | None:
     return m if all(np.isfinite([m["r1"], m["r3"]])) else None
 
 
+THEME_LOO: dict = {}
+
+
 def theme_strength(mkt: str, prices: dict, tick: dict, uni: pd.DataFrame, last_day, extra: dict) -> tuple[list, dict]:
     """テーマの強さ（v71）。テーマの表（data/themes_{mkt}.json：テーマETFの全保有銘柄＋自作、毎週土曜に更新）から。
     強さは「主力」の銘柄（5つ未満なら全員）の騰落率の中央値をテーマどうしで順位にしたもの（業種と同じ作り方）。
@@ -451,7 +454,7 @@ def theme_strength(mkt: str, prices: dict, tick: dict, uni: pd.DataFrame, last_d
         chlog = []
     since = str((last_day - pd.Timedelta(days=30)).date())
 
-    recs, cmap, allci = [], {}, {}
+    recs, cmap, allci, r3mem = [], {}, {}, {}
     for th in js.get("themes", []):
         mem = th.get("members", [])
         for m in mem:
@@ -470,8 +473,10 @@ def theme_strength(mkt: str, prices: dict, tick: dict, uni: pd.DataFrame, last_d
         d = pd.DataFrame(rows)
         tv120 = d["tv120"].sum()
         # v77：絞り込み用の強さ＝テーマの全銘柄（主力・関連とも）の3か月の騰落率の中央値（research/strength_summary.md と同じ作り方）
-        ra = [x["r3"] for x in (met(str(m["code"])) for m in mem if mkt != "jp" or str(m["code"]) in names) if x]
+        rmem = {str(m["code"]): x["r3"] for m in mem if mkt != "jp" or str(m["code"]) in names for x in [met(str(m["code"]))] if x}
+        ra = list(rmem.values())
         r3a = float(np.median(ra)) if len(ra) >= 5 else np.nan
+        r3mem[th["name"]] = rmem
         srcs = [f"{s['etf']}（{s.get('date', '')}{'' if s.get('ok', True) else '・前回分'}）" for s in th.get("sources", [])]
         lead = d[d["tv20"] >= d["tv20"].median()].sort_values("r3", ascending=False).head(3)
         big = d.sort_values("tv20", ascending=False).head(2)
@@ -501,6 +506,21 @@ def theme_strength(mkt: str, prices: dict, tick: dict, uni: pd.DataFrame, last_d
                      "big": [{"code": r["code"], "name": r["name"], "tv": round(float(r["tv20"]) / (1e8 if mkt == "jp" else 1e6), 1)} for _, r in big.iterrows()]})
     if not recs:
         return [], cmap
+    # v79：絞り込み「強いテーマ」は、その銘柄を除いたテーマの中央値で順位を出し直す（自分の値動きで自分のテーマが強く見えるのを防ぐ）。
+    # 検証 research/strength2_summary.md（F）：10銘柄 2020–26 で年 +1.5pt、2008–19 は同じ、落ち込み −46%→−43%
+    meds = {k: float(np.median(list(v.values()))) for k, v in r3mem.items() if len(v) >= 5}
+    THEME_LOO.clear()
+    for nm_, rv in r3mem.items():
+        if nm_ not in meds:
+            continue
+        others = np.array([m for k, m in meds.items() if k != nm_])
+        for c in rv:
+            rest = [v for k, v in rv.items() if k != c]
+            if len(rest) < 5:
+                continue
+            m = float(np.median(rest))
+            rk = (np.sum(others < m) + 1 + np.sum(others == m) / 2) / (len(others) + 1)  # pandas の rank(pct=True) と同じ
+            THEME_LOO[c] = max(THEME_LOO.get(c, 0.0), float(rk))
     # 追加候補は1銘柄＝1テーマ（いちばん相関が高いテーマだけ）。検証で当たりの割合は変わらず、同じ銘柄が並ぶのを防ぐ
     bestth = {}
     for nm_, ci in allci.items():
@@ -760,8 +780,8 @@ def main(mkt: str) -> None:
             r["themesM"] = [t[0] for t in ts if t[1]]
             ks = [kmap[t[0]] for t in ts if t[1] and t[0] in kmap]
             r["thR3"] = max(ks) if ks else None
-            ka = [kmapA[t[0]] for t in ts if kmapA.get(t[0]) is not None]
-            r["thA3"] = max(ka) if ka else None  # v77：入っているテーマのうち、いちばん強いテーマの順位（絞り込み「強いテーマ」用）
+            lo = THEME_LOO.get(str(r.get("code")))
+            r["thA3"] = round(lo, 3) if lo is not None else None  # v79：自分を除いた、入っているテーマのうちいちばん強いテーマの順位（絞り込み「強いテーマ」用）
     out = {
         "market": mkt,
         "date": str(last_day.date()),
