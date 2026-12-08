@@ -139,7 +139,7 @@ let mkt=(location.hash||"#jp").slice(1); if(!["jp","us"].includes(mkt)) mkt="jp"
 let ixSel="topix"; try{ixSel=localStorage.getItem("a1ix")==="n225"?"n225":"topix"}catch(e){}
 let ixFallback=false;
 // v70：業種の強さ（絞り込み・ランキング・業種を選んで絞る）
-let secPick="", secOpen=true, thPick="", thOpen=true, rkP=(()=>{try{return localStorage.getItem("rkP")||"r3"}catch(e){return "r3"}})(), rkD=(()=>{try{return localStorage.getItem("rkD")==="1"?1:-1}catch(e){return -1}})(); // v71：テーマ
+let secPick="", secOpen=false, thPick="", thOpen=false, rkP=(()=>{try{return localStorage.getItem("rkP")||"r3"}catch(e){return "r3"}})(), rkD=(()=>{try{return localStorage.getItem("rkD")==="1"?1:-1}catch(e){return -1}})(); // v71：テーマ
 let data=null, sel="pos", sortKey="judge", sortDir=-1;
 const fmt=(v,d=2)=>v==null?"—":Number(v).toLocaleString("ja-JP",{minimumFractionDigits:d,maximumFractionDigits:d});
 // v9：最初から見せるのは売買に使う列だけ。ほかは「すべての列」で開く
