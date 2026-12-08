@@ -343,8 +343,8 @@ const chartSVG=(r,d,o={})=>{
   // v95：MAクラウド（高値・安値の6本平均の帯）を向きで色分け。帯の真ん中が前の足より上なら緑（上向き）、下なら赤（下向き）
   if(d.u&&d.d){for(let i=1;i<n;i++){ if(d.u[i]==null||d.d[i]==null||d.u[i-1]==null||d.d[i-1]==null) continue;
       const upc=(d.u[i]+d.d[i])>=(d.u[i-1]+d.d[i-1]), col=upc?"var(--good)":"var(--neg)";
-      s+=`<polygon points="${x(i-1).toFixed(1)},${y(d.u[i-1]).toFixed(1)} ${x(i).toFixed(1)},${y(d.u[i]).toFixed(1)} ${x(i).toFixed(1)},${y(d.d[i]).toFixed(1)} ${x(i-1).toFixed(1)},${y(d.d[i-1]).toFixed(1)}" fill="${col}" fill-opacity=".2" stroke="${col}" stroke-opacity=".2" stroke-width=".6"/>`;
-      s+=`<line x1="${x(i-1)}" y1="${y(d.u[i-1])}" x2="${x(i)}" y2="${y(d.u[i])}" stroke="${col}" stroke-opacity=".6" stroke-width="1"/><line x1="${x(i-1)}" y1="${y(d.d[i-1])}" x2="${x(i)}" y2="${y(d.d[i])}" stroke="${col}" stroke-opacity=".6" stroke-width="1"/>`;}}
+      s+=`<polygon points="${x(i-1).toFixed(1)},${y(d.u[i-1]).toFixed(1)} ${x(i).toFixed(1)},${y(d.u[i]).toFixed(1)} ${x(i).toFixed(1)},${y(d.d[i]).toFixed(1)} ${x(i-1).toFixed(1)},${y(d.d[i-1]).toFixed(1)}" fill="${col}" fill-opacity=".24" stroke="${col}" stroke-opacity=".24" stroke-width=".5"/>`;
+}}
   // v93・v94：ローソク足はモノトーン（線や印を目立たせる）。陽線と陰線は明るさで分ける
   //   ダーク：陽線＝明るい白・陰線＝暗い灰色の塗りに明るい枠　ライト：陽線＝白抜き（細いときは薄い灰色）・陰線＝黒
   for(let i=0;i<n;i++){ if(d.c[i]==null) continue; const op=d.o[i]??d.c[i], c=d.c[i], isUp=c>=op, bw=Math.max(1.2,cw*0.72), wide=bw>=3;
