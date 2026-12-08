@@ -125,7 +125,7 @@ const starNow=r=>r.judge>=4?!!r.star:(r.mpA!=null&&r.mpA>=1&&r.mpA<=3);
 const adrKey=r=>r.adr==null?null:-Math.abs(r.adr-2.5);
 const capSkip=r=>mkt==="jp"&&r.judge>=1&&r.mcap!=null&&r.mcap<CAPMIN&&!starNow(r);
 const MISST={1:"地合い（市場全体の状態）",2:"Stage 2 でない",3:"20日高値を超えていない",4:"出来高が50日平均の1.5倍未満",5:"株価が月足雲の下",6:"売買代金が足りない",7:"RS が足りない",8:"ADR が足りない"};
-const MISS={1:"地合い",2:"Stage",3:"高値抜け",4:"出来高",5:"雲の下",6:"売買代金",7:"RS",8:"ADR"};
+const MISS={1:"地合い",2:"Stage",3:"高値",4:"出来高",5:"雲の下",6:"代金",7:"RS",8:"ADR"};
 const ST={0:"—",1:"1",2:"2",3:"3",4:"4"};
 const CL={2:"緑",1:"灰",0:"赤"};
 const GV={1:"リスクオン",2:"強気・減速",3:"打診買い",4:"リスクオフ",5:"強気・過熱",6:"過熱・減速",0:"計算中"};
