@@ -320,10 +320,11 @@ def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 130, nw: int = 104, nm: i
         m = agg("M")
         cH = m["high"].rolling(6, min_periods=6).mean()
         cL = m["low"].rolling(6, min_periods=6).mean()
+        m10 = m["close"].rolling(10, min_periods=10).mean()   # v100：月足の長期線（10か月≒200日。月足Stageの基準）
         sar = pd.Series(A.pine_sar(m["high"].to_numpy(float), m["low"].to_numpy(float), m["close"].to_numpy(float)), index=m.index)
-        m, cH, cL, sar = m.iloc[-nm:], cH.iloc[-nm:], cL.iloc[-nm:], sar.iloc[-nm:]
+        m, cH, cL, sar, m10 = m.iloc[-nm:], cH.iloc[-nm:], cL.iloc[-nm:], sar.iloc[-nm:], m10.iloc[-nm:]
         out["m"] = {"t": [int(x.strftime("%y%m")) for x in m.index], "o": rr(m["open"]), "h": rr(m["high"]),
-                    "l": rr(m["low"]), "c": rr(m["close"]), "v": vv(m["volume"]), "u": rr(cH), "d": rr(cL), "p": rr(sar)}
+                    "l": rr(m["low"]), "c": rr(m["close"]), "v": vv(m["volume"]), "u": rr(cH), "d": rr(cL), "p": rr(sar), "b": rr(m10)}
     except Exception as e:  # noqa: BLE001
         print("monthly chart failed", e, file=sys.stderr)
     if sig is not None:
