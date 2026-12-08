@@ -342,6 +342,13 @@ def avwap_state(df: pd.DataFrame) -> dict | None:
     if out["hp"] and out["lp"]:
         out["ov"] = bool(min(Hu[t], Lu[t]) >= max(Hd[t], Ld[t]))
         out["cv"] = bool(conv[t])
+    # v122：向き（今の起点のまま、雲の中心が5本前より高ければ上向き。TradingView の「上向きの区間を濃く」と同じ）
+    for key, anc in (("hu", res.hiBar), ("lu", res.loBar)):
+        a, j = int(anc[t]), t - 5
+        if a >= 0 and j >= a and cv_[j + 1] - cv_[a] > 0:
+            cn = ((chv[t + 1] - chv[a]) + (clv[t + 1] - clv[a])) / (2 * (cv_[t + 1] - cv_[a]))
+            cp = ((chv[j + 1] - chv[a]) + (clv[j + 1] - clv[a])) / (2 * (cv_[j + 1] - cv_[a]))
+            out[key] = bool(cn > cp)
     if Hu[t] == Hu[t] and atr[t] > 0:
         out["ext"] = round(float((c[t] - Hu[t]) / atr[t]), 2)
     return out

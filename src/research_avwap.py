@@ -60,6 +60,24 @@ def avwap_feats(df: pd.DataFrame):
 
     Hu, Hd = band(res.hiBar)
     Lu, Ld = band(res.loBar)
+
+    def slope(anc, k=5):
+        """v3：向き。今の起点のまま、k本前のバンドの中心と比べる（TradingView の「上向きの区間を濃く」と同じ：中心が5本前より高ければ上向き）。
+        1＝上向き、0＝上向きでない、nan＝起点から k 本たっていない"""
+        a = np.asarray(anc, int)
+        j = idx - k
+        ok = (a >= 0) & (j >= a)
+        a2 = np.where(ok, a, 0)
+        j2 = np.where(ok, j, 0)
+        vn = cv[idx + 1] - cv[a2]
+        vp = cv[j2 + 1] - cv[a2]
+        with np.errstate(invalid="ignore", divide="ignore"):
+            cn = ((chv[idx + 1] - chv[a2]) + (clv[idx + 1] - clv[a2])) / (2 * vn)
+            cp = ((chv[j2 + 1] - chv[a2]) + (clv[j2 + 1] - clv[a2])) / (2 * vp)
+        out = np.where(cn > cp, 1.0, 0.0)
+        out[~ok | ~(vp > 0)] = np.nan
+        return out
+    avwap_feats.slopes = (slope(res.hiBar), slope(res.loBar))
     return Hu, Hd, Lu, Ld
 
 
@@ -81,6 +99,7 @@ def run_stock(df, is_jp, idx, vixc, spy, gv):
     if len(sig) == 0:
         return []
     Hu, Hd, Lu, Ld = avwap_feats(df)
+    sH, sL = avwap_feats.slopes
     tr = np.maximum(h - lo, np.maximum(np.abs(h - np.r_[np.nan, c[:-1]]), np.abs(lo - np.r_[np.nan, c[:-1]])))
     atr = pd.Series(tr).rolling(20, min_periods=10).mean().to_numpy()
     # 高値バンドの上抜け（終値で上限を上に抜けた日）
@@ -147,6 +166,7 @@ def run_stock(df, is_jp, idx, vixc, spy, gv):
         ext = float((c[t] - Hu[t]) / atr[t]) if (Hu[t] == Hu[t] and atr[t] > 0) else None
         rows.append({"date": str(dates[t].date()), "ed": str(dates[t + 1].date()), "xd": str(dates[xk].date()),
                      "ret": ret, "ep": float(e), "up": float(c[t] / c[t - 1] - 1) if t > 0 else 0.0,
+                     "hu": None if sH[t] != sH[t] else bool(sH[t]), "lu": None if sL[t] != sL[t] else bool(sL[t]),
                      "hp": hp, "lp": lp, "b5": b5, "b20": b20, "l5": l5, "l20": l20, "bb5": bb5, "bb20": bb20, "bbc": bbc, "over": bool(over[t]) if hp and lp else None,
                      "conv": bool(conv[t]) if hp and lp else None, "cb": cb, "ext": ext})
     return rows
@@ -184,6 +204,11 @@ GROUPS = [
     ("両方の上抜け20日以内・その前に接近", lambda r: r.get("bb20") and r.get("bbc")),
     ("両方の上抜け20日以内・接近なし", lambda r: r.get("bb20") and not r.get("bbc")),
     ("両方の上・21日以上前に抜けた", lambda r: r["hp"] == "上" and r["lp"] == "上" and not r.get("bb20")),
+    ("向き：高値バンド上向き", lambda r: r.get("hu") is True), ("向き：高値バンド上向きでない", lambda r: r.get("hu") is False),
+    ("向き：安値バンド上向き", lambda r: r.get("lu") is True), ("向き：安値バンド上向きでない", lambda r: r.get("lu") is False),
+    ("向き：両方上向き", lambda r: r.get("hu") is True and r.get("lu") is True),
+    ("向き：両方上向きでない", lambda r: r.get("hu") is False and r.get("lu") is False),
+    ("向き：両方上向き・両方の上", lambda r: r.get("hu") is True and r.get("lu") is True and r["hp"] == "上" and r["lp"] == "上"),
     ("2本が重なっている", lambda r: r["over"] is True), ("2本が接近（すき間 ATR 以内・株価が間）", lambda r: r["conv"] is True),
     ("高値バンドの上・上限から ATR 2倍以内", lambda r: r["hp"] == "上" and r["ext"] is not None and r["ext"] <= 2),
     ("高値バンドの上・上限から ATR 2倍超", lambda r: r["hp"] == "上" and r["ext"] is not None and r["ext"] > 2),
@@ -236,6 +261,9 @@ VARIANTS = [
     ("優先：両方の上抜け20日以内", None, lambda r: r.get("bb20")),
     ("優先：両方の上抜け20日以内・その前に接近", None, lambda r: r.get("bb20") and r.get("bbc")),
     ("見送り：両方の上抜け5日以内", lambda r: r.get("bb5"), None),
+    ("見送り：向きが両方上向きでない", lambda r: r.get("hu") is False and r.get("lu") is False, None),
+    ("見送り：高値バンドが上向きでない", lambda r: r.get("hu") is False, None),
+    ("優先：向きが両方上向き", None, lambda r: r.get("hu") is True and r.get("lu") is True),
 ]
 
 
