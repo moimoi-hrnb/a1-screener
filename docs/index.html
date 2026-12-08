@@ -402,7 +402,10 @@ const placePop=e=>{const w=pop.offsetWidth,h=pop.offsetHeight; let l=e.clientX+1
 let popCode=null;
 // v112：スマホ（マウスがない端末）は、コードを1回タップでチャート（画面の下に全幅で出す・日足→週足→月足を縦に並べる）。
 //   TradingView はチャートの上の「TradingViewで開く」から。閉じるはボタンか、チャートの外をタップ
-const TOUCH=matchMedia("(hover: none) and (pointer: coarse)").matches; if(TOUCH) document.documentElement.classList.add("touchdev");
+let TOUCH=matchMedia("(hover: none), (pointer: coarse)").matches; if(TOUCH) document.documentElement.classList.add("touchdev");
+// v112b：画面の種類の判定に頼らず、実際に指で触れたら（pointerType が touch・pen）スマホの動きにする
+document.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"||e.pointerType==="pen"){if(!TOUCH){TOUCH=true; document.documentElement.classList.add("touchdev");}} else if(e.pointerType==="mouse"&&TOUCH&&!matchMedia("(hover: none)").matches){TOUCH=false; document.documentElement.classList.remove("touchdev");}},true);
+document.addEventListener("touchstart",()=>{if(!TOUCH){TOUCH=true; document.documentElement.classList.add("touchdev");}},{capture:true,passive:true});
 const showPop=async(a,e)=>{const code=a.dataset.code, m=mkt; popCode=code; pop.classList.toggle("touch",TOUCH);
   const tb=()=>TOUCH?`<div class="tbar"><a href="${a.href}" target="_blank" rel="noopener">TradingViewで開く ↗</a><button type="button" class="pcx">閉じる ✕</button></div>`:"";
   const r=ROWS.get(code)||ALLR.get(code); if(!r) return; pop.innerHTML=tb()+`<div class="ct"><b>${r.code} <span class="sub">${r.name}</span></b><span class="sub">読み込み中…</span></div>`; pop.style.display="block"; placePop(e);
