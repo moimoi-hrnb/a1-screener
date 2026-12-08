@@ -309,8 +309,8 @@ def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 130, nw: int = 104, nm: i
         w = agg("W-FRI")
         a10 = w["close"].rolling(10, min_periods=10).mean()
         a30 = w["close"].rolling(30, min_periods=30).mean()
-        wu = w["high"].rolling(6, min_periods=6).mean()
-        wd = w["low"].rolling(6, min_periods=6).mean()
+        wu = w["high"].rolling(10, min_periods=10).mean()   # v119：週足のMAクラウドは10週（TradingView の Trend + Darvas + Cloud + Structure の週足 SMA 10 に合わせた）
+        wd = w["low"].rolling(10, min_periods=10).mean()
         w, a10, a30, wu, wd = w.iloc[-nw:], a10.iloc[-nw:], a30.iloc[-nw:], wu.iloc[-nw:], wd.iloc[-nw:]
         out["w"] = {"t": [int(x.strftime("%y%m%d")) for x in w["day"]], "o": rr(w["open"]), "h": rr(w["high"]),
                     "l": rr(w["low"]), "c": rr(w["close"]), "v": vv(w["volume"]), "a": rr(a10), "b": rr(a30),

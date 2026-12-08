@@ -363,7 +363,7 @@ const chartSVG=(r,d,o={})=>{
           s+=`<polygon points="${seg.map(i=>`${x(i).toFixed(1)},${yc(b.u[i]).toFixed(1)}`).join(" ")} ${seg.slice().reverse().map(i=>`${x(i).toFixed(1)},${yc(b.d[i]).toFixed(1)}`).join(" ")}" fill="${col}" fill-opacity=".3"/>`; runs++; }
         j--; }}
   }
-  // v95：MAクラウド（高値・安値の6本平均の帯）を向きで色分け。帯の真ん中が前の足より上なら緑（上向き）、下なら赤（下向き）
+  // v95：MAクラウド（高値・安値の平均の帯。週足10週・月足6か月＝TradingView と同じ）を向きで色分け。帯の真ん中が前の足より上なら緑（上向き）、下なら赤（下向き）
   if(d.u&&d.d){for(let i=1;i<n;i++){ if(d.u[i]==null||d.d[i]==null||d.u[i-1]==null||d.d[i-1]==null) continue;
       const upc=(d.u[i]+d.d[i])>=(d.u[i-1]+d.d[i-1]), col=upc?"var(--good)":"var(--neg)";
       s+=`<polygon points="${x(i-1).toFixed(1)},${y(d.u[i-1]).toFixed(1)} ${x(i).toFixed(1)},${y(d.u[i]).toFixed(1)} ${x(i).toFixed(1)},${y(d.d[i]).toFixed(1)} ${x(i-1).toFixed(1)},${y(d.d[i-1]).toFixed(1)}" fill="${col}" fill-opacity=".24" stroke="${col}" stroke-opacity=".24" stroke-width=".5"/>`;
