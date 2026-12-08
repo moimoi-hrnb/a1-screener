@@ -24,7 +24,7 @@ h1{font-size:18px;margin:0}
 #secbox details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:0 0 10px}#secbox summary{cursor:pointer;font-weight:700;font-size:13px}#secbox .sbw{max-height:340px;overflow:auto;margin-top:6px}#secbox table{width:100%;font-size:12px}#secbox td,#secbox th{padding:3px 6px;white-space:nowrap}#secbox tr[data-sec],#secbox tr[data-th]{cursor:pointer}#secbox tr[data-sec]:hover,#secbox tr[data-th]:hover{background:var(--line)}#secbox tr.on{outline:2px solid var(--j4)}#secbox .ld{white-space:nowrap;color:var(--sub);text-align:left}#secbox td:nth-child(2),#secbox th:nth-child(2){position:sticky;left:0;background:var(--panel);z-index:1}#secbox tr:hover td:nth-child(2){background:var(--line)}/* v80：業種とテーマの表で列幅をそろえる。名前は1行、テーマのカッコ書きは小さく */#secbox td:nth-child(2),#secbox th:nth-child(2){width:180px;min-width:180px;max-width:180px;text-align:left;overflow:hidden;text-overflow:ellipsis;font-feature-settings:"palt"}#secbox td:nth-child(1),#secbox th:nth-child(1){width:36px;min-width:36px}#secbox td:nth-child(n+3):nth-child(-n+7),#secbox th:nth-child(n+3):nth-child(-n+7){width:58px;min-width:58px}#secbox td:nth-child(8),#secbox th:nth-child(8){min-width:72px}#secbox td:nth-child(9),#secbox th:nth-child(9){min-width:52px}#secbox td:nth-child(10),#secbox th:nth-child(10),#secbox td:nth-child(11),#secbox th:nth-child(11){min-width:60px}#secbox .pn{font-size:10px;font-weight:400;letter-spacing:-.02em}#secbox .tg{font-size:9px;font-weight:400;color:var(--sub);margin-left:3px}
 .ixsw{display:flex;gap:4px;margin-top:2px}.ixsw button{border:1px solid var(--line);background:var(--panel);color:var(--sub);padding:4px 10px;border-radius:999px;cursor:pointer;font-weight:700;font-size:13px}.ixsw button.on{background:var(--text);color:var(--bg)}
 .themeb{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:7px 12px;border-radius:999px;cursor:pointer;font-weight:600}
-.wrap{padding:0 16px 24px;max-width:1400px;margin:0 auto}
+.wrap{padding:0 16px 24px;max-width:1560px;margin:0 auto}
 .status{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0 12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .card .k{font-size:12px;color:var(--sub)}
@@ -50,7 +50,7 @@ table{border-collapse:collapse;width:100%;min-width:760px}table.wide{min-width:1
 .tag{font-size:11px;padding:0 5px;border-radius:4px;border:1px solid var(--j5);color:var(--j5);white-space:nowrap}
 .warnt{color:var(--warn);font-weight:600}
 td.mo{border-left:1px solid var(--line)}td.mo+td.mo{border-left:none}td.todo{border-left:1px solid var(--line)}
-th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th{position:sticky;top:0;background:var(--panel);font-size:12px;color:var(--sub);cursor:pointer;z-index:2}
 #ghead th{height:24px;padding:3px 9px;font-size:11px;letter-spacing:.05em;text-align:left;cursor:default;border-bottom:none;color:var(--sub);font-weight:600}
 #head th{top:24px}
@@ -62,8 +62,8 @@ th.gs,td.gs{border-left:1px solid var(--line)}
 .sell{display:inline-block;border:1px solid #e06666;color:#e06666;border-radius:4px;padding:0 5px;margin-left:3px;font-size:12px}
 td.l,th.l{text-align:left}
 td.name{position:sticky;left:0;background:var(--panel);z-index:1;white-space:nowrap}
-td.nm{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.jsm{font-size:10px;font-weight:500}  /* v54：「（乗り遅れ）」は小さく */
+td.nm{max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jsm{font-size:10px;font-weight:500}td.thc{max-width:158px;overflow:hidden;text-overflow:ellipsis}.s10{font-size:10px;color:var(--sub);font-weight:400}@media (max-width:1480px){th,td{padding:6px 4px}#ghead th{padding:3px 4px}}  /* v54：「（乗り遅れ）」は小さく */
 .badge{display:inline-block;min-width:86px;text-align:center;border-radius:5px;padding:1px 8px;font-weight:600;border:1px solid transparent}
 .j5{background:var(--j5)}.j4{background:var(--j4)}.j3{background:var(--j3)}.j2{background:var(--j2)}.j1{background:var(--j1)}.j0{background:var(--j0);color:var(--sub)}
 tr.r0 td{color:var(--sub)}
@@ -154,8 +154,8 @@ const todo=r=>{  // すること（判定ごとに、次に何をするか）
   if(r.judge===1) return `<b>${px(r.target)}</b> 超えで候補 <span class="sub">出来高1.5倍</span>`;
   return "";
 };
-const lim=(T,L,c)=>{const d=c&&T?(T/c-1)*100:null; return `<span title="この値段以下で指値（合図の日の終値）">値段 ${px(T)}${d==null?"":"（"+fmt(d,1)+"%）"}</span>`;};
-const near=(r,T)=>(r.missCode==null?[]:String(Math.round(r.missCode)).split("")).map(x=>T!=null&&x==="3"?`<span title="20日高値（目安の値段）を超える">高値抜け ${px(T)}（+${fmt(r.gap,1)}%）</span>`:T!=null&&x==="4"?`<span title="50日平均の1.5倍以上">出来高 ${fmt(r.vol)}倍→1.5倍</span>`:`<span>${MISS[x]}</span>`);
+const lim=(T,L,c)=>{const d=c&&T?(T/c-1)*100:null; return `<span title="この値段以下で指値（合図の日の終値）">値段 ${px(T)}${d==null?"":`<i class="s10" style="font-style:normal">${fmt(d,1)}%</i>`}</span>`;};
+const near=(r,T)=>(r.missCode==null?[]:String(Math.round(r.missCode)).split("")).map(x=>T!=null&&x==="3"?`<span title="20日高値（目安の値段）を超える">高値抜け ${px(T)}<i class="s10" style="font-style:normal">+${fmt(r.gap,1)}%</i></span>`:T!=null&&x==="4"?`<span title="出来高が50日平均の${fmt(r.vol)}倍。1.5倍以上が必要">出来高 ${fmt(r.vol)}倍<i class="s10" style="font-style:normal">→1.5</i></span>`:`<span>${MISS[x]}</span>`);
 const missOf=r=>{  // 今すぐ買うのに足りないもの（5・4・3 は無し／2＝値段／1＝高値抜け・出来高／0＝そろっていない条件）
   if(r.fj){const a=[];  // 見送り中：恐怖指数はカードでわかるので、元の判定で足りないものだけ。時価総額で見送り中はその理由も
     if(r.cap) a.push(`<span title="時価総額1000億未満で★なしの合図は、検証で弱いため見送り">時価総額${fmt(r.mcap,0)}億（★なし）</span>`);
@@ -188,21 +188,20 @@ const cols=()=>{
     {k:"code",t:"コード",l:1,cls:"name",f:r=>`<a data-code="${r.code}" href="https://jp.tradingview.com/chart/?symbol=${encodeURIComponent(r.sym||r.tv)}" target="_blank" rel="noopener"><span class="code">${r.code}</span></a>`},
     {k:"name",t:"銘柄名",l:1,cls:"nm",f:r=>`<span class="sub" title="${r.name}">${r.name}</span>${r.bars!=null&&r.bars<200?` <span class="new" title="上場から${r.bars}日。200日線などがまだ無いため判定は出ません">上場${r.bars}日</span>`:""}`},
     {k:"secR3",t:"業種",l:1,h:"業種名と、その業種の強さ（小さい数字）：3か月の値動き（業種の銘柄の中央値）が全業種の中で上位何%か。緑＝上位40%（日本株の検証で2020–26年に有利・絞り込み「強い業種」に残る）、赤＝下位20%。マウスを乗せると1か月の順位も。押すと強い順に並べ替え",f:r=>{if(r.secR3==null) return r.sector?`<span class="sub">${r.sector}</span>`:"—"; const t=Math.max(1,Math.round((1-r.secR3)*100)+1), t1=r.secR1==null?"":`（1か月 上位${Math.max(1,Math.round((1-r.secR1)*100)+1)}%）`; return `<span style="color:${r.secR3>0.6?"var(--good)":r.secR3<=0.2?"#e06666":"var(--sub)"};font-weight:${r.secR3>0.6?700:400};font-feature-settings:'palt'" title="${r.sector}：3か月 上位${t}%${t1}">${r.sector||""}</span><span class="sub" style="font-size:10px;margin-left:3px">上位${t}%</span>`;}},
-    {k:"thA3",t:"テーマ",l:1,h:"その銘柄が入っているテーマ（主力のテーマを先に）。色は入っているテーマのうちいちばん強いテーマの3か月の順位（その銘柄自身を除いて計算。緑＝上位40%＝絞り込み「強いテーマ」に残る、赤＝下位20%）。マウスを乗せるとすべてのテーマ",f:r=>{const T=r.themes||[]; if(!T.length) return "—"; const M=r.themesM||[]; const first=M[0]||T[0]; const c=r.thA3==null?"var(--sub)":r.thA3>0.6?"var(--good)":r.thA3<=0.2?"#e06666":"var(--sub)"; const tt=T.map(t=>t+(M.includes(t)?"（主力）":"（関連）")).join("、"); return `<span style="color:${c};font-weight:${r.thA3>0.6?700:400};font-feature-settings:'palt'" title="${tt}">${first.replace(/（(.+)）$/,'<span style="font-size:10px;font-weight:400">（$1）</span>')}${T.length>1?`<span class="sub" style="font-size:10px;margin-left:3px">+${T.length-1}</span>`:""}</span>`;}},
+    {k:"thA3",t:"テーマ",l:1,cls:"thc",h:"その銘柄が入っているテーマ（主力のテーマを先に）。色は入っているテーマのうちいちばん強いテーマの3か月の順位（その銘柄自身を除いて計算。緑＝上位40%＝絞り込み「強いテーマ」に残る、赤＝下位20%）。マウスを乗せるとすべてのテーマ",f:r=>{const T=r.themes||[]; if(!T.length) return "—"; const M=r.themesM||[]; const first=M[0]||T[0]; const c=r.thA3==null?"var(--sub)":r.thA3>0.6?"var(--good)":r.thA3<=0.2?"#e06666":"var(--sub)"; const tt=T.map(t=>t+(M.includes(t)?"（主力）":"（関連）")).join("、"); return `<span style="color:${c};font-weight:${r.thA3>0.6?700:400};font-feature-settings:'palt'" title="${tt}">${first.replace(/（(.+)）$/,'<span style="font-size:10px;font-weight:400">（$1）</span>')}${T.length>1?`<span class="sub" style="font-size:10px;margin-left:3px">+${T.length-1}</span>`:""}</span>`;}},
     {g:G1,k:"wStage",t:"Stage",l:1,h:"週足の Stage。1 底固め（灰）・2 上昇（緑）・3 天井圏（橙）・4 下落（赤）。2 以外のときの合図は検証で弱い（判定の5〜1は、底打ちレーダーの合図を除いて日足が Stage 2 のものだけなので、日足は「すべての列」へ）",f:r=>r.wStage==null||!r.wStage?"—":dot(stC(r.wStage),String(r.wStage),"週足 Stage "+r.wStage+"："+(STN[r.wStage]||""))},
     {g:G7,k:"mpA",t:"パラボリック",l:1,h:"月足パラボリックが上向きになってから何か月目か（確定した月足）"+(mkt==="jp"?"。1〜3か月目が★の期間（ここで買いの合図が出ると「5 ★本命」）":""),f:r=>mpCell(r.mpA,"上向き","下向き",mkt==="jp",r.mpAd)},
     {g:G7,k:"mCloud",t:"雲の上抜け<br><small class=\"jsm\">（下抜け）</small>",l:1,h:"株価（月足の終値）が月足雲（高値の6か月平均〜安値の6か月平均の帯）を抜けたか（確定した月足）。▲上抜け＝雲の上にいる（緑）、◆雲の中（灰）、▼下抜け＝雲の下にいる（赤・見送り）。M＝そうなってから何か月目か",
       f:r=>{if(r.mCloud==null) return "—"; const [sy,cl,w,t]=r.mCloud===2?["▲","au","上抜け","雲を上抜けして"]:r.mCloud===0?["▼","ad","下抜け","雲を下抜けして"]:["◆","am","雲の中","雲の中に入って"]; return `<span class="tc" title="${t}${r.mcN?r.mcN+"か月目":""}"><i class="ar ${cl}">${sy}</i>${r.mcN?r.mcN+"M":""}</span>`;}},  // v57：見出しで分かるので記号＋何か月目だけ（▲上抜け・◆雲の中・▼下抜け はマウスで）
     {g:G6,ng:1,k:"mpB",t:"雲の向き",l:1,h:"月足雲の真ん中（高値・安値の6か月平均の真ん中）が上向きになってから何か月目か（確定した月足）。参考：判定や★には使わない。左の「雲の上抜け（下抜け）」（株価が雲を抜けたか）とは別のもの",f:r=>mpCell(r.mpB,"上向き","下向き",false,r.mpBd)},
     {g:G2,k:"up",t:"上げ%",cls:"chg",f:r=>r.up==null?"—":`<span class="${r.up>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}</span>`},
-    {g:G2,k:"vol",t:"出来高倍",h:"50日平均の何倍か（条件④：1.5倍以上）。1.5倍以上 緑・1.5倍未満 灰",f:r=>r.vol==null?"—":`<span style="color:${r.vol>=1.5?"var(--good)":"var(--sub)"}">${fmt(r.vol)}</span>`},
+    {g:G2,k:"vol",t:"出来高<br><small class=\"jsm\">（倍）</small>",h:"50日平均の何倍か（条件④：1.5倍以上）。1.5倍以上 緑・1.5倍未満 灰",f:r=>r.vol==null?"—":`<span style="color:${r.vol>=1.5?"var(--good)":"var(--sub)"}">${fmt(r.vol)}</span>`},
     // v36：RS・ADR%・ATR倍は「今日」に（参考。米国株の RS・ADR は条件⑦⑧）
     {g:G6,k:"rs",t:"RS",h:mkt==="us"?"相対の強さ（S&P500比。条件⑦：80以上）。80以上 緑・80未満 灰":"相対の強さ（"+((data&&data.marketInfo&&data.marketInfo.index)||"TOPIX")+"比。参考：日本株では条件ではない）。80以上 緑・80未満 灰",f:r=>r.rs==null?"—":`<span style="color:${r.rs>=80?"var(--good)":"var(--sub)"}">${fmt(r.rs,0)}</span>`},{g:G6,k:"adr",t:"ADR%",h:mkt==="us"?"1日の値幅の平均（20日）。2未満 赤（条件⑧を満たさない）・2〜3 灰・3〜8 緑・8以上 赤＋⚠（値動きが荒い。検証で同じ月の平均より1回 −3.2%）":"1日の値幅の平均（20日）。同じ判定の中は ADR% が 2.5% に近い順に並ぶ（検証：値動きが荒いほど損益のばらつきが大きく、複利で増えにくい。2008–26 の運用で年率 +1〜1.5%）。2〜3 緑（最適）・3〜5 灰・2未満 灰・5〜8 黄・8以上 赤（値動きが荒い）",
       f:r=>{if(r.adr==null) return "—"; if(mkt==="us") return r.adr>=8?`<span style="color:#e06666;font-weight:700" title="値動きが荒い（検証：同じ月の平均より1回 −3.2%）">${fmt(r.adr,1)} ⚠</span>`:`<span style="color:${r.adr<2?"#e06666":r.adr<3?"var(--sub)":"var(--good)"}">${fmt(r.adr,1)}</span>`;
         const [c,t]=r.adr>=8?["#e06666","値動きが荒い（損益のばらつきが大きく、複利で不利）"]:r.adr>=5?["var(--j5)","値動きがやや荒い"]:r.adr>=2&&r.adr<3?["var(--good)","値動きがちょうどよい（2〜3%が最適）"]:["var(--sub)","ふつう"];
         return `<span style="color:${c}${r.adr>=8?";font-weight:700":""}" title="${t}">${fmt(r.adr,1)}${r.adr>=8?" ⚠":""}</span>`;}},{g:G6,k:"atrx",t:"ATR倍",h:"50日平均からの離れが ATR（14日）の何倍か（TradingView の ATR display と同じ）。0未満 灰・0〜4 緑・4〜7 黄・7以上 赤（伸びすぎ）",f:r=>r.atrx==null?"—":`<span style="color:${r.atrx<0?"var(--sub)":r.atrx<4?"var(--good)":r.atrx<7?"var(--j5)":"#e06666"}">${fmt(r.atrx,1)}</span>`},
-    {g:G5,k:"since",t:"合図から日",h:"買いの合図から何営業日目か。0＝合図の日（5 本命・4 エントリー）、1〜4＝3 後乗り・2 押し目待ち の日。4日目が最後で、次の引けで判定が変わる（合図から4営業日まで。検証で最良）",f:r=>{const d=sinceOf(r); return d==null?"":(d===4?`<b>4</b> <span class="sub">最後</span>`:d);}},
-    {g:G5,k:"sigD",t:"合図の日",h:"買いの合図が出た日（終値で判定した日）。翌朝の寄りが買う日",f:r=>md(sigDay(r))},
+    {g:G5,k:"since",t:"合図の日",h:"買いの合図が出た日（終値で判定した日。翌朝の寄りが買う日）と、そこから何営業日目か。当日＝5 本命・4 エントリー、1〜4日目＝3 後乗り・2 押し目待ち。4日目が最後で、次の引けで判定が変わる（合図から4営業日まで。検証で最良）。押すと並べ替え",f:r=>{const d=sinceOf(r), s=md(sigDay(r)).replace('class="sub"','class="s10"'); if(d==null) return s; return s+` <span class="s10">${d===0?"当日":d+"日目"}</span>`+(d===4?`<b class="s10" style="color:var(--warn)">最後</b>`:"");}},
     {g:G3,k:"missCode",t:mkt==="us"?"足りない条件・売り":"足りない条件",l:1,cls:"miss",h:"今すぐ買うのに足りないもの。2＝値段（この値段以下で指値・残り日数）／1＝高値抜け・出来高／0＝そろっていない条件",f:r=>missOf(r)+(mkt==="us"&&r.sellUS==2?'<span class="sell" title="今日Stage 3・4に変わった。持っていれば翌日の寄りで売る">売り：今日 Stage3・4</span>':"")},
   ];
   if(!allCols) return c;
