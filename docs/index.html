@@ -107,7 +107,7 @@ footer{color:var(--sub);font-size:12px;margin-top:12px;line-height:1.7}
   <div class="status" id="status"></div>
   <div id="secbox"></div>
   <div class="counts" id="counts"></div>
-  <div class="tools"><select id="ix" class="sel"></select><select id="sg" class="sel"></select><select id="secf" class="sel" title="業種・テーマの強さ（3か月の騰落率の中央値の順位）で絞り込み。強いテーマ＝その銘柄が入っているテーマのうち、その銘柄自身を除いた3か月の強さがいちばん高いテーマが上位40%。日本株の検証（research/strength_summary.md・strength2・strength3）で「強い業種」より 2008–19・2020–26 とも年 +2〜4.5% 良く、偽テーマ（同じ銘柄をでたらめに組み直したもの）12通りすべてより良かったので既定。テーマを業種で細かく分けると悪化（テーマは今の構成銘柄なので後知恵を含む）"></select><select id="wsf" class="sel" title="週足Stageで絞り込み"></select><select id="mpf" class="sel" title="月足パラボリック（上向きになって何か月目か）で絞り込み。1〜3M は★の期間"></select><select id="mcf" class="sel" title="月足雲（高値・安値の6か月平均の帯）に対する位置で絞り込み"></select><input type="search" id="q" placeholder="コード・銘柄名で絞り込み"><button id="allc" class="sel btn"></button><button id="tvc" class="sel btn" title="今の絞り込みで表に出ている銘柄を、TradingView のウォッチリストに貼れる形（TSE:3858,TSE:9401,…）でコピーし、TradingView を開きます。ウォッチリストの「＋（シンボルを追加）」に貼り付けて Enter で、まとめて追加されます">TradingViewへ</button><span id="tvmsg" class="sub" style="font-size:12px;margin-left:6px"></span></div>
+  <div class="tools"><select id="ix" class="sel"></select><select id="sg" class="sel"></select><select id="secf" class="sel" title="業種・テーマの強さ（3か月の騰落率の中央値の順位）で絞り込み。強いテーマ＝その銘柄が入っているテーマのうち、その銘柄自身を除いた3か月の強さがいちばん高いテーマが上位40%。日本株の検証（research/strength_summary.md・strength2・strength3）で「強い業種」より 2008–19・2020–26 とも年 +2〜4.5% 良く、偽テーマ（同じ銘柄をでたらめに組み直したもの）12通りすべてより良かったので既定。テーマを業種で細かく分けると悪化（テーマは今の構成銘柄なので後知恵を含む）"></select><select id="wsf" class="sel" title="週足Stageで絞り込み"></select><select id="mpf" class="sel" title="月足パラボリック（上向きになって何か月目か）で絞り込み。1〜3M は★の期間"></select><select id="mcf" class="sel" title="月足雲（高値・安値の6か月平均の帯）に対する位置で絞り込み"></select><select id="avf" class="sel" title="日足の AVWAP STR auto（前回高値・前回安値からの AVWAP バンド）に対する位置・上抜けで絞り込み"></select><input type="search" id="q" placeholder="コード・銘柄名で絞り込み"><button id="allc" class="sel btn"></button><button id="tvc" class="sel btn" title="今の絞り込みで表に出ている銘柄を、TradingView のウォッチリストに貼れる形（TSE:3858,TSE:9401,…）でコピーし、TradingView を開きます。ウォッチリストの「＋（シンボルを追加）」に貼り付けて Enter で、まとめて追加されます">TradingViewへ</button><span id="tvmsg" class="sub" style="font-size:12px;margin-left:6px"></span></div>
   <div class="tablewrap"><table><thead><tr id="ghead"></tr><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
   <footer id="foot"></footer>
   <div id="chartpop"></div>
@@ -176,6 +176,8 @@ const sinceOf=r=>{const j=r.fj||r.judge; return r.fj?(r.fj>=4?0:(r.fjL!=null?5-r
 // v60：合図の日（取引日の並び data.days から。無いときは土日を飛ばして数える）
 // v110：合図が初動か（月足パラボリックが上向きになってから何回目の合図か。TradingView の Decision Panel と同じ数え方）
 const fnTag=r=>{const g=r.sgN; if(!g||g.d!==sigDay(r)) return ""; return g.n===1?' <b class="s10" style="color:#3d8ef0" title="初動：月足パラボリックが上向きになってから1回目の合図">初動</b>':g.n>=2?` <span class="s10 sub" title="月足パラボリックが上向きになってから${g.n}回目の合図">${g.n}回目</span>`:' <span class="s10 sub" title="月足パラボリックが上向きでない時期の合図">期間外</span>';};
+// v120：AVWAP の並べ替え（高値バンドの位置を先に、次に安値バンド、上抜けが新しいほど上）
+const avScore=r=>{const a=r.av; if(!a) return null; const P={"上":2,"中":1,"下":0}; return (P[a.hp]??-1)*100+(P[a.lp]??-1)*10+(a.bd!=null?5-Math.min(a.bd,20)/5:0);};
 const sigDay=r=>{const d=sinceOf(r); if(d==null||!data) return null; const ds=data.days||[]; let t;
   if(ds.length>d&&ds[ds.length-1]===data.date) t=ds[ds.length-1-d]; else {const x=new Date(data.date+"T00:00:00"); let k=d; while(k>0){x.setDate(x.getDate()-1); if(x.getDay()%6) k--;} t=`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;}
   return t;};
@@ -201,6 +203,9 @@ const cols=()=>{
     {g:G7,k:"mCloud",t:"雲の上抜け<br><small class=\"jsm\">（下抜け）</small>",l:1,h:"株価（月足の終値）が月足雲（高値の6か月平均〜安値の6か月平均の帯）を抜けたか（確定した月足）。▲上抜け＝雲の上にいる（緑）、◆雲の中（灰）、▼下抜け＝雲の下にいる（赤・見送り）。M＝そうなってから何か月目か",
       f:r=>{if(r.mCloud==null) return "—"; const [sy,cl,w,t]=r.mCloud===2?["▲","au","上抜け","雲を上抜けして"]:r.mCloud===0?["▼","ad","下抜け","雲を下抜けして"]:["◆","am","雲の中","雲の中に入って"]; return `<span class="tc" title="${t}${r.mcN?r.mcN+"か月目":""}"><i class="ar ${cl}">${sy}</i>${r.mcN?r.mcN+"M":""}</span>`;}},  // v57：見出しで分かるので記号＋何か月目だけ（▲上抜け・◆雲の中・▼下抜け はマウスで）
     {g:G6,ng:1,k:"mpB",t:"雲の向き",l:1,h:"月足雲の真ん中（高値・安値の6か月平均の真ん中）が上向きになってから何か月目か（確定した月足）。参考：判定や★には使わない。左の「雲の上抜け（下抜け）」（株価が雲を抜けたか）とは別のもの",f:r=>mpCell(r.mpB,"上向き","下向き",false,r.mpBd)},
+    {g:"日足 AVWAP",k:"avS",t:"高値・安値<br><small class=\"jsm\">（上抜け）</small>",l:1,h:"AVWAP STR auto（TradingView と同じ自動の起点）に対する今日の終値の位置。高＝前回高値からの AVWAP バンド、安＝前回安値からの AVWAP バンド。▲上（緑）・◆バンドの中（灰）・▼下（赤）。「抜N日」＝高値バンドの上限を終値で上に抜けてから N 日目（20日まで）。「接近」＝2本のすき間が ATR 以内で株価が2本の間（もうすぐどちらかへ抜けやすい）。押すと並べ替え",
+      f:r=>{const a=r.av; if(!a) return "—"; const m=(p,l)=>p==null?"":`<span class="tc" title="${l}バンドの${p==="上"?"上（上限より上）":p==="下"?"下（下限より下）":"中"}"><small class="sub">${l}</small><i class="ar ${p==="上"?"au":p==="下"?"ad":"am"}">${p==="上"?"▲":p==="下"?"▼":"◆"}</i></span>`;
+        return m(a.hp,"高")+" "+m(a.lp,"安")+(a.bd!=null?` <b class="s10" style="color:var(--good)" title="高値バンドの上限を終値で上に抜けてから${a.bd}日目${a.cb?"（その前の20日に2本が接近していた）":""}">抜${a.bd}日${a.cb?"・接近後":""}</b>`:"")+(a.cv?` <span class="s10 sub" title="2本のすき間が ATR 以内で株価が2本の間（20日以内にどちらかへ抜けやすい）">接近</span>`:"");}},
     {g:G2,k:"up",t:"騰落率%",h:"今日の騰落率（前日の終値比・%）",cls:"chg",f:r=>r.up==null?"—":`<span class="${r.up>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}</span>`},
     {g:G2,k:"vol",t:"出来高<br><small class=\"jsm\">（倍）</small>",h:"50日平均の何倍か（条件④：1.5倍以上）。1.5倍以上 緑・1.5倍未満 灰",f:r=>r.vol==null?"—":`<span style="color:${r.vol>=1.5?"var(--good)":"var(--sub)"}">${fmt(r.vol)}</span>`},
     // v36：RS・ADR%・ATR倍は「今日」に（参考。米国株の RS・ADR は条件⑦⑧）
@@ -276,9 +281,11 @@ function render(){
   const mpT=MPW()[0], mpU=MPW()[1], mpD=MPW()[2];
   const FS={wsf:[["","週足Stage：すべて"],["2","週足：Stage 2"],["12","週足：Stage 1・2"],["n2","週足：Stage 2 以外"],["1","週足：Stage 1"],["3","週足：Stage 3"],["4","週足：Stage 4"]],
     mpf:[["",mpT+"：すべて"],["u13",mpT+"："+mpU+" 1〜3M"+(mkt==="jp"?"（★期間）":"")],["u46",mpT+"："+mpU+" 4〜6M"],["u712",mpT+"："+mpU+" 7〜12M"],["u13p",mpT+"："+mpU+" 13M〜"],["u",mpT+"："+mpU+"（すべて）"],["d",mpT+"："+mpD]],
+    avf:[["","AVWAP：すべて"],["hu","AVWAP：高値バンドの上"],["both","AVWAP：高値・安値バンドの両方の上"],["b5","AVWAP：高値バンドの上抜け 5日以内"],["b20","AVWAP：高値バンドの上抜け 20日以内"],["cb","AVWAP：接近してからの上抜け（20日以内）"],["cv","AVWAP：2本が接近（もうすぐ抜けやすい）"],["nhd","AVWAP：高値バンドの下を除く"]],
     mcf:[["","月足 雲の上抜け（下抜け）：すべて"],["u13","月足 雲の上抜け（下抜け）：▲ 上抜け 1〜3M"],["u46","月足 雲の上抜け（下抜け）：▲ 上抜け 4〜6M"],["u7","月足 雲の上抜け（下抜け）：▲ 上抜け 7M〜"],["u","月足 雲の上抜け（下抜け）：▲ 上抜け（すべて）"],["m","月足 雲の上抜け（下抜け）：◆ 雲の中"],["d","月足 雲の上抜け（下抜け）：▼ 下抜け"]]};
   for(const [id,opts] of Object.entries(FS)){const el=document.getElementById(id); const key=mkt; if(el.dataset.k!==key){const v=el.value; el.innerHTML=opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join(""); el.value=opts.some(o=>o[0]===v)?v:""; el.dataset.k=key; el.onchange=render;}}
-  const wsf=document.getElementById("wsf").value, mpf=document.getElementById("mpf").value, mcf=document.getElementById("mcf").value;
+  const wsf=document.getElementById("wsf").value, mpf=document.getElementById("mpf").value, mcf=document.getElementById("mcf").value, avf=document.getElementById("avf").value;
+  const avOK=r=>{const a=r.av; if(avf==="") return true; if(!a) return false; return avf==="hu"?a.hp==="上":avf==="both"?(a.hp==="上"&&a.lp==="上"):avf==="b5"?(a.bd!=null&&a.bd<=5):avf==="b20"?a.bd!=null:avf==="cb"?(a.bd!=null&&!!a.cb):avf==="cv"?!!a.cv:a.hp!=="下";};
   const inR=(n,a,b)=>n!=null&&n>=a&&n<=b;
   const mpOK=r=>{const n=r.mp; return mpf===""||(mpf==="u13"?inR(n,1,3):mpf==="u46"?inR(n,4,6):mpf==="u712"?inR(n,7,12):mpf==="u13p"?(n!=null&&n>=13):mpf==="u"?(n!=null&&n>=1):n===0);};
   const mcOK=r=>{const st=r.mCloud,n=r.mcN; return mcf===""||(mcf==="m"?st===1:mcf==="d"?st===0:st===2&&(mcf==="u"||(mcf==="u13"?inR(n,1,3):mcf==="u46"?inR(n,4,6):(n!=null&&n>=7))));};
@@ -296,7 +303,7 @@ function render(){
     sfEl.onchange=()=>{if(sfEl.value!=="pick"&&sfEl.value!=="tpick"){secPick="";thPick="";} render();};}
   const sf=sfEl.value;
   const secOK=r=>sf==="tpick"?(r.themes||[]).includes(thPick):sf==="pick"?r.sector===secPick:sf==="tstrong"?(r.star||(r.thA3!=null&&r.thA3>0.6)):sf!=="strong"||r.star||r.secR3==null||r.secR3>0.6;
-  const base=data.rows.map(r=>{const o=mkt==="jp"&&r.judge>=4?{...r,judge:r.star?5:4,star:!!r.star}:{...r}; o.mp=r.mpA; if(mkt==="jp") o.ev=adrKey(r); if(capSkip(o)){o.fj=o.judge; o.fjT=r.target; o.fjL=r.left; o.judge=0; o.cap=1; o.star=false;} return o;}).filter(r=>(!ix||(ix==="指数外"?!r.idx:(r.idx||"").includes(ix)))&&(!sg||r.seg===sg)&&wsOK(r)&&mpOK(r)&&mcOK(r)&&secOK(r));
+  const base=data.rows.map(r=>{const o=mkt==="jp"&&r.judge>=4?{...r,judge:r.star?5:4,star:!!r.star}:{...r}; o.mp=r.mpA; if(mkt==="jp") o.ev=adrKey(r); if(capSkip(o)){o.fj=o.judge; o.fjT=r.target; o.fjL=r.left; o.judge=0; o.cap=1; o.star=false;} return o;}).filter(r=>(!ix||(ix==="指数外"?!r.idx:(r.idx||"").includes(ix)))&&(!sg||r.seg===sg)&&wsOK(r)&&mpOK(r)&&mcOK(r)&&avOK(r)&&secOK(r));
   const cnt={}; base.forEach(r=>{const j=r.fj||r.judge; cnt[j]=(cnt[j]||0)+1;});  // 見送り中（米国＝恐怖指数、日本＝時価総額1000億未満で★なし）の合図は元の判定で数える（点線の枠で区別）
   const pos=[1,2,3,4,5].reduce((a,j)=>a+(cnt[j]||0),0);
   document.getElementById("counts").innerHTML=`<span class="chip ${sel==='pos'?'on':''}" data-j="pos">見送り以外 ${pos}</span>`+(mkt==="jp"?[5,4,3,2,1,0]:[4,3,2,1,0]).map(j=>`<span class="chip ${sel===j?'on':''}" data-j="${j}"><span class="dot j${j}"></span>${J[j]} ${cnt[j]||0}</span>`).join("")+`<span class="chip ${sel==='all'?'on':''}" data-j="all">すべて ${base.length}</span>`;
@@ -310,7 +317,7 @@ function render(){
   const q=document.getElementById("q").value.trim().toLowerCase();
   let rows=base.filter(r=>sel==='all'?true:sel==='pos'?(r.judge>=1||r.fj>=1):(r.fj?r.fj===sel:r.judge===sel));
   if(q) rows=rows.filter(r=>(r.code+" "+r.name).toLowerCase().includes(q));
-  rows=[...rows].sort((a,b)=>{const V=r=>sortKey==="judge"?(r.fj?0.1+r.fj*0.1:r.judge+(r.star?0.5:0)):sortKey==="missCode"?missN(r):sortKey==="since"||sortKey==="sigD"?sinceOf(r):sortKey==="thAll"?(r.themes||[]).length:r[sortKey]; const x=V(a),y=V(b); if(x==y) return (b.judge-a.judge)||((b.fj||0)-(a.fj||0))||((b.star||0)-(a.star||0))||(mkt==="jp"?((b.ev??-99)-(a.ev??-99)):0)||((b.up??-99)-(a.up??-99)); if(x==null) return 1; if(y==null) return -1; return (x>y?1:-1)*sortDir;});
+  rows=[...rows].sort((a,b)=>{const V=r=>sortKey==="judge"?(r.fj?0.1+r.fj*0.1:r.judge+(r.star?0.5:0)):sortKey==="missCode"?missN(r):sortKey==="since"||sortKey==="sigD"?sinceOf(r):sortKey==="thAll"?(r.themes||[]).length:sortKey==="avS"?avScore(r):r[sortKey]; const x=V(a),y=V(b); if(x==y) return (b.judge-a.judge)||((b.fj||0)-(a.fj||0))||((b.star||0)-(a.star||0))||(mkt==="jp"?((b.ev??-99)-(a.ev??-99)):0)||((b.up??-99)-(a.up??-99)); if(x==null) return 1; if(y==null) return -1; return (x>y?1:-1)*sortDir;});
   ROWS=new Map(rows.map(r=>[r.code,r]));
   const tvb=document.getElementById("tvc"); if(tvb) tvb.textContent=`TradingViewへ（${rows.length}）`;
   document.getElementById("body").innerHTML=rows.length?rows.map(r=>`<tr class="r${r.judge}">${C.map(c=>`<td class="${c.l?'l':''} ${c.cls||''} ${c.gs?'gs':''}">${c.f(r)}</td>`).join("")}</tr>`).join(""):`<tr><td class="empty" colspan="${C.length}">該当する銘柄はありません</td></tr>`;
