@@ -340,6 +340,53 @@ def signal_days(res: pd.DataFrame, years: int = 6) -> list:
     return [int(x.strftime("%y%m%d")) for x in d]
 
 
+def first_days(df: pd.DataFrame, res: pd.DataFrame, years: int = 6) -> list:
+    """v97：初動の合図の日（Decision Panel と同じ「A 月足パラボリックが上向きになってから」の1回目。チャートで青の ▲）。
+    月足パラボリックが上向き（確定した月足、または月の途中の値）になったら数え始め、月末に確定した月足が上向きでなければ数え直し。"""
+    idx = df.index
+    per = idx.to_period("M")
+    m = df.groupby(per).agg(high=("high", "max"), low=("low", "min"), close=("close", "last"))
+    H, L, C = (m[k].to_numpy(float) for k in ("high", "low", "close"))
+    sar_full = A.pine_sar(H, L, C)
+    ps_full = np.where(np.isnan(sar_full), 0, (C > sar_full).astype(int))
+    mpos = {p_: k for k, p_ in enumerate(m.index)}
+    # 月の途中の値：その月の足を「月初からの高値・安値と今日の終値」に置き換えて、その月の SAR と比べる（前の月までの状態から1本だけ進める）
+    hh, ll, cc = df["high"].to_numpy(float), df["low"].to_numpy(float), df["close"].to_numpy(float)
+    ps_live = np.zeros(len(df), int)
+    cur, mtdH, mtdL = None, -np.inf, np.inf
+    for i in range(len(df)):
+        k = mpos[per[i]]
+        if per[i] != cur:
+            cur, mtdH, mtdL = per[i], hh[i], ll[i]
+        else:
+            mtdH, mtdL = max(mtdH, hh[i]), min(mtdL, ll[i])
+        if k < 2 or idx[i] < idx[-1] - pd.Timedelta(days=365 * years + 400):
+            continue
+        Hk, Lk, Ck = H[:k + 1].copy(), L[:k + 1].copy(), C[:k + 1].copy()
+        Hk[k], Lk[k], Ck[k] = mtdH, mtdL, cc[i]
+        s = A.pine_sar(Hk[max(0, k - 40):], Lk[max(0, k - 40):], Ck[max(0, k - 40):])[-1] if k > 40 else A.pine_sar(Hk, Lk, Ck)[-1]
+        ps_live[i] = int(s == s and cc[i] > s)
+    last = np.r_[per[1:] != per[:-1], True]
+    j = res["judge"].reindex(idx).to_numpy()
+    new = (j == 4) & (np.r_[0, j[:-1]] != 4)
+    reg, n_sig, out = False, 0, []
+    since = idx[-1] - pd.Timedelta(days=365 * years)
+    for i in range(len(df)):
+        k = mpos[per[i]]
+        conf = ps_full[k] if last[i] else (ps_full[k - 1] if k > 0 else 0)
+        if conf == 1 or ps_live[i] == 1:
+            reg = True
+        if last[i] and ps_full[k] != 1:   # 月末に確定した月足が上向きでなければ終わり（Pine と同じ順）
+            reg = False
+        if not reg:
+            n_sig = 0
+        if new[i] and reg:
+            n_sig += 1
+            if n_sig == 1 and idx[i] >= since:
+                out.append(int(idx[i].strftime("%y%m%d")))
+    return out
+
+
 def sector_strength(prices: dict, tick: dict, uni: pd.DataFrame, last_day) -> tuple[list, dict]:
     """業種の強さ（v70）。同じ業種の銘柄（5銘柄以上）の値動きから毎日計算する。
     1か月・3か月の騰落率の中央値（業種どうしの順位 0〜1、1が最強）、ブレッドス（50日線の上にいる割合）、
@@ -718,6 +765,10 @@ def main(mkt: str) -> None:
         if any((x.get("judge") or 0) >= 1 or (x.get("fj") or 0) >= 1 for x in (rec, rec2) if x):  # 見送り以外の銘柄だけチャートを作る（どちらかの基準で）
             try:
                 charts[rec["code"]] = chart_data(df, is_jp, sig=signal_days(full))
+                try:
+                    charts[rec["code"]]["sf"] = first_days(df, full)
+                except Exception as e:  # noqa: BLE001
+                    print("first days failed", t, e, file=sys.stderr)
             except Exception as e:  # noqa: BLE001
                 print("chart failed", t, e, file=sys.stderr)
 
@@ -831,10 +882,13 @@ def main(mkt: str) -> None:
         try:
             pp = p[p.index <= last_day]
             try:
-                sg = signal_days(A.compute(pp, is_jp, idx, vixc, spy, gv, nxt, fgs))
+                fr = A.compute(pp, is_jp, idx, vixc, spy, gv, nxt, fgs)
+                sg, sf = signal_days(fr), first_days(pp, fr)
             except Exception:  # noqa: BLE001
-                sg = None
+                sg, sf = None, None
             charts[code] = chart_data(pp, is_jp, sig=sg)
+            if sf is not None:
+                charts[code]["sf"] = sf
         except Exception as e:  # noqa: BLE001
             print("rank chart failed", code, e, file=sys.stderr)
     with open(os.path.join(DOCS, f"{mkt}_charts.json"), "w", encoding="utf-8") as f:  # サイトのチャート（マウスを乗せたときだけ読む）

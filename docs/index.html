@@ -356,10 +356,11 @@ const chartSVG=(r,d,o={})=>{
   const hl=(v,col,lab)=>v?`<line x1="0" x2="${W-PR}" y1="${y(v)}" y2="${y(v)}" stroke="${col}" stroke-width="1.2" stroke-dasharray="4 3"/><text x="2" y="${y(v)-3}" font-size="10" fill="${col}">${lab} ${px(v)}</text>`:"";
   s+=hl(lim,"var(--j2)","指値")+hl(brk,"var(--j1)","高値抜け");
   // v92：過去の合図の日（判定4になった最初の日）を ▲。週足はその週、月足はその月の足に付ける
-  const mk=i=>`<text x="${x(i)}" y="${Math.min(H1-2,y(d.l[i]??d.c[i])+13)}" font-size="${o.fs?10:12}" text-anchor="middle" fill="var(--j4)">▲</text>`;
-  if(o.sg&&o.sg.length&&d.t){const on=new Set(); const mon=d.t[0]<100000;
-    for(const sd of o.sg){const key=mon?Math.floor(sd/100):sd; let k=-1; for(let i=0;i<n;i++){ if(i>0?(d.t[i]>=key&&d.t[i-1]<key):d.t[0]===key){k=i;break;} } if(k>=0) on.add(k);}
-    on.forEach(i=>{s+=mk(i);});}
+  // v97：初動（月足パラボリックが上向きになってから1回目の合図。TradingView の Decision Panel と同じ）は青の ▲
+  const mk=(i,f)=>`<text x="${x(i)}" y="${Math.min(H1-2,y(d.l[i]??d.c[i])+13)}" font-size="${o.fs?10:12}" text-anchor="middle" fill="${f?'#3d8ef0':'var(--j4)'}">▲</text>`;
+  if(o.sg&&o.sg.length&&d.t){const on=new Map(); const mon=d.t[0]<100000, fs1=new Set(o.sf||[]);
+    for(const sd of o.sg){const key=mon?Math.floor(sd/100):sd; let k=-1; for(let i=0;i<n;i++){ if(i>0?(d.t[i]>=key&&d.t[i-1]<key):d.t[0]===key){k=i;break;} } if(k>=0) on.set(k,(on.get(k)||false)||fs1.has(sd));}
+    on.forEach((f,i)=>{s+=mk(i,f);});}
   else if(lv){const sd=sinceOf(r); if(sd!=null&&n-1-sd>=0) s+=mk(n-1-sd);}
   if(o.title) s+=`<text x="4" y="${G+10}" font-size="11" font-weight="700" fill="var(--sub)">${o.title}</text>`;
   return s+`</svg>`;};
@@ -372,11 +373,11 @@ let popCode=null;
   const cs=await loadCharts(m); if(popCode!==code) return; const d=cs[code];
   if(!d){pop.innerHTML=`<div class="ct"><b>${r.code} <span class="sub">${r.name}</span></b></div><div class="sub">チャートは見送り以外の銘柄だけです（次の更新から出ます）</div>`; placePop(e); return;}
   const j=r.fj||r.judge, wide=innerWidth>=860&&(d.w||d.m);
-  const dl=`<div class="cl">${LG("var(--j5)","50日線")}${LG("var(--ma2)","200日線")}${j===2?LG("var(--j2)","指値",1):''}${j===1?LG("var(--j1)","高値抜け",1):''}${d.sg?'<span style="color:var(--j4)">▲ 合図の日（過去6か月）</span>':(j>=2?'<span style="color:var(--j4)">▲ 合図の日</span>':'')}</div>`;
-  const side=wide?`<div class="cside">${d.w?chartSVG(r,d.w,{W:330,PR:42,H1:140,H2:22,fs:9,sg:d.sg,title:"週足 2年"})+`<div class="cl">${LG("var(--j5)","10週線")}${LG("var(--ma2)","30週線（Stageの基準）")}${d.w.u?'<span><i style="color:var(--good);border-top-width:6px;opacity:.6"></i><i style="color:var(--neg);border-top-width:6px;opacity:.6;margin-left:1px"></i>MAクラウド（緑↑・赤↓）</span>':''}${d.sg?'<span style="color:var(--j4)">▲ 合図</span>':''}</div>`:''}${d.m?chartSVG(r,d.m,{W:330,PR:42,H1:140,H2:22,fs:9,sar:1,sg:d.sg,title:"月足 6年"})+`<div class="cl"><span><i style="color:var(--good);border-top-width:6px;opacity:.6"></i><i style="color:var(--neg);border-top-width:6px;opacity:.6;margin-left:1px"></i>MAクラウド（緑↑・赤↓）</span>${d.sg?'<span style="color:var(--j4)">▲ 合図</span>':''}<span><b style="color:var(--good)">•</b><b style="color:var(--neg)">•</b> パラボリック</span></div>`:''}</div>`:'';
+  const dl=`<div class="cl">${LG("var(--j5)","50日線")}${LG("var(--ma2)","200日線")}${j===2?LG("var(--j2)","指値",1):''}${j===1?LG("var(--j1)","高値抜け",1):''}${d.sg?'<span style="color:var(--j4)">▲ 合図の日（過去6か月）</span>'+(d.sf?'<span style="color:#3d8ef0" title="月足パラボリックが上向きになってから1回目の合図（TradingView の Decision Panel の「初」と同じ）">▲ 初動</span>':''):(j>=2?'<span style="color:var(--j4)">▲ 合図の日</span>':'')}</div>`;
+  const side=wide?`<div class="cside">${d.w?chartSVG(r,d.w,{W:330,PR:42,H1:140,H2:22,fs:9,sg:d.sg,sf:d.sf,title:"週足 2年"})+`<div class="cl">${LG("var(--j5)","10週線")}${LG("var(--ma2)","30週線（Stageの基準）")}${d.w.u?'<span><i style="color:var(--good);border-top-width:6px;opacity:.6"></i><i style="color:var(--neg);border-top-width:6px;opacity:.6;margin-left:1px"></i>MAクラウド（緑↑・赤↓）</span>':''}${d.sg?'<span style="color:var(--j4)">▲ 合図</span>'+(d.sf?'<span style="color:#3d8ef0">▲ 初動</span>':''):''}</div>`:''}${d.m?chartSVG(r,d.m,{W:330,PR:42,H1:140,H2:22,fs:9,sar:1,sg:d.sg,sf:d.sf,title:"月足 6年"})+`<div class="cl"><span><i style="color:var(--good);border-top-width:6px;opacity:.6"></i><i style="color:var(--neg);border-top-width:6px;opacity:.6;margin-left:1px"></i>MAクラウド（緑↑・赤↓）</span>${d.sg?'<span style="color:var(--j4)">▲ 合図</span>'+(d.sf?'<span style="color:#3d8ef0">▲ 初動</span>':''):''}<span><b style="color:var(--good)">•</b><b style="color:var(--neg)">•</b> パラボリック</span></div>`:''}</div>`:'';
   pop.classList.toggle("wide",!!wide);
   pop.innerHTML=`<div class="ct"><b>${r.code} <span class="sub">${r.name}</span></b><span>${J[j]||""}　終値 <b>${px(r.close)}</b> <span class="${(r.up||0)>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}%</span></span></div>`+
-    `<div class="cwrap"><div>${chartSVG(r,d,{levels:1,sg:d.sg,title:"日足 6か月"})}${dl}</div>${side}</div>`;
+    `<div class="cwrap"><div>${chartSVG(r,d,{levels:1,sg:d.sg,sf:d.sf,title:"日足 6か月"})}${dl}</div>${side}</div>`;
   placePop(e);}));
 ["body","secbox"].forEach(id=>document.getElementById(id).addEventListener("mousemove",e=>{if(pop.style.display==="block"&&e.target.closest("a[data-code]")) placePop(e);}));
 ["body","secbox"].forEach(id=>document.getElementById(id).addEventListener("mouseout",e=>{const a=e.target.closest("a[data-code]"); if(a&&!a.contains(e.relatedTarget)){popCode=null; pop.style.display="none";}}));
