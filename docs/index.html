@@ -174,6 +174,8 @@ const missOf=r=>{  // 今すぐ買うのに足りないもの（5・4・3 は無
 };
 const sinceOf=r=>{const j=r.fj||r.judge; return r.fj?(r.fj>=4?0:(r.fjL!=null?5-r.fjL:null)):(j>=4?0:(j===3||j===2)?r.since:null);};  // 合図から日（5・4＝0、3・2＝1〜4、ほかは出さない）
 // v60：合図の日（取引日の並び data.days から。無いときは土日を飛ばして数える）
+// v110：合図が初動か（月足パラボリックが上向きになってから何回目の合図か。TradingView の Decision Panel と同じ数え方）
+const fnTag=r=>{const g=r.sgN; if(!g||g.d!==sigDay(r)) return ""; return g.n===1?' <b class="s10" style="color:#3d8ef0" title="初動：月足パラボリックが上向きになってから1回目の合図">初動</b>':g.n>=2?` <span class="s10 sub" title="月足パラボリックが上向きになってから${g.n}回目の合図">${g.n}回目</span>`:' <span class="s10 sub" title="月足パラボリックが上向きでない時期の合図">期間外</span>';};
 const sigDay=r=>{const d=sinceOf(r); if(d==null||!data) return null; const ds=data.days||[]; let t;
   if(ds.length>d&&ds[ds.length-1]===data.date) t=ds[ds.length-1-d]; else {const x=new Date(data.date+"T00:00:00"); let k=d; while(k>0){x.setDate(x.getDate()-1); if(x.getDay()%6) k--;} t=`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;}
   return t;};
@@ -206,7 +208,7 @@ const cols=()=>{
       f:r=>{if(r.adr==null) return "—"; if(mkt==="us") return r.adr>=8?`<span style="color:var(--neg);font-weight:700" title="値動きが荒い（検証：同じ月の平均より1回 −3.2%）">${fmt(r.adr,1)} ⚠</span>`:`<span style="color:${r.adr<2?"var(--neg)":r.adr<3?"var(--sub)":"var(--good)"}">${fmt(r.adr,1)}</span>`;
         const [c,t]=r.adr>=8?["var(--neg)","値動きが荒い（損益のばらつきが大きく、複利で不利）"]:r.adr>=5?["var(--j5)","値動きがやや荒い"]:r.adr>=2&&r.adr<3?["var(--good)","値動きがちょうどよい（2〜3%が最適）"]:["var(--sub)","ふつう"];
         return `<span style="color:${c}${r.adr>=8?";font-weight:700":""}" title="${t}">${fmt(r.adr,1)}${r.adr>=8?" ⚠":""}</span>`;}},{g:G6,k:"atrx",t:"ATR倍",h:"50日平均からの離れが ATR（14日）の何倍か（TradingView の ATR display と同じ）。0未満 灰・0〜4 緑・4〜7 黄・7以上 赤（伸びすぎ）",f:r=>r.atrx==null?"—":`<span style="color:${r.atrx<0?"var(--sub)":r.atrx<4?"var(--good)":r.atrx<7?"var(--j5)":"var(--neg)"}">${fmt(r.atrx,1)}</span>`},
-    {g:G5,k:"since",t:"合図の日",h:"買いの合図が出た日（終値で判定した日。翌朝の寄りが買う日）と、そこから何営業日目か。当日＝5 本命・4 エントリー、1〜4日目＝3 後乗り・2 押し目待ち。4日目が最後で、次の引けで判定が変わる（合図から4営業日まで。検証で最良）。押すと並べ替え",f:r=>{const d=sinceOf(r), s=md(sigDay(r)).replace(/<span class="sub">.*?<\/span>/,""); if(d==null) return s; return s+` <span class="s10">${d===0?"当日":d+"日目"}</span>`+(d===4?`<b class="s10" style="color:var(--warn)">最後</b>`:"");}},
+    {g:G5,k:"since",t:"合図の日",h:"買いの合図が出た日（終値で判定した日。翌朝の寄りが買う日）と、そこから何営業日目か。当日＝5 本命・4 エントリー、1〜4日目＝3 後乗り・2 押し目待ち。4日目が最後で、次の引けで判定が変わる（合図から4営業日まで。検証で最良）。押すと並べ替え",f:r=>{const d=sinceOf(r), s=md(sigDay(r)).replace(/<span class="sub">.*?<\/span>/,""); if(d==null) return s; return s+` <span class="s10">${d===0?"当日":d+"日目"}</span>`+(d===4?`<b class="s10" style="color:var(--warn)">最後</b>`:"")+fnTag(r);}},
     {g:G3,k:"missCode",t:mkt==="us"?"足りない条件・売り":"足りない条件",l:1,cls:"miss",h:"今すぐ買うのに足りないもの。2＝値段（この値段以下で指値・残り日数）／1＝高値抜け・出来高／0＝そろっていない条件",f:r=>missOf(r)+(mkt==="us"&&r.sellUS==2?'<span class="sell" title="今日Stage 3・4に変わった。持っていれば翌日の寄りで売る">売り：今日 Stage3・4</span>':"")},
   ];
   if(!allCols) return c;

@@ -362,7 +362,7 @@ def signal_days(res: pd.DataFrame, years: int = 6) -> list:
     return [int(x.strftime("%y%m%d")) for x in d]
 
 
-def first_days(df: pd.DataFrame, res: pd.DataFrame, years: int = 6) -> list:
+def first_days(df: pd.DataFrame, res: pd.DataFrame, years: int = 6, info: dict | None = None) -> list:
     """v97：初動の合図の日（Decision Panel と同じ「A 月足パラボリックが上向きになってから」の1回目。チャートで青の ▲）。
     月足パラボリックが上向き（確定した月足、または月の途中の値）になったら数え始め、月末に確定した月足が上向きでなければ数え直し。"""
     idx = df.index
@@ -406,6 +406,8 @@ def first_days(df: pd.DataFrame, res: pd.DataFrame, years: int = 6) -> list:
             n_sig += 1
             if n_sig == 1 and idx[i] >= since:
                 out.append(int(idx[i].strftime("%y%m%d")))
+        if new[i] and info is not None:   # v110：いちばん新しい合図が、月足パラボリックが上向きになってから何回目か（0＝上向きの期間の外）
+            info["d"], info["n"] = idx[i].strftime("%Y-%m-%d"), (n_sig if reg else 0)
     return out
 
 
@@ -788,7 +790,12 @@ def main(mkt: str) -> None:
             try:
                 charts[rec["code"]] = chart_data(df, is_jp, sig=signal_days(full))
                 try:
-                    charts[rec["code"]]["sf"] = first_days(df, full)
+                    inf: dict = {}
+                    charts[rec["code"]]["sf"] = first_days(df, full, info=inf)
+                    if inf:
+                        for x in (rec, rec2):
+                            if x is not None:
+                                x["sgN"] = inf
                 except Exception as e:  # noqa: BLE001
                     print("first days failed", t, e, file=sys.stderr)
             except Exception as e:  # noqa: BLE001
