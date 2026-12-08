@@ -12,11 +12,13 @@ on:
     - cron: "53 23 * * *"   # 8:53 JST
     - cron: "17 1 * * *"    # 10:17 JST
     - cron: "11 3 * * *"    # 12:11 JST
-  workflow_dispatch:
+  workflow_dispatch:   # 手動の更新（Actions の画面の「Run workflow」）。最新かどうかに関係なく計算し直す
     inputs:
       market:
-        description: "jp / us / both"
-        default: "both"
+        description: "更新する市場"
+        type: choice
+        options: [both, jp, us]
+        default: both
   push:
     branches: [main]
     paths: ["src/**", ".github/workflows/**", "requirements.txt"]
