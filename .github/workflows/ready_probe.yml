@@ -16,7 +16,7 @@ permissions:
   contents: write
   actions: write
 env:
-  DAYS_JP: "2026-12-08,2026-12-09,2026-12-10"
+  DAYS_JP: "2026-12-08,2026-12-09,2026-12-10,2026-12-11"
   DAYS_US: "2026-12-08,2026-12-09,2026-12-10"
 jobs:
   probe:

@@ -139,7 +139,7 @@ def commit(msg: str) -> None:
     for c in cmds:
         subprocess.run(c, cwd=ROOT, check=False)
     for _ in range(3):
-        if subprocess.run(["git", "pull", "-q", "--rebase", "-X", "theirs"], cwd=ROOT).returncode == 0 and \
+        if subprocess.run(["git", "pull", "-q", "--rebase", "--autostash", "-X", "theirs"], cwd=ROOT).returncode == 0 and \
                 subprocess.run(["git", "push", "-q"], cwd=ROOT).returncode == 0:
             return
         time.sleep(5)
