@@ -92,7 +92,7 @@ footer{color:var(--sub);font-size:12px;margin-top:12px;line-height:1.7}
 .empty{padding:30px;text-align:center;color:var(--sub)}
 @media (max-width:600px){.badge{min-width:0;font-size:12px;padding:2px 6px}.status{grid-template-columns:repeat(2,1fr)}.card .v{font-size:15px}th,td{padding:6px 7px}}
 /* v63：コードにマウスを乗せるとチャート */
-#chartpop{position:fixed;z-index:50;display:none;background:var(--pop);border:1px solid var(--popb);border-radius:10px;box-shadow:0 14px 36px rgba(0,0,0,var(--pops));padding:8px 10px 6px;width:480px;pointer-events:none}#chartpop.wide{width:880px}#chartpop.big{width:600px}#chartpop.big.wide{width:1014px}#chartpop .cl.cl1{flex-wrap:nowrap;white-space:nowrap;gap:9px;overflow:hidden}#chartpop .cwrap{display:flex;gap:14px;align-items:flex-start}#chartpop .cside{display:flex;flex-direction:column;gap:4px;border-left:1px solid var(--line);padding-left:12px}
+#chartpop{position:fixed;z-index:50;display:none;background:var(--pop);border:1px solid var(--popb);border-radius:10px;box-shadow:0 14px 36px rgba(0,0,0,var(--pops));padding:8px 10px 6px;width:480px;pointer-events:none}#chartpop.wide{width:880px}html.touchdev a[data-code]{-webkit-touch-callout:none}#chartpop.touch{left:6px!important;right:6px;top:auto!important;bottom:6px;width:auto!important;max-height:88vh;overflow-y:auto;pointer-events:auto;padding:8px}#chartpop.touch .cwrap{flex-direction:column;gap:8px}#chartpop.touch .cwrap>div{width:100%}#chartpop.touch .cside{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:8px}#chartpop.touch svg{width:100%;height:auto;display:block}#chartpop.touch .cl{flex-wrap:wrap!important;white-space:normal!important}#chartpop .tbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 6px}#chartpop .tbar a,#chartpop .tbar button{font:inherit;font-weight:700;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:7px 12px;text-decoration:none}#chartpop.big{width:600px}#chartpop.big.wide{width:1014px}#chartpop .cl.cl1{flex-wrap:nowrap;white-space:nowrap;gap:9px;overflow:hidden}#chartpop .cwrap{display:flex;gap:14px;align-items:flex-start}#chartpop .cside{display:flex;flex-direction:column;gap:4px;border-left:1px solid var(--line);padding-left:12px}
 #chartpop .ct{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;margin-bottom:2px}
 #chartpop .ct b{font-size:14px}#chartpop .cl{font-size:11px;color:var(--sub);display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}
 #chartpop svg{display:block}#chartpop .cl i{display:inline-block;width:14px;height:0;border-top:2px solid;vertical-align:middle;margin-right:3px}#chartpop .cl i.dash{border-top-style:dashed}
@@ -400,22 +400,29 @@ const LG=(c,t,dash)=>`<span><i${dash?' class="dash"':''} style="color:${c}"></i>
 const pop=document.getElementById("chartpop");
 const placePop=e=>{const w=pop.offsetWidth,h=pop.offsetHeight; let l=e.clientX+18,t=e.clientY+14; if(l+w>innerWidth-8) l=e.clientX-w-18; if(t+h>innerHeight-8) t=innerHeight-h-8; pop.style.left=Math.max(8,l)+"px"; pop.style.top=Math.max(8,t)+"px";};
 let popCode=null;
-["body","secbox"].forEach(id=>document.getElementById(id).addEventListener("mouseover",async e=>{const a=e.target.closest("a[data-code]"); if(!a) return; const code=a.dataset.code, m=mkt; popCode=code;
-  const r=ROWS.get(code)||ALLR.get(code); if(!r) return; pop.innerHTML=`<div class="ct"><b>${r.code} <span class="sub">${r.name}</span></b><span class="sub">読み込み中…</span></div>`; pop.style.display="block"; placePop(e);
+// v112：スマホ（マウスがない端末）は、コードを1回タップでチャート（画面の下に全幅で出す・日足→週足→月足を縦に並べる）。
+//   TradingView はチャートの上の「TradingViewで開く」から。閉じるはボタンか、チャートの外をタップ
+const TOUCH=matchMedia("(hover: none) and (pointer: coarse)").matches; if(TOUCH) document.documentElement.classList.add("touchdev");
+const showPop=async(a,e)=>{const code=a.dataset.code, m=mkt; popCode=code; pop.classList.toggle("touch",TOUCH);
+  const tb=()=>TOUCH?`<div class="tbar"><a href="${a.href}" target="_blank" rel="noopener">TradingViewで開く ↗</a><button type="button" class="pcx">閉じる ✕</button></div>`:"";
+  const r=ROWS.get(code)||ALLR.get(code); if(!r) return; pop.innerHTML=tb()+`<div class="ct"><b>${r.code} <span class="sub">${r.name}</span></b><span class="sub">読み込み中…</span></div>`; pop.style.display="block"; placePop(e);
   const cs=await loadCharts(m); if(popCode!==code) return; const d=cs[code];
-  if(!d){pop.innerHTML=`<div class="ct"><b>${r.code} <span class="sub">${r.name}</span></b></div><div class="sub">チャートは見送り以外の銘柄だけです（次の更新から出ます）</div>`; placePop(e); return;}
-  const j=r.fj||r.judge, wide=innerWidth>=900&&(d.w||d.m);
+  if(!d){pop.innerHTML=tb()+`<div class="ct"><b>${r.code} <span class="sub">${r.name}</span></b></div><div class="sub">チャートは見送り以外の銘柄だけです（次の更新から出ます）</div>`; placePop(e); return;}
+  const j=r.fj||r.judge, wide=(TOUCH||innerWidth>=900)&&(d.w||d.m);
   // v104：画面に余裕があれば大きく（横1120px・縦760px以上）。日足 580×372、週足・月足 410×182
-  const big=innerWidth>=(wide?1040:660)&&innerHeight>=760, SW=372,   // v111：週足・月足の幅は、いちばん長い月足の凡例（1行で361px）が収まる 372px
+  const big=!TOUCH&&innerWidth>=(wide?1040:660)&&innerHeight>=760, SW=372,   // v111：週足・月足の幅は、いちばん長い月足の凡例（1行で361px）が収まる 372px
   SH=big?182:140, SV=big?28:22, SF=big?10:9;
   const dl=`<div class="cl">${LG("var(--j5)","21日線")}<span><i style="color:var(--good)"></i><i style="color:var(--neg);margin-left:1px"></i>200日線（緑↑・赤↓）</span>${d.vh?'<span title="AVWAP STR auto：前回高値を起点にした AVWAP（上限＝高値・下限＝安値）。濃い所＝上向きの区間"><i style="color:var(--av1);border-top-width:6px;opacity:.6"></i>AVWAP 高値</span>':''}${d.vl?'<span title="AVWAP STR auto：前回安値を起点にした AVWAP（上限＝高値・下限＝安値）。濃い所＝上向きの区間"><i style="color:var(--av2);border-top-width:6px;opacity:.6"></i>AVWAP 安値</span>':''}${j===2?LG("var(--j2)","指値",1):''}${j===1?LG("var(--j1)","高値抜け",1):''}${d.sg?'<span style="color:var(--j4)">▲ 合図の日（過去6か月）</span>'+(d.sf?'<span style="color:#3d8ef0" title="月足パラボリックが上向きになってから1回目の合図（TradingView の Decision Panel の「初」と同じ）">▲ 初動</span>':''):(j>=2?'<span style="color:var(--j4)">▲ 合図の日</span>':'')}</div>`;
   const side=wide?`<div class="cside">${d.w?chartSVG(r,d.w,{W:SW,PR:42,H1:SH,H2:SV,fs:SF,sg:d.sg,sf:d.sf,title:"週足 2年"})+`<div class="cl cl1" title="線・帯の緑＝上向き、赤＝下向き">${LG("var(--j5)","10週線")}<span><i style="color:var(--good)"></i><i style="color:var(--neg);margin-left:1px"></i>30週線</span>${d.w.u?'<span><i style="color:var(--good);border-top-width:6px;opacity:.6"></i><i style="color:var(--neg);border-top-width:6px;opacity:.6;margin-left:1px"></i>MAクラウド</span>':''}${d.sg?'<span style="color:var(--j4)">▲ 合図</span>'+(d.sf?'<span style="color:#3d8ef0">▲ 初動</span>':''):''}</div>`:''}${d.m?chartSVG(r,d.m,{W:SW,PR:42,H1:SH,H2:SV,fs:SF,sar:1,sg:d.sg,sf:d.sf,title:"月足 6年"})+`<div class="cl cl1" title="線・帯の緑＝上向き、赤＝下向き">${d.m.b?'<span><i style="color:var(--good)"></i><i style="color:var(--neg);margin-left:1px"></i>10か月線</span>':''}<span><i style="color:var(--good);border-top-width:6px;opacity:.6"></i><i style="color:var(--neg);border-top-width:6px;opacity:.6;margin-left:1px"></i>MAクラウド</span>${d.sg?'<span style="color:var(--j4)">▲ 合図</span>'+(d.sf?'<span style="color:#3d8ef0">▲ 初動</span>':''):''}<span><b style="color:var(--good)">•</b><b style="color:var(--neg)">•</b> パラボリック</span></div>`:''}</div>`:'';
-  pop.classList.toggle("wide",!!wide); pop.classList.toggle("big",big);
-  pop.innerHTML=`<div class="ct"><b>${r.code} <span class="sub">${r.name}</span></b><span>${J[j]||""}　終値 <b>${px(r.close)}</b> <span class="${(r.up||0)>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}%</span></span></div>`+
+  pop.classList.toggle("wide",!!wide); pop.classList.toggle("big",big); pop.classList.toggle("touch",TOUCH);
+  pop.innerHTML=tb()+`<div class="ct"><b>${r.code} <span class="sub">${r.name}</span></b><span>${J[j]||""}　終値 <b>${px(r.close)}</b> <span class="${(r.up||0)>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}%</span></span></div>`+
     `<div class="cwrap"><div>${chartSVG(r,d,{levels:1,noA:1,W:big?580:460,H1:big?396:300,H2:big?58:48,sg:d.sg,sf:d.sf,title:"日足 6か月"})}${dl}</div>${side}</div>`;
-  placePop(e);}));
-["body","secbox"].forEach(id=>document.getElementById(id).addEventListener("mousemove",e=>{if(pop.style.display==="block"&&e.target.closest("a[data-code]")) placePop(e);}));
-["body","secbox"].forEach(id=>document.getElementById(id).addEventListener("mouseout",e=>{const a=e.target.closest("a[data-code]"); if(a&&!a.contains(e.relatedTarget)){popCode=null; pop.style.display="none";}}));
+  placePop(e);};
+["body","secbox"].forEach(id=>document.getElementById(id).addEventListener("mouseover",e=>{if(TOUCH) return; const a=e.target.closest("a[data-code]"); if(a) showPop(a,e);}));
+["body","secbox"].forEach(id=>document.getElementById(id).addEventListener("click",e=>{if(!TOUCH) return; const a=e.target.closest("a[data-code]"); if(!a) return; e.preventDefault(); showPop(a,e);}));
+document.addEventListener("click",e=>{if(!TOUCH||pop.style.display!=="block") return; if(e.target.closest(".pcx")||(!e.target.closest("#chartpop")&&!e.target.closest("a[data-code]"))){popCode=null; pop.style.display="none";}});
+["body","secbox"].forEach(id=>document.getElementById(id).addEventListener("mousemove",e=>{if(TOUCH) return; if(pop.style.display==="block"&&e.target.closest("a[data-code]")) placePop(e);}));
+["body","secbox"].forEach(id=>document.getElementById(id).addEventListener("mouseout",e=>{if(TOUCH) return; const a=e.target.closest("a[data-code]"); if(a&&!a.contains(e.relatedTarget)){popCode=null; pop.style.display="none";}}));
 load();
 </script>
 </body>
