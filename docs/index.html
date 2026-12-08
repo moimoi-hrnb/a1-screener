@@ -9,11 +9,11 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0f1115">
 <style>
-:root{--bg:#0f1115;--panel:#171a21;--line:#262b36;--text:#e6e8ee;--sub:#9aa3b2;--j5:#ca8a04;--j4:#16a34a;--j3:#65a30d;--j2:#0d9488;--j1:#ea580c;--j0:#3a4150;--warn:#f97316;--bad:#ef4444;--good:#22c55e}
-@media (prefers-color-scheme: light){:root{--bg:#f6f7f9;--panel:#fff;--line:#e3e6eb;--text:#151821;--sub:#5f6878;--j0:#cfd5de}}
+:root{--neg:#e06666;--ma2:#8b9cff;--bg:#0f1115;--panel:#171a21;--line:#262b36;--text:#e6e8ee;--sub:#9aa3b2;--j5:#ca8a04;--j4:#16a34a;--j3:#65a30d;--j2:#0d9488;--j1:#ea580c;--j0:#3a4150;--warn:#f97316;--bad:#ef4444;--good:#22c55e}
+@media (prefers-color-scheme: light){:root{--bg:#f8fafc;--panel:#fff;--line:#e2e8f0;--text:#1e293b;--sub:#64748b;--j0:#cbd5e1;--good:#047857;--neg:#b91c1c;--bad:#b91c1c;--warn:#b45309;--ma2:#4f6bd8}}
 /* v27：背景を選べる（右上のボタン。ブラウザが覚える） */
-:root[data-theme=dark]{--bg:#0f1115;--panel:#171a21;--line:#262b36;--text:#e6e8ee;--sub:#9aa3b2;--j0:#3a4150;--good:#22c55e;color-scheme:dark}
-:root[data-theme=light]{--bg:#f6f7f9;--panel:#fff;--line:#e3e6eb;--text:#151821;--sub:#5f6878;--j0:#cfd5de;--good:#15803d;color-scheme:light}
+:root[data-theme=dark]{--neg:#e06666;--ma2:#8b9cff;--bad:#ef4444;--warn:#f97316;--bg:#0f1115;--panel:#171a21;--line:#262b36;--text:#e6e8ee;--sub:#9aa3b2;--j0:#3a4150;--good:#22c55e;color-scheme:dark}
+:root[data-theme=light]{--bg:#f8fafc;--panel:#fff;--line:#e2e8f0;--text:#1e293b;--sub:#64748b;--j0:#cbd5e1;--good:#047857;--neg:#b91c1c;--bad:#b91c1c;--warn:#b45309;--ma2:#4f6bd8;color-scheme:light}/* v84：ライトは落ち着いた色（スレート系の地・深い緑と赤・やわらかい影） */:root[data-theme=light] .card,:root[data-theme=light] .tablewrap,:root[data-theme=light] #secbox details{border-color:#e7ecf3;box-shadow:0 1px 2px rgba(31,42,68,.05),0 4px 14px rgba(31,42,68,.05);border-radius:12px}:root[data-theme=light] .chip,:root[data-theme=light] .sel,:root[data-theme=light] input[type=search],:root[data-theme=light] .tab{border-color:#e2e8f0;box-shadow:0 1px 2px rgba(31,42,68,.04)}:root[data-theme=light] .tab.on{background:#1f2a44;color:#fff;border-color:#1f2a44}:root[data-theme=light] .chip.on{outline:2px solid #1f2a44}:root[data-theme=light] th{background:#f8fafc;color:#475569}:root[data-theme=light] #ghead th{background:#f8fafc}:root[data-theme=light] tbody tr:hover td{background:#f1f5f9}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}
 header{padding:14px 16px 6px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
@@ -58,8 +58,8 @@ th.gs,td.gs{border-left:1px solid var(--line)}
 .tc{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .d{display:inline-block;width:8px;height:8px;border-radius:50%}
 /* v44：月足パラ・雲の中心の向きは「向き」なので ▲（緑）▼（赤）。月足雲（位置）・週足Stage は ● */
-.ar{font-style:normal;font-size:15px;line-height:1;position:relative;top:-1px}.au{color:var(--good)}.ad{color:#e06666}.am{color:var(--sub);font-size:12px;top:0}.d2{background:var(--good)}.d0{background:#e06666}.d1{background:var(--sub)}.d3{background:var(--warn)}
-.sell{display:inline-block;border:1px solid #e06666;color:#e06666;border-radius:4px;padding:0 5px;margin-left:3px;font-size:12px}
+.ar{font-style:normal;font-size:15px;line-height:1;position:relative;top:-1px}.au{color:var(--good)}.ad{color:var(--neg)}.am{color:var(--sub);font-size:12px;top:0}.d2{background:var(--good)}.d0{background:var(--neg)}.d1{background:var(--sub)}.d3{background:var(--warn)}
+.sell{display:inline-block;border:1px solid var(--neg);color:var(--neg);border-radius:4px;padding:0 5px;margin-left:3px;font-size:12px}
 td.l,th.l{text-align:left}
 td.name{position:sticky;left:0;background:var(--panel);z-index:1;white-space:nowrap}
 td.nm{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -75,16 +75,16 @@ tr.r0 td{color:var(--sub)}
 .badge.jh{background:transparent;border:1px dashed currentColor;font-weight:600}
 .badge.jh{border-color:color-mix(in srgb,currentColor 45%,transparent)}
 /* v28：ライトでは判定の色を一段濃く・地をうすく（白地で目が痛くならないように）。3・2・1 は色の文字だけ */
-:root[data-theme=light]{--j5:#a16207;--j4:#15803d;--j3:#4d7c0f;--j2:#0f766e;--j1:#c2410c}
+:root[data-theme=light]{--j5:#a16207;--j4:#047857;--j3:#4d7c0f;--j2:#0f766e;--j1:#b4540d}
 :root[data-theme=light] .badge.j5,:root[data-theme=light] .badge.j4{background:color-mix(in srgb,currentColor 9%,transparent);font-weight:600}
 :root[data-theme=light] .badge.j3,:root[data-theme=light] .badge.j2,:root[data-theme=light] .badge.j1,:root[data-theme=light] .badge.jh{background:transparent;font-weight:500}
 .tag.fear{border-color:var(--warn);color:var(--warn)}
 .code{font-weight:700}
 .sub{color:var(--sub);font-size:12px}
 .miss span{display:inline-block;border:1px solid var(--line);color:var(--sub);border-radius:4px;padding:0 4px;margin-left:3px;font-size:12px}
-.pos{color:var(--good)}.neg{color:#e06666}.mid{color:inherit}
+.pos{color:var(--good)}.neg{color:var(--neg)}.mid{color:inherit}
 td .pos{color:inherit}td.chg .pos{color:var(--good)}
-.cl{font-weight:600}.cl2{color:var(--good)}.cl0{color:#e06666}.cl1{color:var(--sub)}
+.cl{font-weight:600}.cl2{color:var(--good)}.cl0{color:var(--neg)}.cl1{color:var(--sub)}
 tr.r5 td:not(.chg) .neg,tr.r4 td:not(.chg) .neg,tr.r3 td:not(.chg) .neg,tr.r2 td:not(.chg) .neg{color:inherit}
 a{color:inherit}
 footer{color:var(--sub);font-size:12px;margin-top:12px;line-height:1.7}
@@ -145,7 +145,7 @@ const fmt=(v,d=2)=>v==null?"—":Number(v).toLocaleString("ja-JP",{minimumFracti
 // v9：最初から見せるのは売買に使う列だけ。ほかは「すべての列」で開く
 let allCols=false; try{allCols=localStorage.getItem("a1all")==="1"}catch(e){}
 let theme="dark"; try{theme=localStorage.getItem("a1theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")}catch(e){}
-const applyTheme=()=>{document.documentElement.dataset.theme=theme; document.getElementById("theme").textContent=theme==="light"?"☾ ダーク":"☀ ライト"; const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=theme==="light"?"#f6f7f9":"#0f1115";};
+const applyTheme=()=>{document.documentElement.dataset.theme=theme; document.getElementById("theme").textContent=theme==="light"?"☾ ダーク":"☀ ライト"; const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=theme==="light"?"#f8fafc":"#0f1115";};
 applyTheme(); document.getElementById("theme").onclick=()=>{theme=theme==="light"?"dark":"light"; try{localStorage.setItem("a1theme",theme)}catch(e){}; applyTheme();};
 const px=v=>fmt(v,mkt==="jp"?0:2);
 const todo=r=>{  // すること（判定ごとに、次に何をするか）
@@ -190,8 +190,8 @@ const cols=()=>{
     {k:"judge",t:"判定",l:1,f:r=>r.fj?`<span class="badge jh j${r.fj}" title="${r.cap?"時価総額1000億以上か★ありならこの判定。時価総額1000億未満で★なしの合図は検証で弱いため見送り（参考に表示）":"恐怖指数が40以上ならこの判定。40未満の日の合図は検証で弱いため見送り（参考に表示）"}">${J[r.fj]}</span>`:`<span class="badge j${r.judge}" title="${JD[r.judge]}${evOf(r)?"。1回の期待値 "+evOf(r):""}">${J[r.judge]}</span>`},
     {k:"code",t:"コード",l:1,cls:"name",f:r=>`<a data-code="${r.code}" href="https://jp.tradingview.com/chart/?symbol=${encodeURIComponent(r.sym||r.tv)}" target="_blank" rel="noopener"><span class="code">${r.code}</span></a>`},
     {k:"name",t:"銘柄名",l:1,cls:"nm",f:r=>`<span class="sub" title="${r.name}">${r.name}</span>${r.bars!=null&&r.bars<200?` <span class="new" title="上場から${r.bars}日。200日線などがまだ無いため判定は出ません">上場${r.bars}日</span>`:""}`},
-    {k:"secR3",t:"業種",l:1,cls:"secc",h:"業種名と、その業種の強さ（小さい数字）：3か月の値動き（業種の銘柄の中央値）が全業種の中で上位何%か。緑＝上位40%（日本株の検証で2020–26年に有利・絞り込み「強い業種」に残る）、赤＝下位20%。マウスを乗せると1か月の順位も。押すと強い順に並べ替え",f:r=>{if(r.secR3==null) return r.sector?`<span class="sub">${r.sector}</span>`:"—"; const t=Math.max(1,Math.round((1-r.secR3)*100)+1), t1=r.secR1==null?"":`（1か月 上位${Math.max(1,Math.round((1-r.secR1)*100)+1)}%）`; return `<span style="color:${r.secR3>0.6?"var(--good)":r.secR3<=0.2?"#e06666":"var(--sub)"};font-weight:${r.secR3>0.6?700:400};font-feature-settings:'palt'" title="${r.sector}：3か月 上位${t}%${t1}">${secS(r.sector)}</span><span class="sub" style="font-size:10px;margin-left:3px">上位${t}%</span>`;}},
-    {k:"thA3",t:"テーマ",l:1,cls:"thc",h:"その銘柄が入っているテーマ（主力のテーマを先に）。色は入っているテーマのうちいちばん強いテーマの3か月の順位（その銘柄自身を除いて計算。緑＝上位40%＝絞り込み「強いテーマ」に残る、赤＝下位20%）。マウスを乗せるとすべてのテーマ",f:r=>{const T=r.themes||[]; if(!T.length) return "—"; const M=r.themesM||[]; const first=M[0]||T[0]; const c=r.thA3==null?"var(--sub)":r.thA3>0.6?"var(--good)":r.thA3<=0.2?"#e06666":"var(--sub)"; const tt=T.map(t=>t+(M.includes(t)?"（主力）":"（関連）")).join("、"); return `<span style="color:${c};font-weight:${r.thA3>0.6?700:400};font-feature-settings:'palt'" title="${tt}">${first.replace(/（(.+)）$/,'<span style="font-size:10px;font-weight:400">（$1）</span>')}${T.length>1?`<span class="sub" style="font-size:10px;margin-left:3px">+${T.length-1}</span>`:""}</span>`;}},
+    {k:"secR3",t:"業種",l:1,cls:"secc",h:"業種名と、その業種の強さ（小さい数字）：3か月の値動き（業種の銘柄の中央値）が全業種の中で上位何%か。緑＝上位40%（日本株の検証で2020–26年に有利・絞り込み「強い業種」に残る）、赤＝下位20%。マウスを乗せると1か月の順位も。押すと強い順に並べ替え",f:r=>{if(r.secR3==null) return r.sector?`<span class="sub">${r.sector}</span>`:"—"; const t=Math.max(1,Math.round((1-r.secR3)*100)+1), t1=r.secR1==null?"":`（1か月 上位${Math.max(1,Math.round((1-r.secR1)*100)+1)}%）`; return `<span style="color:${r.secR3>0.6?"var(--good)":r.secR3<=0.2?"var(--neg)":"var(--sub)"};font-weight:${r.secR3>0.6?700:400};font-feature-settings:'palt'" title="${r.sector}：3か月 上位${t}%${t1}">${secS(r.sector)}</span><span class="sub" style="font-size:10px;margin-left:3px">上位${t}%</span>`;}},
+    {k:"thA3",t:"テーマ",l:1,cls:"thc",h:"その銘柄が入っているテーマ（主力のテーマを先に）。色は入っているテーマのうちいちばん強いテーマの3か月の順位（その銘柄自身を除いて計算。緑＝上位40%＝絞り込み「強いテーマ」に残る、赤＝下位20%）。マウスを乗せるとすべてのテーマ",f:r=>{const T=r.themes||[]; if(!T.length) return "—"; const M=r.themesM||[]; const first=M[0]||T[0]; const c=r.thA3==null?"var(--sub)":r.thA3>0.6?"var(--good)":r.thA3<=0.2?"var(--neg)":"var(--sub)"; const tt=T.map(t=>t+(M.includes(t)?"（主力）":"（関連）")).join("、"); return `<span style="color:${c};font-weight:${r.thA3>0.6?700:400};font-feature-settings:'palt'" title="${tt}">${first.replace(/（(.+)）$/,'<span style="font-size:10px;font-weight:400">（$1）</span>')}${T.length>1?`<span class="sub" style="font-size:10px;margin-left:3px">+${T.length-1}</span>`:""}</span>`;}},
     {g:G1,k:"wStage",t:"Stage",l:1,h:"週足の Stage。1 底固め（灰）・2 上昇（緑）・3 天井圏（橙）・4 下落（赤）。2 以外のときの合図は検証で弱い（判定の5〜1は、底打ちレーダーの合図を除いて日足が Stage 2 のものだけなので、日足は「すべての列」へ）",f:r=>r.wStage==null||!r.wStage?"—":dot(stC(r.wStage),String(r.wStage),"週足 Stage "+r.wStage+"："+(STN[r.wStage]||""))},
     {g:G7,k:"mpA",t:"パラボリック",l:1,h:"月足パラボリックが上向きになってから何か月目か（確定した月足）"+(mkt==="jp"?"。1〜3か月目が★の期間（ここで買いの合図が出ると「5 ★本命」）":""),f:r=>mpCell(r.mpA,"上向き","下向き",mkt==="jp",r.mpAd)},
     {g:G7,k:"mCloud",t:"雲の上抜け<br><small class=\"jsm\">（下抜け）</small>",l:1,h:"株価（月足の終値）が月足雲（高値の6か月平均〜安値の6か月平均の帯）を抜けたか（確定した月足）。▲上抜け＝雲の上にいる（緑）、◆雲の中（灰）、▼下抜け＝雲の下にいる（赤・見送り）。M＝そうなってから何か月目か",
@@ -201,9 +201,9 @@ const cols=()=>{
     {g:G2,k:"vol",t:"出来高<br><small class=\"jsm\">（倍）</small>",h:"50日平均の何倍か（条件④：1.5倍以上）。1.5倍以上 緑・1.5倍未満 灰",f:r=>r.vol==null?"—":`<span style="color:${r.vol>=1.5?"var(--good)":"var(--sub)"}">${fmt(r.vol)}</span>`},
     // v36：RS・ADR%・ATR倍は「今日」に（参考。米国株の RS・ADR は条件⑦⑧）
     {g:G6,k:"rs",t:"RS",h:mkt==="us"?"相対の強さ（S&P500比。条件⑦：80以上）。80以上 緑・80未満 灰":"相対の強さ（"+((data&&data.marketInfo&&data.marketInfo.index)||"TOPIX")+"比。参考：日本株では条件ではない）。80以上 緑・80未満 灰",f:r=>r.rs==null?"—":`<span style="color:${r.rs>=80?"var(--good)":"var(--sub)"}">${fmt(r.rs,0)}</span>`},{g:G6,k:"adr",t:"ADR%",h:mkt==="us"?"1日の値幅の平均（20日）。2未満 赤（条件⑧を満たさない）・2〜3 灰・3〜8 緑・8以上 赤＋⚠（値動きが荒い。検証で同じ月の平均より1回 −3.2%）":"1日の値幅の平均（20日）。同じ判定の中は ADR% が 2.5% に近い順に並ぶ（検証：値動きが荒いほど損益のばらつきが大きく、複利で増えにくい。2008–26 の運用で年率 +1〜1.5%）。2〜3 緑（最適）・3〜5 灰・2未満 灰・5〜8 黄・8以上 赤（値動きが荒い）",
-      f:r=>{if(r.adr==null) return "—"; if(mkt==="us") return r.adr>=8?`<span style="color:#e06666;font-weight:700" title="値動きが荒い（検証：同じ月の平均より1回 −3.2%）">${fmt(r.adr,1)} ⚠</span>`:`<span style="color:${r.adr<2?"#e06666":r.adr<3?"var(--sub)":"var(--good)"}">${fmt(r.adr,1)}</span>`;
-        const [c,t]=r.adr>=8?["#e06666","値動きが荒い（損益のばらつきが大きく、複利で不利）"]:r.adr>=5?["var(--j5)","値動きがやや荒い"]:r.adr>=2&&r.adr<3?["var(--good)","値動きがちょうどよい（2〜3%が最適）"]:["var(--sub)","ふつう"];
-        return `<span style="color:${c}${r.adr>=8?";font-weight:700":""}" title="${t}">${fmt(r.adr,1)}${r.adr>=8?" ⚠":""}</span>`;}},{g:G6,k:"atrx",t:"ATR倍",h:"50日平均からの離れが ATR（14日）の何倍か（TradingView の ATR display と同じ）。0未満 灰・0〜4 緑・4〜7 黄・7以上 赤（伸びすぎ）",f:r=>r.atrx==null?"—":`<span style="color:${r.atrx<0?"var(--sub)":r.atrx<4?"var(--good)":r.atrx<7?"var(--j5)":"#e06666"}">${fmt(r.atrx,1)}</span>`},
+      f:r=>{if(r.adr==null) return "—"; if(mkt==="us") return r.adr>=8?`<span style="color:var(--neg);font-weight:700" title="値動きが荒い（検証：同じ月の平均より1回 −3.2%）">${fmt(r.adr,1)} ⚠</span>`:`<span style="color:${r.adr<2?"var(--neg)":r.adr<3?"var(--sub)":"var(--good)"}">${fmt(r.adr,1)}</span>`;
+        const [c,t]=r.adr>=8?["var(--neg)","値動きが荒い（損益のばらつきが大きく、複利で不利）"]:r.adr>=5?["var(--j5)","値動きがやや荒い"]:r.adr>=2&&r.adr<3?["var(--good)","値動きがちょうどよい（2〜3%が最適）"]:["var(--sub)","ふつう"];
+        return `<span style="color:${c}${r.adr>=8?";font-weight:700":""}" title="${t}">${fmt(r.adr,1)}${r.adr>=8?" ⚠":""}</span>`;}},{g:G6,k:"atrx",t:"ATR倍",h:"50日平均からの離れが ATR（14日）の何倍か（TradingView の ATR display と同じ）。0未満 灰・0〜4 緑・4〜7 黄・7以上 赤（伸びすぎ）",f:r=>r.atrx==null?"—":`<span style="color:${r.atrx<0?"var(--sub)":r.atrx<4?"var(--good)":r.atrx<7?"var(--j5)":"var(--neg)"}">${fmt(r.atrx,1)}</span>`},
     {g:G5,k:"since",t:"合図の日",h:"買いの合図が出た日（終値で判定した日。翌朝の寄りが買う日）と、そこから何営業日目か。当日＝5 本命・4 エントリー、1〜4日目＝3 後乗り・2 押し目待ち。4日目が最後で、次の引けで判定が変わる（合図から4営業日まで。検証で最良）。押すと並べ替え",f:r=>{const d=sinceOf(r), s=md(sigDay(r)).replace(/<span class="sub">.*?<\/span>/,""); if(d==null) return s; return s+` <span class="s10">${d===0?"当日":d+"日目"}</span>`+(d===4?`<b class="s10" style="color:var(--warn)">最後</b>`:"");}},
     {g:G3,k:"missCode",t:mkt==="us"?"足りない条件・売り":"足りない条件",l:1,cls:"miss",h:"今すぐ買うのに足りないもの。2＝値段（この値段以下で指値・残り日数）／1＝高値抜け・出来高／0＝そろっていない条件",f:r=>missOf(r)+(mkt==="us"&&r.sellUS==2?'<span class="sell" title="今日Stage 3・4に変わった。持っていれば翌日の寄りで売る">売り：今日 Stage3・4</span>':"")},
   ];
@@ -231,7 +231,7 @@ function render(){
   document.getElementById("status").innerHTML=s.join("");
   const SB=data.sectors||[], TB=data.themes||[]; const sbx=document.getElementById("secbox");
   const pc=v=>v==null?"—":`<span class="${v>=0?'pos':'neg'}">${v>0?'+':''}${fmt(v,1)}%</span>`;
-  const kc=k=>k>0.6?'var(--good)':k<=0.2?'#e06666':'var(--text)';
+  const kc=k=>k>0.6?'var(--good)':k<=0.2?'var(--neg)':'var(--text)';
   ALLR=new Map(data.rows.map(r=>[String(r.code),r]));
   const ca=code=>{const r=ALLR.get(String(code)); return `<a data-code="${code}" href="https://jp.tradingview.com/chart/?symbol=${encodeURIComponent((r&&(r.sym||r.tv))||code)}" target="_blank" rel="noopener">${code}</a>`;};  // v78：ランキングのコードにもチャート
   const ldr=a=>(a||[]).map(l=>`${ca(l.code)} ${l.name}（${l.r3>0?'+':''}${fmt(l.r3,0)}%）`).join("、");
@@ -252,7 +252,7 @@ function render(){
   const revw=x=>{const o=[], c=x.chg||{}; if(c.new) o.push(`<b style="color:var(--good)">新テーマ</b>`);
     if((c.add||[]).length||(c.del||[]).length) o.push(`<span title="30日以内の入れ替え　入：${nm(c.add)||"なし"}　出：${nm(c.del)||"なし"}">入替 +${(c.add||[]).length}／−${(c.del||[]).length}</span>`);
     if((x.cand||[]).length) o.push(`<span style="color:var(--good)" title="追加候補（構成外で連動が強い）：${nm(x.cand)}">追加候補 ${x.cand.length}</span>`);
-    if((x.weak||[]).length) o.push(`<span style="color:#e06666" title="連動が弱い構成銘柄：${nm(x.weak)}">連動弱 ${x.weak.length}</span>`);
+    if((x.weak||[]).length) o.push(`<span style="color:var(--neg)" title="連動が弱い構成銘柄：${nm(x.weak)}">連動弱 ${x.weak.length}</span>`);
     return o.join("　")||"—";};
   let html="";
   if(SB.length) html+=`<details id="dsec" ${secOpen?"open":""}><summary>業種ランキング（${mkt==="jp"?"東証33業種":"業種"}・${PL[rkP]}の${ORD}${rkP!=="r3"?"。絞り込みの「強い業種」は3Mで判定":""}）　行を押すとその業種だけを表示</summary><div class="sbw"><table><thead><tr><th>順位</th><th>業種</th>${PH}${BRH}${HIH}${FLH}${SH("n","銘柄数","業種の銘柄数")}<th style="text-align:left">リーダー（売買代金が中央値以上で3か月の上げが大きい順）</th></tr></thead><tbody>${SB2.map((x,i)=>`<tr data-sec="${x.name}" class="${x.name===secPick?'on':''}"><td>${x._r}</td><td style="font-weight:700;color:${kc(x._k)}">${x.name}</td>${PD(x)}<td>${x.br}%</td><td>${x.hi==null?"—":x.hi+"%"}</td><td class="${x.flow>=1?'pos':''}">${x.flow==null?"—":fmt(x.flow,2)}</td><td>${x.n}</td><td class="ld">${ldr(x.lead)}</td></tr>`).join("")}</tbody></table></div></details>`;
@@ -334,18 +334,18 @@ const chartSVG=(r,d,o={})=>{
   let lo=Infinity,hi=-Infinity; for(let i=0;i<n;i++){if(d.l[i]!=null)lo=Math.min(lo,d.l[i]); if(d.h[i]!=null)hi=Math.max(hi,d.h[i]);}
   [lim,brk,stop].forEach(v=>{if(v){lo=Math.min(lo,v);hi=Math.max(hi,v);}}); const pd=(hi-lo)*0.04||1; lo-=pd; hi+=pd;
   const y=v=>G+(hi-v)/(hi-lo)*(H1-G), x=i=>i*cw+cw/2, vmax=Math.max(...d.v,1), fs=o.fs||10;
-  const up="var(--good)",dn="#e06666"; let s=`<svg width="${W}" height="${H1+H2+4}" viewBox="0 0 ${W} ${H1+H2+4}">`;
+  const up="var(--good)",dn="var(--neg)"; let s=`<svg width="${W}" height="${H1+H2+4}" viewBox="0 0 ${W} ${H1+H2+4}">`;
   for(const f of [0,0.5,1]){const v=hi-(hi-lo)*f, yy=y(v); s+=`<line x1="0" x2="${W-PR}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width="1"/><text x="${W-PR+4}" y="${yy+4}" font-size="${fs}" fill="var(--sub)">${px(v)}</text>`;}
   if(o.band&&d.u&&d.d){const pts=[]; for(let i=0;i<n;i++) if(d.u[i]!=null&&d.d[i]!=null) pts.push(i);
-    if(pts.length>1) s+=`<polygon points="${pts.map(i=>`${x(i).toFixed(1)},${y(d.u[i]).toFixed(1)}`).join(" ")} ${pts.slice().reverse().map(i=>`${x(i).toFixed(1)},${y(d.d[i]).toFixed(1)}`).join(" ")}" fill="#8b9cff" opacity=".16" stroke="#8b9cff" stroke-opacity=".45" stroke-width="1"/>`;}
+    if(pts.length>1) s+=`<polygon points="${pts.map(i=>`${x(i).toFixed(1)},${y(d.u[i]).toFixed(1)}`).join(" ")} ${pts.slice().reverse().map(i=>`${x(i).toFixed(1)},${y(d.d[i]).toFixed(1)}`).join(" ")}" fill="var(--ma2)" opacity=".16" stroke="var(--ma2)" stroke-opacity=".45" stroke-width="1"/>`;}
   for(let i=0;i<n;i++){ if(d.c[i]==null) continue; const op=d.o[i]??d.c[i], c=d.c[i], col=c>=op?up:dn, bw=Math.max(1,cw*0.65);
     s+=`<line x1="${x(i)}" x2="${x(i)}" y1="${y(d.h[i]??c)}" y2="${y(d.l[i]??c)}" stroke="${col}" stroke-width="1"/><rect x="${x(i)-bw/2}" y="${Math.min(y(op),y(c))}" width="${bw}" height="${Math.max(1,Math.abs(y(op)-y(c)))}" fill="${col}"/>`;
     const vh=d.v[i]/vmax*(H2-4); s+=`<rect x="${x(i)-bw/2}" y="${H1+4+H2-vh}" width="${bw}" height="${vh}" fill="${col}" opacity=".35"/>`;}
   const line=(a,col)=>{if(!a) return ""; const p=a.map((v,i)=>v==null?null:`${x(i).toFixed(1)},${y(v).toFixed(1)}`).filter(Boolean).join(" "); return p?`<polyline points="${p}" fill="none" stroke="${col}" stroke-width="1.4"/>`:"";};
-  if(!o.band) s+=line(d.a,"var(--j5)")+line(d.b,"#8b9cff");
+  if(!o.band) s+=line(d.a,"var(--j5)")+line(d.b,"var(--ma2)");
   if(o.sar&&d.p){const rr=Math.max(1.4,Math.min(2.6,cw*0.22)); for(let i=0;i<n;i++){const p=d.p[i]; if(p==null||d.c[i]==null) continue; s+=`<circle cx="${x(i)}" cy="${y(p)}" r="${rr}" fill="${d.c[i]>p?up:dn}"/>`;}}
   const hl=(v,col,lab)=>v?`<line x1="0" x2="${W-PR}" y1="${y(v)}" y2="${y(v)}" stroke="${col}" stroke-width="1.2" stroke-dasharray="4 3"/><text x="2" y="${y(v)-3}" font-size="10" fill="${col}">${lab} ${px(v)}</text>`:"";
-  s+=hl(lim,"var(--j2)","指値")+hl(brk,"var(--j1)","高値抜け")+hl(stop,"#e06666","損切り");
+  s+=hl(lim,"var(--j2)","指値")+hl(brk,"var(--j1)","高値抜け")+hl(stop,"var(--neg)","損切り");
   if(lv){const sd=sinceOf(r); if(sd!=null&&n-1-sd>=0){const i=n-1-sd; s+=`<text x="${x(i)}" y="${Math.min(H1-2,y(d.l[i]??d.c[i])+14)}" font-size="12" text-anchor="middle" fill="var(--j4)">▲</text>`;}}
   if(o.title) s+=`<text x="4" y="${G+10}" font-size="11" font-weight="700" fill="var(--sub)">${o.title}</text>`;
   return s+`</svg>`;};
@@ -358,8 +358,8 @@ let popCode=null;
   const cs=await loadCharts(m); if(popCode!==code) return; const d=cs[code];
   if(!d){pop.innerHTML=`<div class="ct"><b>${r.code} <span class="sub">${r.name}</span></b></div><div class="sub">チャートは見送り以外の銘柄だけです（次の更新から出ます）</div>`; placePop(e); return;}
   const j=r.fj||r.judge, wide=innerWidth>=860&&(d.w||d.m);
-  const dl=`<div class="cl">${LG("var(--j5)","50日線")}${LG("#8b9cff","200日線")}${j===2?LG("var(--j2)","指値",1):''}${j===1?LG("var(--j1)","高値抜け",1):''}${j>=2?LG("#e06666","損切り（−25%）",1):''}${j>=2?'<span style="color:var(--j4)">▲ 合図の日</span>':''}</div>`;
-  const side=wide?`<div class="cside">${d.w?chartSVG(r,d.w,{W:330,PR:42,H1:104,H2:20,fs:9,title:"週足 2年"})+`<div class="cl">${LG("var(--j5)","10週線")}${LG("#8b9cff","30週線（Stageの基準）")}</div>`:''}${d.m?chartSVG(r,d.m,{W:330,PR:42,H1:104,H2:20,fs:9,band:1,sar:1,title:"月足 6年"})+`<div class="cl"><span><i style="color:#8b9cff;border-top-width:6px;opacity:.5"></i>雲</span><span><b style="color:var(--good)">•</b><b style="color:#e06666">•</b> パラボリック</span></div>`:''}</div>`:'';
+  const dl=`<div class="cl">${LG("var(--j5)","50日線")}${LG("var(--ma2)","200日線")}${j===2?LG("var(--j2)","指値",1):''}${j===1?LG("var(--j1)","高値抜け",1):''}${j>=2?LG("var(--neg)","損切り（−25%）",1):''}${j>=2?'<span style="color:var(--j4)">▲ 合図の日</span>':''}</div>`;
+  const side=wide?`<div class="cside">${d.w?chartSVG(r,d.w,{W:330,PR:42,H1:104,H2:20,fs:9,title:"週足 2年"})+`<div class="cl">${LG("var(--j5)","10週線")}${LG("var(--ma2)","30週線（Stageの基準）")}</div>`:''}${d.m?chartSVG(r,d.m,{W:330,PR:42,H1:104,H2:20,fs:9,band:1,sar:1,title:"月足 6年"})+`<div class="cl"><span><i style="color:var(--ma2);border-top-width:6px;opacity:.5"></i>雲</span><span><b style="color:var(--good)">•</b><b style="color:var(--neg)">•</b> パラボリック</span></div>`:''}</div>`:'';
   pop.classList.toggle("wide",!!wide);
   pop.innerHTML=`<div class="ct"><b>${r.code} <span class="sub">${r.name}</span></b><span>${J[j]||""}　終値 <b>${px(r.close)}</b> <span class="${(r.up||0)>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}%</span></span></div>`+
     `<div class="cwrap"><div>${chartSVG(r,d,{levels:1,title:"日足 6か月"})}${dl}</div>${side}</div>`;
