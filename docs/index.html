@@ -9,10 +9,10 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0f1115">
 <style>
-:root{--neg:#e06666;--ma2:#8b9cff;--bg:#0f1115;--panel:#171a21;--line:#262b36;--text:#e6e8ee;--sub:#9aa3b2;--j5:#ca8a04;--j4:#16a34a;--j3:#65a30d;--j2:#0d9488;--j1:#ea580c;--j0:#3a4150;--warn:#f97316;--bad:#ef4444;--good:#22c55e}
+:root{--neg:#df7a7a;--ma2:#8b9ce0;--bg:#111521;--panel:#181d2a;--line:#273041;--text:#dfe4ec;--sub:#8e99ab;--j0:#38414f;--good:#4cb782;--bad:#df7a7a;--warn:#d98a4a;--j5:#c9a23a;--j4:#3fa76d;--j3:#86a845;--j2:#3a9d92;--j1:#d47f45}
 @media (prefers-color-scheme: light){:root{--bg:#f8fafc;--panel:#fff;--line:#e2e8f0;--text:#1e293b;--sub:#64748b;--j0:#cbd5e1;--good:#047857;--neg:#b91c1c;--bad:#b91c1c;--warn:#b45309;--ma2:#4f6bd8}}
 /* v27：背景を選べる（右上のボタン。ブラウザが覚える） */
-:root[data-theme=dark]{--neg:#e06666;--ma2:#8b9cff;--bad:#ef4444;--warn:#f97316;--bg:#0f1115;--panel:#171a21;--line:#262b36;--text:#e6e8ee;--sub:#9aa3b2;--j0:#3a4150;--good:#22c55e;color-scheme:dark}
+:root[data-theme=dark]{--neg:#df7a7a;--ma2:#8b9ce0;--bg:#111521;--panel:#181d2a;--line:#273041;--text:#dfe4ec;--sub:#8e99ab;--j0:#38414f;--good:#4cb782;--bad:#df7a7a;--warn:#d98a4a;color-scheme:dark}/* v85：ダークも落ち着いた色（紺がかった地・くすませた緑と赤・角丸12px） */:root[data-theme=dark] .card,:root[data-theme=dark] .tablewrap,:root[data-theme=dark] #secbox details{border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.25)}:root[data-theme=dark] th{background:#1b2130;color:#94a0b3}:root[data-theme=dark] tbody tr:hover td{background:#1e2535}:root[data-theme=dark] .badge.j5,:root[data-theme=dark] .badge.j4{background:color-mix(in srgb,currentColor 13%,transparent)}
 :root[data-theme=light]{--bg:#f8fafc;--panel:#fff;--line:#e2e8f0;--text:#1e293b;--sub:#64748b;--j0:#cbd5e1;--good:#047857;--neg:#b91c1c;--bad:#b91c1c;--warn:#b45309;--ma2:#4f6bd8;color-scheme:light}/* v84：ライトは落ち着いた色（スレート系の地・深い緑と赤・やわらかい影） */:root[data-theme=light] .card,:root[data-theme=light] .tablewrap,:root[data-theme=light] #secbox details{border-color:#e7ecf3;box-shadow:0 1px 2px rgba(31,42,68,.05),0 4px 14px rgba(31,42,68,.05);border-radius:12px}:root[data-theme=light] .chip,:root[data-theme=light] .sel,:root[data-theme=light] input[type=search],:root[data-theme=light] .tab{border-color:#e2e8f0;box-shadow:0 1px 2px rgba(31,42,68,.04)}:root[data-theme=light] .tab.on{background:#1f2a44;color:#fff;border-color:#1f2a44}:root[data-theme=light] .chip.on{outline:2px solid #1f2a44}:root[data-theme=light] th{background:#f8fafc;color:#475569}:root[data-theme=light] #ghead th{background:#f8fafc}:root[data-theme=light] tbody tr:hover td{background:#f1f5f9}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}
@@ -145,7 +145,7 @@ const fmt=(v,d=2)=>v==null?"—":Number(v).toLocaleString("ja-JP",{minimumFracti
 // v9：最初から見せるのは売買に使う列だけ。ほかは「すべての列」で開く
 let allCols=false; try{allCols=localStorage.getItem("a1all")==="1"}catch(e){}
 let theme="dark"; try{theme=localStorage.getItem("a1theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")}catch(e){}
-const applyTheme=()=>{document.documentElement.dataset.theme=theme; document.getElementById("theme").textContent=theme==="light"?"☾ ダーク":"☀ ライト"; const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=theme==="light"?"#f8fafc":"#0f1115";};
+const applyTheme=()=>{document.documentElement.dataset.theme=theme; document.getElementById("theme").textContent=theme==="light"?"☾ ダーク":"☀ ライト"; const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=theme==="light"?"#f8fafc":"#111521";};
 applyTheme(); document.getElementById("theme").onclick=()=>{theme=theme==="light"?"dark":"light"; try{localStorage.setItem("a1theme",theme)}catch(e){}; applyTheme();};
 const px=v=>fmt(v,mkt==="jp"?0:2);
 const todo=r=>{  // すること（判定ごとに、次に何をするか）
