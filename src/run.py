@@ -283,10 +283,11 @@ def calendar(mkt: str):
     return mcal.get_calendar("XTKS" if mkt == "jp" else "XNYS")
 
 
-def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 130, nw: int = 104, nm: int = 72) -> dict:
+def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 130, nw: int = 104, nm: int = 72, sig=None) -> dict:
     """サイトのチャート（コードにマウスを乗せると出る）。
     日足：直近 n 本と50日線・200日線。w 週足：直近 nw 本と10週線・30週線（週足Stageと同じ線）。
-    m 月足：直近 nm 本と月足雲（高値・安値の6か月平均）・月足パラボリック。週足・月足は作りかけの足も含む（TradingView と同じ）。"""
+    m 月足：直近 nm 本と月足雲（高値・安値の6か月平均）・月足パラボリック。週足・月足は作りかけの足も含む（TradingView と同じ）。
+    v92：週足にも MAクラウド（高値・安値の6週平均）。sg＝過去6年の合図の日（判定4になった最初の日、YYMMDD）"""
     nd = 1 if is_jp else 2
     rr = lambda s: [None if not (x == x) else round(float(x), nd) for x in s]  # noqa: E731
     vv = lambda s: [int(x) if x == x else 0 for x in s]  # noqa: E731
@@ -307,9 +308,12 @@ def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 130, nw: int = 104, nm: i
         w = agg("W-FRI")
         a10 = w["close"].rolling(10, min_periods=10).mean()
         a30 = w["close"].rolling(30, min_periods=30).mean()
-        w, a10, a30 = w.iloc[-nw:], a10.iloc[-nw:], a30.iloc[-nw:]
+        wu = w["high"].rolling(6, min_periods=6).mean()
+        wd = w["low"].rolling(6, min_periods=6).mean()
+        w, a10, a30, wu, wd = w.iloc[-nw:], a10.iloc[-nw:], a30.iloc[-nw:], wu.iloc[-nw:], wd.iloc[-nw:]
         out["w"] = {"t": [int(x.strftime("%y%m%d")) for x in w["day"]], "o": rr(w["open"]), "h": rr(w["high"]),
-                    "l": rr(w["low"]), "c": rr(w["close"]), "v": vv(w["volume"]), "a": rr(a10), "b": rr(a30)}
+                    "l": rr(w["low"]), "c": rr(w["close"]), "v": vv(w["volume"]), "a": rr(a10), "b": rr(a30),
+                    "u": rr(wu), "d": rr(wd)}
     except Exception as e:  # noqa: BLE001
         print("weekly chart failed", e, file=sys.stderr)
     try:
@@ -322,7 +326,18 @@ def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 130, nw: int = 104, nm: i
                     "l": rr(m["low"]), "c": rr(m["close"]), "v": vv(m["volume"]), "u": rr(cH), "d": rr(cL), "p": rr(sar)}
     except Exception as e:  # noqa: BLE001
         print("monthly chart failed", e, file=sys.stderr)
+    if sig is not None:
+        out["sg"] = sig
     return out
+
+
+def signal_days(res: pd.DataFrame, years: int = 6) -> list:
+    """過去の合図の日（判定4になった最初の日）。サイトのチャートに ▲ で出す。"""
+    j = res["judge"].to_numpy()
+    new = (j == 4) & (np.r_[0, j[:-1]] != 4)
+    d = res.index[new]
+    d = d[d >= res.index[-1] - pd.Timedelta(days=365 * years)]
+    return [int(x.strftime("%y%m%d")) for x in d]
 
 
 def sector_strength(prices: dict, tick: dict, uni: pd.DataFrame, last_day) -> tuple[list, dict]:
@@ -659,7 +674,8 @@ def main(mkt: str) -> None:
         if len(df) == 0 or df.index[-1] != last_day:  # 今日の足がない（売買停止・翌日上場など）
             continue
         try:
-            r = A.compute(df, is_jp, idx, vixc, spy, gv, nxt, fgs).iloc[-1]
+            full = A.compute(df, is_jp, idx, vixc, spy, gv, nxt, fgs)
+            r = full.iloc[-1]
         except Exception as e:  # noqa: BLE001
             print("compute failed", t, e, file=sys.stderr)
             continue
@@ -701,7 +717,7 @@ def main(mkt: str) -> None:
             rows2.append(rec2)
         if any((x.get("judge") or 0) >= 1 or (x.get("fj") or 0) >= 1 for x in (rec, rec2) if x):  # 見送り以外の銘柄だけチャートを作る（どちらかの基準で）
             try:
-                charts[rec["code"]] = chart_data(df, is_jp)
+                charts[rec["code"]] = chart_data(df, is_jp, sig=signal_days(full))
             except Exception as e:  # noqa: BLE001
                 print("chart failed", t, e, file=sys.stderr)
 
@@ -813,7 +829,12 @@ def main(mkt: str) -> None:
         if p is None:
             continue
         try:
-            charts[code] = chart_data(p[p.index <= last_day], is_jp)
+            pp = p[p.index <= last_day]
+            try:
+                sg = signal_days(A.compute(pp, is_jp, idx, vixc, spy, gv, nxt, fgs))
+            except Exception:  # noqa: BLE001
+                sg = None
+            charts[code] = chart_data(pp, is_jp, sig=sg)
         except Exception as e:  # noqa: BLE001
             print("rank chart failed", code, e, file=sys.stderr)
     with open(os.path.join(DOCS, f"{mkt}_charts.json"), "w", encoding="utf-8") as f:  # サイトのチャート（マウスを乗せたときだけ読む）
