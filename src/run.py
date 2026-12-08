@@ -328,6 +328,21 @@ def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 130, nw: int = 104, nm: i
         print("monthly chart failed", e, file=sys.stderr)
     if sig is not None:
         out["sg"] = sig
+    # v98：AVWAP STR auto（TradingView の自作インジケータと同じ自動の起点）。前回高値（バンド1：上限＝高値・下限＝安値の AVWAP）と
+    #      前回安値（バンド2）。起点は週足26wMABの山・谷から（src/avwap_auto.py は Pine を1行ずつ写したもの）
+    try:
+        import avwap_auto as AV
+        dd = df.reset_index().rename(columns={df.index.name or "index": "date"})
+        res = AV.run(dd)
+        base = len(df) - n
+        for key, ab in (("vh", int(res.hiBar[-1])), ("vl", int(res.loBar[-1]))):
+            if ab < 0:
+                continue
+            up = AV.avwap_from(dd, ab, "high")[-n:]
+            lo = AV.avwap_from(dd, ab, "low")[-n:]
+            out[key] = {"u": rr(up), "d": rr(lo), "a": ab - base}
+    except Exception as e:  # noqa: BLE001
+        print("avwap failed", e, file=sys.stderr)
     return out
 
 
