@@ -322,11 +322,23 @@ def avwap_state(df: pd.DataFrame) -> dict | None:
     def p3(u, d):
         return None if not (u == u and d == d) else ("上" if c[t] > u else ("下" if c[t] < d else "中"))
     out = {"hp": p3(Hu[t], Hd[t]), "lp": p3(Lu[t], Ld[t])}
-    w = np.where(brk[max(0, t - 20):t + 1])[0]
-    out["bd"] = int(t - (max(0, t - 20) + w[-1])) if len(w) else None
+    brkL = np.zeros(n, bool)
+    brkL[1:] = (c[1:] > Lu[1:]) & (c[:-1] <= Lu[:-1])
+    bo = (c > Hu) & (c > Lu)
+    brkB = np.zeros(n, bool)
+    brkB[1:] = bo[1:] & ~bo[:-1]
+
+    def ago(b):
+        w = np.where(b[max(0, t - 20):t + 1])[0]
+        return int(t - (max(0, t - 20) + w[-1])) if len(w) else None
+    # bd：高値バンドの上抜け、ld：安値バンドの上抜け、bb：両方の上抜け（終値が2本の上限の高い方を抜けた日）から何日目か（20日まで）
+    out["bd"], out["ld"], out["bb"] = ago(brk), ago(brkL), ago(brkB)
     if out["bd"] is not None:
         kb = t - out["bd"]
         out["cb"] = bool(conv[max(0, kb - 20):kb].any())
+    if out["bb"] is not None:
+        kb = t - out["bb"]
+        out["bbc"] = bool(conv[max(0, kb - 20):kb].any())
     if out["hp"] and out["lp"]:
         out["ov"] = bool(min(Hu[t], Lu[t]) >= max(Hd[t], Ld[t]))
         out["cv"] = bool(conv[t])

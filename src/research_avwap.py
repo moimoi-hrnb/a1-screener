@@ -86,6 +86,13 @@ def run_stock(df, is_jp, idx, vixc, spy, gv):
     # 高値バンドの上抜け（終値で上限を上に抜けた日）
     brk = np.zeros(n, bool)
     brk[1:] = (c[1:] > Hu[1:]) & (c[:-1] <= Hu[:-1])
+    # v2：安値バンドの上抜け、両方の上抜け（終値が2本の上限の高い方を下から上に抜けた日）
+    brkL = np.zeros(n, bool)
+    brkL[1:] = (c[1:] > Lu[1:]) & (c[:-1] <= Lu[:-1])
+    top = np.fmax(Hu, Lu)
+    both = (c > Hu) & (c > Lu)
+    brkB = np.zeros(n, bool)
+    brkB[1:] = both[1:] & ~both[:-1]
     # 2本の重なり・接近（すき間が ATR 以内）、株価が2本の間（どちらの帯の外側でもない）
     gap = np.maximum.reduce([Ld - Hu, Hd - Lu, np.zeros(n)])
     over = (np.minimum(Hu, Lu) >= np.maximum(Hd, Ld))
@@ -124,6 +131,14 @@ def run_stock(df, is_jp, idx, vixc, spy, gv):
         lp = pos3(c[t], Lu[t], Ld[t])
         b5 = bool(brk[max(0, t - 4):t + 1].any())
         b20 = bool(brk[max(0, t - 19):t + 1].any())
+        l5 = bool(brkL[max(0, t - 4):t + 1].any())
+        l20 = bool(brkL[max(0, t - 19):t + 1].any())
+        bb5 = bool(brkB[max(0, t - 4):t + 1].any())
+        bb20 = bool(brkB[max(0, t - 19):t + 1].any())
+        bbc = False
+        if bb20:
+            kb = max(np.where(brkB[max(0, t - 19):t + 1])[0]) + max(0, t - 19)
+            bbc = bool(conv[max(0, kb - 20):kb].any())
         # 接近したあとの上抜け：直近20日の上抜けの前の20日に接近していた
         cb = False
         if b20:
@@ -132,7 +147,7 @@ def run_stock(df, is_jp, idx, vixc, spy, gv):
         ext = float((c[t] - Hu[t]) / atr[t]) if (Hu[t] == Hu[t] and atr[t] > 0) else None
         rows.append({"date": str(dates[t].date()), "ed": str(dates[t + 1].date()), "xd": str(dates[xk].date()),
                      "ret": ret, "ep": float(e), "up": float(c[t] / c[t - 1] - 1) if t > 0 else 0.0,
-                     "hp": hp, "lp": lp, "b5": b5, "b20": b20, "over": bool(over[t]) if hp and lp else None,
+                     "hp": hp, "lp": lp, "b5": b5, "b20": b20, "l5": l5, "l20": l20, "bb5": bb5, "bb20": bb20, "bbc": bbc, "over": bool(over[t]) if hp and lp else None,
                      "conv": bool(conv[t]) if hp and lp else None, "cb": cb, "ext": ext})
     return rows
 
@@ -164,6 +179,11 @@ GROUPS = [
     ("高値バンドの上抜け 5日以内", lambda r: r["b5"]), ("高値バンドの上抜け 20日以内", lambda r: r["b20"]),
     ("上抜け20日以内・その前に接近", lambda r: r["b20"] and r["cb"]),
     ("上抜け20日以内・接近なし", lambda r: r["b20"] and not r["cb"]),
+    ("安値バンドの上抜け 5日以内", lambda r: r.get("l5")), ("安値バンドの上抜け 20日以内", lambda r: r.get("l20")),
+    ("両方の上抜け 5日以内", lambda r: r.get("bb5")), ("両方の上抜け 20日以内", lambda r: r.get("bb20")),
+    ("両方の上抜け20日以内・その前に接近", lambda r: r.get("bb20") and r.get("bbc")),
+    ("両方の上抜け20日以内・接近なし", lambda r: r.get("bb20") and not r.get("bbc")),
+    ("両方の上・21日以上前に抜けた", lambda r: r["hp"] == "上" and r["lp"] == "上" and not r.get("bb20")),
     ("2本が重なっている", lambda r: r["over"] is True), ("2本が接近（すき間 ATR 以内・株価が間）", lambda r: r["conv"] is True),
     ("高値バンドの上・上限から ATR 2倍以内", lambda r: r["hp"] == "上" and r["ext"] is not None and r["ext"] <= 2),
     ("高値バンドの上・上限から ATR 2倍超", lambda r: r["hp"] == "上" and r["ext"] is not None and r["ext"] > 2),
@@ -212,6 +232,10 @@ VARIANTS = [
     ("優先：両方の上", None, lambda r: r["hp"] == "上" and r["lp"] == "上"),
     ("優先：上抜け20日以内", None, lambda r: r["b20"]),
     ("優先：上抜け20日以内・その前に接近", None, lambda r: r["b20"] and r["cb"]),
+    ("優先：安値バンドの上抜け20日以内", None, lambda r: r.get("l20")),
+    ("優先：両方の上抜け20日以内", None, lambda r: r.get("bb20")),
+    ("優先：両方の上抜け20日以内・その前に接近", None, lambda r: r.get("bb20") and r.get("bbc")),
+    ("見送り：両方の上抜け5日以内", lambda r: r.get("bb5"), None),
 ]
 
 
