@@ -1,0 +1,46 @@
+name: ready-probe
+# v88：データがそろう時刻の計測（src/ready_probe.py）。GitHub の定期実行は使わず、自分で次の実行を起動してつなぐ
+on:
+  push:
+    branches: [main]
+    paths: ["src/ready_probe.py", ".github/workflows/ready_probe.yml"]
+  workflow_dispatch:
+    inputs:
+      mkt:
+        description: "jp / us"
+        required: true
+      days:
+        description: "計測する取引日（カンマ区切り）"
+        required: true
+permissions:
+  contents: write
+  actions: write
+env:
+  DAYS_JP: "2026-12-08,2026-12-09,2026-12-10"
+  DAYS_US: "2026-12-08,2026-12-09,2026-12-10"
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        mkt: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.mkt) || '["jp","us"]') }}
+    concurrency:
+      group: ready-${{ matrix.mkt }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: probe
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "a1-bot"
+          git config user.email "a1-bot@users.noreply.github.com"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then D="${{ inputs.days }}"; elif [ "${{ matrix.mkt }}" = "jp" ]; then D="$DAYS_JP"; else D="$DAYS_US"; fi
+          python src/ready_probe.py ${{ matrix.mkt }} "$D"
