@@ -340,8 +340,11 @@ const chartSVG=(r,d,o={})=>{
   const y=v=>G+(hi-v)/(hi-lo)*(H1-G), x=i=>i*cw+cw/2, vmax=Math.max(...d.v,1), fs=o.fs||10;
   const up="var(--good)",dn="var(--neg)"; let s=`<svg width="${W}" height="${H1+H2+4}" viewBox="0 0 ${W} ${H1+H2+4}">`;
   for(const f of [0,0.5,1]){const v=hi-(hi-lo)*f, yy=y(v); s+=`<line x1="0" x2="${W-PR}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width="1"/><text x="${W-PR+4}" y="${yy+4}" font-size="${fs}" fill="var(--sub)">${px(v)}</text>`;}
-  if(d.u&&d.d){const pts=[]; for(let i=0;i<n;i++) if(d.u[i]!=null&&d.d[i]!=null) pts.push(i);
-    if(pts.length>1) s+=`<polygon points="${pts.map(i=>`${x(i).toFixed(1)},${y(d.u[i]).toFixed(1)}`).join(" ")} ${pts.slice().reverse().map(i=>`${x(i).toFixed(1)},${y(d.d[i]).toFixed(1)}`).join(" ")}" fill="var(--ma2)" opacity=".16" stroke="var(--ma2)" stroke-opacity=".45" stroke-width="1"/>`;}
+  // v95：MAクラウド（高値・安値の6本平均の帯）を向きで色分け。帯の真ん中が前の足より上なら緑（上向き）、下なら赤（下向き）
+  if(d.u&&d.d){for(let i=1;i<n;i++){ if(d.u[i]==null||d.d[i]==null||d.u[i-1]==null||d.d[i-1]==null) continue;
+      const upc=(d.u[i]+d.d[i])>=(d.u[i-1]+d.d[i-1]), col=upc?"var(--good)":"var(--neg)";
+      s+=`<polygon points="${x(i-1).toFixed(1)},${y(d.u[i-1]).toFixed(1)} ${x(i).toFixed(1)},${y(d.u[i]).toFixed(1)} ${x(i).toFixed(1)},${y(d.d[i]).toFixed(1)} ${x(i-1).toFixed(1)},${y(d.d[i-1]).toFixed(1)}" fill="${col}" fill-opacity=".2" stroke="${col}" stroke-opacity=".2" stroke-width=".6"/>`;
+      s+=`<line x1="${x(i-1)}" y1="${y(d.u[i-1])}" x2="${x(i)}" y2="${y(d.u[i])}" stroke="${col}" stroke-opacity=".6" stroke-width="1"/><line x1="${x(i-1)}" y1="${y(d.d[i-1])}" x2="${x(i)}" y2="${y(d.d[i])}" stroke="${col}" stroke-opacity=".6" stroke-width="1"/>`;}}
   // v93・v94：ローソク足はモノトーン（線や印を目立たせる）。陽線と陰線は明るさで分ける
   //   ダーク：陽線＝明るい白・陰線＝暗い灰色の塗りに明るい枠　ライト：陽線＝白抜き（細いときは薄い灰色）・陰線＝黒
   for(let i=0;i<n;i++){ if(d.c[i]==null) continue; const op=d.o[i]??d.c[i], c=d.c[i], isUp=c>=op, bw=Math.max(1.2,cw*0.72), wide=bw>=3;
@@ -370,7 +373,7 @@ let popCode=null;
   if(!d){pop.innerHTML=`<div class="ct"><b>${r.code} <span class="sub">${r.name}</span></b></div><div class="sub">チャートは見送り以外の銘柄だけです（次の更新から出ます）</div>`; placePop(e); return;}
   const j=r.fj||r.judge, wide=innerWidth>=860&&(d.w||d.m);
   const dl=`<div class="cl">${LG("var(--j5)","50日線")}${LG("var(--ma2)","200日線")}${j===2?LG("var(--j2)","指値",1):''}${j===1?LG("var(--j1)","高値抜け",1):''}${d.sg?'<span style="color:var(--j4)">▲ 合図の日（過去6か月）</span>':(j>=2?'<span style="color:var(--j4)">▲ 合図の日</span>':'')}</div>`;
-  const side=wide?`<div class="cside">${d.w?chartSVG(r,d.w,{W:330,PR:42,H1:140,H2:22,fs:9,sg:d.sg,title:"週足 2年"})+`<div class="cl">${LG("var(--j5)","10週線")}${LG("var(--ma2)","30週線（Stageの基準）")}${d.w.u?'<span><i style="color:var(--ma2);border-top-width:6px;opacity:.5"></i>MAクラウド</span>':''}${d.sg?'<span style="color:var(--j4)">▲ 合図</span>':''}</div>`:''}${d.m?chartSVG(r,d.m,{W:330,PR:42,H1:140,H2:22,fs:9,sar:1,sg:d.sg,title:"月足 6年"})+`<div class="cl"><span><i style="color:var(--ma2);border-top-width:6px;opacity:.5"></i>MAクラウド</span>${d.sg?'<span style="color:var(--j4)">▲ 合図</span>':''}<span><b style="color:var(--good)">•</b><b style="color:var(--neg)">•</b> パラボリック</span></div>`:''}</div>`:'';
+  const side=wide?`<div class="cside">${d.w?chartSVG(r,d.w,{W:330,PR:42,H1:140,H2:22,fs:9,sg:d.sg,title:"週足 2年"})+`<div class="cl">${LG("var(--j5)","10週線")}${LG("var(--ma2)","30週線（Stageの基準）")}${d.w.u?'<span><i style="color:var(--good);border-top-width:6px;opacity:.6"></i><i style="color:var(--neg);border-top-width:6px;opacity:.6;margin-left:1px"></i>MAクラウド（緑＝上向き・赤＝下向き）</span>':''}${d.sg?'<span style="color:var(--j4)">▲ 合図</span>':''}</div>`:''}${d.m?chartSVG(r,d.m,{W:330,PR:42,H1:140,H2:22,fs:9,sar:1,sg:d.sg,title:"月足 6年"})+`<div class="cl"><span><i style="color:var(--good);border-top-width:6px;opacity:.6"></i><i style="color:var(--neg);border-top-width:6px;opacity:.6;margin-left:1px"></i>MAクラウド（緑＝上向き・赤＝下向き）</span>${d.sg?'<span style="color:var(--j4)">▲ 合図</span>':''}<span><b style="color:var(--good)">•</b><b style="color:var(--neg)">•</b> パラボリック</span></div>`:''}</div>`:'';
   pop.classList.toggle("wide",!!wide);
   pop.innerHTML=`<div class="ct"><b>${r.code} <span class="sub">${r.name}</span></b><span>${J[j]||""}　終値 <b>${px(r.close)}</b> <span class="${(r.up||0)>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}%</span></span></div>`+
     `<div class="cwrap"><div>${chartSVG(r,d,{levels:1,sg:d.sg,title:"日足 6か月"})}${dl}</div>${side}</div>`;
