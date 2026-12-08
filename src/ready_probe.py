@@ -135,11 +135,14 @@ def snap(mkt: str, d: str, label: str, s: pd.DataFrame) -> None:
 
 
 def commit(msg: str) -> None:
-    cmds = [["git", "add", OUT], ["git", "commit", "-q", "-m", msg]]
-    for c in cmds:
-        subprocess.run(c, cwd=ROOT, check=False)
+    # 計測の記録だけを送る。計測中にできた一時ファイル（data/ のキャッシュなど）は捨てて、ほかの更新とぶつからないようにする
+    subprocess.run(["git", "rebase", "--abort"], cwd=ROOT, capture_output=True)
+    subprocess.run(["git", "add", OUT], cwd=ROOT, check=False)
+    subprocess.run(["git", "commit", "-q", "-m", msg], cwd=ROOT, check=False)
+    subprocess.run(["git", "reset", "-q", "--hard"], cwd=ROOT, check=False)
+    subprocess.run(["git", "clean", "-fdq", "data"], cwd=ROOT, check=False)
     for _ in range(3):
-        if subprocess.run(["git", "pull", "-q", "--rebase", "--autostash", "-X", "theirs"], cwd=ROOT).returncode == 0 and \
+        if subprocess.run(["git", "pull", "-q", "--rebase", "-X", "theirs"], cwd=ROOT).returncode == 0 and \
                 subprocess.run(["git", "push", "-q"], cwd=ROOT).returncode == 0:
             return
         time.sleep(5)
