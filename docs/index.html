@@ -167,9 +167,9 @@ const missOf=r=>{  // 今すぐ買うのに足りないもの（5・4・3 は無
   if(r.judge>=3) return sm;
   if(r.judge===2) return sm+lim(r.target,r.left,r.close);
   if(r.judge===1) return sm+near(r,r.target).join("");
-  const it=near(r,null);
-  if(!it.length&&r.miss>0) it.push(`<span>${r.miss}つ</span>`);
-  return it.join("");
+  const ks=r.missCode==null?[]:String(Math.round(r.missCode)).split("");  // v82：見送りは条件名を「・」でつないで1つの枠に（幅を詰める）
+  if(!ks.length) return r.miss>0?`<span>${r.miss}つ</span>`:"";
+  return `<span style="font-size:11px" title="${ks.map(x=>MISST[x]||MISS[x]).join("／")}">${ks.map(x=>MISS[x]).join("・")}</span>`;
 };
 const sinceOf=r=>{const j=r.fj||r.judge; return r.fj?(r.fj>=4?0:(r.fjL!=null?5-r.fjL:null)):(j>=4?0:(j===3||j===2)?r.since:null);};  // 合図から日（5・4＝0、3・2＝1〜4、ほかは出さない）
 // v60：合図の日（取引日の並び data.days から。無いときは土日を飛ばして数える）
