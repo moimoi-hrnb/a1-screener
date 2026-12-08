@@ -318,8 +318,8 @@ function render(){
 document.addEventListener("click",e=>{ if(!e.target.closest||!e.target.closest("#tvc")) return;
   const syms=[...ROWS.values()].map(r=>r.sym||r.tv).filter(Boolean), msg=document.getElementById("tvmsg");
   if(!syms.length){msg.textContent="表に銘柄がありません"; return;}
-  const txt=syms.join(","), w=window.open("https://jp.tradingview.com/chart/","_blank","noopener");
-  const done=()=>{msg.textContent=`${syms.length}銘柄をコピーしました。TradingView のウォッチリストの「＋」に貼り付けて Enter`+(syms.length>500?"（多すぎると入りきらないことがあります。絞り込んでからがおすすめ）":"");};
+  const txt=syms.join(",");
+  const done=()=>{window.open("https://jp.tradingview.com/chart/","_blank","noopener"); msg.textContent=`${syms.length}銘柄をコピーしました。TradingView のウォッチリストの「＋」に貼り付けて Enter`+(syms.length>500?"（多すぎると入りきらないことがあります。絞り込んでからがおすすめ）":"");};
   (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt):Promise.reject()).then(done).catch(()=>{const ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy"); done();}catch(_){msg.textContent="コピーできませんでした";} ta.remove();});
 });
 async function load(){
