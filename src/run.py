@@ -292,11 +292,12 @@ def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 130, nw: int = 104, nm: i
     rr = lambda s: [None if not (x == x) else round(float(x), nd) for x in s]  # noqa: E731
     vv = lambda s: [int(x) if x == x else 0 for x in s]  # noqa: E731
     c = df["close"]
-    m21 = c.rolling(21, min_periods=21).mean().iloc[-n:]   # v106：日足は21日線（50日線は v103 で外した）
+    eu = df["high"].ewm(span=21, adjust=False).mean().iloc[-n:]   # v118：日足の21EMAクラウド（高値・安値の21EMA。TradingView の ta.ema と同じ再帰）
+    el = df["low"].ewm(span=21, adjust=False).mean().iloc[-n:]
     m200 = c.rolling(200, min_periods=200).mean().iloc[-n:]
     d = df.iloc[-n:]
     out = {"t": [int(x.strftime("%y%m%d")) for x in d.index], "o": rr(d["open"]), "h": rr(d["high"]), "l": rr(d["low"]),
-           "c": rr(d["close"]), "v": vv(d["volume"]), "e": rr(m21), "b": rr(m200)}
+           "c": rr(d["close"]), "v": vv(d["volume"]), "eu": rr(eu), "el": rr(el), "b": rr(m200)}
 
     def agg(freq):
         g = df.groupby(df.index.to_period(freq))
