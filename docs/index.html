@@ -63,7 +63,7 @@ th.gs,td.gs{border-left:1px solid var(--line)}
 td.l,th.l{text-align:left}
 td.name{position:sticky;left:0;background:var(--panel);z-index:1;white-space:nowrap}
 td.nm{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.jsm{font-size:10px;font-weight:500}td.miss{max-width:240px;overflow:hidden;text-overflow:ellipsis}td.secc{max-width:150px;overflow:hidden;text-overflow:ellipsis}td.thc{max-width:150px;overflow:hidden;text-overflow:ellipsis}.s10{font-size:10px;color:var(--sub);font-weight:400}#ghead th{padding:3px 4px}@media (min-width:1640px){th,td{padding:7px 6px}#ghead th{padding:3px 6px}}  /* v54：「（乗り遅れ）」は小さく */
+.jsm{font-size:10px;font-weight:500}td.miss{max-width:250px;overflow:hidden;text-overflow:ellipsis}td.secc{max-width:150px;overflow:hidden;text-overflow:ellipsis}td.thc{max-width:150px;overflow:hidden;text-overflow:ellipsis}.s10{font-size:10px;color:var(--sub);font-weight:400}#ghead th{padding:3px 4px}@media (min-width:1640px){th,td{padding:7px 6px}#ghead th{padding:3px 6px}}  /* v54：「（乗り遅れ）」は小さく */
 .badge{display:inline-block;min-width:86px;text-align:center;border-radius:5px;padding:1px 8px;font-weight:600;border:1px solid transparent}
 .j5{background:var(--j5)}.j4{background:var(--j4)}.j3{background:var(--j3)}.j2{background:var(--j2)}.j1{background:var(--j1)}.j0{background:var(--j0);color:var(--sub)}
 tr.r0 td{color:var(--sub)}
@@ -81,7 +81,7 @@ tr.r0 td{color:var(--sub)}
 .tag.fear{border-color:var(--warn);color:var(--warn)}
 .code{font-weight:700}
 .sub{color:var(--sub);font-size:12px}
-.miss span{display:inline-block;border:1px solid var(--line);color:var(--sub);border-radius:4px;padding:0 5px;margin-left:3px;font-size:12px}
+.miss span{display:inline-block;border:1px solid var(--line);color:var(--sub);border-radius:4px;padding:0 4px;margin-left:3px;font-size:12px}
 .pos{color:var(--good)}.neg{color:#e06666}.mid{color:inherit}
 td .pos{color:inherit}td.chg .pos{color:var(--good)}
 .cl{font-weight:600}.cl2{color:var(--good)}.cl0{color:#e06666}.cl1{color:var(--sub)}
@@ -156,7 +156,7 @@ const todo=r=>{  // すること（判定ごとに、次に何をするか）
   return "";
 };
 const lim=(T,L,c)=>{const d=c&&T?(T/c-1)*100:null; return `<span title="この値段以下で指値（合図の日の終値）">値段 ${px(T)}${d==null?"":`<i class="s10" style="font-style:normal">${fmt(d,1)}%</i>`}</span>`;};
-const near=(r,T)=>(r.missCode==null?[]:String(Math.round(r.missCode)).split("")).map(x=>T!=null&&x==="3"?`<span title="20日高値（目安の値段）を超える">高値抜け ${px(T)}<i class="s10" style="font-style:normal">+${fmt(r.gap,1)}%</i></span>`:T!=null&&x==="4"?`<span title="出来高が50日平均の${fmt(r.vol)}倍。1.5倍以上が必要">出来高 ${fmt(r.vol)}倍<i class="s10" style="font-style:normal">→1.5</i></span>`:`<span title="${MISST[x]||MISS[x]}">${MISS[x]}</span>`);
+const near=(r,T)=>(r.missCode==null?[]:String(Math.round(r.missCode)).split("")).map(x=>T!=null&&x==="3"?`<span title="20日高値（目安の値段）を超えると条件クリア">高値 ${px(T)}<i class="s10" style="font-style:normal">+${fmt(r.gap,1)}%</i></span>`:T!=null&&x==="4"?`<span title="出来高が50日平均の${fmt(r.vol)}倍。1.5倍以上が必要">出来高 ${fmt(r.vol)}倍<i class="s10" style="font-style:normal">→1.5</i></span>`:`<span title="${MISST[x]||MISS[x]}">${MISS[x]}</span>`);
 const SECS={"証券、商品先物取引業":"証券・先物","倉庫・運輸関連業":"倉庫・運輸","ガラス・土石製品":"ガラス・土石","石油・石炭製品":"石油・石炭","水産・農林業":"水産・農林","電気・ガス業":"電気・ガス","その他金融業":"その他金融"};
 const secS=s=>SECS[s]||(s||"").replace(/Technology/,"Tech").replace(/Non-Durables/,"Non-Dur.").replace(/Durables/,"Dur.").replace(/Consumer/,"Cons.").replace(/Manufacturing/,"Mfg.").replace(/Communications/,"Comms").replace(/Distribution/,"Dist.").replace(/Commercial/,"Comm.").replace(/Industrial/,"Ind.").replace(/Transportation/,"Transport").replace(/Miscellaneous/,"Misc.").replace(/Non-Energy Minerals/,"Non-Energy Min.").replace(/Services/,"Svcs");
 const missOf=r=>{  // 今すぐ買うのに足りないもの（5・4・3 は無し／2＝値段／1＝高値抜け・出来高／0＝そろっていない条件）
@@ -197,7 +197,7 @@ const cols=()=>{
     {g:G7,k:"mCloud",t:"雲の上抜け<br><small class=\"jsm\">（下抜け）</small>",l:1,h:"株価（月足の終値）が月足雲（高値の6か月平均〜安値の6か月平均の帯）を抜けたか（確定した月足）。▲上抜け＝雲の上にいる（緑）、◆雲の中（灰）、▼下抜け＝雲の下にいる（赤・見送り）。M＝そうなってから何か月目か",
       f:r=>{if(r.mCloud==null) return "—"; const [sy,cl,w,t]=r.mCloud===2?["▲","au","上抜け","雲を上抜けして"]:r.mCloud===0?["▼","ad","下抜け","雲を下抜けして"]:["◆","am","雲の中","雲の中に入って"]; return `<span class="tc" title="${t}${r.mcN?r.mcN+"か月目":""}"><i class="ar ${cl}">${sy}</i>${r.mcN?r.mcN+"M":""}</span>`;}},  // v57：見出しで分かるので記号＋何か月目だけ（▲上抜け・◆雲の中・▼下抜け はマウスで）
     {g:G6,ng:1,k:"mpB",t:"雲の向き",l:1,h:"月足雲の真ん中（高値・安値の6か月平均の真ん中）が上向きになってから何か月目か（確定した月足）。参考：判定や★には使わない。左の「雲の上抜け（下抜け）」（株価が雲を抜けたか）とは別のもの",f:r=>mpCell(r.mpB,"上向き","下向き",false,r.mpBd)},
-    {g:G2,k:"up",t:"上げ%",cls:"chg",f:r=>r.up==null?"—":`<span class="${r.up>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}</span>`},
+    {g:G2,k:"up",t:"騰落率%",h:"今日の騰落率（前日の終値比・%）",cls:"chg",f:r=>r.up==null?"—":`<span class="${r.up>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}</span>`},
     {g:G2,k:"vol",t:"出来高<br><small class=\"jsm\">（倍）</small>",h:"50日平均の何倍か（条件④：1.5倍以上）。1.5倍以上 緑・1.5倍未満 灰",f:r=>r.vol==null?"—":`<span style="color:${r.vol>=1.5?"var(--good)":"var(--sub)"}">${fmt(r.vol)}</span>`},
     // v36：RS・ADR%・ATR倍は「今日」に（参考。米国株の RS・ADR は条件⑦⑧）
     {g:G6,k:"rs",t:"RS",h:mkt==="us"?"相対の強さ（S&P500比。条件⑦：80以上）。80以上 緑・80未満 灰":"相対の強さ（"+((data&&data.marketInfo&&data.marketInfo.index)||"TOPIX")+"比。参考：日本株では条件ではない）。80以上 緑・80未満 灰",f:r=>r.rs==null?"—":`<span style="color:${r.rs>=80?"var(--good)":"var(--sub)"}">${fmt(r.rs,0)}</span>`},{g:G6,k:"adr",t:"ADR%",h:mkt==="us"?"1日の値幅の平均（20日）。2未満 赤（条件⑧を満たさない）・2〜3 灰・3〜8 緑・8以上 赤＋⚠（値動きが荒い。検証で同じ月の平均より1回 −3.2%）":"1日の値幅の平均（20日）。同じ判定の中は ADR% が 2.5% に近い順に並ぶ（検証：値動きが荒いほど損益のばらつきが大きく、複利で増えにくい。2008–26 の運用で年率 +1〜1.5%）。2〜3 緑（最適）・3〜5 灰・2未満 灰・5〜8 黄・8以上 赤（値動きが荒い）",
