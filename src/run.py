@@ -333,9 +333,15 @@ def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 130, nw: int = 104, nm: i
 
 def signal_days(res: pd.DataFrame, years: int = 6) -> list:
     """過去の合図の日（判定4になった最初の日）。サイトのチャートに ▲ で出す。"""
+    # v97b：TradingView の Decision Panel の既定（「条件がそろった日すべて（10営業日あける）」）と同じく、前の印から10営業日は出さない
     j = res["judge"].to_numpy()
-    new = (j == 4) & (np.r_[0, j[:-1]] != 4)
-    d = res.index[new]
+    new = np.where((j == 4) & (np.r_[0, j[:-1]] != 4))[0]
+    keep, last = [], None
+    for i in new:
+        if last is None or i - last >= 10:
+            keep.append(i)
+            last = i
+    d = res.index[keep]
     d = d[d >= res.index[-1] - pd.Timedelta(days=365 * years)]
     return [int(x.strftime("%y%m%d")) for x in d]
 
