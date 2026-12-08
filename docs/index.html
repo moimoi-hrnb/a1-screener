@@ -64,7 +64,7 @@ th.gs,td.gs{border-left:1px solid var(--line)}
 td.l,th.l{text-align:left}
 td.name{position:sticky;left:0;background:var(--panel);z-index:1;white-space:nowrap}
 td.nm{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.jsm{font-size:10px;font-weight:500}td.miss{max-width:250px;overflow:hidden;text-overflow:ellipsis}td.secc{max-width:150px;overflow:hidden;text-overflow:ellipsis}td.thc{max-width:150px;overflow:hidden;text-overflow:ellipsis}.s10{font-size:10px;color:var(--sub);font-weight:400}#ghead th{padding:3px 4px}@media (min-width:1640px){th,td{padding:7px 6px}#ghead th{padding:3px 6px}}  /* v54：「（乗り遅れ）」は小さく */
+.jsm{font-size:10px;font-weight:500}td.miss{max-width:205px;overflow:hidden;text-overflow:ellipsis}td.secc{max-width:150px;overflow:hidden;text-overflow:ellipsis}td.thc{max-width:150px;overflow:hidden;text-overflow:ellipsis}.s10{font-size:10px;color:var(--sub);font-weight:400}#ghead th{padding:3px 4px}@media (min-width:1640px){th,td{padding:7px 6px}#ghead th{padding:3px 6px}}  /* v54：「（乗り遅れ）」は小さく */
 .badge{display:inline-block;min-width:86px;text-align:center;border-radius:5px;padding:1px 8px;font-weight:600;border:1px solid transparent}
 .j5{background:var(--j5)}.j4{background:var(--j4)}.j3{background:var(--j3)}.j2{background:var(--j2)}.j1{background:var(--j1)}.j0{background:var(--j0);color:var(--sub)}
 tr.r0 td{color:var(--sub)}
@@ -204,8 +204,8 @@ const cols=()=>{
       f:r=>{if(r.mCloud==null) return "—"; const [sy,cl,w,t]=r.mCloud===2?["▲","au","上抜け","雲を上抜けして"]:r.mCloud===0?["▼","ad","下抜け","雲を下抜けして"]:["◆","am","雲の中","雲の中に入って"]; return `<span class="tc" title="${t}${r.mcN?r.mcN+"か月目":""}"><i class="ar ${cl}">${sy}</i>${r.mcN?r.mcN+"M":""}</span>`;}},  // v57：見出しで分かるので記号＋何か月目だけ（▲上抜け・◆雲の中・▼下抜け はマウスで）
     {g:G6,ng:1,k:"mpB",t:"雲の向き",l:1,h:"月足雲の真ん中（高値・安値の6か月平均の真ん中）が上向きになってから何か月目か（確定した月足）。参考：判定や★には使わない。左の「雲の上抜け（下抜け）」（株価が雲を抜けたか）とは別のもの",f:r=>mpCell(r.mpB,"上向き","下向き",false,r.mpBd)},
     {g:"日足 AVWAP",k:"avS",t:"高値・安値<br><small class=\"jsm\">（上抜け）</small>",l:1,h:"AVWAP STR auto（TradingView と同じ自動の起点）に対する今日の終値の位置。高＝前回高値からの AVWAP バンド、安＝前回安値からの AVWAP バンド。▲上（緑）・◆バンドの中（灰）・▼下（赤）。「抜N日」＝高値バンドの上限を終値で上に抜けてから N 日目（20日まで）。「接近」＝2本のすき間が ATR 以内で株価が2本の間（もうすぐどちらかへ抜けやすい）。押すと並べ替え",
-      f:r=>{const a=r.av; if(!a) return "—"; const m=(p,l)=>p==null?"":`<span class="tc" title="${l}バンドの${p==="上"?"上（上限より上）":p==="下"?"下（下限より下）":"中"}"><small class="sub">${l}</small><i class="ar ${p==="上"?"au":p==="下"?"ad":"am"}">${p==="上"?"▲":p==="下"?"▼":"◆"}</i></span>`;
-        return m(a.hp,"高")+" "+m(a.lp,"安")+(a.bd!=null?` <b class="s10" style="color:var(--good)" title="高値バンドの上限を終値で上に抜けてから${a.bd}日目${a.cb?"（その前の20日に2本が接近していた）":""}">抜${a.bd}日${a.cb?"・接近後":""}</b>`:"")+(a.cv?` <span class="s10 sub" title="2本のすき間が ATR 以内で株価が2本の間（20日以内にどちらかへ抜けやすい）">接近</span>`:"");}},
+      f:r=>{const a=r.av; if(!a) return "—"; const m=(p,l)=>p==null?"":`<span class="tc" title="${l}値バンドの${p==="上"?"上（上限より上）":p==="下"?"下（下限より下）":"中"}"><i class="ar ${p==="上"?"au":p==="下"?"ad":"am"}">${p==="上"?"▲":p==="下"?"▼":"◆"}</i></span>`;
+        return m(a.hp,"高")+" "+m(a.lp,"安")+(a.bd!=null?` <b class="s10" style="color:var(--good)" title="高値バンドの上限を終値で上に抜けてから${a.bd}日目${a.cb?"（その前の20日に2本が接近していた）":""}">抜${a.bd}日${a.cb?"<small>接近後</small>":""}</b>`:"")+(a.cv?` <span class="s10 sub" title="2本のすき間が ATR 以内で株価が2本の間（20日以内にどちらかへ抜けやすい）">接近</span>`:"");}},
     {g:G2,k:"up",t:"騰落率%",h:"今日の騰落率（前日の終値比・%）",cls:"chg",f:r=>r.up==null?"—":`<span class="${r.up>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}</span>`},
     {g:G2,k:"vol",t:"出来高<br><small class=\"jsm\">（倍）</small>",h:"50日平均の何倍か（条件④：1.5倍以上）。1.5倍以上 緑・1.5倍未満 灰",f:r=>r.vol==null?"—":`<span style="color:${r.vol>=1.5?"var(--good)":"var(--sub)"}">${fmt(r.vol)}</span>`},
     // v36：RS・ADR%・ATR倍は「今日」に（参考。米国株の RS・ADR は条件⑦⑧）
