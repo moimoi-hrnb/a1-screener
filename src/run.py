@@ -283,6 +283,58 @@ def calendar(mkt: str):
     return mcal.get_calendar("XTKS" if mkt == "jp" else "XNYS")
 
 
+def avwap_state(df: pd.DataFrame) -> dict | None:
+    """v120：AVWAP STR auto の今の状態（表と絞り込み用）。起点は各日に分かっていた起点（avwap_auto.run の hiBar・loBar）。
+    hp・lp：終値が高値バンド（前回高値からの AVWAP、上限＝高値・下限＝安値）・安値バンドの 上／中／下。
+    bd：高値バンドの上限を終値で上に抜けてから何日目か（0＝今日、20日まで）。ov：2本が重なっている。
+    cv：2本が接近（すき間が ATR20 以内で株価が2本の間）。cb：上抜けの前の20日に接近していた。ext：高値バンドの上限から ATR 何倍上か。"""
+    import avwap_auto as AV
+    if len(df) < 60:
+        return None
+    dd = df.reset_index().rename(columns={df.index.name or "index": "date"})
+    res = AV.run(dd)
+    v = df["volume"].to_numpy(float)
+    h, lo, c = (df[k].to_numpy(float) for k in ("high", "low", "close"))
+    n = len(df)
+    ix = np.arange(n)
+    chv, clv, cv_ = (np.r_[0.0, np.cumsum(x)] for x in (h * v, lo * v, v))
+
+    def band(anc):
+        a = np.asarray(anc, int)
+        ok = a >= 0
+        a2 = np.where(ok, a, 0)
+        vol = cv_[ix + 1] - cv_[a2]
+        with np.errstate(invalid="ignore", divide="ignore"):
+            up, dn = (chv[ix + 1] - chv[a2]) / vol, (clv[ix + 1] - clv[a2]) / vol
+        bad = ~ok | ~(vol > 0)
+        up[bad], dn[bad] = np.nan, np.nan
+        return up, dn
+    Hu, Hd = band(res.hiBar)
+    Lu, Ld = band(res.loBar)
+    pc = np.r_[np.nan, c[:-1]]
+    atr = pd.Series(np.maximum(h - lo, np.maximum(np.abs(h - pc), np.abs(lo - pc)))).rolling(20, min_periods=10).mean().to_numpy()
+    brk = np.zeros(n, bool)
+    brk[1:] = (c[1:] > Hu[1:]) & (c[:-1] <= Hu[:-1])
+    gap = np.maximum.reduce([Ld - Hu, Hd - Lu, np.zeros(n)])
+    conv = (gap <= atr) & (c <= np.fmax(Hu, Lu)) & (c >= np.fmin(Hd, Ld))
+    t = n - 1
+
+    def p3(u, d):
+        return None if not (u == u and d == d) else ("上" if c[t] > u else ("下" if c[t] < d else "中"))
+    out = {"hp": p3(Hu[t], Hd[t]), "lp": p3(Lu[t], Ld[t])}
+    w = np.where(brk[max(0, t - 20):t + 1])[0]
+    out["bd"] = int(t - (max(0, t - 20) + w[-1])) if len(w) else None
+    if out["bd"] is not None:
+        kb = t - out["bd"]
+        out["cb"] = bool(conv[max(0, kb - 20):kb].any())
+    if out["hp"] and out["lp"]:
+        out["ov"] = bool(min(Hu[t], Lu[t]) >= max(Hd[t], Ld[t]))
+        out["cv"] = bool(conv[t])
+    if Hu[t] == Hu[t] and atr[t] > 0:
+        out["ext"] = round(float((c[t] - Hu[t]) / atr[t]), 2)
+    return out
+
+
 def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 130, nw: int = 104, nm: int = 72, sig=None) -> dict:
     """サイトのチャート（コードにマウスを乗せると出る）。
     日足：直近 n 本と50日線・200日線。w 週足：直近 nw 本と10週線・30週線（週足Stageと同じ線）。
@@ -782,6 +834,15 @@ def main(mkt: str) -> None:
         rec["mpA"], rec["mpB"], rec["mpC"] = (mp["A"], mp["B"], mp["C"]) if mp else (None, None, None)
         rec["mpAd"], rec["mpBd"] = (mp.get("Ad"), mp.get("Bd")) if mp else (None, None)  # 下向きになって何か月目か
         rec["mcN"] = mp.get("CL") if mp else None  # 月足雲が今の状態になって何か月目か
+        try:   # v120：AVWAP の今の状態（表・絞り込み）
+            av = avwap_state(df)
+        except Exception as e:  # noqa: BLE001
+            av = None
+            print("avwap state failed", t, e, file=sys.stderr)
+        if av:
+            rec["av"] = av
+            if rec2 is not None:
+                rec2["av"] = av
         rows.append(rec)
         if rec2 is not None:
             for k in ("mpA", "mpB", "mpC", "mpAd", "mpBd", "mcN"):
