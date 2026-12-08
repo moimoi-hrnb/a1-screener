@@ -427,6 +427,9 @@ const showPop=async(a,e)=>{const code=a.dataset.code, m=mkt; popCode=code; pop.c
   pop.classList.toggle("wide",!!wide); pop.classList.toggle("big",big); pop.classList.toggle("touch",TOUCH);
   pop.innerHTML=tb()+`<div class="ct"><b>${r.code} <span class="sub">${r.name}</span></b><span>${J[j]||""}　終値 <b>${px(r.close)}</b> <span class="${(r.up||0)>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}%</span></span></div>`+
     `<div class="cwrap"><div>${chartSVG(r,d,{levels:1,noA:1,W:DW,H1:DH,H2:DV,fs:land?8:10,sg:d.sg,sf:d.sf,title:"日足 6か月"})}${dl}</div>${side}</div>`;
+  // v116：日足の列と週足・月足の列の下の端をそろえる（凡例の行数や画面で高さがずれるので、描いてから測って日足の高さを直す）
+  const cw=pop.querySelector(".cwrap"); if(side&&cw&&getComputedStyle(cw).flexDirection==="row"){const L=cw.children[0], S=cw.children[1], df=S.offsetHeight-L.offsetHeight;
+    if(Math.abs(df)>1&&DH+df>120){const sv=L.querySelector("svg"); if(sv) sv.outerHTML=chartSVG(r,d,{levels:1,noA:1,W:DW,H1:DH+df,H2:DV,fs:land?8:10,sg:d.sg,sf:d.sf,title:"日足 6か月"});}}
   placePop(e);};
 ["body","secbox"].forEach(id=>document.getElementById(id).addEventListener("mouseover",e=>{if(TOUCH) return; const a=e.target.closest("a[data-code]"); if(a) showPop(a,e);}));
 ["body","secbox"].forEach(id=>document.getElementById(id).addEventListener("click",e=>{if(!TOUCH) return; const a=e.target.closest("a[data-code]"); if(!a) return; e.preventDefault(); showPop(a,e);}));
