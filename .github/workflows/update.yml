@@ -60,6 +60,17 @@ jobs:
         run: |
           git config user.name "a1-bot"
           git config user.email "a1-bot@users.noreply.github.com"
+          # v90：「更新」はサイトに送る直前の時刻にそろえる（日本株・米国株を続けて計算しても同じ時刻になる）
+          python - <<'PY'
+          import datetime as dt, json, os
+          now = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y-%m-%d %H:%M")
+          for m in "${{ steps.m.outputs.list }}".split():
+              for fn in (f"docs/data/{m}.json", f"docs/data/{m}_n225.json"):
+                  if os.path.exists(fn):
+                      d = json.load(open(fn, encoding="utf-8"))
+                      d["updated"] = now
+                      json.dump(d, open(fn, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+          PY
           git add docs/data data
           git diff --cached --quiet || git commit -m "update ${{ steps.m.outputs.list }} $(date -u +%F)"
           # 同時に動いた更新とぶつかったら、今回の計算結果を優先する

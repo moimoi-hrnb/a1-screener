@@ -223,7 +223,7 @@ function render(){
   if(!data){return}
   const m=data.marketInfo||{};
   const s=[];
-  s.push(`<div class="card"><div class="k">データの日付</div><div class="v">${data.date}</div><div class="sub">更新 ${data.updated}</div></div>`);
+  s.push(`<div class="card"><div class="k">データの日付</div><div class="v">${data.date}</div><div class="sub" title="計算が終わってサイトに送った時刻（日本時間）。表示されるのはその1〜2分後">更新 ${data.updated}</div></div>`);
   if(mkt==="jp") s.push(`<div class="card"><div class="k">基準の指数</div><div class="ixsw"><button data-ix="topix" class="${ixSel==="topix"?"on":""}" title="既定。2020–26年の検証で年率 +1〜1.5% 良い">TOPIX</button><button data-ix="n225" class="${ixSel==="n225"?"on":""}" title="2000–26年の検証では年率 +4%・最大の落ち込みが約27ポイント浅い（2020–26年は TOPIX が上）">日経225</button></div><div class="sub">${ixFallback?"日経225のデータがまだ無いので TOPIX で表示":"地合い①・底打ちレーダー・RS に使う（ブラウザが覚えます）"}</div></div>`);
   s.push(`<div class="card ${m.above200?'pos':'neg'}"><div class="k">${m.index} と200日線</div><div class="v">${m.above200?'上':'下'}</div><div class="sub">${fmt(m.indexClose)} / ${fmt(m.index200)}</div></div>`);
   s.push(`<div class="card ${m.mktOK?'pos':'neg'}"><div class="k">地合い（判定の①）</div><div class="v">${m.mktOK?'○ 買える':'× 見送り'}</div><div class="sub">${mkt==="us"?"S&P500が200日線の上":"底打ちレーダーが段階5でない・G/Vが過熱でない"}</div></div>`);
