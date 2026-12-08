@@ -287,7 +287,7 @@ function render(){
   const sg=mkt==="jp"?sgEl.value:"";
   const sfEl=document.getElementById("secf"), sfk=mkt+"|"+secPick+"|"+thPick;
   if(sfEl.dataset.k!==sfk){const prev=sfEl.dataset.k&&sfEl.dataset.k.split("|")[0]===mkt?sfEl.value:null;
-    const o=mkt==="jp"?[["tstrong","強いテーマ（3M上位40%）と★"],["strong","強い業種（3M上位40%）と★"],["","業種・テーマ：すべて"]]:[["","業種・テーマ：すべて"],["strong","強い業種（3M上位40%）"],["tstrong","強いテーマ（3M上位40%）"]];
+    const o=mkt==="jp"?[["","業種・テーマ：すべて"],["tstrong","強いテーマ（3M上位40%）と★"],["strong","強い業種（3M上位40%）と★"]]:[["","業種・テーマ：すべて"],["strong","強い業種（3M上位40%）"],["tstrong","強いテーマ（3M上位40%）"]];
     if(secPick) o.unshift(["pick","業種："+secPick+"（ランキングで選択中）"]);
     if(thPick) o.unshift(["tpick","テーマ："+thPick+"（ランキングで選択中）"]);
     sfEl.innerHTML=o.map(([v,t])=>`<option value="${v}">${t}</option>`).join(""); sfEl.value=thPick?"tpick":secPick?"pick":(prev!=null&&prev!=="pick"&&prev!=="tpick"?prev:o[0][0]); sfEl.dataset.k=sfk;
