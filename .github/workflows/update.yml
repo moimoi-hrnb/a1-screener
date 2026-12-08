@@ -2,8 +2,16 @@ name: update
 
 on:
   schedule:
-    - cron: "45 7 * * 1-5"    # 日本株：16:45 JST（引け後）
-    - cron: "30 22 * * 1-5"   # 米国株：翌朝 7:30 JST（引け後）
+    # v86：GitHub の定期実行は遅れたり飛ばされたりするので、1日に何回か置く。
+    # 毎回 src/need_update.py で「新しく引けた取引日があるか」を見て、ある市場だけ計算（最新なら何もしない）
+    - cron: "47 7 * * *"    # 16:47 JST（日本株：これまでと同じ引け後の時刻）
+    - cron: "53 8 * * *"    # 17:53 JST
+    - cron: "37 10 * * *"   # 19:37 JST
+    - cron: "41 13 * * *"   # 22:41 JST
+    - cron: "37 22 * * *"   # 7:37 JST（米国株：これまでと同じ引け後の時刻）
+    - cron: "53 23 * * *"   # 8:53 JST
+    - cron: "17 1 * * *"    # 10:17 JST
+    - cron: "11 3 * * *"    # 12:11 JST
   workflow_dispatch:
     inputs:
       market:
@@ -35,16 +43,18 @@ jobs:
         id: m
         run: |
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            if [ "${{ github.event.schedule }}" = "45 7 * * 1-5" ]; then echo "list=jp" >> $GITHUB_OUTPUT; else echo "list=us" >> $GITHUB_OUTPUT; fi
+            echo "list=$(python src/need_update.py)" >> $GITHUB_OUTPUT
           elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.market }}" != "both" ]; then
             echo "list=${{ inputs.market }}" >> $GITHUB_OUTPUT
           else
             echo "list=jp us" >> $GITHUB_OUTPUT
           fi
       - name: compute
+        if: steps.m.outputs.list != ''
         run: |
           for m in ${{ steps.m.outputs.list }}; do python src/run.py $m; done
       - name: commit
+        if: steps.m.outputs.list != ''
         run: |
           git config user.name "a1-bot"
           git config user.email "a1-bot@users.noreply.github.com"
