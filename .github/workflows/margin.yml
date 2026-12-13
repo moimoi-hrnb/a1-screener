@@ -13,6 +13,7 @@ on:
         default: false
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: margin
   cancel-in-progress: false
@@ -27,7 +28,13 @@ jobs:
       - run: pip install requests pdfplumber
       - run: python src/margin_fetch.py ${{ inputs.dump && '--dump' || '' }}
       - name: commit
+        id: commit
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A data/margin_jp.json research/margin 2>/dev/null || true
-          git diff --cached --quiet || (git commit -m "margin: 銘柄別信用取引残高 $(date -u +%F)" && for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done)
+          if git diff --cached --quiet; then echo "new=0" >> $GITHUB_OUTPUT; else git commit -m "margin: 銘柄別信用取引残高 $(date -u +%F)" && for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done; echo "new=1" >> $GITHUB_OUTPUT; fi
+      # v138：新しい信用残が入ったら、すぐ日本株のサイトを計算し直す（16:07 の回は前の日の分のままなので、1日遅れを無くす）
+      - name: rebuild site
+        if: steps.commit.outputs.new == '1' && github.event_name == 'schedule'
+        env: {GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+        run: gh api -X POST repos/${{ github.repository }}/actions/workflows/update.yml/dispatches -f ref=main -f 'inputs[market]=jp' || true

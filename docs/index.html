@@ -279,8 +279,8 @@ const cols=()=>{
       f:r=>r.d25==null?"—":`<span style="color:${mkt==="jp"?(r.d25>=15?"var(--neg)":"inherit"):(r.d25>=15?"var(--good)":"inherit")}">${fmt(r.d25,1)}</span>`},
     {g:G6,k:"vcs10",t:"VCS",h:"Volatility Contraction Score（値幅・ばらつき・出来高の縮み、0〜100）。直近10日の最大（右の小さい数字は今日）。日本株の検証：直近10日の最大が40未満の合図を見送ると10銘柄で年率 +0.9〜+1.8%（ただし20銘柄の2020–26年は逆）。米国株は見送らない方がよい",
       f:r=>r.vcs10==null?"—":`<span style="color:${r.vcs10>=70?"var(--good)":r.vcs10<40?"var(--sub)":"inherit"}">${r.vcs10}</span><small class="sub"> ${r.vcs??""}</small>`});
-  if(mkt==="jp") c.push({g:G6,k:"mgr",t:"信用倍率",h:"買残÷売残（JPX の銘柄別信用取引残高、前営業日の申込み分）。右の矢印は買残の1週間の増減。2026年12月から記録しているので、成績への効き目はまだ検証できていない（市場全体の信用倍率は、過去の検証で底打ちの判断に役立たなかった）",
-      f:r=>{const g=r.mg; if(!g) return "—"; const a=g.bw==null?"":g.bw>0?` <small style="color:var(--neg)" title="買残が1週間で${kfmt(g.bw)}株増えた（上値の重さ）">↑</small>`:g.bw<0?` <small style="color:var(--good)" title="買残が1週間で${kfmt(-g.bw)}株減った">↓</small>`:"";
+  if(mkt==="jp") c.push({g:G6,k:"mgr",t:"信用倍率",h:"買残÷売残（JPX の銘柄別信用取引残高＝株探の信用残と同じ数字、前営業日の申込み分）。右の矢印は買残の1週間の増減。検証（research/margin2_eval.md、2024-04〜2026-12）：信用倍率・買残の増減は年によって向きが変わり一貫した差が無いので色は付けない。売残が20日平均出来高の1日分以上の銘柄はその後が弱い（チャートの信用残の段に赤い背景）",
+      f:r=>{const g=r.mg; if(!g) return "—"; const a=g.bw==null?"":g.bw>0?` <small class="sub" title="買残が1週間で${kfmt(g.bw)}株増えた">↑</small>`:g.bw<0?` <small class="sub" title="買残が1週間で${kfmt(-g.bw)}株減った">↓</small>`:"";
         return `<span title="買残 ${kfmt(g.b)}株・売残 ${kfmt(g.s)}株（${g.d}）">${g.r==null?"売残0":g.r.toFixed(1)}</span>${a}`;}});
   if(mkt==="jp") c.push({g:G6,k:"kl",t:"高値期日",h:"前回高値（AVWAP STR auto の起点）の日に制度信用で買った建玉の返済期限（6か月目の応当日の前営業日）までの日数。マイナスは過ぎた日数。検証：期限の前後で成績にはっきりした差はない（日柄の目安）",
       f:r=>{const a=r.av; if(!a||a.kl==null) return "—"; return `<span class="${a.kl<0?"sub":""}" title="前回高値 ${a.hd}（${px(a.hx)}）→ 返済期限 ${a.kd}">${a.kl>=0?"あと"+a.kl+"日":"過ぎて"+(-a.kl)+"日"}</span>`;}});
@@ -554,31 +554,8 @@ function mdSVG(d,W,fs){const m=d&&d.md; if(!m||!m.r) return ""; const PR=46, n=m
   s+=`<text x="${W-PR+4}" y="${(Y(hi-pd)+3).toFixed(1)}" font-size="${fs-1}" fill="var(--sub)">${(hi-pd).toFixed(0)}%</text><text x="${W-PR+4}" y="${(Y(0)+3).toFixed(1)}" font-size="${fs-1}" fill="var(--sub)">0</text><text x="${W-PR+4}" y="${(Y(lo+pd)+3).toFixed(1)}" font-size="${fs-1}" fill="var(--sub)">${(lo+pd).toFixed(0)}%</text>`;
   return s+`</svg>`;}
 mdSVG.k=0;
-// v130：信用倍率（買残÷売残）。日足の乖離率の下。色は「上値の重さ」の目安：1倍未満（売り長）＝緑、1〜3倍＝薄い緑、3〜10倍＝灰、10倍以上＝赤（買い長で上値が重い）。
-//   銘柄ごとの信用残の過去データが無料では手に入らないため、この色分けはまだ株価で検証できていない。サイトでためた日々のデータで毎週検証している（research/margin_eval.md）
-// v133：日証金の過去3年（2023-12〜2026-12、3,112銘柄、research/taisyaku_eval.md）で検証した結果、倍率が高いほど上値が重い・その後が弱いという傾向は無かった
-//   （60日後の市場との差：1倍未満 +1.5%、1〜3倍 +2.4%、3〜10倍 +3.0%、10倍以上 +3.0%。20日以内の最大の上昇も10倍以上がいちばん大きい）。
-//   2026年だけは1倍未満（売り長）が20日後でやや良い（+1.3% 対 10倍以上 +0.9%）。良し悪しの色は付けず、倍率の水準だけを示す
-const MRC=v=>"var(--text)";
-const MRN=v=>v==null?"":v<1?"売り長":v<3?"買い長・小":v<10?"買い長":"買い長・大";
-const MRT="検証（日証金の貸借倍率、2023年12月〜2026年12月・3,112銘柄）：倍率が高いほど上値が重い・その後が弱い、という傾向は見られなかった（60日後の市場との差 1倍未満 +1.5%・1〜3倍 +2.4%・3〜10倍 +3.0%・10倍以上 +3.0%、20日以内の最大の上昇も10倍以上がいちばん大きい）。2026年だけは売り長がやや良い。融資残（買い方）の4週間の増減でも差はほぼ無い。そのため良し悪しの色は付けていません";
-function mrSVG(d,W,fs){const m=d&&d.mg; if(!m||!m.length) return ""; const PR=46, n=m.length, H=46;
-  const T=d.t||[], xi=new Map(T.map((t,i)=>[t,i])), cw=(W-PR)/(T.length||1), al=n>=20&&T.length;
-  const X=(z,i)=>{if(al){const k=xi.get(+z[0]); return k==null?null:k*cw+cw/2;} return n===1?(W-PR)/2:10+i*(W-PR-20)/(n-1);};
-  const rt=m.map(z=>z[1]>0?z[2]/z[1]:null), v=rt.filter(z=>z!=null); if(!v.length) return "";
-  // 縦は対数（1倍・3倍・10倍の境が等間隔に見えるように）
-  const lg=z=>Math.log10(Math.max(0.05,z)); let lo=Math.min(...v.map(lg)), hi=Math.max(...v.map(lg)); const md_=(lo+hi)/2, half=Math.max((hi-lo)/2*1.15,0.16); lo=md_-half; hi=md_+half;   // データに合わせる（最低でも上下で約2倍の幅）
-  const Y=z=>15+(hi-lg(z))/(hi-lo)*(H-19);
-  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W-PR}" height="${H}" rx="4" fill="var(--cbg)"/>`;
-  for(const [b,c] of [[1,"var(--sub)"],[3,"var(--sub)"],[10,"var(--sub)"]]) if(lg(b)>lo&&lg(b)<hi) s+=`<line x1="0" x2="${W-PR}" y1="${Y(b).toFixed(1)}" y2="${Y(b).toFixed(1)}" stroke="${c}" stroke-dasharray="3 3" stroke-width=".8" opacity=".8"/><text x="${W-PR+4}" y="${(Y(b)+3).toFixed(1)}" font-size="${fs-1}" fill="var(--sub)">${b}倍</text>`;
-  const Pt=m.map((z,i)=>{const x=X(z,i); return x==null||rt[i]==null?null:[x,Y(rt[i]),rt[i]];}).filter(Boolean);
-  for(let i=1;i<Pt.length;i++) s+=`<line x1="${Pt[i-1][0].toFixed(1)}" y1="${Pt[i-1][1].toFixed(1)}" x2="${Pt[i][0].toFixed(1)}" y2="${Pt[i][1].toFixed(1)}" stroke="${MRC(Pt[i][2])}" stroke-width="1.8" stroke-linecap="round"/>`;
-  if(Pt.length<20) Pt.forEach(q=>{s+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="2.3" fill="${MRC(q[2])}"/>`;});
-  const L=rt[n-1], dd=String(m[n-1][0]), f=z=>z==null?"—":(z>=100?z.toFixed(0):z>=10?z.toFixed(1):z.toFixed(2))+"倍";
-  const lb=`信用倍率 ${f(L)}　${MRN(L)}　${+dd.slice(2,4)}/${+dd.slice(4,6)}・${n}日分`, tw=[...lb].reduce((t,ch)=>t+(ch.charCodeAt(0)>255?fs:fs*0.62),0);
-  s+=`<rect x="1" y="1" width="${(tw+8).toFixed(0)}" height="${fs+4}" rx="3" fill="var(--cbg)" opacity=".92"/><text x="4" y="${fs+1}" font-size="${fs}" font-weight="700" fill="${MRC(L)}"><title>信用倍率＝買残÷売残（JPX の銘柄別信用取引残高。サイトでは2026年12月4日分から毎営業日ためています。縦は対数）。
-${MRT}</title>${lb}</text>`;
-  return s+`</svg>`;}
+// v138：信用倍率の色は付けない（JPX の実際の数字 2024-04〜2026-12 の検証で一貫した差が無い：research/margin2_eval.md）
+const MRT="検証：信用倍率は2024年は売り長が弱く、2026年は売り長が強いなど年によって向きが逆になる";
 // v132：日証金の貸借取引残高（融資残＝買い方、貸株残＝売り方）。日証金のご利用条件（私的利用）に合わせ、データは合言葉で暗号化して置いてあり、
 //   ご本人がこのブラウザに入れた合言葉で、ブラウザの中でだけ読み解く（AES-256-GCM・PBKDF2-SHA256 20万回。合言葉はこのブラウザにだけ保存）
 const TSK={key:null,all:null,cache:{},state:"none"};
@@ -668,25 +645,7 @@ function mgUSVG(d,W,fs,z){const m=d&&d.mg, T=d&&d.t; if(!m||!m.length||!T||!T.le
     if(!lg) s+=`<text x="${W-PR+4}" y="${y0+20}" font-size="${fs-1}" fill="var(--sub)">${kfmt(Math.round(hi))}</text><text x="${W-PR+4}" y="${y0+RH-2}" font-size="${fs-1}" fill="var(--sub)">${kfmt(Math.round(lo))}</text>`;});
   const nr=real.length, est=!!EB;
   const tip=`JPX の銘柄別信用取引残高（株探の「信用残」と同じ数字：制度信用＋一般信用の合計、株数）。実線・点＝実際の数字（${nr}日分：毎営業日ためている分と、インターネットアーカイブに残っている JPX の過去のファイル）。${est?"点線＝実際の数字が無い日を、日証金の融資残・貸株残の動きで埋めた推定（前後の実際の数字の日とは必ず一致させています）。"+MEST.txt:"実際の数字が無い期間は空けています（日証金の動きで埋める推定は、検証で誤差が大きかったため使っていません）。"}前週比＝5営業日前の実際の数字との差。背景の色＝検証で差が出た状態：買残が20日平均出来高の1日分未満（軽い）＝緑（20日後の市場との差 +1.0%、2024・2025・2026 のどの年もプラス）、売残が出来高の1日分以上（重い）＝赤（20日後 −1.0%・60日後 −1.2〜−2.0%、どの年もほぼマイナス。「売り長は踏み上げで上がる」は確かめられなかった）。信用倍率は年によって向きが逆になり一貫した差が無いので色なし（2024年は売り長が弱く、2026年は売り長が強い）。検証は JPX の実際の数字が残っていた32日分（2024-04〜2026-12）で、日数が少ないため目安です。倍率の良し悪しの色は付けていません（${MRT}）`;
-  return `<div class="cl" style="margin-top:4px" title="${tip}"><b>信用残</b>（JPX・株探と同じ／${+dt.slice(2,4)}/${+dt.slice(4,6)}申込分）<span>　実際の数字 ${nr}日分（20${String(T[real[0]]).slice(0,2)}/${+String(T[real[0]]).slice(2,4)}/${+String(T[real[0]]).slice(4,6)}〜）。点線＝間の日の数字が無い所。毎営業日ふえます</span></div>`+s+`</svg>`;}
-// v128：信用残。買残・売残は桁が大きく違うので、それぞれ自分の目盛りで別の段に（形の変化が見えるように）。下の段は信用倍率。
-//   日足と同じ横位置（その日の足の下）に置く。まだ日数が少ないうち（20日未満）は横いっぱいに広げて点で見せる
-function mgSVG(d,W,fs){const m=d&&d.mg; if(!m||!m.length) return ""; const PR=46, n=m.length, RH=38, GAP=4, H=RH*2+GAP;
-  const T=d.t||[], xi=new Map(T.map((t,i)=>[t,i])), cw=(W-PR)/(T.length||1), al=n>=20&&T.length;
-  const X=(z,i)=>{if(al){const k=xi.get(+z[0]); return k==null?null:k*cw+cw/2;} return n===1?(W-PR)/2:10+i*(W-PR-20)/(n-1);};
-  const L=m[n-1], dd=String(L[0]), rt=m.map(z=>z[1]>0?z[2]/z[1]:null);
-  const ser=[["買残",m.map(z=>z[2]),"var(--good)",v=>kfmt(v)+"株"],["売残",m.map(z=>z[1]),"var(--neg)",v=>kfmt(v)+"株"]];
-  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
-  ser.forEach(([lab,a,col,f],k)=>{const y0=k*(RH+GAP), v=a.filter(z=>z!=null); s+=`<rect y="${y0}" width="${W-PR}" height="${RH}" rx="4" fill="var(--cbg)"/>`; if(!v.length) return;
-    let lo=Math.min(...v), hi=Math.max(...v); if(hi-lo<Math.abs(hi)*0.02){const c=(hi+lo)/2||1; lo=c*0.99; hi=c*1.01;} const Y=z=>y0+17+(1-(z-lo)/(hi-lo))*(RH-21);   // 上の14pxは文字の段（線と重ならないように）
-    if(k===2&&lo<=1&&hi>=1) s+=`<line x1="0" x2="${W-PR}" y1="${Y(1).toFixed(1)}" y2="${Y(1).toFixed(1)}" stroke="var(--sub)" stroke-dasharray="2 3" stroke-width=".7" opacity=".6"/>`;
-    const P=m.map((z,i)=>{const x=X(z,i); return x==null||a[i]==null?null:[x,Y(a[i])];}).filter(Boolean);
-    if(P.length>1) s+=`<polyline points="${P.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")}" fill="none" stroke="${col}" stroke-width="1.6"/>`;
-    if(P.length<20) P.forEach(p=>{s+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.2" fill="${col}"/>`;});
-    const last=a[n-1], first=v[0], ch=first?((last/first-1)*100):null;
-    s+=`<text x="4" y="${y0+11}" font-size="${fs}" font-weight="700" fill="${col}" stroke="var(--cbg)" stroke-width="3" paint-order="stroke">${lab} ${f(last)}${ch!=null&&n>1?`<tspan fill="var(--sub)" font-weight="600">　${n}日分で${ch>=0?"+":""}${ch.toFixed(0)}%</tspan>`:""}</text>`
-      +`<text x="${W-PR+4}" y="${y0+20}" font-size="${fs-1}" fill="var(--sub)">${k===2?f(hi):kfmt(hi)}</text><text x="${W-PR+4}" y="${y0+RH-2}" font-size="${fs-1}" fill="var(--sub)">${k===2?f(lo):kfmt(lo)}</text>`;});
-  return `<div class="cl" style="margin-top:4px" title="JPX の銘柄別信用取引残高（申込み日の翌営業日16時ごろ公表）。買残・売残はそれぞれ自分の目盛り（右の数字）で描いています。信用倍率＝買残÷売残（点線＝1倍）。サイトでは2026年12月4日分から毎営業日ためています。20日分たまると、日足と同じ日付の位置に並べます"><b>信用残</b>（${+dd.slice(2,4)}/${+dd.slice(4,6)}）${n<20?`<span>　${n}日分（毎営業日たまります）</span>`:""}</div>`+s+`</svg>`;}
+  return `<div class="cl" style="margin-top:4px" title="${tip}"><b>信用残</b>（JPX・株探と同じ／${+dt.slice(2,4)}/${+dt.slice(4,6)}申込分）<span>　${nr}日分（20${String(T[real[0]]).slice(0,2)}/${+String(T[real[0]]).slice(2,4)}/${+String(T[real[0]]).slice(4,6)}〜）・点線は数字の無い間</span></div>`+s+`</svg>`;}
 async function load(){
   data=null; secPick=""; thPick=""; tnPick=""; render();
   ixFallback=false;
