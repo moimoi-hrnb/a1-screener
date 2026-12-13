@@ -83,3 +83,19 @@ jobs:
           git diff --cached --quiet || git commit -m "update ${{ steps.m.outputs.list }} $(date -u +%F)"
           # 同時に動いた更新とぶつかったら、今回の計算結果を優先する
           for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done
+      - name: charts of 見送り（v128：銘柄ごとのファイルを charts-jp・charts-us ブランチに置く。毎回1コミットで置き換えるので履歴は増えない）
+        if: steps.m.outputs.list != ''
+        continue-on-error: true
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          for m in ${{ steps.m.outputs.list }}; do
+            [ -d build/charts/$m ] || continue
+            ( cd build/charts/$m
+              git init -q -b charts-$m
+              git config user.name "a1-bot"
+              git config user.email "a1-bot@users.noreply.github.com"
+              git add -A && git commit -q -m "charts $m $(date -u +%F)"
+              git push -q -f "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" charts-$m:charts-$m
+              echo "pushed charts-$m: $(ls | wc -l) files" )
+          done

@@ -9,6 +9,7 @@ import datetime as dt
 import io
 import re
 import json
+import shutil
 import os
 import sys
 import time
@@ -415,6 +416,10 @@ def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 130, nw: int = 104, nm: i
     d = df.iloc[-n:]
     out = {"t": [int(x.strftime("%y%m%d")) for x in d.index], "o": rr(d["open"]), "h": rr(d["high"]), "l": rr(d["low"]),
            "c": rr(d["close"]), "v": vv(d["volume"]), "eu": rr(eu), "el": rr(el), "b": rr(m200)}
+    try:   # v128：VCS（日足の上に小さく。B17 Decision Panel・O9 と同じ式）
+        out["vc"] = [int(round(float(x))) for x in vcs_series(df)[-n:]]
+    except Exception as e:  # noqa: BLE001
+        print("vcs chart failed", e, file=sys.stderr)
 
     def agg(freq):
         g = df.groupby(df.index.to_period(freq))
@@ -466,6 +471,22 @@ def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 130, nw: int = 104, nm: i
             if kd_ is not None:
                 out["kj"] = {"a": hb_ - base, "p": round(float(df["high"].iloc[hb_]), nd), "d": str(kd_.date()),
                              "hd": str(df.index[hb_].date()), "l": int((kd_ - df.index[-1].normalize()).days)}
+        if is_jp:   # v128：1つ前の起点の高値の返済期限までの矢印（AVWAP STR auto の「過去の高値にも、返済期限までの矢印を引く」。既定の過去のバンド1本と同じ）。期限が表示の6か月に入るときだけ
+            w0 = df.index[-n].normalize() if len(df) >= n else df.index[0].normalize()
+            seen, kp = {hb_}, []
+            for ab in res.hiBar[-(n + 160):][::-1]:
+                ab = int(ab)
+                if ab < 0 or ab in seen:
+                    continue
+                seen.add(ab)
+                kd_ = kijitsu(df.index[ab])
+                if kd_ is None or kd_ < w0:
+                    break   # TradingView の既定（過去のバンド1本）と同じく、1つ前の起点だけ
+                kp.append({"a": ab - base, "p": round(float(df["high"].iloc[ab]), nd), "d": str(kd_.date()),
+                           "hd": str(df.index[ab].date()), "l": int((kd_ - df.index[-1].normalize()).days)})
+                break
+            if kp:
+                out["kp"] = kp
     except Exception as e:  # noqa: BLE001
         print("avwap failed", e, file=sys.stderr)
     return out
@@ -978,6 +999,7 @@ def main(mkt: str) -> None:
     rows = []
     rows2 = []  # 日経225 基準（日本株だけ）
     charts = {}
+    charts_x = {}   # v128：見送りの銘柄のチャート
     for t, i in tick.items():
         df = prices.get(t)
         if df is None or len(df) == 0:  # 上場まもない銘柄も出す（200日線などが無い間は見送りになる）
@@ -1055,12 +1077,14 @@ def main(mkt: str) -> None:
             for k in ("mpA", "mpB", "mpC", "mpAd", "mpBd", "mcN", "d25", "vcs", "vcs10"):
                 rec2[k] = rec[k]
             rows2.append(rec2)
-        if any((x.get("judge") or 0) >= 1 or (x.get("fj") or 0) >= 1 for x in (rec, rec2) if x):  # 見送り以外の銘柄だけチャートを作る（どちらかの基準で）
+        # v128：見送りの銘柄もチャートを作る。見送り以外はこれまでどおり {mkt}_charts.json に、見送りは銘柄ごとのファイル（charts-{mkt} ブランチ）に
+        if True:
+            dst = charts if any((x.get("judge") or 0) >= 1 or (x.get("fj") or 0) >= 1 for x in (rec, rec2) if x) else charts_x
             try:
-                charts[rec["code"]] = chart_data(df, is_jp, sig=signal_days(full))
+                dst[rec["code"]] = chart_data(df, is_jp, sig=signal_days(full))
                 try:
                     inf: dict = {}
-                    charts[rec["code"]]["sf"] = first_days(df, full, info=inf)
+                    dst[rec["code"]]["sf"] = first_days(df, full, info=inf)
                     if inf:
                         for x in (rec, rec2):
                             if x is not None:
@@ -1206,6 +1230,9 @@ def main(mkt: str) -> None:
     rk_codes = {str(l["code"]) for x in sectors for l in x.get("lead", [])} | \
                {str(l["code"]) for x in themes for k in ("lead", "big") for l in x.get(k, [])}
     for code in sorted(rk_codes - set(charts)):
+        if code in charts_x:
+            charts[code] = charts_x.pop(code)
+            continue
         p = prices.get(yahoo_ticker(mkt, code))
         if p is None:
             continue
@@ -1221,9 +1248,18 @@ def main(mkt: str) -> None:
                 charts[code]["sf"] = sf
         except Exception as e:  # noqa: BLE001
             print("rank chart failed", code, e, file=sys.stderr)
-    for code_, ch_ in charts.items():   # v126：信用残の推移（チャートの下に小さく）
+    for code_, ch_ in list(charts.items()) + list(charts_x.items()):   # v126：信用残の推移（チャートの下に小さく）
         if code_ in MGS and MGS[code_]:
             ch_["mg"] = MGS[code_]
+    # v128：見送りの銘柄のチャートは1銘柄1ファイル（マウスを乗せたときにその銘柄だけ読む）。build/ はリポジトリに入れず、ワークフローが charts-{mkt} ブランチに置く
+    xdir = os.path.join(ROOT, "build", "charts", mkt)
+    if os.path.isdir(xdir):
+        shutil.rmtree(xdir)
+    os.makedirs(xdir, exist_ok=True)
+    for code_, ch_ in charts_x.items():
+        with open(os.path.join(xdir, f"{code_}.json"), "w", encoding="utf-8") as f:
+            json.dump({"date": out["date"], "c": ch_}, f, separators=(",", ":"))
+    print("charts (見送り) files", len(charts_x))
     with open(os.path.join(DOCS, f"{mkt}_charts.json"), "w", encoding="utf-8") as f:  # サイトのチャート（マウスを乗せたときだけ読む）
         json.dump({"date": out["date"], "charts": charts}, f, separators=(",", ":"))
     print("charts", len(charts))
