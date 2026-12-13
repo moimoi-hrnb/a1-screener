@@ -82,12 +82,15 @@ def collect(codes: list[str]):
     today = pd.Timestamp.now(tz="Asia/Tokyo").normalize().tz_localize(None)
     start = today - pd.DateOffset(years=3) + pd.Timedelta(days=3)
     n_new = 0
+    last_bd = today - pd.Timedelta(days=1)
+    while last_bd.weekday() >= 5:
+        last_bd -= pd.Timedelta(days=1)
     for i, c in enumerate(codes):
         fn = os.path.join(CACHE, f"{c}.csv")
         old = pd.read_csv(fn, parse_dates=["d"]) if os.path.exists(fn) else None
         frm = start if old is None or not len(old) else max(start, old["d"].max() - pd.Timedelta(days=10))
-        if old is not None and len(old) and (today - old["d"].max()).days <= (3 if today.weekday() == 0 else 1):
-            continue   # 最新の申込日まであれば取りに行かない（月曜は金曜まで）
+        if old is not None and len(old) and old["d"].max() >= last_bd:
+            continue   # 前の営業日（土日を除く）の分まであれば取りに行かない
         try:
             df = fetch(c, frm.strftime("%Y / %m / %d"), today.strftime("%Y / %m / %d"))
         except Exception as e:  # noqa: BLE001
