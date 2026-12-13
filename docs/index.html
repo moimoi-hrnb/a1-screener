@@ -123,7 +123,7 @@ footer{color:var(--sub);font-size:12px;margin-top:12px;line-height:1.7}
 #gp a.mn{color:inherit;text-decoration:none}
 #secbox .gnm{cursor:help;border-bottom:1px dotted currentColor}.gci{display:none;margin-left:4px;font-size:12px;cursor:pointer;padding:2px 4px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}html.touchdev .gci{display:inline-block}html.touchdev #secbox .gnm{border-bottom:0}#chartpop .gstat{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;margin:2px 0 4px}#chartpop .gstat b{font-variant-numeric:tabular-nums}
 #status .card{display:flex;flex-direction:column}#status .card .spk{display:block;margin-top:auto!important;padding-top:6px;overflow:visible}#spktip{position:fixed;z-index:60;pointer-events:none;background:var(--pop);border:1px solid var(--popb);border-radius:6px;padding:3px 7px;font-size:11.5px;display:none;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.18)}
-span.hotb{display:inline-block;font-size:10px;font-weight:800;padding:0 5px;border-radius:5px;line-height:16px;vertical-align:1px;cursor:help;white-space:nowrap}span.hotb.h2{background:#e0413c;color:#fff}span.hotb.h1{background:rgba(224,160,58,.22);color:#c27b12}span.hotb.hu{background:rgba(224,160,58,.25);color:#b46e0c}span.hotb.hj{background:#7c3aed;color:#fff}
+span.hotb{display:inline-block;font-size:10px;font-weight:800;padding:0;width:16px;text-align:center;border-radius:50%;line-height:16px;vertical-align:1px;cursor:help;white-space:nowrap}span.hotb.h2{background:#e0413c;color:#fff}span.hotb.h1{background:rgba(224,160,58,.22);color:#c27b12}span.hotb.hu{background:rgba(224,160,58,.25);color:#b46e0c}span.hotb.hj{background:#7c3aed;color:#fff}
 a.kb{color:inherit;text-decoration:none}a.kb:hover{text-decoration:underline;color:var(--text)}#gp a.kc{color:var(--sub);text-decoration:none}#gp a.kc:hover{text-decoration:underline}
 #gp a.mn:hover{text-decoration:underline}
 #gp .gr>*{min-width:0}
@@ -591,7 +591,7 @@ const HOTT={jp2:"過熱（強）：直近10日に、売買代金が5日平均で
   us2:"過熱（強）：直近10日に、売買代金が5日平均でその前60日の3倍以上・20日で+30%以上。\n検証（米国株2015〜2026年）：日本株と違い、その後も市場より強い傾向（60日後の市場との差 平均 +8%）。A1 の合図が出た銘柄では1回あたり大きく良かった（2023年以降で特に）",
   us1:"やや過熱：直近10日に、売買代金がその前60日の2倍以上・20日で+15%以上。米国株では、その後も市場よりやや強い傾向",
   jf規:"JPX の規制銘柄：信用取引の過熱で、委託保証金率の引き上げ（増担保）などの規制を受けている銘柄", jf日:"JPX の日々公表銘柄：信用取引が過熱気味として、毎日の信用残の公表に指定された銘柄"};
-const hotB=r=>{let o=""; if(r.jf) o+=` <span class="hotb hj" title="${HOTT["jf"+r.jf]}">${r.jf==="規"?"規制":"日々公表"}</span>`; if(r.ht===2||r.ht===1) o+=` <span class="hotb ${mkt==="jp"?"h"+r.ht:"hu"}" title="${HOTT[mkt+r.ht]}${r.tvr!=null?"\n今日：売買代金 "+r.tvr+"倍・20日 "+(r.r20>0?"+":"")+r.r20+"%":""}">${r.ht===2?"過熱":"やや過熱"}</span>`; return o;};
+const hotB=r=>{let o=""; if(r.jf) o+=` <span class="hotb hj" title="${HOTT["jf"+r.jf]}">${r.jf}</span>`; if(r.ht===2||r.ht===1) o+=` <span class="hotb ${mkt==="jp"?"h"+r.ht:"hu"}" title="${HOTT[mkt+r.ht]}${r.tvr!=null?"\n今日：売買代金 "+r.tvr+"倍・20日 "+(r.r20>0?"+":"")+r.r20+"%":""}">熱</span>`; return o;};
 const KBU=(code,m)=>(m||mkt)==="jp"?`https://kabutan.jp/stock/?code=${encodeURIComponent(code)}`:`https://us.kabutan.jp/stocks/${encodeURIComponent(code)}`;
 const kbA=(code,name,cls)=>`<a class="kb${cls?" "+cls:""}" href="${KBU(code)}" target="_blank" rel="noopener" title="${name}（株探で開く）">${name}</a>`;
 // ───── v63：コードにマウスを乗せるとチャート（6か月の日足・50日線・200日線・合図・指値）。v92：縦を大きく・損切りの線を外す・過去の合図の日を ▲・週足にも MAクラウド ─────
