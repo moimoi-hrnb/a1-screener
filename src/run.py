@@ -405,7 +405,9 @@ def swing_points(df: pd.DataFrame, L: int = 5) -> list:
     """v129：Liquidity Pools（Liquidity_Pools_Light.pine）の山谷と同じ決め方。
     山＝左右 L 本に高い高値がない足（左は同じ高さも不可＝同じなら左が山、右は同じ高さまで可。ta.pivothigh と同じ）。谷も同じ。
     同じ向きの山が続く区間はひとつのスイングとして、比較の基準（前の区間の極値）を区間の外に固定する。
-    返り値：[(足の番号, 1=山/-1=谷, 価格, 印 0=なし 1=HH 2=LH 3=HL 4=LL)]"""
+    v130：上位の格（左右 L2=10 本でも山・谷になっているもの。Pine の「上位の格」と同じ。●を透明度75で敷く）を 1 で返す。
+    返り値：[(足の番号, 1=山/-1=谷, 価格, 印 0=なし 1=HH 2=LH 3=HL 4=LL, 上位の格 0/1)]"""
+    L2 = 10
     h = df["high"].to_numpy(float)
     lo = df["low"].to_numpy(float)
     n = len(h)
@@ -421,7 +423,8 @@ def swing_points(df: pd.DataFrame, L: int = 5) -> list:
             if new:
                 prevH = lastH
             m = 0 if np.isnan(prevH) else (1 if h[i] > prevH else 2)
-            out.append((i, 1, float(h[i]), m))
+            dg = int(i >= L2 and i + L2 < n and h[i] > np.nanmax(h[i - L2:i]) and h[i] >= np.nanmax(h[i + 1:i + L2 + 1]))
+            out.append((i, 1, float(h[i]), m, dg))
             if new or h[i] > lastH:
                 lastH = h[i]
             zz = 1
@@ -430,7 +433,8 @@ def swing_points(df: pd.DataFrame, L: int = 5) -> list:
             if new:
                 prevL = lastL
             m = 0 if np.isnan(prevL) else (3 if lo[i] > prevL else 4)
-            out.append((i, -1, float(lo[i]), m))
+            dg = int(i >= L2 and i + L2 < n and lo[i] < np.nanmin(lo[i - L2:i]) and lo[i] <= np.nanmin(lo[i + 1:i + L2 + 1]))
+            out.append((i, -1, float(lo[i]), m, dg))
             if new or lo[i] < lastL:
                 lastL = lo[i]
             zz = -1
@@ -458,7 +462,7 @@ def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 250, nw: int = 104, nm: i
         print("vcs chart failed", e, file=sys.stderr)
     try:   # v129：Liquidity Pools（TradingView の自作インジケータ）の山谷。左右5本のピボット（高値・安値）と HH/LH/HL/LL
         base_ = len(df) - n
-        out["pv"] = [[i - base_, k, round(v, nd), m] for i, k, v, m in swing_points(df) if i >= base_]
+        out["pv"] = [[i - base_, k, round(v, nd), m, dg] for i, k, v, m, dg in swing_points(df) if i >= base_]
     except Exception as e:  # noqa: BLE001
         print("swing chart failed", e, file=sys.stderr)
     try:   # v129：移動平均乖離率（daisuke_gewinn「Moving average deviation rate」。TradingView のスイングのレイアウトと同じ 21日・2σ）

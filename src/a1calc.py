@@ -356,17 +356,23 @@ def compute(df: pd.DataFrame, is_jp: bool, idx: pd.DataFrame, vix: pd.Series, sp
     with np.errstate(invalid="ignore", divide="ignore"):
         gapPct = np.where(thr > 0, (thr / cv - 1) * 100.0, np.nan)
 
-    def _judge(blk):
+    def _judge(blk, mk=None):
         # blk の日は新しい合図を出さない（米国株の恐怖指数）。blk がすべて False なら恐怖指数なしの判定
-        goOK = goOK0 & liqOK & ~blk
-        othOK = ~blk & mktOK & st2 & cldOK & liqOK & (is_jp | rsOK) & (is_jp | adrOK)
+        # v130：mk を渡すと地合い①をその値で判定（すべて True ＝「地合いが○なら」の参考の判定）
+        if mk is None:
+            mk = mktOK
+            g0 = goOK0
+        else:
+            g0 = ((mk & st2 & brk & volx & (is_jp | rsOK) & (is_jp | adrOK)) | brSig) & cldOK
+        goOK = g0 & liqOK & ~blk
+        othOK = ~blk & mk & st2 & cldOK & liqOK & (is_jp | rsOK) & (is_jp | adrOK)
         goP = (othOK & brk & volP) | (brSig & cldOK & liqOK)
         nearOK = othOK & ~goP & (np.nan_to_num(gapPct, nan=1e9) <= 3.0)
         goOKp = np.r_[False, goOK[:-1]]
         goNew = goOK & ~goOKp
         since = np.nan_to_num(barssince(goNew), nan=999)
         sigC = valuewhen(goNew, cv)
-        lateIn = ~goP & (since >= 1) & (since <= 4) & mktOK & st2 & cldOK
+        lateIn = ~goP & (since >= 1) & (since <= 4) & mk & st2 & cldOK
         lateOK = lateIn & (cv <= np.nan_to_num(sigC, nan=-1))
         lateWt = lateIn & (cv > np.nan_to_num(sigC, nan=np.inf))
         j = np.where(goP, 4, np.where(lateOK, 3, np.where(lateWt, 2, np.where(nearOK, 1, 0))))
@@ -376,14 +382,19 @@ def compute(df: pd.DataFrame, is_jp: bool, idx: pd.DataFrame, vix: pd.Series, sp
     judge, since, sigC, othOK, goP = _judge(fgBlk)
     judge = np.where(fgStop, 0, judge)  # 米国株：恐怖指数が40未満の日の合図は見送り（チャートと同じ）
     # v18：恐怖指数がなければ出ていた判定（参考。米国株で恐怖指数が40未満の日だけ）
-    if (not is_jp) and fgBlk.any():
-        jN, sinceN, sigCN, _, _ = _judge(np.zeros(n, bool))
-        held = fgBlk & (judge == 0) & (jN >= 1)
+    # v130：地合い①が×の日も、地合いが○なら出ていた判定を参考に出す（恐怖指数と同じく点線の枠）。fjR：1 恐怖指数、2 地合い①、3 両方
+    fgB = fgBlk if not is_jp else np.zeros(n, bool)
+    if fgB.any() or (~mktOK).any():
+        jN, sinceN, sigCN, _, _ = _judge(np.zeros(n, bool), mk=np.ones(n, bool))
+        hF = fgB & (judge == 0)
+        hM = ~mktOK & (judge == 0)
+        held = (hF | hM) & (jN >= 1)
         fj = np.where(held, jN, np.nan)
         fjT = np.where(held & (jN == 2), sigCN, np.where(held & (jN == 1), thr, np.nan))
         fjL = np.where(held & ((jN == 2) | (jN == 3)), 5 - sinceN, np.nan)
+        fjR = np.where(held, np.where(hM, np.where(hF, 3, 2), 1), np.nan)
     else:
-        fj = fjT = fjL = np.full(n, np.nan)
+        fj = fjT = fjL = fjR = np.full(n, np.nan)
     caut = (judge >= 1) & (wStg != 2) & ~(brSig & ~(othOK & brk & volP))
     okRS = is_jp | rsOK
     okADR = is_jp | adrOK
@@ -425,6 +436,7 @@ def compute(df: pd.DataFrame, is_jp: bool, idx: pd.DataFrame, vix: pd.Series, sp
         "fj": fj,
         "fjT": fjT,
         "fjL": fjL,
+        "fjR": fjR,
     }, index=d)
     return out
 
