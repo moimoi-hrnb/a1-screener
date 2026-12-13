@@ -1,0 +1,33 @@
+name: margin
+on:
+  schedule:
+    - cron: "17 8 * * 1-5"   # 17:17 JST（JPX の銘柄別信用取引残高は毎営業日16時ごろ）
+    - cron: "43 23 * * 0-4"  # 8:43 JST（取りこぼしの予備）
+  push:
+    paths: ["src/margin_fetch.py", ".github/workflows/margin.yml"]
+  workflow_dispatch:
+    inputs:
+      dump:
+        description: "PDF の文字を research/margin/sample.txt に書く（形の確かめ）"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: margin
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install requests pdfplumber
+      - run: python src/margin_fetch.py ${{ (github.event_name == 'push' || inputs.dump) && '--dump' || '' }}
+      - name: commit
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/margin_jp.json research/margin 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "margin: 銘柄別信用取引残高 $(date -u +%F)" && for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done)
