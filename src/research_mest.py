@@ -67,6 +67,32 @@ def main():
                 rows.append({"c": c, "d": d1, "col": col, "span": i2 - i0, "act": a1,
                              "e_tsk": abs(est / a1 - 1), "e_lin": abs(lin / a1 - 1), "e_flat": abs(a0 / a1 - 1)})
     df = pd.DataFrame(rows)
+    # 日付のずれの確かめ：日証金の日付を前後に1〜2営業日ずらしたら合うか（間隔20営業日以内の買残）
+    sh = []
+    for f in sorted(os.listdir(TS))[:1500] if os.path.isdir(TS) else []:
+        if not f.endswith(".csv"):
+            continue
+        c = f[:-4]
+        g = pd.read_csv(os.path.join(TS, f), parse_dates=["d"]).dropna().drop_duplicates("d").set_index("d").sort_index()
+        if len(g) < 100:
+            continue
+        pos = {d: i for i, d in enumerate(g.index)}
+        R = [(pos[d], J[d][c]) for d in jd if c in J[d] and d in pos]
+        for k in range(1, len(R) - 1):
+            (i0, v0), (i1, v1), (i2, v2) = R[k - 1], R[k], R[k + 1]
+            if i2 - i0 > 20 or v1[1] < 10000:
+                continue
+            w = (i1 - i0) / (i2 - i0)
+            for sft in (-2, -1, 0, 1, 2):
+                try:
+                    G0, G1, G2 = (g["L"].iloc[i + sft] for i in (i0, i1, i2))
+                except IndexError:
+                    continue
+                if min(G0, G1, G2) <= 0 or min(i0, i1, i2) + sft < 0:
+                    continue
+                r = v0[1] / G0 + (v2[1] / G2 - v0[1] / G0) * w
+                sh.append((sft, abs(G1 * r / v1[1] - 1)))
+    SH = pd.DataFrame(sh, columns=["s", "e"]).groupby("s")["e"].median() if sh else None
     L = ["# 信用残（JPX）の推定の検証：日証金の動きで埋めると、どれだけ合うか", ""]
     if df.empty:
         L.append("データが足りず検証できませんでした。")
@@ -93,6 +119,8 @@ def main():
         for (b_, col), y in E.groupby(["b", "col"], observed=True):
             L.append(f"| {b_} | {col} | {len(y):,} | {y['e_tsk'].median():.1%} | {(y['e_tsk'] <= 0.1).mean():.0%} | {y['e_tsk'].quantile(.8):.1%} | {y['e_flat'].median():.1%} |")
         L.append("")
+        if SH is not None:
+            L += ["## 日証金の日付をずらしたときの誤差の中央値（買残・間隔20営業日以内）", "", "| ずらし（営業日） | 中央値 |", "|---|---|"] + [f"| {k:+d} | {v:.1%} |" for k, v in SH.items()] + [""]
         summ = {col: {str(b): [round(float(y["e_tsk"].median()), 4), round(float((y["e_tsk"] <= 0.1).mean()), 3), len(y)]
                       for b, y in df[df["col"] == col].groupby("b", observed=True)} for col in ("買残", "売残")}
         json.dump(summ, open(os.path.join(ROOT, "research", "mest_eval.json"), "w", encoding="utf-8"), ensure_ascii=False)
