@@ -1,28 +1,50 @@
 {
- "syumatsu2024042600.pdf": [
-  404,
-  "text/html",
-  "<!DOC"
- ],
- "syumatsu2025122600.pdf": [
-  404,
-  "text/html",
-  "<!DOC"
- ],
- "syumatsu2026091800.pdf": [
-  404,
-  "text/html",
-  "<!DOC"
- ],
- "syumatsu2026091100.pdf": [
-  404,
-  "text/html",
-  "<!DOC"
- ],
- "20261210_mtall.pdf": [
-  200,
-  "application/pdf",
-  "%PDF-"
- ],
- "found_weekly": []
+ "pages": {
+  "https://www.jpx.co.jp/markets/statistics-equities/margin/index.html": [
+   "/markets/statistics-equities/margin/tvdivq0000001r92-att/20261210_mtdaily.pdf",
+   "/markets/statistics-equities/margin/tvdivq0000001r92-att/20261210_mtdaily.xlsx"
+  ],
+  "https://www.jpx.co.jp/markets/statistics-equities/margin/05.html": [
+   "/markets/statistics-equities/margin/tvdivq0000001rq1-att/20260925_mtgk.pdf",
+   "/markets/statistics-equities/margin/tvdivq0000001rq1-att/20260925_mtgk.xls",
+   "/markets/statistics-equities/margin/tvdivq0000001rq1-att/20260925_mtsk.pdf",
+   "/markets/statistics-equities/margin/tvdivq0000001rq1-att/20260925_mtsk.xls",
+   "/markets/statistics-equities/margin/tvdivq0000001rq1-att/20261201_mtcurrent_hist.pdf",
+   "/markets/statistics-equities/margin/tvdivq0000001rq1-att/20261201_mtcurrent_hist.xlsx"
+  ],
+  "https://www.jpx.co.jp/english/markets/statistics-equities/margin/index.html": [
+   "/english/markets/statistics-equities/margin/tvdivq0000001r92-att/20261210_mtdaily.pdf",
+   "/english/markets/statistics-equities/margin/tvdivq0000001r92-att/20261210_mtdaily.xlsx"
+  ],
+  "https://www.jpx.co.jp/english/markets/statistics-equities/margin/05.html": [
+   "/english/markets/statistics-equities/margin/dreu2500000073zr-att/20261201_mtcurrent_hist.pdf",
+   "/english/markets/statistics-equities/margin/dreu2500000073zr-att/20261201_mtcurrent_hist.xlsx",
+   "/english/markets/statistics-equities/margin/dreu2500000073zr-att/dreu25000000747j.xls",
+   "/english/markets/statistics-equities/margin/dreu2500000073zr-att/dreu25000000747m.pdf",
+   "/english/markets/statistics-equities/margin/dreu2500000073zr-att/dreu25000000747r.xls",
+   "/english/markets/statistics-equities/margin/dreu2500000073zr-att/dreu25000000747v.pdf"
+  ]
+ },
+ "dirs": {
+  "https://www.jpx.co.jp/english/markets/statistics-equities/margin/dreu2500000073zr-att/": {
+   "mtall": [],
+   "mtdaily": []
+  },
+  "https://www.jpx.co.jp/english/markets/statistics-equities/margin/tvdivq0000001r92-att/": {
+   "mtall": [],
+   "mtdaily": [
+    "2026-12-10"
+   ]
+  },
+  "https://www.jpx.co.jp/markets/statistics-equities/margin/tvdivq0000001r92-att/": {
+   "mtall": [],
+   "mtdaily": [
+    "2026-12-10"
+   ]
+  },
+  "https://www.jpx.co.jp/markets/statistics-equities/margin/tvdivq0000001rq1-att/": {
+   "mtall": [],
+   "mtdaily": []
+  }
+ }
 }
