@@ -283,6 +283,48 @@ def calendar(mkt: str):
     return mcal.get_calendar("XTKS" if mkt == "jp" else "XNYS")
 
 
+def vcs_series(df: pd.DataFrame) -> np.ndarray:
+    """v125：VCS（B17 Decision Panel の VCS。O9_Volatility Contraction Score と同じ式）。research_ext.py と同じ。"""
+    h, lo, c, v = (df[k].astype(float) for k in ("high", "low", "close", "volume"))
+    pc = c.shift(1)
+    tr = pd.concat([h - lo, (h - pc).abs(), (lo - pc).abs()], axis=1).max(axis=1)
+    tr.iloc[0] = h.iloc[0] - lo.iloc[0]
+    rATR = tr.rolling(13).mean() / tr.rolling(63).mean().clip(lower=1e-6)
+    rStd = c.rolling(13).std(ddof=0) / c.rolling(63).std(ddof=0).clip(lower=1e-6)
+    rVol = v.rolling(5).mean() / v.rolling(50).mean().clip(lower=1.0)
+    eff = (c - c.shift(13)).abs() / tr.rolling(13).sum().clip(lower=1e-6)
+    trF = (1 - eff).clip(lower=0)
+    lowR = lo.rolling(13).min()
+    lowB = lo.rolling(63).min().shift(13)
+    isHL = lowB.isna() | (lowR >= lowB)
+    raw = (1 - rATR.fillna(1)).clip(lower=0) * 2 * 0.4 + (1 - rStd.fillna(1)).clip(lower=0) * 2 * 0.4 + (1 - rVol.fillna(1)).clip(lower=0) * 0.2
+    sm = (raw * trF * 100).clip(upper=100).ewm(span=3, adjust=False).mean().to_numpy()
+    d = np.zeros(len(sm))
+    for i in range(len(sm)):
+        d[i] = (d[i - 1] + 1 if i else 1) if sm[i] >= 70 else 0
+    tot = sm * 0.85 + np.minimum(15, d)
+    return np.nan_to_num(np.where(isHL.to_numpy(), tot, tot * 0.75), nan=0.0)
+
+
+_KCAL: dict = {}
+
+
+def kijitsu(anchor: pd.Timestamp) -> pd.Timestamp | None:
+    """v125：制度信用の返済期限（AVWAP STR auto と同じ）：6か月目の応当日の前営業日。応当日が休日なら前々営業日。応当日がない月は月末。"""
+    try:
+        if "s" not in _KCAL:
+            sch = calendar("jp").schedule(start_date="2015-01-01", end_date=str((pd.Timestamp.now() + pd.Timedelta(days=400)).date()))
+            _KCAL["s"] = pd.DatetimeIndex(sch.index.normalize())
+        days = _KCAL["s"]
+        ou = (pd.Timestamp(anchor) + pd.DateOffset(months=6)).normalize()
+        before = days[days < ou]
+        if len(before) < 2:
+            return None
+        return before[-1] if ou in days else before[-2]
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def avwap_state(df: pd.DataFrame) -> dict | None:
     """v120：AVWAP STR auto の今の状態（表と絞り込み用）。起点は各日に分かっていた起点（avwap_auto.run の hiBar・loBar）。
     hp・lp：終値が高値バンド（前回高値からの AVWAP、上限＝高値・下限＝安値）・安値バンドの 上／中／下。
@@ -318,6 +360,8 @@ def avwap_state(df: pd.DataFrame) -> dict | None:
     gap = np.maximum.reduce([Ld - Hu, Hd - Lu, np.zeros(n)])
     conv = (gap <= atr) & (c <= np.fmax(Hu, Lu)) & (c >= np.fmin(Hd, Ld))
     t = n - 1
+    hb_ = int(res.hiBar[t])
+    hbinfo = (df.index[hb_], float(h[hb_])) if hb_ >= 0 else None
 
     def p3(u, d):
         return None if not (u == u and d == d) else ("上" if c[t] > u else ("下" if c[t] < d else "中"))
@@ -351,6 +395,8 @@ def avwap_state(df: pd.DataFrame) -> dict | None:
             out[key] = bool(cn > cp)
     if Hu[t] == Hu[t] and atr[t] > 0:
         out["ext"] = round(float((c[t] - Hu[t]) / atr[t]), 2)
+    if hbinfo:   # v125：前回高値（AVWAP STR auto の起点）の日と高さ。高値期日の計算に使う
+        out["hd"], out["hx"] = str(hbinfo[0].date()), round(hbinfo[1], 2)
     return out
 
 
@@ -414,6 +460,12 @@ def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 130, nw: int = 104, nm: i
             up = AV.avwap_from(dd, ab, "high")[-n:]
             lo = AV.avwap_from(dd, ab, "low")[-n:]
             out[key] = {"u": rr(up), "d": rr(lo), "a": ab - base}
+        hb_ = int(res.hiBar[-1])
+        if is_jp and hb_ >= 0:   # v125：高値期日の矢印（前回高値の日から返済期限まで、前回高値の高さ）
+            kd_ = kijitsu(df.index[hb_])
+            if kd_ is not None:
+                out["kj"] = {"a": hb_ - base, "p": round(float(df["high"].iloc[hb_]), nd), "d": str(kd_.date()),
+                             "hd": str(df.index[hb_].date()), "l": int((kd_ - df.index[-1].normalize()).days)}
     except Exception as e:  # noqa: BLE001
         print("avwap failed", e, file=sys.stderr)
     return out
@@ -549,6 +601,7 @@ def code_metrics(p: pd.DataFrame | None, last_day) -> dict | None:
 
 
 THEME_LOO: dict = {}
+BREADTH: dict = {}
 
 
 def theme_strength(mkt: str, prices: dict, tick: dict, uni: pd.DataFrame, last_day, extra: dict) -> tuple[list, dict]:
@@ -867,6 +920,21 @@ def main(mkt: str) -> None:
         else:
             idx2 = idx2[idx2.index <= last_day]
     print("compute day", last_day.date(), "nikkei rows:", idx2 is not None)
+    try:   # v125：騰落レシオ（調べている全銘柄の値上がり数÷値下がり数、25日・10日。東証・NYSEの公表値とは銘柄が違う目安）
+        cl_ = pd.DataFrame({t_: p_["close"] for t_, p_ in prices.items()}).sort_index()
+        cl_ = cl_[cl_.index <= last_day].iloc[-320:]
+        ch_ = cl_.diff()
+        up_, dn_ = (ch_ > 0).sum(axis=1), (ch_ < 0).sum(axis=1)
+        ok_ = cl_.notna().sum(axis=1) >= max(50, int(0.5 * cl_.shape[1]))
+        up_, dn_ = up_[ok_], dn_[ok_]
+        a25 = up_.rolling(25).sum() / dn_.rolling(25).sum().clip(lower=1) * 100
+        a10 = up_.rolling(10).sum() / dn_.rolling(10).sum().clip(lower=1) * 100
+        hist = a25.dropna().iloc[-250:]
+        BREADTH[mkt] = {"a25": round(float(a25.iloc[-1]), 1), "a10": round(float(a10.iloc[-1]), 1),
+                        "up": int(up_.iloc[-1]), "dn": int(dn_.iloc[-1]),
+                        "h": [round(float(x), 1) for x in hist.to_numpy()], "hd": [str(d.date()) for d in hist.index[[0, -1]]]}
+    except Exception as e:  # noqa: BLE001
+        print("breadth failed", e, file=sys.stderr)
 
     rows = []
     rows2 = []  # 日経225 基準（日本株だけ）
@@ -915,18 +983,30 @@ def main(mkt: str) -> None:
         rec["mpA"], rec["mpB"], rec["mpC"] = (mp["A"], mp["B"], mp["C"]) if mp else (None, None, None)
         rec["mpAd"], rec["mpBd"] = (mp.get("Ad"), mp.get("Bd")) if mp else (None, None)  # 下向きになって何か月目か
         rec["mcN"] = mp.get("CL") if mp else None  # 月足雲が今の状態になって何か月目か
+        try:   # v125：移動平均線乖離率（25日）と VCS（検証 research/ext_summary.md・ext2_port.md）
+            c_ = df["close"].astype(float)
+            rec["d25"] = round(float(c_.iloc[-1] / c_.iloc[-25:].mean() - 1) * 100, 1) if len(c_) >= 25 else None
+            vs = vcs_series(df)
+            rec["vcs"], rec["vcs10"] = round(float(vs[-1])), round(float(vs[-10:].max()))
+        except Exception as e:  # noqa: BLE001
+            print("d25/vcs failed", t, e, file=sys.stderr)
         try:   # v120：AVWAP の今の状態（表・絞り込み）
             av = avwap_state(df)
         except Exception as e:  # noqa: BLE001
             av = None
             print("avwap state failed", t, e, file=sys.stderr)
+        if av and is_jp and av.get("hd"):   # v125：高値期日（前回高値の日に制度信用で買った建玉の返済期限）
+            kd_ = kijitsu(pd.Timestamp(av["hd"]))
+            if kd_ is not None:
+                av["kd"] = str(kd_.date())
+                av["kl"] = int((kd_ - last_day.normalize()).days)
         if av:
             rec["av"] = av
             if rec2 is not None:
                 rec2["av"] = av
         rows.append(rec)
         if rec2 is not None:
-            for k in ("mpA", "mpB", "mpC", "mpAd", "mpBd", "mcN"):
+            for k in ("mpA", "mpB", "mpC", "mpAd", "mpBd", "mcN", "d25", "vcs", "vcs10"):
                 rec2[k] = rec[k]
             rows2.append(rec2)
         if any((x.get("judge") or 0) >= 1 or (x.get("fj") or 0) >= 1 for x in (rec, rec2) if x):  # 見送り以外の銘柄だけチャートを作る（どちらかの基準で）
@@ -1029,6 +1109,7 @@ def main(mkt: str) -> None:
         "universe": len(uni),
         "counts": {str(j): sum(1 for x in rows if x["judge"] == j) for j in range(6)},
         "marketInfo": mkt_info,
+        "breadth": BREADTH.get(mkt),
         "days": recent_days(mkt, last_day),
         "sectors": sectors,
         "themes": themes,
