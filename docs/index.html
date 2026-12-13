@@ -574,7 +574,7 @@ function tskSVG(d,z,W,fs){if(!z||!z.d||!d.t) return ""; const PR=46, T=d.t, n=T.
     s+=`<rect x="1" y="${y0+1}" width="${(tw+8).toFixed(0)}" height="${fs+4}" rx="3" fill="var(--cbg)" opacity=".92"/><text x="4" y="${y0+fs+1}" font-size="${fs}" font-weight="700" fill="${col||MRC(L)}">${lb}</text>`;
     if(!lg) s+=`<text x="${W-PR+4}" y="${y0+20}" font-size="${fs-1}" fill="var(--sub)">${kfmt(Math.round(hi))}</text><text x="${W-PR+4}" y="${y0+RH-2}" font-size="${fs-1}" fill="var(--sub)">${kfmt(Math.round(lo))}</text>`;});
   const last=z.d[z.d.length-1]+"";
-  return `<div class="cl" style="margin-top:4px" title="日本証券金融（日証金）の貸借取引残高：制度信用のうち証券金融会社を通る分（融資残＝買い方、貸株残＝売り方）。毎営業日の確報。信用倍率（JPX）と同じ向きの指標。日証金のご利用条件（私的利用）に合わせ、合言葉で暗号化してご本人だけが見られるようにしています。${MRT}"><b>日証金の貸借残</b>（${+last.slice(2,4)}/${+last.slice(4,6)}・日足と同じ日付）</div>`+s+`</svg>`;}
+  return `<div class="cl" style="margin-top:4px" title="日本証券金融（日証金）の貸借取引残高：制度信用のうち証券金融会社を通る分（融資残＝買い方、貸株残＝売り方）。毎営業日の確報。一般信用や証券会社が自前で融資した分は入らないので、株探の信用残（上の段、JPX）より小さい別の数字です。日証金のご利用条件（私的利用）に合わせ、合言葉で暗号化してご本人だけが見られるようにしています。${MRT}"><b>日証金の貸借残</b>（${+last.slice(2,4)}/${+last.slice(4,6)}）<span>　制度信用のうち日証金を通した分だけ。株探の信用残とは別の数字</span></div>`+s+`</svg>`;}
 // v128：VCS（日足の上）。日足と同じ横位置の棒。70以上＝収縮が強い（緑。式の中でも70以上が続いた日数を足す）、40以上＝収縮（黄。日本株の検証で有利だった境目）
 function vcsSVG(d,W,PR,fs){const a=d&&d.vc; if(!a||!a.length) return ""; const n=a.length, H=34, cw=(W-PR)/n, Y=v=>3+(1-Math.max(0,Math.min(100,v))/100)*(H-6), bw=Math.max(1,cw*0.72);
   let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W-PR}" height="${H}" rx="4" fill="var(--cbg)"/>`;
@@ -584,6 +584,44 @@ function vcsSVG(d,W,PR,fs){const a=d&&d.vc; if(!a||!a.length) return ""; const n
   const L=a[n-1], M=Math.max(...a.slice(-10)), lb=`VCS ${L}　10日の最大 ${M}`, tw=[...lb].reduce((t,ch)=>t+(ch.charCodeAt(0)>255?fs:fs*0.62),0);
   s+=`<rect x="1" y="1" width="${(tw+8).toFixed(0)}" height="${fs+4}" rx="3" fill="var(--cbg)" opacity=".92"/><text x="4" y="${fs+1}" font-size="${fs}" font-weight="700" fill="var(--sub)"><title>VCS（Volatility Contraction Score）：値幅・終値のばらつき・出来高が、ふだん（63日・50日）より縮んでいるほど高い。0〜100。日本株は「10日の最大が40以上」が検証で有利（2020年以降はやや弱い）。米国株ははっきりした差なし</title>${lb}</text>`;
   return s+`</svg>`;}
+// v134：信用残（株探の「信用残」と同じ JPX の銘柄別信用取引残高＝制度信用＋一般信用の合計）を1つの段にまとめる。日足と同じ日付の位置。
+//   実線・点＝JPX の実際の数字（毎営業日ためている分＋インターネットアーカイブに残っている過去のファイル）。
+//   点線＝実際の数字が無い日を、日証金の融資残・貸株残の動きで埋めた推定（🔒 日証金を開いたときだけ。前後の実際の数字との比率をつないで、実際の数字の日にぴったり合わせる）
+const MEST={ok:true,txt:""};
+function mgUSVG(d,W,fs,z){const m=d&&d.mg, T=d&&d.t; if(!m||!m.length||!T||!T.length) return ""; const PR=46, n=T.length, cw=(W-PR)/n, X=i=>i*cw+cw/2, ti=new Map(T.map((t,i)=>[t,i]));
+  const B=Array(n).fill(null), S=Array(n).fill(null); for(const q of m){const k=ti.get(+q[0]); if(k==null) continue; S[k]=q[1]; B[k]=q[2];}
+  const real=[]; for(let i=0;i<n;i++) if(B[i]!=null) real.push(i); if(!real.length) return "";
+  // 推定（日証金）：実際の数字の日の「JPX÷日証金」の比率を、日にちの間で直線でつなぐ
+  let EB=null, ES=null;
+  if(z&&z.d&&MEST.ok){const zi=new Map(z.d.map((t,i)=>[t,i])), pick=a=>T.map(t=>{const k=zi.get(t); return k==null?null:a[k];}), L=pick(z.L), Sh=pick(z.S);
+    const est=(J,G)=>{const pts=real.filter(i=>G[i]>0&&J[i]!=null).map(i=>[i,J[i]/G[i]]); if(!pts.length) return null; const o=Array(n).fill(null);
+      for(let i=0;i<n;i++){ if(J[i]!=null||G[i]==null) continue; let a=null,b=null; for(const p of pts){ if(p[0]<=i) a=p; else {b=p; break;} }
+        const r=a&&b?a[1]+(b[1]-a[1])*(i-a[0])/(b[0]-a[0]):(a||b)[1]; o[i]=Math.max(0,G[i]*r);} return o;};
+    EB=est(B,L); ES=est(S,Sh);}
+  const val=(R,E,i)=>R[i]!=null?R[i]:(E&&E[i]!=null?E[i]:null);
+  const RT=T.map((_,i)=>{const b=val(B,EB,i), s=val(S,ES,i); return b!=null&&s>0?b/s:null;}), RTr=T.map((_,i)=>B[i]!=null&&S[i]>0?B[i]/S[i]:null);
+  const last=real[real.length-1], pw=[...real].reverse().find(i=>i<=last-5&&last-i<=10), dt=T[last]+"";
+  const fk=v=>kfmt(Math.round(v))+"株", ch=(a,i,j)=>{if(j==null||a[j]==null) return ""; const x=a[i]-a[j]; return `　前週比 ${x>=0?"+":"−"}${kfmt(Math.abs(Math.round(x)))}`;};
+  const fr=v=>v==null?"—":(v>=100?v.toFixed(0):v>=10?v.toFixed(1):v.toFixed(2))+"倍";
+  const rows=[["買残",B,EB,"var(--good)",0,`${fk(B[last])}${ch(B,last,pw)}`],["売残",S,ES,"var(--neg)",0,`${fk(S[last])}${ch(S,last,pw)}`],["信用倍率",RTr,null,"var(--text)",1,`${fr(RTr[last])}${pw!=null&&RTr[pw]!=null?`　前週 ${fr(RTr[pw])}`:""}`]];
+  const RH=36, GAP=4, H=RH*3+GAP*2; let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+  rows.forEach(([lab,R,E,col,lg,txt],k)=>{const y0=k*(RH+GAP); s+=`<rect y="${y0}" width="${W-PR}" height="${RH}" rx="4" fill="var(--cbg)"/>`;
+    const A=lg?RT:T.map((_,i)=>val(R,E,i)), v=A.filter(q=>q!=null&&(!lg||q>0)); if(!v.length) return;
+    const tf=q=>lg?Math.log10(Math.max(0.01,q)):q; let lo=Math.min(...v.map(tf)), hi=Math.max(...v.map(tf)); if(hi-lo<(lg?0.15:Math.abs(hi)*0.04+1)){const c=(hi+lo)/2, h=lg?0.08:Math.abs(c)*0.02+1; lo=c-h; hi=c+h;}
+    const Y=q=>y0+16+(1-(tf(q)-lo)/(hi-lo))*(RH-20);
+    if(lg) for(const b of [1,3,10,30]) if(tf(b)>lo&&tf(b)<hi) s+=`<line x1="0" x2="${W-PR}" y1="${Y(b).toFixed(1)}" y2="${Y(b).toFixed(1)}" stroke="var(--sub)" stroke-dasharray="3 3" stroke-width=".7" opacity=".7"/><text x="${W-PR+4}" y="${(Y(b)+3).toFixed(1)}" font-size="${fs-1}" fill="var(--sub)">${b}倍</text>`;
+    // 推定の点線（実際の数字の無い日をつなぐ）
+    const isR=i=>lg?RTr[i]!=null:R[i]!=null;
+    if(E||lg) for(let i=1;i<n;i++){const p=A[i-1],q=A[i]; if(p==null||q==null||(isR(i-1)&&isR(i))||(lg&&!EB)) continue; s+=`<line x1="${X(i-1).toFixed(1)}" y1="${Y(p).toFixed(1)}" x2="${X(i).toFixed(1)}" y2="${Y(q).toFixed(1)}" stroke="${col}" stroke-width="1.1" stroke-dasharray="2 2" opacity=".75"/>`;}
+    // 実際の数字：となりの営業日（7営業日以内）どうしは実線、離れていれば点だけ
+    let pr=null; for(let i=0;i<n;i++){ if(!isR(i)) continue; const q=lg?RTr[i]:R[i]; if(pr!=null&&i-pr<=7){const p=lg?RTr[pr]:R[pr]; s+=`<line x1="${X(pr).toFixed(1)}" y1="${Y(p).toFixed(1)}" x2="${X(i).toFixed(1)}" y2="${Y(q).toFixed(1)}" stroke="${col}" stroke-width="1.7" stroke-linecap="round"/>`;}
+      const nb=(pr!=null&&i-pr<=7)||real.some(j=>j>i&&j-i<=7); if(!nb||real.length<40) s+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(q).toFixed(1)}" r="${nb?1.6:2.3}" fill="${col}"/>`; pr=i;}
+    const lb=`${lab} ${txt}`, tw=[...lb].reduce((t,c)=>t+(c.charCodeAt(0)>255?fs:fs*0.62),0);
+    s+=`<rect x="1" y="${y0+1}" width="${(tw+8).toFixed(0)}" height="${fs+4}" rx="3" fill="var(--cbg)" opacity=".92"/><text x="4" y="${y0+fs+1}" font-size="${fs}" font-weight="700" fill="${col}">${lb}</text>`;
+    if(!lg) s+=`<text x="${W-PR+4}" y="${y0+20}" font-size="${fs-1}" fill="var(--sub)">${kfmt(Math.round(hi))}</text><text x="${W-PR+4}" y="${y0+RH-2}" font-size="${fs-1}" fill="var(--sub)">${kfmt(Math.round(lo))}</text>`;});
+  const nr=real.length, est=!!EB;
+  const tip=`JPX の銘柄別信用取引残高（株探の「信用残」と同じ数字：制度信用＋一般信用の合計、株数）。実線・点＝実際の数字（${nr}日分：毎営業日ためている分と、インターネットアーカイブに残っている JPX の過去のファイル）。${est?"点線＝実際の数字が無い日を、日証金の融資残・貸株残の動きで埋めた推定（前後の実際の数字の日とは必ず一致させています）。"+MEST.txt:"🔒 日証金を開くと、実際の数字が無い期間を日証金の動きから推定して点線で埋めます。"}前週比＝5営業日前の実際の数字との差。倍率の良し悪しの色は付けていません（${MRT}）`;
+  return `<div class="cl" style="margin-top:4px" title="${tip}"><b>信用残</b>（JPX・株探と同じ／${+dt.slice(2,4)}/${+dt.slice(4,6)}申込分）<span>　${est?"実線＝実際・点線＝日証金からの推定":"点・実線＝実際の数字"}</span></div>`+s+`</svg>`;}
 // v128：信用残。買残・売残は桁が大きく違うので、それぞれ自分の目盛りで別の段に（形の変化が見えるように）。下の段は信用倍率。
 //   日足と同じ横位置（その日の足の下）に置く。まだ日数が少ないうち（20日未満）は横いっぱいに広げて点で見せる
 function mgSVG(d,W,fs){const m=d&&d.mg; if(!m||!m.length) return ""; const PR=46, n=m.length, RH=38, GAP=4, H=RH*2+GAP;
@@ -742,7 +780,8 @@ const showPop=async(a,e)=>{const code=a.dataset.code, m=mkt; popCode=code; pop.c
   if(!d){d=await loadOne(m,code); if(popCode!==code) return;}
   if(!d){pop.innerHTML=tb()+`<div class="ct"><b>${r.code} ${kbA(r.code,r.name,"sub")}</b></div><div class="sub">この銘柄のチャートはまだありません（次の更新から出ます）</div>`; placePop(e); return;}
   drawPop(r,d,e,tb);
-  if(mkt==="jp"&&TSK.key){const z=await tskOne(code); if(popCode!==code||!z) return; const ph=pop.querySelector(`.tskph[data-c="${code}"]`); if(ph){ph.innerHTML=tskSVG(d,z,ph.querySelector("svg")?+ph.querySelector("svg").getAttribute("width"):460,10); placePop(e);}}};
+  if(mkt==="jp"&&TSK.key){const z=await tskOne(code); if(popCode!==code||!z) return; const ph=pop.querySelector(`.tskph[data-c="${code}"]`); const mp=pop.querySelector(`.mgph[data-c="${code}"]`), Wd=mp&&mp.querySelector("svg")?+mp.querySelector("svg").getAttribute("width"):(pop.querySelector(".cwrap svg")?+pop.querySelector(".cwrap svg").getAttribute("width"):460);
+    if(mp&&mp.innerHTML) mp.innerHTML=mgUSVG(d,Wd,10,z); if(ph){ph.innerHTML=tskSVG(d,z,Wd,10); placePop(e);}}};
 // v131：チャートの描画を共通に（各銘柄・テーマ／業種の指数・市場の指数で同じチャート）。o.head＝題の行、o.bm＝重ねる市場の指数、o.title＝日足の題
 const drawPop=(r,d,e,tb,o={})=>{
   const j=r.fj||r.judge, wide=(TOUCH||innerWidth>=900)&&(d.w||d.m);
@@ -760,11 +799,11 @@ const drawPop=(r,d,e,tb,o={})=>{
   // v128：凡例は1行（AVWAP は高値・安値の2色を1つに、合図の日は「合図」）
   const KJ=!!(d.kj||(d.kp&&d.kp.length));
   const dl=`<div class="cl cl1 cld"><span title="高値の21EMAと安値の21EMAの帯。緑＝上向き、赤＝下向き"><i style="color:var(--ecu);border-top-width:6px;opacity:1"></i><i style="color:var(--ecd);border-top-width:6px;opacity:1;margin-left:1px"></i>21EMA<span class="tl">クラウド</span></span><span title="200日線。緑＝上向き、赤＝下向き"><i style="color:var(--good)"></i><i style="color:var(--neg);margin-left:1px"></i>200日線</span>${((d.vh&&d.vh.u.some(v=>v!=null))||(d.vl&&d.vl.u.some(v=>v!=null)))?`<span title="AVWAP STR auto：左の色＝前回高値を起点、右の色＝前回安値を起点にした AVWAP の帯（上限＝高値・下限＝安値）。濃い所＝上向きの区間">${d.vh?'<i style="color:var(--av1);border-top-width:6px;opacity:.6"></i>':''}${d.vl?`<i style="color:var(--av2);border-top-width:6px;opacity:.6${d.vh?';margin-left:1px':''}"></i>`:''}AVWAP</span>`:''}${j===2?LG("var(--j2)","指値",1):''}${j===1?LG("var(--j1)","高値抜け",1):''}${d.sg?'<span style="color:var(--j4)" title="過去6か月の合図の日（判定4になった最初の日）">▲ 合図</span>'+(d.sf?'<span style="color:#3d8ef0" title="月足パラボリックが上向きになってから1回目の合図（TradingView の Decision Panel の「初」と同じ）">▲ 初動</span>':''):(j>=2?'<span style="color:var(--j4)">▲ 合図</span>':'')}${d.pv?'<span title="Liquidity Pools（TradingView）の山谷：左右5本のピボット。点の緑＝切り上げ（高値・安値を前の山・谷より上げた）、赤＝切り下げ。薄い大きな●＝上位の格（左右10本でも山・谷）"><b style="color:var(--good)">•</b><b style="color:var(--neg)">•</b> 山谷<span class="tl">（<b style="color:var(--sub);opacity:.5">●</b>上位）</span></span>':''}${o.bm?`<span><i class="dash" style="color:var(--sub)"></i>${o.bmName||"市場"}</span>`:''}${KJ?'<span style="color:#e0a03a" title="高値期日：前回高値（と過去の高値）の日に制度信用で買った建玉の返済期限（6か月目の応当日の前営業日）までの矢印。点線は通過済み">→ 期日</span>':''}</div>`;
-  const sideF=SH=>wide?`<div class="cside">${d.w?chartSVG(r,d.w,{noA:1,dates:"w",W:SW,PR:42,H1:SH,H2:SV,fs:SF,sar:1,sg:d.sg,sf:d.sf,title:"週足 2年"})+`<div class="cl cl1" title="線・帯の緑＝上向き、赤＝下向き"><span><i style="color:var(--good)"></i><i style="color:var(--neg);margin-left:1px"></i>30週線</span>${d.w.u?'<span><i style="color:var(--good);border-top-width:6px;opacity:.6"></i><i style="color:var(--neg);border-top-width:6px;opacity:.6;margin-left:1px"></i>MAクラウド</span>':''}${d.sg?'<span style="color:var(--j4)">▲ 合図</span>'+(d.sf?'<span style="color:#3d8ef0">▲ 初動</span>':''):''}${d.w.p?'<span><b style="color:var(--good)">•</b><b style="color:var(--neg)">•</b> パラボリック</span>':''}</div>`:''}${d.m?chartSVG(r,d.m,{dates:"m",W:SW,PR:42,H1:SH,H2:SV,fs:SF,sar:1,sg:d.sg,sf:d.sf,title:"月足 6年"})+`<div class="cl cl1" title="線・帯の緑＝上向き、赤＝下向き">${d.m.b?'<span><i style="color:var(--good)"></i><i style="color:var(--neg);margin-left:1px"></i>10か月線</span>':''}<span><i style="color:var(--good);border-top-width:6px;opacity:.6"></i><i style="color:var(--neg);border-top-width:6px;opacity:.6;margin-left:1px"></i>MAクラウド</span>${d.sg?'<span style="color:var(--j4)">▲ 合図</span>'+(d.sf?'<span style="color:#3d8ef0">▲ 初動</span>':''):''}<span><b style="color:var(--good)">•</b><b style="color:var(--neg)">•</b> パラボリック</span></div>`:''}${land?"":mgSVG(d,SW,9)}</div>`:'';   /* v129：信用残は週足・月足の列の下（左の列が高くなりすぎないように） */
+  const sideF=SH=>wide?`<div class="cside">${d.w?chartSVG(r,d.w,{noA:1,dates:"w",W:SW,PR:42,H1:SH,H2:SV,fs:SF,sar:1,sg:d.sg,sf:d.sf,title:"週足 2年"})+`<div class="cl cl1" title="線・帯の緑＝上向き、赤＝下向き"><span><i style="color:var(--good)"></i><i style="color:var(--neg);margin-left:1px"></i>30週線</span>${d.w.u?'<span><i style="color:var(--good);border-top-width:6px;opacity:.6"></i><i style="color:var(--neg);border-top-width:6px;opacity:.6;margin-left:1px"></i>MAクラウド</span>':''}${d.sg?'<span style="color:var(--j4)">▲ 合図</span>'+(d.sf?'<span style="color:#3d8ef0">▲ 初動</span>':''):''}${d.w.p?'<span><b style="color:var(--good)">•</b><b style="color:var(--neg)">•</b> パラボリック</span>':''}</div>`:''}${d.m?chartSVG(r,d.m,{dates:"m",W:SW,PR:42,H1:SH,H2:SV,fs:SF,sar:1,sg:d.sg,sf:d.sf,title:"月足 6年"})+`<div class="cl cl1" title="線・帯の緑＝上向き、赤＝下向き">${d.m.b?'<span><i style="color:var(--good)"></i><i style="color:var(--neg);margin-left:1px"></i>10か月線</span>':''}<span><i style="color:var(--good);border-top-width:6px;opacity:.6"></i><i style="color:var(--neg);border-top-width:6px;opacity:.6;margin-left:1px"></i>MAクラウド</span>${d.sg?'<span style="color:var(--j4)">▲ 合図</span>'+(d.sf?'<span style="color:#3d8ef0">▲ 初動</span>':''):''}<span><b style="color:var(--good)">•</b><b style="color:var(--neg)">•</b> パラボリック</span></div>`:''}</div>`:'';   /* v129：信用残は週足・月足の列の下（左の列が高くなりすぎないように） */
   const side=sideF(SH);
   pop.classList.toggle("wide",!!wide); pop.classList.toggle("big",big); pop.classList.toggle("touch",TOUCH); pop.style.width=(big&&wide&&!TOUCH)?(DW+SW+62)+"px":"";
   pop.innerHTML=tb()+(o.head||`<div class="ct"><b>${r.code} ${kbA(r.code,r.name,"sub")}${hotB(r)}</b><span>${J[j]||""}　終値 <b>${px(r.close)}</b> <span class="${(r.up||0)>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}%</span></span></div>`)+
-    `<div class="cwrap"><div>${vcsSVG(d,DW,46,land?8:10)}${chartSVG(r,d,{levels:1,noA:1,ema:1,pv:1,dates:"d",W:DW,H1:DH,H2:DV,fs:land?8:10,sg:d.sg,sf:d.sf,bm:o.bm,title:o.title||"日足 1年"})}${dl}${land?"":mdSVG(d,DW,10)}${land?"":`<div class="tskph" data-c="${r.code}">${mrSVG(d,DW,10)}</div>`}${(land||wide)?"":mgSVG(d,DW,10)}</div>${side}</div>`;
+    `<div class="cwrap"><div>${vcsSVG(d,DW,46,land?8:10)}${chartSVG(r,d,{levels:1,noA:1,ema:1,pv:1,dates:"d",W:DW,H1:DH,H2:DV,fs:land?8:10,sg:d.sg,sf:d.sf,bm:o.bm,title:o.title||"日足 1年"})}${dl}${land?"":mdSVG(d,DW,10)}${land?"":`<div class="mgph" data-c="${r.code}">${mgUSVG(d,DW,10,null)}</div><div class="tskph" data-c="${r.code}"></div>`}</div>${side}</div>`;
   // v116：日足の列と週足・月足の列の下の端をそろえる（凡例の行数や画面で高さがずれるので、描いてから測って日足の高さを直す）
   const cw=pop.querySelector(".cwrap"); if(side&&cw&&getComputedStyle(cw).flexDirection==="row"){const L=cw.children[0], S=cw.children[1], df=S.offsetHeight-L.offsetHeight;
     // v128：日足の列（VCS・信用残を含む）のほうが高いときは、画面に余裕があれば週足・月足を大きくしてそろえる（日足を縮めない）

@@ -1054,6 +1054,11 @@ def main(mkt: str) -> None:
     if is_jp:   # v126：銘柄別信用取引残高（JPX、毎営業日。data/margin_jp.json に margin.yml がためる）
         try:
             mj = json.load(open(os.path.join(CACHE, "margin_jp.json"), encoding="utf-8"))["days"]
+            try:   # v134：過去分（インターネットアーカイブに残っている JPX のファイル。src/margin_hist.py）。毎日ためた分を優先
+                mh = json.load(open(os.path.join(CACHE, "margin_hist_jp.json"), encoding="utf-8"))["days"]
+                mj = {**mh, **mj}
+            except Exception:  # noqa: BLE001
+                pass
             MG = {k: mj[k] for k in sorted(mj)}
         except Exception as e:  # noqa: BLE001
             print("margin data missing", e, file=sys.stderr)
@@ -1065,11 +1070,14 @@ def main(mkt: str) -> None:
         ser = [(d, MG[d][code]) for d in MGD if code in MG[d]]
         if not ser:
             return None, None
-        d, (s, b, ss, bs) = ser[-1]
+        d, v_ = ser[-1]
+        s, b = v_[0], v_[1]
+        ss, bs = (v_[2], v_[3]) if len(v_) >= 4 else (None, None)
         prev = next((v for dd, v in reversed(ser[:-1]) if (pd.Timestamp(d) - pd.Timestamp(dd)).days >= 7), None)
         rec_ = {"d": d, "s": s, "b": b, "r": round(b / s, 2) if s > 0 else None, "bs": bs, "ss": ss,
                 "bw": (b - prev[1]) if prev else None, "sw": (s - prev[0]) if prev else None}
-        return rec_, [[dd[2:].replace("-", ""), v[0], v[1]] for dd, v in ser[-130:]]
+        lim = str((pd.Timestamp(d) - pd.Timedelta(days=400)).date())   # v134：日足（1年）に重ねるので1年余り
+        return rec_, [[dd[2:].replace("-", ""), v[0], v[1]] for dd, v in ser if dd >= lim]
 
     rows = []
     rows2 = []  # 日経225 基準（日本株だけ）

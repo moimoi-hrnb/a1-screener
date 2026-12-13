@@ -37,6 +37,7 @@ jobs:
         run: |
           if [ "$(date -u +%u)" = "6" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then A=--analyze; else A=""; fi
           python src/research_taisyaku.py $A
+          python src/research_mest.py || true   # v134：日証金で JPX の信用残を埋める推定の検証
       - uses: actions/cache/save@v4
         if: always()
         with:
@@ -58,6 +59,6 @@ jobs:
         run: |
           git config user.name "a1-bot"
           git config user.email "a1-bot@users.noreply.github.com"
-          git add research/taisyaku_eval.md 2>/dev/null || true
+          git add research/taisyaku_eval.md research/mest_eval.md research/mest_eval.json 2>/dev/null || true
           git diff --cached --quiet || git commit -m "research: 貸借倍率 $(date -u +%F)"
           for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done

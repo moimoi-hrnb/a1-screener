@@ -1,0 +1,85 @@
+"""v134：日証金の融資残・貸株残の動きで、JPX の信用残（株探と同じ、買残・売残）の「実際の数字が無い日」をどれだけ正確に埋められるかの検証。
+JPX の実際の数字の日を1つずつ隠し、その前後の実際の数字の日の「JPX÷日証金」の比率を直線でつないで日証金に掛けた推定と比べる（サイトの点線と同じ作り方）。
+比べる相手：日証金を使わず、前後の実際の数字を直線でつないだだけの推定。
+データ：data/margin_hist_jp.json（インターネットアーカイブに残っている JPX の過去のファイル）＋ data/margin_jp.json（毎営業日ためている分）、
+build/taisyaku/{code}.csv（日証金。Actions のキャッシュ）。出力：research/mest_eval.md（数字だけ。生データは書かない）"""
+from __future__ import annotations
+
+import json
+import os
+
+import numpy as np
+import pandas as pd
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TS = os.path.join(ROOT, "build", "taisyaku")
+
+
+def load_jpx():
+    days = {}
+    for fn in ("margin_hist_jp.json", "margin_jp.json"):
+        p = os.path.join(ROOT, "data", fn)
+        if os.path.exists(p):
+            days.update(json.load(open(p, encoding="utf-8"))["days"])
+    return {pd.Timestamp(k): v for k, v in days.items()}
+
+
+def main():
+    J = load_jpx()
+    jd = sorted(J)
+    rows = []
+    for f in sorted(os.listdir(TS)) if os.path.isdir(TS) else []:
+        if not f.endswith(".csv"):
+            continue
+        c = f[:-4]
+        g = pd.read_csv(os.path.join(TS, f), parse_dates=["d"]).dropna().drop_duplicates("d").set_index("d").sort_index()
+        if len(g) < 100:
+            continue
+        pos = {d: i for i, d in enumerate(g.index)}
+        R = [(d, J[d][c]) for d in jd if c in J[d] and d in pos]
+        if len(R) < 3:
+            continue
+        for k in range(1, len(R) - 1):
+            (d0, v0), (d1, v1), (d2, v2) = R[k - 1], R[k], R[k + 1]
+            i0, i1, i2 = pos[d0], pos[d1], pos[d2]
+            w = (i1 - i0) / (i2 - i0)
+            for col, j, gk in (("買残", 1, "L"), ("売残", 0, "S")):
+                a0, a1, a2 = v0[j], v1[j], v2[j]
+                G0, G1, G2 = g[gk].iloc[i0], g[gk].iloc[i1], g[gk].iloc[i2]
+                if a1 < 10000 or min(G0, G1, G2) <= 0:
+                    continue
+                r = a0 / G0 + (a2 / G2 - a0 / G0) * w
+                est = G1 * r
+                lin = a0 + (a2 - a0) * w
+                rows.append({"c": c, "d": d1, "col": col, "span": i2 - i0, "act": a1,
+                             "e_tsk": abs(est / a1 - 1), "e_lin": abs(lin / a1 - 1), "e_flat": abs(a0 / a1 - 1)})
+    df = pd.DataFrame(rows)
+    L = ["# 信用残（JPX）の推定の検証：日証金の動きで埋めると、どれだけ合うか", ""]
+    if df.empty:
+        L.append("データが足りず検証できませんでした。")
+    else:
+        L += [f"- 検証した点：{len(df):,}（{df['c'].nunique():,}銘柄、JPX の実際の数字の日 {df['d'].nunique()}日）。期間 {df['d'].min():%Y-%m-%d}〜{df['d'].max():%Y-%m-%d}",
+              "- 誤差＝|推定÷実際−1|。「日証金」＝サイトの点線と同じ作り方、「直線」＝日証金を使わず前後をつないだだけ、「据え置き」＝前の実際の数字のまま", ""]
+        bins = [0, 5, 20, 60, 130, 10000]
+        lab = ["〜5営業日", "6〜20営業日", "21〜60営業日", "61〜130営業日", "131営業日〜"]
+        df["b"] = pd.cut(df["span"], bins, labels=lab)
+        for col in ("買残", "売残"):
+            L += [f"## {col}", "", "| 前後の実際の数字の間隔 | 点の数 | 日証金：誤差の中央値 | 日証金：10%以内の割合 | 日証金：誤差の80%点 | 直線：中央値 | 据え置き：中央値 |", "|---|---|---|---|---|---|---|"]
+            x = df[df["col"] == col]
+            for b, y in x.groupby("b", observed=True):
+                L.append(f"| {b} | {len(y):,} | {y['e_tsk'].median():.1%} | {(y['e_tsk'] <= 0.1).mean():.0%} | {y['e_tsk'].quantile(.8):.1%} | {y['e_lin'].median():.1%} | {y['e_flat'].median():.1%} |")
+            L.append("")
+            yy = x.assign(y=x["d"].dt.year).groupby("y")
+            L += ["| 年 | 点の数 | 日証金：中央値 | 直線：中央値 |", "|---|---|---|---|"]
+            for y, z in yy:
+                L.append(f"| {y} | {len(z):,} | {z['e_tsk'].median():.1%} | {z['e_lin'].median():.1%} |")
+            L.append("")
+        summ = {col: {str(b): [round(float(y["e_tsk"].median()), 4), round(float((y["e_tsk"] <= 0.1).mean()), 3), len(y)]
+                      for b, y in df[df["col"] == col].groupby("b", observed=True)} for col in ("買残", "売残")}
+        json.dump(summ, open(os.path.join(ROOT, "research", "mest_eval.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    open(os.path.join(ROOT, "research", "mest_eval.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
+    print("\n".join(L))
+
+
+if __name__ == "__main__":
+    main()
