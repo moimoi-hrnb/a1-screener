@@ -23,7 +23,8 @@ on:
         default: both
   push:
     branches: [main]
-    paths: ["src/**", ".github/workflows/**", "requirements.txt"]
+    # v131：検証だけのスクリプト・ワークフローを変えたときは、サイトの更新を走らせない
+    paths: ["src/**", ".github/workflows/**", "requirements.txt", "!src/research_*.py", "!src/*_probe.py", "!.github/workflows/research_*.yml", "!.github/workflows/*_probe.yml"]
 
 permissions:
   contents: write

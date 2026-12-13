@@ -1,0 +1,43 @@
+name: research_taisyaku
+# v131：日証金の貸借取引残高（過去3年）で、信用の買い・売りの偏りとその後の値動きを検証。
+#   生のデータは日証金のご利用条件（私的利用）に合わせ、Actions のキャッシュだけに置く（リポジトリ・サイトには置かない）。毎週土曜に新しい分を足して検証し直す
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 3 * * 6"   # 土曜 12:41 JST
+  push:
+    paths: ["src/research_taisyaku.py", ".github/workflows/research_taisyaku.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: research_taisyaku
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with:
+          path: build/taisyaku
+          key: taisyaku-${{ github.run_id }}
+          restore-keys: taisyaku-
+      - run: python src/research_taisyaku.py
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: build/taisyaku
+          key: taisyaku-${{ github.run_id }}
+      - name: commit
+        run: |
+          git config user.name "a1-bot"
+          git config user.email "a1-bot@users.noreply.github.com"
+          git add research/taisyaku_eval.md
+          git diff --cached --quiet || git commit -m "research: 貸借倍率 $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done

@@ -860,12 +860,13 @@ def group_pages(groups: list, getp, names: dict, last_day) -> dict:
     if not closes:
         return {}
     C = pd.DataFrame({c: p["close"] for c, p in closes.items()}).sort_index()
-    C = C[C.index <= last_day].iloc[-470:].ffill()   # v129：200日線を1年ぶん出すため470日
+    C = C[C.index <= last_day].iloc[-1560:].ffill()   # v131：月足6年まで出すため（各銘柄と同じチャート）
     R_ = C.pct_change(fill_method=None).clip(-0.3, 0.3)
     PC = C.shift(1)
     RO, RH, RL = ({c: p[k] for c, p in closes.items()} for k in ("open", "high", "low"))
     RO, RH, RL = (pd.DataFrame(x).reindex(C.index) / PC - 1 for x in (RO, RH, RL))
     RO, RH, RL = RO.clip(-0.3, 0.3), RH.clip(-0.3, 0.3), RL.clip(-0.3, 0.3)
+    TV = pd.DataFrame({c: p["close"] * p["volume"] for c, p in closes.items()}).reindex(C.index)   # 売買代金（出来高の代わり）
     dates = C.index[-260:]
     for c, p in closes.items():
         s = p["close"]
@@ -881,18 +882,16 @@ def group_pages(groups: list, getp, names: dict, last_day) -> dict:
         dr = R_[cs].mean(axis=1, skipna=True).fillna(0.0)
         ix = (1 + dr).cumprod()
         ix = ix / ix.iloc[-1] * 100
-        try:   # v129：ランキングでマウスを乗せたときのチャート（1年の日足。始値・高値・安値も、構成銘柄の前日の終値からの騰落率の平均でつくる）
+        try:   # v131：ランキングでマウスを乗せたときのチャートを、各銘柄と同じもの（日足1年・週足2年・月足6年、VCS・AVWAP・山谷・乖離率・パラボリック）に。
+            #   始値・高値・安値は構成銘柄の前日の終値からの騰落率の平均でつくる。出来高の代わりに構成銘柄の売買代金の合計
             prev = ix.shift(1)
             o_ = prev * (1 + RO[cs].mean(axis=1, skipna=True).fillna(0.0))
             h_ = np.maximum(prev * (1 + RH[cs].mean(axis=1, skipna=True).fillna(0.0)), np.maximum(o_, ix))
             l_ = np.minimum(prev * (1 + RL[cs].mean(axis=1, skipna=True).fillna(0.0)), np.minimum(o_, ix))
-            m2 = ix.rolling(200, min_periods=200).mean()
-            eu_ = h_.ewm(span=21, adjust=False).mean()
-            el_ = l_.ewm(span=21, adjust=False).mean()
-            D_ = ix.index[-250:]
-            f2 = lambda s_: [None if not (x == x) else round(float(x), 2) for x in s_.reindex(D_).to_numpy()]  # noqa: E731
-            GCH[name] = {"t": [int(d.strftime("%y%m%d")) for d in D_], "o": f2(o_), "h": f2(h_), "l": f2(l_), "c": f2(ix),
-                         "eu": f2(eu_), "el": f2(el_), "b": f2(m2), "v": [0] * len(D_)}
+            gdf = pd.DataFrame({"open": o_, "high": h_, "low": l_, "close": ix,
+                                "volume": TV[cs].sum(axis=1, min_count=1).fillna(0.0) / 1e6}).iloc[1:]
+            gdf = gdf[gdf.index >= C.index[0]]
+            GCH[name] = chart_data(gdf, False)
         except Exception as e:  # noqa: BLE001
             print("group chart failed", name, e, file=sys.stderr)
         rr = [round((float(ix.iloc[-1]) / float(ix.iloc[-1 - k]) - 1) * 100, 1) if len(ix) > k else None for _, k in PERS]
@@ -1332,13 +1331,20 @@ def main(mkt: str) -> None:
             gp["market"], gp["date"] = mkt, str(last_day.date())
             with open(os.path.join(DOCS, f"{mkt}_groups.json"), "w", encoding="utf-8") as f:
                 json.dump(gp, f, ensure_ascii=False, separators=(",", ":"))
+            IXC = {}   # v131：環境のカードの指数（TOPIX・日経225・S&P500）にマウスを乗せたときのチャート（各銘柄と同じもの）
+            for nm_, df_ in ((("TOPIX" if is_jp else "S&P500"), idx), ("日経225", idx2 if is_jp else None)):
+                if df_ is not None:
+                    try:
+                        IXC[nm_] = chart_data(df_[df_.index <= last_day], False)
+                    except Exception as e:  # noqa: BLE001
+                        print("index chart failed", nm_, e, file=sys.stderr)
             if GCH:   # v129：ランキングのテーマ・業種にマウスを乗せたときのチャート。市場の指数（TOPIX・S&P500）を同じ日から重ねて比べる
                 t0_ = next(iter(GCH.values()))["t"]
                 D_ = pd.to_datetime([f"20{x:06d}" for x in t0_], format="%Y%m%d")
                 bm_ = idx["close"].reindex(D_, method="ffill")
                 with open(os.path.join(DOCS, f"{mkt}_gcharts.json"), "w", encoding="utf-8") as f:
                     json.dump({"date": str(last_day.date()), "bmName": "TOPIX" if is_jp else "S&P500",
-                               "bm": [None if not (x == x) else round(float(x), 2) for x in bm_.to_numpy()], "charts": GCH},
+                               "bm": [None if not (x == x) else round(float(x), 2) for x in bm_.to_numpy()], "charts": GCH, "ix": IXC},
                               f, ensure_ascii=False, separators=(",", ":"))
                 print("group charts", len(GCH))
             print("groups page", len(gp["groups"]), "members", len(gp["members"]))
