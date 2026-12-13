@@ -112,9 +112,26 @@ def main():
 
 
 def parse_any(lines):
-    from margin_fetch import parse
+    """2026年9月からの日々の形式（margin_fetch.parse）か、それまでの週末の形式
+    （「B 銘柄名 普通株式 13010 JP… 売残 前週比 買残 前週比 …」）を読む。返り値：{コード4桁: [売残, 買残]}"""
+    from margin_fetch import parse, TOK
     r = parse(lines)
-    return {k: v[:2] for k, v in r.items()}
+    if len(r) >= 500:
+        return {k: v[:2] for k, v in r.items()}
+    out = {}
+    num = lambda s: int(s.replace("▲", "-").replace(" ", "").replace(",", ""))  # noqa: E731
+    for ln in lines:
+        m = re.search(r"\s(\d{3}[0-9A-Z]0)\s+JP[0-9A-Z]{10}\s+(.*)$", ln)
+        if not m:
+            continue
+        tk = TOK.findall(m.group(2))
+        if len(tk) < 12:
+            continue
+        try:
+            out[m.group(1)[:4]] = [num(tk[0]), num(tk[2])]
+        except ValueError:
+            continue
+    return out
 
 
 if __name__ == "__main__":
