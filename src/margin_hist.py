@@ -46,7 +46,9 @@ def cdx():
 def download(files):
     os.makedirs(RAW, exist_ok=True)
     n = 0
-    for d in sorted(files):
+    for d in sorted(files, reverse=True):   # 新しい順。日足（1年）と日証金（2023-12〜）に重なる分だけ
+        if d < "20231101":
+            continue
         fn = os.path.join(RAW, d + ".pdf")
         if os.path.exists(fn) and os.path.getsize(fn) > 10000:
             continue
@@ -86,6 +88,8 @@ def main():
             pick.setdefault(d[:4], d)
         os.makedirs(os.path.join(ROOT, "research", "margin"), exist_ok=True)
         for y, d in pick.items():
+            if y < "2023":
+                continue
             lines = pdf_text(open(os.path.join(RAW, d + ".pdf"), "rb").read())
             open(os.path.join(ROOT, "research", "margin", f"old_{d}.txt"), "w", encoding="utf-8").write("\n".join(lines[:120]))
             print(d, "lines", len(lines), "parsed(new fmt)", len(parse(lines)), flush=True)
@@ -93,6 +97,8 @@ def main():
     js = json.load(open(OUT, encoding="utf-8")) if os.path.exists(OUT) else {"days": {}}
     for f in sorted(os.listdir(RAW)):
         d = f[:8]
+        if d < "20231101":
+            continue
         key = f"{d[:4]}-{d[4:6]}-{d[6:]}"
         if key in js["days"]:
             continue
