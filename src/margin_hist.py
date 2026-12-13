@@ -77,9 +77,10 @@ def download(files):
 
 
 def main():
-    files = cdx()
-    print("archive dates", len(files), flush=True)
-    download(files)
+    if "--parse" not in sys.argv and "--check" not in sys.argv:
+        files = cdx()
+        print("archive dates", len(files), flush=True)
+        download(files)
     from margin_fetch import pdf_text, parse
     if "--check" in sys.argv:   # 7203・9984 の行をそのまま出す（形式の確かめ）
         os.makedirs(os.path.join(ROOT, "research", "margin"), exist_ok=True)
@@ -111,15 +112,63 @@ def main():
         if d < "20231101":
             continue
         key = f"{d[:4]}-{d[4:6]}-{d[6:]}"
-        if key in js["days"]:
+        if key in js["days"] and "--parse" not in sys.argv:
             continue
         lines = pdf_text(open(os.path.join(RAW, f), "rb").read())
         rec = parse_any(lines)
         print(key, len(rec), flush=True)
         if len(rec) > 500:
             js["days"][key] = rec
+    # 日々の形式（2026年9月から）は「前日比」を持つので、次の日の前日比とつながるか確かめ、つながらない日（JPX が後で訂正したとみられる日）は外す
+    DIF = {}
+    for f in sorted(os.listdir(RAW)):
+        d = f[:8]
+        if d < "20260901":
+            continue
+        DIF[f"{d[:4]}-{d[4:6]}-{d[6:]}"] = diffs(pdf_text(open(os.path.join(RAW, f), "rb").read()))
+    ks = sorted(DIF)
+    for a_, b_ in zip(ks, ks[1:]):
+        if (pd_bd(a_, b_) != 1) or a_ not in js["days"]:
+            continue
+        A, B = js["days"][a_], DIF[b_]
+        n = ok = 0
+        for c, (s_, b2, ds, db) in B.items():
+            if c in A:
+                n += 1
+                ok += (A[c][1] == b2 - db) and (A[c][0] == s_ - ds)
+        rate = ok / max(1, n)
+        print("chain", a_, "->", b_, f"{rate:.0%}")
+        if n > 500 and rate < 0.5:
+            print("drop", a_, "(次の日の前日比とつながらない)")
+            js["days"].pop(a_, None)
+            js.setdefault("dropped", []).append(a_)
     json.dump(js, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("days", len(js["days"]))
+
+
+def pd_bd(a, b):
+    """a から b までの営業日数（土日だけ除く）"""
+    import numpy as np
+    return int(np.busday_count(a, b))
+
+
+def diffs(lines):
+    """日々の形式：{コード: [売残, 買残, 売残の前日比, 買残の前日比]}"""
+    from margin_fetch import TOK
+    out = {}
+    num = lambda s: int(s.replace("▲", "-").replace(" ", "").replace(",", ""))  # noqa: E731
+    for ln in lines:
+        m = re.search(r"(\d{3}[0-9A-Z]0)\s*[A-Z]{2}[0-9A-Z]{10}\s*株数\s*Shs\.\s*(.*)$", ln)
+        if not m:
+            continue
+        tk = TOK.findall(m.group(2))
+        if len(tk) < 6:
+            continue
+        try:
+            out[m.group(1)[:4]] = [num(tk[0]), num(tk[3]), num(tk[1]), num(tk[4])]
+        except ValueError:
+            continue
+    return out
 
 
 def parse_any(lines):

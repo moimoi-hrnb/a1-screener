@@ -20,7 +20,7 @@ jobs:
       - run: pip install requests pdfplumber
       - uses: actions/cache/restore@v4
         with: {path: build/mhist, key: "mhist-${{ github.run_id }}", restore-keys: "mhist-"}
-      - run: python src/margin_hist.py ${{ github.event.inputs.args || '--dump' }}
+      - run: python src/margin_hist.py ${{ github.event.inputs.args || '--parse' }}
       - uses: actions/cache/save@v4
         if: always()
         with: {path: build/mhist, key: "mhist-${{ github.run_id }}"}
