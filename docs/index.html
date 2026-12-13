@@ -92,6 +92,36 @@ footer{color:var(--sub);font-size:12px;margin-top:12px;line-height:1.7}
 .empty{padding:30px;text-align:center;color:var(--sub)}
 @media (max-width:600px){.badge{min-width:0;font-size:12px;padding:2px 6px}.status{grid-template-columns:repeat(2,1fr)}.card .v{font-size:15px}th,td{padding:6px 7px}}
 /* v63：コードにマウスを乗せるとチャート */
+#gp{position:fixed;inset:0;z-index:45;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
+#gp .gin{max-width:980px;margin:0 auto;padding:12px 14px 60px}
+#gp .ghd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+#gp .ghd h2{font-size:17px;margin:0 8px 0 0}
+#gp .pb{display:flex;gap:4px;flex-wrap:wrap}
+#gp .pb button,#gp .kb button,#gp .gx{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);background:var(--panel);color:var(--sub);border-radius:8px;padding:5px 10px;cursor:pointer}
+#gp .pb button.on,#gp .kb button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+#gp .kb{display:flex;gap:4px}
+#gp .gx{margin-left:auto}
+#gp .note{color:var(--sub);font-size:12px;margin:4px 0 10px}
+#gp .gl{display:flex;flex-direction:column;gap:6px}
+#gp .gr{display:grid;grid-template-columns:34px 1fr 150px 92px;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer}
+#gp .gr:hover{border-color:var(--sub)}
+#gp .gr.up{border-left-color:var(--good)}#gp .gr.dn{border-left-color:var(--neg)}
+#gp .rk{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;background:var(--line)}
+#gp .gr.up .rk{background:var(--good);color:#fff}#gp .gr.dn .rk{background:var(--neg);color:#fff}
+#gp .gn{font-weight:800;font-size:15px;line-height:1.25}
+#gp .gn small{display:block;font-weight:600;font-size:11px;color:var(--sub)}
+#gp .gv{text-align:right;font-weight:800;font-size:19px;font-variant-numeric:tabular-nums}
+#gp .gv small{display:block;font-size:11px;font-weight:600}
+#gp .pos{color:var(--good)}#gp .ngv{color:var(--neg)}
+#gp .sp{display:block}
+#gp .bc{display:flex;gap:6px;align-items:center;margin:6px 0 10px;flex-wrap:wrap}
+#gp .bc span{border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-weight:700}
+#gp .bc span.cur{background:var(--text);color:var(--bg)}
+#gp .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
+#gp .box h3{font-size:14px;margin:0 0 6px}
+#gp a.mn{color:inherit;text-decoration:none}
+#gp a.mn:hover{text-decoration:underline}
+@media (max-width:640px){#gp .gr{grid-template-columns:28px 1fr 96px 74px;gap:6px;padding:7px 8px}#gp .gn{font-size:13.5px}#gp .gv{font-size:16px}}
 #chartpop{position:fixed;z-index:50;display:none;background:var(--pop);border:1px solid var(--popb);border-radius:10px;box-shadow:0 14px 36px rgba(0,0,0,var(--pops));padding:8px 10px 6px;width:480px;pointer-events:none}#chartpop.wide{width:880px}html.touchdev a[data-code]{-webkit-touch-callout:none}#chartpop.touch{left:6px!important;right:6px;top:auto!important;bottom:6px;width:auto!important;max-height:88vh;overflow-y:auto;pointer-events:auto;padding:8px}#chartpop.touch .cwrap{flex-direction:column;gap:8px}#chartpop.touch .cwrap>div{width:100%}#chartpop.touch .cside{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:8px}#chartpop.touch svg{width:100%;height:auto;display:block}#chartpop.touch .cl{flex-wrap:wrap!important;white-space:normal!important}#chartpop .tbar{flex-wrap:nowrap;gap:6px!important;position:sticky;bottom:0;justify-content:flex-end!important;background:var(--pop);padding:6px 0 2px;margin:4px 0 0!important}#chartpop .tbar .pcx{margin-right:auto}#chartpop.touch .tbar a,#chartpop.touch .tbar button{padding:7px 11px!important;white-space:nowrap}#chartpop .tbar .nx{background:var(--text)!important;color:var(--bg)!important}#chartpop.touch.land{top:6px!important;bottom:6px;max-height:none;overflow:hidden;padding:6px 8px}#chartpop.touch.land.lp{top:auto!important}#chartpop.land .cwrap{flex-direction:row;gap:12px}#chartpop.touch.land .cwrap>div{width:auto!important}#chartpop.touch.land svg{width:auto!important;height:auto!important}#chartpop.touch.land .cside{align-items:flex-start}#chartpop.land .cside{border-top:0;padding-top:0;border-left:1px solid var(--line);padding-left:12px}#chartpop.land .cl{font-size:9.5px!important;gap:6px!important;flex-wrap:nowrap!important;white-space:nowrap!important;overflow:hidden}#chartpop.land .cl:not(.cl1){flex-wrap:wrap!important;white-space:normal!important;row-gap:0!important}#chartpop.land .tbar{margin-bottom:4px}#chartpop.land .tbar a,#chartpop.land .tbar button{padding:4px 10px;font-size:12px}#chartpop.land .ct{font-size:12px}#chartpop .tbar{display:flex;justify-content:flex-start;align-items:center;gap:8px;margin:0 0 6px}#chartpop .tbar a,#chartpop .tbar button{font:inherit;font-weight:700;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:7px 12px;text-decoration:none}#chartpop.big{width:600px}#chartpop.big.wide{width:1014px}#chartpop .cl.cl1{flex-wrap:nowrap;white-space:nowrap;gap:9px;overflow:hidden}#chartpop .cwrap{display:flex;gap:14px;align-items:flex-start}#chartpop .cside{display:flex;flex-direction:column;gap:4px;border-left:1px solid var(--line);padding-left:12px}
 #chartpop .ct{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;margin-bottom:2px}
 #chartpop .ct b{font-size:14px}#chartpop .cl{font-size:11px;color:var(--sub);display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}
@@ -101,8 +131,9 @@ footer{color:var(--sub);font-size:12px;margin-top:12px;line-height:1.7}
 <body>
 <header>
   <h1>A1 判定ボード</h1>
-  <div class="tabs"><button class="tab" data-m="jp">日本株</button><button class="tab" data-m="us">米国株</button><button id="theme" class="themeb" title="背景の色を切り替え（ブラウザが覚えます）"></button></div>
+  <div class="tabs"><button class="tab" data-m="jp">日本株</button><button class="tab" data-m="us">米国株</button><button id="gpbtn" class="tab" title="テーマ・業種ごとの値動き（期間ごとの騰落率・1年の推移・構成銘柄）">テーマ・業種</button><button id="theme" class="themeb" title="背景の色を切り替え（ブラウザが覚えます）"></button></div>
 </header>
+<div id="gp" hidden></div>
 <div class="wrap">
   <div class="status" id="status"></div>
   <div id="secbox"></div>
@@ -233,7 +264,7 @@ const cols=()=>{
   return c;
 };
 function render(){
-  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.m===mkt));
+  document.querySelectorAll(".tab[data-m]").forEach(b=>b.classList.toggle("on",b.dataset.m===mkt));
   if(!data){return}
   const m=data.marketInfo||{};
   const s=[];
@@ -343,6 +374,56 @@ document.addEventListener("click",e=>{ if(!e.target.closest||!e.target.closest("
   const done=()=>{window.open("https://jp.tradingview.com/chart/","_blank","noopener"); msg.textContent=`${syms.length}銘柄をコピーしました。TradingView のウォッチリストの「＋」に貼り付けて Enter`+(syms.length>500?"（多すぎると入りきらないことがあります。絞り込んでからがおすすめ）":"");};
   (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt):Promise.reject()).then(done).catch(()=>{const ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy"); done();}catch(_){msg.textContent="コピーできませんでした";} ta.remove();});
 });
+
+// ───────────── v124：テーマ・業種のページ（stock-themes.com のように：期間ごとの騰落率の順位・1年の推移・構成銘柄） ─────────────
+const GP={data:null,mkt:null,kind:"テーマ",per:3,sel:null};
+const PERL=["1D","5D","10D","1M","3M","6M","1Y"], PERJ=["1日","5日","10日","1か月","3か月","6か月","1年"];
+const gpEl=document.getElementById("gp");
+const fmtP=v=>v==null?"—":(v>0?"+":"")+v.toFixed(1)+"%";
+const spark=(vals,w,h,showLbl)=>{const v=vals.filter(x=>x!=null); if(v.length<2) return "";
+  const base=v[0], rel=v.map(x=>x/base*100-100), mx=Math.max(...rel), mn=Math.min(...rel), sp=(mx-mn)||1, pl=showLbl?30:0;
+  const X=i=>pl+i*(w-pl-4)/(v.length-1), Y=x=>4+(mx-x)/sp*(h-8), up=v[v.length-1]>=v[0];
+  const pts=rel.map((x,i)=>`${X(i).toFixed(1)},${Y(x).toFixed(1)}`).join(" ");
+  return `<svg class="sp" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${showLbl?`<text x="0" y="10" font-size="9" fill="var(--sub)">${mx>=0?"+":""}${mx.toFixed(0)}%</text><text x="0" y="${h-2}" font-size="9" fill="var(--sub)">${mn>=0?"+":""}${mn.toFixed(0)}%</text>`:""}<line x1="${pl}" x2="${w-4}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="var(--sub)" stroke-dasharray="2 3" stroke-width=".8" opacity=".6"/><polyline points="${pts}" fill="none" stroke="${up?"var(--good)":"var(--neg)"}" stroke-width="1.6"/><circle cx="${X(v.length-1).toFixed(1)}" cy="${Y(rel[rel.length-1]).toFixed(1)}" r="2.6" fill="${up?"var(--good)":"var(--neg)"}"/></svg>`;};
+const bigLine=(vals,dates,w,h)=>{const n=vals.length, mx=Math.max(...vals), mn=Math.min(...vals), sp=(mx-mn)||1, pr=44;
+  const X=i=>6+i*(w-pr-12)/(n-1), Y=x=>8+(mx-x)/sp*(h-28), up=vals[n-1]>=vals[0];
+  let s=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="max-width:100%;height:auto">`;
+  for(let k=0;k<=4;k++){const v=mn+sp*k/4, yy=Y(v); s+=`<line x1="6" x2="${w-pr}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${w-pr+4}" y="${yy+3}" font-size="10" fill="var(--sub)">${(v/vals[n-1]*100-100>=0?"+":"")}${(v/vals[n-1]*100-100).toFixed(0)}%</text>`;}
+  let lm=""; dates.forEach((d,i)=>{const m=d.slice(5,7); if(m!==lm&&i>0&&(+m%3===1)){s+=`<text x="${X(i)}" y="${h-4}" font-size="10" fill="var(--sub)" text-anchor="middle">${+m}月</text>`;} lm=m;});
+  s+=`<polyline points="${vals.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="${up?"var(--good)":"var(--neg)"}" stroke-width="2"/></svg>`; return s;};
+const rankChart=(rk,dts,tot,w,h)=>{const n=rk.length; if(!n) return ""; const X=i=>34+i*(w-50)/Math.max(1,n-1), Y=r=>10+(r-1)/(Math.max(2,tot)-1)*(h-34);
+  let s=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="max-width:100%;height:auto"><text x="0" y="14" font-size="10" fill="var(--sub)">1位</text><text x="0" y="${h-22}" font-size="10" fill="var(--sub)">${tot}位</text><line x1="34" x2="${w-10}" y1="${Y(1)}" y2="${Y(1)}" stroke="var(--line)"/><line x1="34" x2="${w-10}" y1="${Y(tot)}" y2="${Y(tot)}" stroke="var(--line)"/>`;
+  const pts=rk.map((r,i)=>r==null?null:[X(i),Y(r),r]).filter(Boolean);
+  s+=`<polyline points="${pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")}" fill="none" stroke="#d65a8a" stroke-width="2"/>`;
+  pts.forEach(p=>{s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${p[2]<=5?9:6}" fill="#d65a8a"/>${p[2]<=5?`<text x="${p[0]}" y="${p[1]+3.5}" font-size="9.5" fill="#fff" text-anchor="middle" font-weight="700">${p[2]}</text>`:""}`;});
+  dts.forEach((d,i)=>{if(i%3===0||i===n-1) s+=`<text x="${X(i)}" y="${h-4}" font-size="10" fill="var(--sub)" text-anchor="middle">${+d.slice(5,7)}/${+d.slice(8,10)}</text>`;});
+  return s+"</svg>";};
+async function gpOpen(){gpEl.hidden=false; document.body.style.overflow="hidden";
+  if(GP.mkt!==mkt||!GP.data){GP.mkt=mkt; GP.sel=null; gpEl.innerHTML='<div class="gin"><p class="note">読み込み中…</p></div>';
+    try{GP.data=await (await fetch(`data/${mkt}_groups.json?`+Date.now())).json();}catch(e){GP.data=null;}}
+  gpRender();}
+function gpClose(){gpEl.hidden=true; document.body.style.overflow="";}
+function gpRender(){const D=GP.data; if(!D||!D.groups){gpEl.innerHTML='<div class="gin"><div class="ghd"><h2>テーマ・業種</h2><button class="gx">✕ 閉じる</button></div><p class="note">データがまだありません（次の更新で作られます）。</p></div>'; return;}
+  const per=GP.per, gs=D.groups.filter(g=>g.kind===GP.kind).filter(g=>g.r[per]!=null).sort((a,b)=>b.r[per]-a.r[per]);
+  const head=`<div class="ghd"><h2>${mkt==="jp"?"日本株":"米国株"}のテーマ・業種</h2><div class="kb">${["テーマ","業種"].map(k=>`<button data-k="${k}" class="${GP.kind===k?"on":""}">${k}</button>`).join("")}</div><div class="pb">${PERL.map((p,i)=>`<button data-p="${i}" class="${per===i?"on":""}" title="${PERJ[i]}の騰落率で並べる">${p}</button>`).join("")}</div><button class="gx">✕ 閉じる</button></div>`;
+  if(GP.sel){const g=D.groups.find(x=>x.name===GP.sel&&x.kind===GP.kind); if(g){gpDetail(head,g,D); return;} GP.sel=null;}
+  const rows=gs.map((g,i)=>{const v=g.r[per], cl=v>0?"up":v<0?"dn":"";
+    return `<div class="gr ${cl}" data-g="${g.name}"><div class="rk">${i+1}</div><div class="gn">${g.name}<small>${g.kind}・${g.n}銘柄</small></div><div>${spark(g.idx.filter((_,j)=>j%5===4||j===g.idx.length-1),150,40,true)}</div><div class="gv ${v>0?"pos":v<0?"ngv":""}">${fmtP(v)}<small class="${g.r[0]>0?"pos":g.r[0]<0?"ngv":""}">1日 ${fmtP(g.r[0])}</small></div></div>`;}).join("");
+  gpEl.innerHTML=`<div class="gin">${head}<p class="note">終値：${D.date}　${PERJ[per]}の騰落率で並べています（構成銘柄の騰落率の単純平均をつないだ指数）。線は1年の推移。行を押すと構成銘柄と順位の推移。${GP.kind==="業種"?"業種は売買代金の上位60銘柄。":"テーマはテーマETFの保有銘柄などから作った表（毎週土曜に更新）。"}</p><div class="gl">${rows}</div></div>`;}
+function gpDetail(head,g,D){const per=GP.per, M=D.members, tot=D.groups.filter(x=>x.kind===g.kind).length;
+  const ms=g.codes.map(c=>[c,M[c]]).filter(x=>x[1]).sort((a,b)=>(b[1].r[per]??-1e9)-(a[1].r[per]??-1e9));
+  const sym=c=>{const r=(data&&data.rows||[]).find(x=>String(x.code)===c); return r&&(r.sym||r.tv)||(mkt==="jp"?"TSE:"+c:c);};
+  const list=ms.map(([c,m],i)=>{const v=m.r[per], cl=v>0?"up":v<0?"dn":"";
+    return `<div class="gr ${cl}" style="cursor:default"><div class="rk">${i+1}</div><div class="gn"><a class="mn" href="https://jp.tradingview.com/chart/?symbol=${encodeURIComponent(sym(c))}" target="_blank" rel="noopener">${m.n||c}</a><small>${c}・売買代金 ${m.tv}${mkt==="jp"?"億円":"百万ドル"}/日</small></div><div>${spark(m.w,150,40,true)}</div><div class="gv ${v>0?"pos":v<0?"ngv":""}">${fmtP(v)}<small class="${m.r[0]>0?"pos":m.r[0]<0?"ngv":""}">1日 ${fmtP(m.r[0])}</small></div></div>`;}).join("");
+  const rkNow=D.groups.filter(x=>x.kind===g.kind&&x.r[per]!=null).sort((a,b)=>b.r[per]-a.r[per]).findIndex(x=>x===g)+1;
+  gpEl.innerHTML=`<div class="gin">${head}<div class="bc"><button class="gx" data-back="1" style="margin-left:0">‹ 一覧へ</button><span>${g.kind}</span>›<span class="cur">${g.name}</span><span style="border:0;color:var(--sub);font-weight:600">${PERJ[per]} ${fmtP(g.r[per])}・${tot}${g.kind}中 ${rkNow}位</span></div>
+    <div class="box"><h3>指数の1年の推移（構成銘柄の騰落率の単純平均）</h3>${bigLine(g.idx,D.dates,900,220)}</div>
+    <div class="box"><h3>順位の推移（各月末までの1か月の騰落率の順位）</h3>${rankChart(g.rank||[],D.rankDates||[],tot,900,170)}</div>
+    <div class="box"><h3>構成銘柄（${ms.length}）　${PERJ[per]}の騰落率の順</h3><p class="note" style="margin:0 0 6px">銘柄名を押すと TradingView で開きます。線は1年の週足。</p><div class="gl">${list}</div></div></div>`;}
+document.getElementById("gpbtn").addEventListener("click",gpOpen);
+gpEl.addEventListener("click",e=>{const b=e.target.closest("button"); if(b){ if(b.dataset.k){GP.kind=b.dataset.k; GP.sel=null; gpRender(); return;} if(b.dataset.p){GP.per=+b.dataset.p; gpRender(); return;} if(b.dataset.back){GP.sel=null; gpRender(); gpEl.scrollTop=0; return;} if(b.classList.contains("gx")){gpClose(); return;} }
+  const r=e.target.closest(".gr[data-g]"); if(r){GP.sel=r.dataset.g; gpRender(); gpEl.scrollTop=0;}});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!gpEl.hidden){ if(GP.sel){GP.sel=null; gpRender();} else gpClose(); }});
 async function load(){
   data=null; secPick=""; thPick=""; render();
   ixFallback=false;
@@ -355,7 +436,7 @@ async function load(){
   catch(e){ document.getElementById("status").innerHTML='<div class="card">データがまだありません（初回の計算が終わると表示されます）</div>'; document.getElementById("body").innerHTML=""; return; }
   render();
 }
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{mkt=b.dataset.m; location.hash=mkt; sel='pos'; load();});
+document.querySelectorAll(".tab[data-m]").forEach(b=>b.onclick=()=>{mkt=b.dataset.m; location.hash=mkt; sel='pos'; load();});
 document.getElementById("q").oninput=render;
 document.getElementById("secbox").addEventListener("click",e=>{const ph=e.target.closest("th[data-per]"); if(e.target.closest("a[data-code]")) return; if(ph){if(rkP===ph.dataset.per) rkD=-rkD; else {rkP=ph.dataset.per; rkD=-1;} try{localStorage.setItem("rkP",rkP); localStorage.setItem("rkD",String(rkD))}catch(_){} render(); return;} const tr=e.target.closest("tr[data-sec],tr[data-th]"); if(!tr) return; if(tr.dataset.sec!=null){secPick=secPick===tr.dataset.sec?"":tr.dataset.sec; thPick="";} else {thPick=thPick===tr.dataset.th?"":tr.dataset.th; secPick="";} render();});
 document.getElementById("status").addEventListener("click",e=>{const b=e.target.closest("[data-ix]"); if(!b||b.dataset.ix===ixSel) return; ixSel=b.dataset.ix; try{localStorage.setItem("a1ix",ixSel)}catch(e){}; load();});
