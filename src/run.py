@@ -887,6 +887,7 @@ def main(mkt: str) -> None:
     print("downloaded", len(prices))
 
     # 計算する日＝いま引けている最後の取引日。Yahoo にその日の足がない銘柄・指数は、TradingView の今日の値で補う
+    T0 = pd.Timestamp.now(tz="UTC")  # v127：データを取りに行った時刻（need_update.py が「確定前に作ったか」を見る）
     last_day = last_session(mkt)
     _, nxt = finished_and_next(mkt, last_day)
     lastdates = pd.Series([d.index[-1] for d in prices.values()]).value_counts()
@@ -900,7 +901,8 @@ def main(mkt: str) -> None:
     cal = calendar(mkt)
     sch = cal.schedule(start_date=last_day.date(), end_date=(last_day + pd.Timedelta(days=20)).date())
     nopen = sch[sch.index.normalize() > last_day]["market_open"]
-    if len(nopen) and pd.Timestamp.now(tz="UTC") >= nopen.iloc[0]:
+    pre_open = not (len(nopen) and pd.Timestamp.now(tz="UTC") >= nopen.iloc[0])
+    if not pre_open:
         need = []
     bars = scanner_bars(scan_mkt, need) if need else {}
     print("filled from tradingview:", len(bars), "of", len(need))
@@ -909,6 +911,21 @@ def main(mkt: str) -> None:
     for t, i in tick.items():
         if t in prices:
             prices[t] = fill_today(prices[t], last_day, bars.get(str(uni.iloc[i]["tv"])))
+    # v127：米国株は Yahoo の当日の出来高が引け後しばらく少なめ（2026-12 の計測：約9%の銘柄が昼ごろまで5〜10%少ない）。
+    # TradingView の出来高は引けの約2時間後には確定し、Yahoo の確定値と同じだったので、当日の足の出来高は大きいほうを使う。
+    if mkt == "us" and pre_open:
+        have = {str(uni.iloc[i]["tv"]): t for t, i in tick.items()
+                if t in prices and len(prices[t]) and prices[t].index[-1] == last_day}
+        vb = scanner_bars(scan_mkt, [k for k in have if k not in bars])
+        vb.update({k: v for k, v in bars.items() if k in have})
+        nfix = 0
+        for k, b in vb.items():
+            df = prices[have[k]]
+            yv = float(df["volume"].iloc[-1] or 0)
+            if b[4] > yv:
+                df.iloc[-1, df.columns.get_loc("volume")] = b[4]
+                nfix += 1
+        print("us volume raised from tradingview:", nfix, "of", len(vb))
     if idx.index[-1] < last_day:
         print("index has no bar for", last_day.date(), "-> use", idx.index[-1].date(), file=sys.stderr)
         last_day = idx.index[-1]
@@ -1134,6 +1151,7 @@ def main(mkt: str) -> None:
         "market": mkt,
         "date": str(last_day.date()),
         "updated": dt.datetime.now(JST).strftime("%Y-%m-%d %H:%M"),
+        "built": T0.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "count": len(rows),
         "universe": len(uni),
         "counts": {str(j): sum(1 for x in rows if x["judge"] == j) for j in range(6)},

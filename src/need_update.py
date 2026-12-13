@@ -11,16 +11,38 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from run import DOCS, last_session  # noqa: E402
+import pandas as pd  # noqa: E402
+from run import DOCS, calendar, last_session  # noqa: E402
+
+# v127：「確定前に作ったデータ」を作り直すための段階（引けからの分）。2026-12 の計測（research/ready）より：
+#   日本株：引け+20分ですべて確定（4日とも）→ 段階は1つ
+#   米国株：価格は引け+20分、TradingView の出来高は引け+約2時間で確定、Yahoo の出来高の遅れも引け+7時間で解消
+# 今の段階がデータを作ったときの段階より進んでいれば、もう一度計算する（夏時間でも引けからの時間で見る）。
+STAGES = {"jp": [20], "us": [20, 120, 420]}
+
+
+def stage(mkt: str, day: pd.Timestamp, t: pd.Timestamp) -> int:
+    sch = calendar(mkt).schedule(start_date=day.date(), end_date=day.date())
+    if not len(sch):
+        return len(STAGES[mkt])
+    close = sch["market_close"].iloc[0]
+    return sum(1 for m in STAGES[mkt] if t >= close + pd.Timedelta(minutes=m))
 
 
 def need(mkt: str) -> bool:
     try:
         with open(os.path.join(DOCS, f"{mkt}.json"), encoding="utf-8") as f:
-            have = json.load(f).get("date") or ""
+            d = json.load(f)
     except Exception:
         return True
-    return str(last_session(mkt).date()) > have
+    have = d.get("date") or ""
+    last = last_session(mkt)
+    if str(last.date()) > have:
+        return True
+    if str(last.date()) < have or not d.get("built"):
+        return False
+    now = pd.Timestamp.now(tz="UTC")
+    return stage(mkt, last, now) > stage(mkt, last, pd.Timestamp(d["built"]))
 
 
 if __name__ == "__main__":
