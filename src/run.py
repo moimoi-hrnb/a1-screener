@@ -1337,6 +1337,17 @@ def main(mkt: str) -> None:
             for th in json.load(open(fn, encoding="utf-8")).get("themes", []):
                 cs = [str(m["code"]) for m in th.get("members", []) if mkt != "jp" or str(m["code"]) in names_]
                 groups.append((th["name"], "テーマ", cs))
+        NEWF = {}   # v135：分野・テーマ(新)（有報の事業の内容から判定。data/themes_new_jp.json、src/themes_new.py）
+        fn2 = os.path.join(CACHE, f"themes_new_{mkt}.json")
+        if os.path.exists(fn2):
+            used = {g[0] for g in groups}
+            for fld, ths in json.load(open(fn2, encoding="utf-8")).get("fields", {}).items():
+                for th in ths:
+                    nm = th["t"] if th["t"] not in used else th["t"] + "（新）"
+                    cs = [str(m["code"]) for m in th.get("members", []) if str(m["code"]) in names_]
+                    groups.append((nm, "新テーマ", cs))
+                    NEWF[nm] = fld
+                    used.add(nm)
         secs: dict = {}
         for r in rows:
             if r.get("sector"):
@@ -1354,6 +1365,9 @@ def main(mkt: str) -> None:
         gp = group_pages(groups, getp, names_, last_day)
         if gp:
             gp["market"], gp["date"] = mkt, str(last_day.date())
+            for g in gp["groups"]:
+                if g["kind"] == "新テーマ":
+                    g["f"] = NEWF.get(g["name"], "")
             with open(os.path.join(DOCS, f"{mkt}_groups.json"), "w", encoding="utf-8") as f:
                 json.dump(gp, f, ensure_ascii=False, separators=(",", ":"))
             IXC = {}   # v131：環境のカードの指数（TOPIX・日経225・S&P500）にマウスを乗せたときのチャート（各銘柄と同じもの）

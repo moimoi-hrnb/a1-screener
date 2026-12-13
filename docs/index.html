@@ -41,7 +41,7 @@ h1{font-size:18px;margin:0}
 .new{font-size:11px;padding:1px 6px;border-radius:6px;border:1px solid var(--warn);color:var(--warn);white-space:nowrap}
 .chip.on{outline:2px solid var(--text)}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.tools[hidden]{display:none}span.secg{font-feature-settings:"palt";color:var(--sub);padding:0 4px;border-radius:4px}span.secg.s1{color:var(--good)}span.secg.s2{color:var(--good);font-weight:700}span.secg.s3{color:var(--good);font-weight:700;background:rgba(34,160,90,.16)}span.secg.s4{color:#fff;font-weight:800;background:#1f9d55}span.secg.sn{color:var(--neg)}td.htc{text-align:center;padding-left:2px;padding-right:2px}#fbtn.on{border-color:var(--good);color:var(--good);font-weight:700}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.tools[hidden]{display:none}span.fbg{display:inline-block;color:#fff;font-size:10px;font-weight:700;border-radius:4px;padding:0 5px;line-height:15px;margin-right:2px}.nctl{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.nctl input{flex:1;min-width:160px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--cbg);color:var(--text)}h4.tb{margin:10px 0 4px;font-size:12px;color:var(--sub)}.tbb{margin:8px 0}span.secg{font-feature-settings:"palt";color:var(--sub);padding:0 4px;border-radius:4px}span.secg.s1{color:var(--good)}span.secg.s2{color:var(--good);font-weight:700}span.secg.s3{color:var(--good);font-weight:700;background:rgba(34,160,90,.16)}span.secg.s4{color:#fff;font-weight:800;background:#1f9d55}span.secg.sn{color:var(--neg)}td.htc{text-align:center;padding-left:2px;padding-right:2px}#fbtn.on{border-color:var(--good);color:var(--good);font-weight:700}
 .sel{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font-size:14px}
 input[type=search]{flex:1;min-width:180px;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font-size:14px}
 .tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);max-height:calc(100vh - 290px)}
@@ -445,7 +445,16 @@ document.addEventListener("click",e=>{ if(!e.target.closest||!e.target.closest("
 });
 
 // ───────────── v124：テーマ・業種のページ（stock-themes.com のように：期間ごとの騰落率の順位・1年の推移・構成銘柄） ─────────────
-const GP={data:null,mkt:null,kind:"テーマ",per:3,sel:null};
+const GP={data:null,mkt:null,kind:"テーマ",per:3,sel:null,lv:"t",top:5,q:"",fix:false};
+// v135：分野・テーマ(新)。このサイト独自の分類（有価証券報告書の「事業の内容」から毎週判定）。分野ごとの色の札
+const FCOL=f=>{let h=0; for(const ch of f) h=(h*31+ch.charCodeAt(0))%360; return `hsl(${h} 62% 42%)`;};
+const fBadge=f=>f?`<span class="fbg" style="background:${FCOL(f)}">${f}</span>`:"";
+const KLBL={"テーマ":"テーマ（ETF）","業種":"業種","新テーマ":"分野・テーマ(新)"};
+function newGroups(D){const T=D.groups.filter(g=>g.kind==="新テーマ"); if(GP.lv==="t") return T;
+  const F={}; for(const g of T){(F[g.f]||(F[g.f]=[])).push(g);}
+  return Object.entries(F).map(([f,gs])=>{const n=gs[0].idx.length, idx=Array.from({length:n},(_,i)=>{const v=gs.map(g=>g.idx[i]).filter(x=>x!=null); return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;});
+    const r=gs[0].r.map((_,k)=>{const v=gs.map(g=>g.r[k]).filter(x=>x!=null); return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null;});
+    return {name:f,kind:"新テーマ",f:f,isF:1,n:gs.length,idx,r,codes:[...new Set(gs.flatMap(g=>g.codes))],themes:gs.map(g=>g.name)};});}
 const PERL=["1D","5D","10D","1M","3M","6M","1Y"], PERJ=["1日","5日","10日","1か月","3か月","6か月","1年"];
 const gpEl=document.getElementById("gp");
 const fmtP=v=>v==null?"—":(v>0?"+":"")+v.toFixed(1)+"%";
@@ -473,12 +482,26 @@ async function gpOpen(){gpEl.hidden=false; document.body.style.overflow="hidden"
   gpRender();}
 function gpClose(){gpEl.hidden=true; document.body.style.overflow="";}
 function gpRender(){const D=GP.data; if(!D||!D.groups){gpEl.innerHTML='<div class="gin"><div class="ghd"><h2>テーマ・業種</h2><button class="gx">✕ 閉じる</button></div><p class="note">データがまだありません（次の更新で作られます）。</p></div>'; return;}
-  const per=GP.per, gs=D.groups.filter(g=>g.kind===GP.kind).filter(g=>g.r[per]!=null).sort((a,b)=>b.r[per]-a.r[per]);
-  const head=`<div class="ghd"><h2>${mkt==="jp"?"日本株":"米国株"}のテーマ・業種</h2><div class="kb">${["テーマ","業種"].map(k=>`<button data-k="${k}" class="${GP.kind===k?"on":""}">${k}</button>`).join("")}</div><div class="pb">${PERL.map((p,i)=>`<button data-p="${i}" class="${per===i?"on":""}" title="${PERJ[i]}の騰落率で並べる">${p}</button>`).join("")}</div><button class="gx">✕ 閉じる</button></div>`;
-  if(GP.sel){const g=D.groups.find(x=>x.name===GP.sel&&x.kind===GP.kind); if(g){gpDetail(head,g,D); return;} GP.sel=null;}
+  const per=GP.per, NEW=GP.kind==="新テーマ", gs=(NEW?newGroups(D):D.groups.filter(g=>g.kind===GP.kind)).filter(g=>g.r[per]!=null).sort((a,b)=>b.r[per]-a.r[per]);
+  const head=`<div class="ghd"><h2>${mkt==="jp"?"日本株":"米国株"}のテーマ・業種</h2><div class="kb">${(mkt==="jp"&&D.groups.some(g=>g.kind==="新テーマ")?["新テーマ","テーマ","業種"]:["テーマ","業種"]).map(k=>`<button data-k="${k}" class="${GP.kind===k?"on":""}">${KLBL[k]}</button>`).join("")}</div><div class="pb">${PERL.map((p,i)=>`<button data-p="${i}" class="${per===i?"on":""}" title="${PERJ[i]}の騰落率で並べる">${p}</button>`).join("")}</div><button class="gx">✕ 閉じる</button></div>`;
+  if(GP.sel){const g=(NEW?[...newGroups(D),...D.groups.filter(x=>x.kind==="新テーマ")]:D.groups).find(x=>x.name===GP.sel&&x.kind===GP.kind); if(g){gpDetail(head,g,D); return;} GP.sel=null;}
+  if(NEW){gpNew(head,gs,D,per); return;}
   const rows=gs.map((g,i)=>{const v=g.r[per], cl=v>0?"up":v<0?"dn":"";
     return `<div class="gr ${cl}" data-g="${g.name}"><div class="rk">${i+1}</div><div class="gn">${g.name}<small>${g.kind}・${g.n}銘柄</small></div><div>${spark(g.idx.filter((_,j)=>j%5===4||j===g.idx.length-1),150,40,true)}</div><div class="gv ${v>0?"pos":v<0?"ngv":""}">${fmtP(v)}<small class="${g.r[0]>0?"pos":g.r[0]<0?"ngv":""}">1日 ${fmtP(g.r[0])}</small></div></div>`;}).join("");
   gpEl.innerHTML=`<div class="gin">${head}<p class="note">終値：${D.date}　${PERJ[per]}の騰落率で並べています（構成銘柄の騰落率の単純平均をつないだ指数）。線は1年の推移。行を押すと構成銘柄と順位の推移。${GP.kind==="業種"?"業種は売買代金の上位60銘柄。":"テーマはテーマETFの保有銘柄などから作った表（毎週土曜に更新）。"}</p><div class="gl">${rows}</div></div>`;}
+// v135：stock-themes.com と同じ使い勝手：期間、階層切替（鳥の目＝分野／虫の目＝テーマ）、ランク／固定順、検索、TOP・BOTTOM と上下10・20・全テーマ
+function gpNew(head,gs,D,per){const q=GP.q.trim(), all=GP.fix?[...gs].sort((a,b)=>(a.f+a.name).localeCompare(b.f+b.name,"ja")):gs;
+  const hit=g=>!q||g.name.includes(q)||(g.f||"").includes(q)||(g.themes||[]).some(t=>t.includes(q))||g.codes.some(c=>{const m=D.members[c]; return c.includes(q)||(m&&m.n&&m.n.includes(q));});
+  const rk=new Map(gs.map((g,i)=>[g,i+1])), row=g=>{const v=g.r[per], cl=v>0?"up":v<0?"dn":"";
+    return `<div class="gr ${cl}" data-g="${g.name}"><div class="rk">${rk.get(g)}</div><div class="gn">${g.name}<small>${g.isF?`${g.n}テーマ・${g.codes.length}銘柄`:fBadge(g.f)+` ${g.n}銘柄`}</small></div><div>${spark(g.idx.filter((_,j)=>j%5===4||j===g.idx.length-1),150,40,true)}</div><div class="gv ${v>0?"pos":v<0?"ngv":""}">${fmtP(v)}<small class="${g.r[0]>0?"pos":g.r[0]<0?"ngv":""}">1日 ${fmtP(g.r[0])}</small></div></div>`;};
+  let body;
+  if(q||GP.fix||GP.top===0||GP.lv==="f") body=`<div class="gl">${all.filter(hit).map(row).join("")||'<p class="note">見つかりません</p>'}</div>`;
+  else {const k=Math.min(GP.top,Math.floor(gs.length/2)); body=`<h4 class="tb">TOP ${k}</h4><div class="gl">${gs.slice(0,k).map(row).join("")}</div>
+    <div class="kb tbb">${[10,20,0].map(t=>`<button data-top="${t}">${t?`上下${t}テーマ`:"全テーマ表示"}</button>`).join("")}</div>
+    <h4 class="tb">BOTTOM ${k}</h4><div class="gl">${gs.slice(-k).map(row).join("")}</div>`;}
+  const ctl=`<div class="kb nctl"><button data-lv="1" class="${GP.lv==="f"?"on":""}" title="鳥の目＝分野ごと（分野のテーマの平均）／虫の目＝テーマごと">階層切替：${GP.lv==="f"?"鳥の目（分野）":"虫の目（テーマ）"}</button><button data-fix="1" class="${GP.fix?"on":""}">${GP.fix?"固定順（分野順）":"ランク順"}</button>${GP.top!==5?'<button data-top="5">TOP5・BOTTOM5に戻す</button>':""}<input id="gq" type="search" placeholder="テーマ・分野・銘柄で検索" value="${GP.q.replace(/"/g,"&quot;")}"></div>`;
+  gpEl.innerHTML=`<div class="gin">${head}${ctl}<p class="note">終値：${D.date}　${PERJ[per]}の騰落率の順。分野・テーマはこのサイト独自の分類で、各社の有価証券報告書の「事業の内容」から毎週判定し直しています（出典：EDINET）。指数は構成銘柄の騰落率の単純平均。線は1年の推移。行を押すと構成銘柄。</p>${body}</div>`;
+  const gi=document.getElementById("gq"); if(gi){gi.addEventListener("input",()=>{GP.q=gi.value; const pos=gi.selectionStart; gpRender(); const g2=document.getElementById("gq"); if(g2){g2.focus(); g2.setSelectionRange(pos,pos);}});}}
 function gpDetail(head,g,D){const per=GP.per, M=D.members, tot=D.groups.filter(x=>x.kind===g.kind).length;
   const ms=g.codes.map(c=>[c,M[c]]).filter(x=>x[1]).sort((a,b)=>(b[1].r[per]??-1e9)-(a[1].r[per]??-1e9));
   const sym=c=>{const r=(data&&data.rows||[]).find(x=>String(x.code)===c); return r&&(r.sym||r.tv)||(mkt==="jp"?"TSE:"+c:c);};
@@ -490,8 +513,8 @@ function gpDetail(head,g,D){const per=GP.per, M=D.members, tot=D.groups.filter(x
     <div class="box"><h3>順位の推移（各月末までの1か月の騰落率の順位）</h3>${rankChart(g.rank||[],D.rankDates||[],tot,900,170)}</div>
     <div class="box"><h3>構成銘柄（${ms.length}）　${PERJ[per]}の騰落率の順</h3><p class="note" style="margin:0 0 6px">銘柄名を押すと TradingView で開きます。線は1年の週足。</p><div class="gl">${list}</div></div></div>`;}
 document.getElementById("gpbtn").addEventListener("click",gpOpen);
-gpEl.addEventListener("click",e=>{const b=e.target.closest("button"); if(b){ if(b.dataset.k){GP.kind=b.dataset.k; GP.sel=null; gpRender(); return;} if(b.dataset.p){GP.per=+b.dataset.p; gpRender(); return;} if(b.dataset.back){GP.sel=null; gpRender(); gpEl.scrollTop=0; return;} if(b.classList.contains("gx")){gpClose(); return;} }
-  const r=e.target.closest(".gr[data-g]"); if(r){GP.sel=r.dataset.g; gpRender(); gpEl.scrollTop=0;}});
+gpEl.addEventListener("click",e=>{const b=e.target.closest("button"); if(b){ if(b.dataset.k){GP.kind=b.dataset.k; GP.sel=null; gpRender(); return;} if(b.dataset.top!=null){GP.top=+b.dataset.top; gpRender(); return;} if(b.dataset.lv){GP.lv=GP.lv==="f"?"t":"f"; GP.sel=null; gpRender(); return;} if(b.dataset.fix){GP.fix=!GP.fix; gpRender(); return;} if(b.dataset.p){GP.per=+b.dataset.p; gpRender(); return;} if(b.dataset.back){GP.sel=null; gpRender(); gpEl.scrollTop=0; return;} if(b.classList.contains("gx")){gpClose(); return;} }
+  const r=e.target.closest(".gr[data-g]"); if(r){ if(GP.kind==="新テーマ"&&GP.lv==="f"){GP.lv="t"; GP.q=r.dataset.g; gpRender(); gpEl.scrollTop=0; return;} GP.sel=r.dataset.g; gpRender(); gpEl.scrollTop=0;}});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!gpEl.hidden){ if(GP.sel){GP.sel=null; gpRender();} else gpClose(); }});
 // v126：信用残（JPX の銘柄別信用取引残高。2026年12月から毎営業日ためている）。買残（緑）・売残（赤）と信用倍率
 const kfmt=v=>v>=1e6?(v/1e6).toFixed(v>=1e7?0:1)+"百万":v>=1e4?(v/1e4).toFixed(v>=1e5?0:1)+"万":String(v);
