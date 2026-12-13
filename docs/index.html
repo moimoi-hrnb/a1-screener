@@ -522,8 +522,12 @@ function mdSVG(d,W,fs){const m=d&&d.md; if(!m||!m.r) return ""; const PR=46, n=m
 mdSVG.k=0;
 // v130：信用倍率（買残÷売残）。日足の乖離率の下。色は「上値の重さ」の目安：1倍未満（売り長）＝緑、1〜3倍＝薄い緑、3〜10倍＝灰、10倍以上＝赤（買い長で上値が重い）。
 //   銘柄ごとの信用残の過去データが無料では手に入らないため、この色分けはまだ株価で検証できていない。サイトでためた日々のデータで毎週検証している（research/margin_eval.md）
-const MRC=v=>v==null?"var(--sub)":v<1?"var(--good)":v<3?"#7cc29b":v<10?"var(--sub)":"var(--neg)";
-const MRN=v=>v==null?"":v<1?"売り長（上値が軽い）":v<3?"買い長・小（ふつう）":v<10?"買い長（やや重い）":"買い長・大（上値が重い）";
+// v133：日証金の過去3年（2023-12〜2026-12、3,112銘柄、research/taisyaku_eval.md）で検証した結果、倍率が高いほど上値が重い・その後が弱いという傾向は無かった
+//   （60日後の市場との差：1倍未満 +1.5%、1〜3倍 +2.4%、3〜10倍 +3.0%、10倍以上 +3.0%。20日以内の最大の上昇も10倍以上がいちばん大きい）。
+//   2026年だけは1倍未満（売り長）が20日後でやや良い（+1.3% 対 10倍以上 +0.9%）。良し悪しの色は付けず、倍率の水準だけを示す
+const MRC=v=>"var(--text)";
+const MRN=v=>v==null?"":v<1?"売り長":v<3?"買い長・小":v<10?"買い長":"買い長・大";
+const MRT="検証（日証金の貸借倍率、2023年12月〜2026年12月・3,112銘柄）：倍率が高いほど上値が重い・その後が弱い、という傾向は見られなかった（60日後の市場との差 1倍未満 +1.5%・1〜3倍 +2.4%・3〜10倍 +3.0%・10倍以上 +3.0%、20日以内の最大の上昇も10倍以上がいちばん大きい）。2026年だけは売り長がやや良い。融資残（買い方）の4週間の増減でも差はほぼ無い。そのため良し悪しの色は付けていません";
 function mrSVG(d,W,fs){const m=d&&d.mg; if(!m||!m.length) return ""; const PR=46, n=m.length, H=46;
   const T=d.t||[], xi=new Map(T.map((t,i)=>[t,i])), cw=(W-PR)/(T.length||1), al=n>=20&&T.length;
   const X=(z,i)=>{if(al){const k=xi.get(+z[0]); return k==null?null:k*cw+cw/2;} return n===1?(W-PR)/2:10+i*(W-PR-20)/(n-1);};
@@ -532,15 +536,14 @@ function mrSVG(d,W,fs){const m=d&&d.mg; if(!m||!m.length) return ""; const PR=46
   const lg=z=>Math.log10(Math.max(0.05,z)); let lo=Math.min(...v.map(lg)), hi=Math.max(...v.map(lg)); const md_=(lo+hi)/2, half=Math.max((hi-lo)/2*1.15,0.16); lo=md_-half; hi=md_+half;   // データに合わせる（最低でも上下で約2倍の幅）
   const Y=z=>15+(hi-lg(z))/(hi-lo)*(H-19);
   let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W-PR}" height="${H}" rx="4" fill="var(--cbg)"/>`;
-  for(const [b,c] of [[1,"var(--good)"],[3,"#7cc29b"],[10,"var(--neg)"]]) if(lg(b)>lo&&lg(b)<hi) s+=`<line x1="0" x2="${W-PR}" y1="${Y(b).toFixed(1)}" y2="${Y(b).toFixed(1)}" stroke="${c}" stroke-dasharray="3 3" stroke-width=".8" opacity=".8"/><text x="${W-PR+4}" y="${(Y(b)+3).toFixed(1)}" font-size="${fs-1}" fill="var(--sub)">${b}倍</text>`;
+  for(const [b,c] of [[1,"var(--sub)"],[3,"var(--sub)"],[10,"var(--sub)"]]) if(lg(b)>lo&&lg(b)<hi) s+=`<line x1="0" x2="${W-PR}" y1="${Y(b).toFixed(1)}" y2="${Y(b).toFixed(1)}" stroke="${c}" stroke-dasharray="3 3" stroke-width=".8" opacity=".8"/><text x="${W-PR+4}" y="${(Y(b)+3).toFixed(1)}" font-size="${fs-1}" fill="var(--sub)">${b}倍</text>`;
   const Pt=m.map((z,i)=>{const x=X(z,i); return x==null||rt[i]==null?null:[x,Y(rt[i]),rt[i]];}).filter(Boolean);
   for(let i=1;i<Pt.length;i++) s+=`<line x1="${Pt[i-1][0].toFixed(1)}" y1="${Pt[i-1][1].toFixed(1)}" x2="${Pt[i][0].toFixed(1)}" y2="${Pt[i][1].toFixed(1)}" stroke="${MRC(Pt[i][2])}" stroke-width="1.8" stroke-linecap="round"/>`;
   if(Pt.length<20) Pt.forEach(q=>{s+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="2.3" fill="${MRC(q[2])}"/>`;});
   const L=rt[n-1], dd=String(m[n-1][0]), f=z=>z==null?"—":(z>=100?z.toFixed(0):z>=10?z.toFixed(1):z.toFixed(2))+"倍";
   const lb=`信用倍率 ${f(L)}　${MRN(L)}　${+dd.slice(2,4)}/${+dd.slice(4,6)}・${n}日分`, tw=[...lb].reduce((t,ch)=>t+(ch.charCodeAt(0)>255?fs:fs*0.62),0);
   s+=`<rect x="1" y="1" width="${(tw+8).toFixed(0)}" height="${fs+4}" rx="3" fill="var(--cbg)" opacity=".92"/><text x="4" y="${fs+1}" font-size="${fs}" font-weight="700" fill="${MRC(L)}"><title>信用倍率＝買残÷売残（JPX の銘柄別信用取引残高。サイトでは2026年12月4日分から毎営業日ためています。縦は対数）。
-色は上値の重さの目安：1倍未満＝売り長（買い戻しが入りやすく上値が軽い）緑／1〜3倍＝薄い緑／3〜10倍＝灰／10倍以上＝買い長（将来の売りが多く上値が重い）赤。
-銘柄ごとの信用残の過去データは無料では手に入らない（J-Quants のスタンダードプラン以上で10年分）ため、この色分けはまだ株価で検証できていません。ためたデータで毎週検証し、結果で見直します。</title>${lb}</text>`;
+${MRT}</title>${lb}</text>`;
   return s+`</svg>`;}
 // v132：日証金の貸借取引残高（融資残＝買い方、貸株残＝売り方）。日証金のご利用条件（私的利用）に合わせ、データは合言葉で暗号化して置いてあり、
 //   ご本人がこのブラウザに入れた合言葉で、ブラウザの中でだけ読み解く（AES-256-GCM・PBKDF2-SHA256 20万回。合言葉はこのブラウザにだけ保存）
@@ -564,14 +567,14 @@ function tskSVG(d,z,W,fs){if(!z||!z.d||!d.t) return ""; const PR=46, T=d.t, n=T.
   rows.forEach(([lab,a,col,f,lg],k)=>{const y0=k*(RH+GAP), v=a.filter(q=>q!=null&&(!lg||q>0)); s+=`<rect y="${y0}" width="${W-PR}" height="${RH}" rx="4" fill="var(--cbg)"/>`; if(!v.length) return;
     const tf=q=>lg?Math.log10(Math.max(0.01,q)):q; let lo=Math.min(...v.map(tf)), hi=Math.max(...v.map(tf)); if(hi-lo<(lg?0.15:Math.abs(hi)*0.04+1)){const m=(hi+lo)/2; const h=lg?0.08:Math.abs(m)*0.02+1; lo=m-h; hi=m+h;}
     const Y=q=>y0+16+(1-(tf(q)-lo)/(hi-lo))*(RH-20);
-    if(lg) for(const [b,c] of [[1,"var(--good)"],[3,"#7cc29b"],[10,"var(--neg)"]]) if(tf(b)>lo&&tf(b)<hi) s+=`<line x1="0" x2="${W-PR}" y1="${Y(b).toFixed(1)}" y2="${Y(b).toFixed(1)}" stroke="${c}" stroke-dasharray="3 3" stroke-width=".8" opacity=".8"/><text x="${W-PR+4}" y="${(Y(b)+3).toFixed(1)}" font-size="${fs-1}" fill="var(--sub)">${b}倍</text>`;
+    if(lg) for(const [b,c] of [[1,"var(--sub)"],[3,"var(--sub)"],[10,"var(--sub)"]]) if(tf(b)>lo&&tf(b)<hi) s+=`<line x1="0" x2="${W-PR}" y1="${Y(b).toFixed(1)}" y2="${Y(b).toFixed(1)}" stroke="${c}" stroke-dasharray="3 3" stroke-width=".8" opacity=".8"/><text x="${W-PR+4}" y="${(Y(b)+3).toFixed(1)}" font-size="${fs-1}" fill="var(--sub)">${b}倍</text>`;
     for(let i=1;i<n;i++){const p=a[i-1],q=a[i]; if(p==null||q==null||(lg&&(p<=0||q<=0))) continue; s+=`<line x1="${X(i-1).toFixed(1)}" y1="${Y(p).toFixed(1)}" x2="${X(i).toFixed(1)}" y2="${Y(q).toFixed(1)}" stroke="${col||MRC(q)}" stroke-width="1.5" stroke-linecap="round"/>`;}
     let li=n-1; while(li>0&&a[li]==null) li--; const L=a[li], tw0=v.length;
     const lb=`${lab} ${f(L)}`, tw=[...lb].reduce((t,ch)=>t+(ch.charCodeAt(0)>255?fs:fs*0.62),0);
     s+=`<rect x="1" y="${y0+1}" width="${(tw+8).toFixed(0)}" height="${fs+4}" rx="3" fill="var(--cbg)" opacity=".92"/><text x="4" y="${y0+fs+1}" font-size="${fs}" font-weight="700" fill="${col||MRC(L)}">${lb}</text>`;
     if(!lg) s+=`<text x="${W-PR+4}" y="${y0+20}" font-size="${fs-1}" fill="var(--sub)">${kfmt(Math.round(hi))}</text><text x="${W-PR+4}" y="${y0+RH-2}" font-size="${fs-1}" fill="var(--sub)">${kfmt(Math.round(lo))}</text>`;});
   const last=z.d[z.d.length-1]+"";
-  return `<div class="cl" style="margin-top:4px" title="日本証券金融（日証金）の貸借取引残高：制度信用のうち証券金融会社を通る分（融資残＝買い方、貸株残＝売り方）。毎営業日の確報。信用倍率（JPX）と同じ向きの指標。日証金のご利用条件（私的利用）に合わせ、合言葉で暗号化してご本人だけが見られるようにしています"><b>日証金の貸借残</b>（${+last.slice(2,4)}/${+last.slice(4,6)}・日足と同じ日付）</div>`+s+`</svg>`;}
+  return `<div class="cl" style="margin-top:4px" title="日本証券金融（日証金）の貸借取引残高：制度信用のうち証券金融会社を通る分（融資残＝買い方、貸株残＝売り方）。毎営業日の確報。信用倍率（JPX）と同じ向きの指標。日証金のご利用条件（私的利用）に合わせ、合言葉で暗号化してご本人だけが見られるようにしています。${MRT}"><b>日証金の貸借残</b>（${+last.slice(2,4)}/${+last.slice(4,6)}・日足と同じ日付）</div>`+s+`</svg>`;}
 // v128：VCS（日足の上）。日足と同じ横位置の棒。70以上＝収縮が強い（緑。式の中でも70以上が続いた日数を足す）、40以上＝収縮（黄。日本株の検証で有利だった境目）
 function vcsSVG(d,W,PR,fs){const a=d&&d.vc; if(!a||!a.length) return ""; const n=a.length, H=34, cw=(W-PR)/n, Y=v=>3+(1-Math.max(0,Math.min(100,v))/100)*(H-6), bw=Math.max(1,cw*0.72);
   let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W-PR}" height="${H}" rx="4" fill="var(--cbg)"/>`;
