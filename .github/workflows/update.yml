@@ -24,7 +24,7 @@ on:
   push:
     branches: [main]
     # v131：検証だけのスクリプト・ワークフローを変えたときは、サイトの更新を走らせない
-    paths: ["src/**", ".github/workflows/**", "requirements.txt", "!src/research_*.py", "!src/*_probe.py", "!.github/workflows/research_*.yml", "!.github/workflows/*_probe.yml"]
+    paths: ["src/**", ".github/workflows/**", "requirements.txt", "!src/research_*.py", "!src/*_probe.py", "!.github/workflows/research_*.yml", "!.github/workflows/*_probe.yml", "!src/edinet_fetch.py", "!.github/workflows/edinet.yml"]
 
 permissions:
   contents: write

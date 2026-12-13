@@ -1,0 +1,34 @@
+name: edinet
+# v133：EDINET の大量保有報告書・変更報告書（Secret：EDINET_API_KEY）。毎日、新しい分と、過去（2021年7月〜）へ少しずつさかのぼる
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 9 * * *"   # 毎日 18:23 JST（EDINET は夕方まで提出が続く）
+  push:
+    paths: ["src/edinet_fetch.py", ".github/workflows/edinet.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: edinet
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: fetch
+        env:
+          EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}
+        run: python src/edinet_fetch.py
+      - name: commit
+        run: |
+          git config user.name "a1-bot"
+          git config user.email "a1-bot@users.noreply.github.com"
+          git add data/lvh_jp.json 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "data: 大量保有報告書 $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done
