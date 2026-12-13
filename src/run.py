@@ -401,7 +401,43 @@ def avwap_state(df: pd.DataFrame) -> dict | None:
     return out
 
 
-def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 130, nw: int = 104, nm: int = 72, sig=None) -> dict:
+def swing_points(df: pd.DataFrame, L: int = 5) -> list:
+    """v129：Liquidity Pools（Liquidity_Pools_Light.pine）の山谷と同じ決め方。
+    山＝左右 L 本に高い高値がない足（左は同じ高さも不可＝同じなら左が山、右は同じ高さまで可。ta.pivothigh と同じ）。谷も同じ。
+    同じ向きの山が続く区間はひとつのスイングとして、比較の基準（前の区間の極値）を区間の外に固定する。
+    返り値：[(足の番号, 1=山/-1=谷, 価格, 印 0=なし 1=HH 2=LH 3=HL 4=LL)]"""
+    h = df["high"].to_numpy(float)
+    lo = df["low"].to_numpy(float)
+    n = len(h)
+    out = []
+    zz, lastH, prevH, lastL, prevL = 0, np.nan, np.nan, np.nan, np.nan
+    for i in range(L, n - L):
+        if np.isnan(h[i]) or np.isnan(lo[i]):
+            continue
+        isH = h[i] > np.nanmax(h[i - L:i]) and h[i] >= np.nanmax(h[i + 1:i + L + 1])
+        isL = lo[i] < np.nanmin(lo[i - L:i]) and lo[i] <= np.nanmin(lo[i + 1:i + L + 1])
+        if isH:   # Pine と同じく、同じ足なら山を先に処理する
+            new = zz != 1
+            if new:
+                prevH = lastH
+            m = 0 if np.isnan(prevH) else (1 if h[i] > prevH else 2)
+            out.append((i, 1, float(h[i]), m))
+            if new or h[i] > lastH:
+                lastH = h[i]
+            zz = 1
+        if isL:
+            new = zz != -1
+            if new:
+                prevL = lastL
+            m = 0 if np.isnan(prevL) else (3 if lo[i] > prevL else 4)
+            out.append((i, -1, float(lo[i]), m))
+            if new or lo[i] < lastL:
+                lastL = lo[i]
+            zz = -1
+    return out
+
+
+def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 250, nw: int = 104, nm: int = 72, sig=None) -> dict:   # v129：日足は1年（250本）
     """サイトのチャート（コードにマウスを乗せると出る）。
     日足：直近 n 本と50日線・200日線。w 週足：直近 nw 本と10週線・30週線（週足Stageと同じ線）。
     m 月足：直近 nm 本と月足雲（高値・安値の6か月平均）・月足パラボリック。週足・月足は作りかけの足も含む（TradingView と同じ）。
@@ -420,6 +456,20 @@ def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 130, nw: int = 104, nm: i
         out["vc"] = [int(round(float(x))) for x in vcs_series(df)[-n:]]
     except Exception as e:  # noqa: BLE001
         print("vcs chart failed", e, file=sys.stderr)
+    try:   # v129：Liquidity Pools（TradingView の自作インジケータ）の山谷。左右5本のピボット（高値・安値）と HH/LH/HL/LL
+        base_ = len(df) - n
+        out["pv"] = [[i - base_, k, round(v, nd), m] for i, k, v, m in swing_points(df) if i >= base_]
+    except Exception as e:  # noqa: BLE001
+        print("swing chart failed", e, file=sys.stderr)
+    try:   # v129：移動平均乖離率（daisuke_gewinn「Moving average deviation rate」。TradingView のスイングのレイアウトと同じ 21日・2σ）
+        sm_ = c.rolling(21).mean()
+        rt_ = c / sm_ * 100 - 100
+        ce_ = rt_.rolling(42).mean()
+        sd_ = rt_.rolling(42).std(ddof=0)
+        r2_ = lambda s_: [None if not (x == x) else round(float(x), 2) for x in s_.iloc[-n:]]  # noqa: E731
+        out["md"] = {"r": r2_(rt_), "m": r2_(ce_), "u": r2_(ce_ + 2 * sd_), "d": r2_(ce_ - 2 * sd_)}
+    except Exception as e:  # noqa: BLE001
+        print("ma deviation chart failed", e, file=sys.stderr)
 
     def agg(freq):
         g = df.groupby(df.index.to_period(freq))
@@ -433,10 +483,11 @@ def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 130, nw: int = 104, nm: i
         a30 = w["close"].rolling(30, min_periods=30).mean()
         wu = w["high"].rolling(10, min_periods=10).mean()   # v119：週足のMAクラウドは10週（TradingView の Trend + Darvas + Cloud + Structure の週足 SMA 10 に合わせた）
         wd = w["low"].rolling(10, min_periods=10).mean()
-        w, a10, a30, wu, wd = w.iloc[-nw:], a10.iloc[-nw:], a30.iloc[-nw:], wu.iloc[-nw:], wd.iloc[-nw:]
+        wsar = pd.Series(A.pine_sar(w["high"].to_numpy(float), w["low"].to_numpy(float), w["close"].to_numpy(float)), index=w.index)   # v129：週足のパラボリック（月足と同じ 0.02・0.02・0.2）
+        w, a10, a30, wu, wd, wsar = w.iloc[-nw:], a10.iloc[-nw:], a30.iloc[-nw:], wu.iloc[-nw:], wd.iloc[-nw:], wsar.iloc[-nw:]
         out["w"] = {"t": [int(x.strftime("%y%m%d")) for x in w["day"]], "o": rr(w["open"]), "h": rr(w["high"]),
                     "l": rr(w["low"]), "c": rr(w["close"]), "v": vv(w["volume"]), "a": rr(a10), "b": rr(a30),
-                    "u": rr(wu), "d": rr(wd)}
+                    "u": rr(wu), "d": rr(wd), "p": rr(wsar)}
     except Exception as e:  # noqa: BLE001
         print("weekly chart failed", e, file=sys.stderr)
     try:
@@ -782,6 +833,9 @@ def theme_strength(mkt: str, prices: dict, tick: dict, uni: pd.DataFrame, last_d
 PERS = [("1D", 1), ("5D", 5), ("10D", 10), ("1M", 21), ("3M", 63), ("6M", 126), ("1Y", 252)]
 
 
+GCH: dict = {}   # v129：テーマ・業種の指数のチャート（{mkt}_gcharts.json）
+
+
 def group_pages(groups: list, getp, names: dict, last_day) -> dict:
     """v124：テーマ・業種のページ（stock-themes.com のような一覧と詳細）用のデータ。
     groups：[(名前, 種類, [銘柄コード])]。指数は構成銘柄の日々の騰落率の単純平均をつないだもの（1日 ±30% で切る）。
@@ -802,8 +856,12 @@ def group_pages(groups: list, getp, names: dict, last_day) -> dict:
     if not closes:
         return {}
     C = pd.DataFrame({c: p["close"] for c, p in closes.items()}).sort_index()
-    C = C[C.index <= last_day].iloc[-300:].ffill()
+    C = C[C.index <= last_day].iloc[-470:].ffill()   # v129：200日線を1年ぶん出すため470日
     R_ = C.pct_change(fill_method=None).clip(-0.3, 0.3)
+    PC = C.shift(1)
+    RO, RH, RL = ({c: p[k] for c, p in closes.items()} for k in ("open", "high", "low"))
+    RO, RH, RL = (pd.DataFrame(x).reindex(C.index) / PC - 1 for x in (RO, RH, RL))
+    RO, RH, RL = RO.clip(-0.3, 0.3), RH.clip(-0.3, 0.3), RL.clip(-0.3, 0.3)
     dates = C.index[-260:]
     for c, p in closes.items():
         s = p["close"]
@@ -819,6 +877,20 @@ def group_pages(groups: list, getp, names: dict, last_day) -> dict:
         dr = R_[cs].mean(axis=1, skipna=True).fillna(0.0)
         ix = (1 + dr).cumprod()
         ix = ix / ix.iloc[-1] * 100
+        try:   # v129：ランキングでマウスを乗せたときのチャート（1年の日足。始値・高値・安値も、構成銘柄の前日の終値からの騰落率の平均でつくる）
+            prev = ix.shift(1)
+            o_ = prev * (1 + RO[cs].mean(axis=1, skipna=True).fillna(0.0))
+            h_ = np.maximum(prev * (1 + RH[cs].mean(axis=1, skipna=True).fillna(0.0)), np.maximum(o_, ix))
+            l_ = np.minimum(prev * (1 + RL[cs].mean(axis=1, skipna=True).fillna(0.0)), np.minimum(o_, ix))
+            m2 = ix.rolling(200, min_periods=200).mean()
+            eu_ = h_.ewm(span=21, adjust=False).mean()
+            el_ = l_.ewm(span=21, adjust=False).mean()
+            D_ = ix.index[-250:]
+            f2 = lambda s_: [None if not (x == x) else round(float(x), 2) for x in s_.reindex(D_).to_numpy()]  # noqa: E731
+            GCH[name] = {"t": [int(d.strftime("%y%m%d")) for d in D_], "o": f2(o_), "h": f2(h_), "l": f2(l_), "c": f2(ix),
+                         "eu": f2(eu_), "el": f2(el_), "b": f2(m2), "v": [0] * len(D_)}
+        except Exception as e:  # noqa: BLE001
+            print("group chart failed", name, e, file=sys.stderr)
         rr = [round((float(ix.iloc[-1]) / float(ix.iloc[-1 - k]) - 1) * 100, 1) if len(ix) > k else None for _, k in PERS]
         out.append({"name": name, "kind": kind, "n": len(cs), "codes": cs,
                     "idx": [round(float(v), 2) for v in ix.reindex(dates).to_numpy()], "r": rr})
@@ -998,6 +1070,7 @@ def main(mkt: str) -> None:
 
     rows = []
     rows2 = []  # 日経225 基準（日本株だけ）
+    MSF = [None, None, None]
     charts = {}
     charts_x = {}   # v128：見送りの銘柄のチャート
     for t, i in tick.items():
@@ -1010,13 +1083,19 @@ def main(mkt: str) -> None:
         try:
             full = A.compute(df, is_jp, idx, vixc, spy, gv, nxt, fgs)
             r = full.iloc[-1]
+            if MSF[0] is None and len(full) >= 300 and full.index[-260:].equals(idx.index[idx.index <= last_day][-260:]):
+                MSF[0] = full   # v129：環境のカードの推移（地合い①・G/V・底打ちレーダー・恐怖指数は銘柄によらない）
+                MSF[2] = df
         except Exception as e:  # noqa: BLE001
             print("compute failed", t, e, file=sys.stderr)
             continue
         r2 = None
         if idx2 is not None:
             try:
-                r2 = A.compute(df, is_jp, idx2, vixc, spy, gv, nxt, fgs).iloc[-1]
+                full2 = A.compute(df, is_jp, idx2, vixc, spy, gv, nxt, fgs)
+                r2 = full2.iloc[-1]
+                if MSF[2] is df:
+                    MSF[1] = full2
             except Exception as e:  # noqa: BLE001
                 print("compute (nikkei) failed", t, e, file=sys.stderr)
         u = uni.iloc[i]
@@ -1117,6 +1196,31 @@ def main(mkt: str) -> None:
     rows.sort(key=lambda x: (-x["judge"], -(x["up"] or -99)))
     rows2.sort(key=lambda x: (-x["judge"], -(x["up"] or -99)))
     # 地合いの説明（指数の終値と200日線、底打ちレーダー、G/V）
+    def market_series(idx_, fullm):
+        """v129：環境のカードの1年の推移。d 日付、c 指数・b 200日線、vix、mk 地合い①、b16 底打ちレーダー、gv G/V の状態・gr G/V の比率、fg 恐怖指数"""
+        try:
+            ixc_ = idx_["close"][idx_.index <= last_day]
+            D_ = ixc_.index[-250:]
+            f2 = lambda s_, k=2: [None if not (x == x) else round(float(x), k) for x in s_.to_numpy()]  # noqa: E731
+            o = {"d": [int(x.strftime("%y%m%d")) for x in D_], "c": f2(ixc_.reindex(D_)), "b": f2(ixc_.rolling(200).mean().reindex(D_)),
+                 "vix": f2(vixc.reindex(D_, method="ffill"))}
+            if fullm is not None:
+                fm = fullm.reindex(D_)
+                o["mk"] = [None if not (x == x) else int(x) for x in fm["mkt"].to_numpy()]
+                if is_jp:
+                    o["b16"] = [None if not (x == x) else int(x) for x in fm["b16"].to_numpy()]
+                    o["gv"] = [None if not (x == x) else int(x) for x in fm["gv"].to_numpy()]
+                elif "fg" in fm:
+                    o["fg"] = f2(fm["fg"], 1)
+            if is_jp:   # G/V の比率（IWF÷IWD）。日本の各日には前日の米国の値（判定と同じ）
+                o["gr"] = f2(ratio.reindex(D_ - pd.Timedelta(days=1), method="ffill"), 4)
+            if not is_jp and fgs is not None and "fg" not in o:
+                o["fg"] = f2(fgs.reindex(D_, method="ffill"), 1)
+            return o
+        except Exception as e:  # noqa: BLE001
+            print("market series failed", e, file=sys.stderr)
+            return None
+
     def market_info(rows, idx, idx_t, name):
         ixc = idx["close"]
         m200 = ixc.rolling(200).mean().iloc[-1]
@@ -1136,6 +1240,7 @@ def main(mkt: str) -> None:
                      if (fgs is not None and len(fgs[fgs.index <= last_day].dropna())) else None),
         }
     mkt_info = market_info(rows, idx, idx_t, "TOPIX" if is_jp else "S&P500")
+    mkt_info["series"] = market_series(idx, MSF[0])
     try:  # v70：業種の強さ（行に順位、データに業種ランキング）
         sectors, smap = sector_strength(prices, tick, uni, last_day)
     except Exception as e:  # noqa: BLE001
@@ -1192,7 +1297,7 @@ def main(mkt: str) -> None:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     if is_jp and rows2:  # 基準を日経225にしたときの判定（サイトの設定で切り替え）
         out2 = dict(out, count=len(rows2), counts={str(j): sum(1 for x in rows2 if x["judge"] == j) for j in range(6)},
-                    marketInfo=market_info(rows2, idx2, idx2_t, "日経225"), rows=rows2)
+                    marketInfo=dict(market_info(rows2, idx2, idx2_t, "日経225"), series=market_series(idx2, MSF[1])), rows=rows2)
         with open(os.path.join(DOCS, f"{mkt}_n225.json"), "w", encoding="utf-8") as f:
             json.dump(out2, f, ensure_ascii=False, separators=(",", ":"))
         print("n225 counts", out2["counts"])
@@ -1223,6 +1328,15 @@ def main(mkt: str) -> None:
             gp["market"], gp["date"] = mkt, str(last_day.date())
             with open(os.path.join(DOCS, f"{mkt}_groups.json"), "w", encoding="utf-8") as f:
                 json.dump(gp, f, ensure_ascii=False, separators=(",", ":"))
+            if GCH:   # v129：ランキングのテーマ・業種にマウスを乗せたときのチャート。市場の指数（TOPIX・S&P500）を同じ日から重ねて比べる
+                t0_ = next(iter(GCH.values()))["t"]
+                D_ = pd.to_datetime([f"20{x:06d}" for x in t0_], format="%Y%m%d")
+                bm_ = idx["close"].reindex(D_, method="ffill")
+                with open(os.path.join(DOCS, f"{mkt}_gcharts.json"), "w", encoding="utf-8") as f:
+                    json.dump({"date": str(last_day.date()), "bmName": "TOPIX" if is_jp else "S&P500",
+                               "bm": [None if not (x == x) else round(float(x), 2) for x in bm_.to_numpy()], "charts": GCH},
+                              f, ensure_ascii=False, separators=(",", ":"))
+                print("group charts", len(GCH))
             print("groups page", len(gp["groups"]), "members", len(gp["members"]))
     except Exception as e:  # noqa: BLE001
         print("groups page failed", e, file=sys.stderr)
