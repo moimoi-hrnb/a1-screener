@@ -86,8 +86,8 @@ def collect(codes: list[str]):
         fn = os.path.join(CACHE, f"{c}.csv")
         old = pd.read_csv(fn, parse_dates=["d"]) if os.path.exists(fn) else None
         frm = start if old is None or not len(old) else max(start, old["d"].max() - pd.Timedelta(days=10))
-        if old is not None and len(old) and (today - old["d"].max()).days <= 3:
-            continue
+        if old is not None and len(old) and (today - old["d"].max()).days <= (3 if today.weekday() == 0 else 1):
+            continue   # 最新の申込日まであれば取りに行かない（月曜は金曜まで）
         try:
             df = fetch(c, frm.strftime("%Y / %m / %d"), today.strftime("%Y / %m / %d"))
         except Exception as e:  # noqa: BLE001
@@ -175,15 +175,62 @@ def analyze(codes: list[str]) -> list[str]:
     return L
 
 
+SALT = b"a1-screener-taisyaku-v1"
+
+
+def publish(codes: list[str]) -> None:
+    """v132：サイトの「日証金の貸借残」用。ご本人だけが見られるように、合言葉（GitHub の Secret：TAISYAKU_PASS）から作った鍵で暗号化して
+    tsk-jp ブランチに置く（AES-256-GCM、鍵は PBKDF2-SHA256 20万回。中身は gzip した JSON）。合言葉が無ければ何もしない。
+    サイトは、ご本人がブラウザに入れた合言葉で、ブラウザの中でだけ読み解く。合言葉を知らない人には読めない（日証金の私的利用の条件に合わせる）。"""
+    pw = os.environ.get("TAISYAKU_PASS", "")
+    if not pw:
+        print("TAISYAKU_PASS がないので、サイト用のファイルは作らない")
+        return
+    import base64
+    import gzip
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+    key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=SALT, iterations=200_000).derive(pw.encode("utf-8"))
+    aes = AESGCM(key)
+
+    def enc(obj) -> str:
+        iv = os.urandom(12)
+        raw = gzip.compress(json.dumps(obj, separators=(",", ":")).encode("utf-8"))
+        return base64.b64encode(iv + aes.encrypt(iv, raw, None)).decode("ascii")
+    out = os.path.join(ROOT, "build", "tsk_pub")
+    if os.path.isdir(out):
+        import shutil
+        shutil.rmtree(out)
+    os.makedirs(out)
+    latest = {}
+    for c in codes:
+        fn = os.path.join(CACHE, f"{c}.csv")
+        if not os.path.exists(fn):
+            continue
+        d = pd.read_csv(fn, parse_dates=["d"]).dropna().sort_values("d").tail(270)
+        if len(d) < 5:
+            continue
+        rec = {"d": [int(x.strftime("%y%m%d")) for x in d["d"]], "L": [int(x) for x in d["L"]], "S": [int(x) for x in d["S"]]}
+        open(os.path.join(out, f"{c}.txt"), "w").write(enc(rec))
+        Lv, Sv = rec["L"][-1], rec["S"][-1]
+        L4 = rec["L"][-21] if len(rec["L"]) > 20 else None
+        latest[c] = [rec["d"][-1], Lv, Sv, (round(Lv / L4 - 1, 3) if L4 else None)]
+    open(os.path.join(out, "all.txt"), "w").write(enc(latest))
+    print("published (encrypted)", len(latest))
+
+
 def main():
     codes = stock_list()
     uni = set(pd.read_csv(os.path.join(ROOT, "data", "universe_jp.csv"), dtype=str)["code"])
     codes = [c for c in codes if c in uni]
     print("stocks", len(codes))
     collect(codes)
-    L = analyze(codes)
-    open(os.path.join(ROOT, "research", "taisyaku_eval.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
-    print("\n".join(L))
+    publish(codes)
+    if "--analyze" in sys.argv or not os.path.exists(os.path.join(ROOT, "research", "taisyaku_eval.md")):
+        L = analyze(codes)
+        open(os.path.join(ROOT, "research", "taisyaku_eval.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
+        print("\n".join(L))
 
 
 if __name__ == "__main__":
