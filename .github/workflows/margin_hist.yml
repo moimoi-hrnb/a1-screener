@@ -1,0 +1,30 @@
+name: margin_hist
+# JPX の信用残の過去ファイル（インターネットアーカイブ）を取り込む（src/margin_hist.py）
+on:
+  push:
+    paths: ["src/margin_hist.py", ".github/workflows/margin_hist.yml"]
+  workflow_dispatch:
+    inputs:
+      args: {description: "--dump など", required: false, default: ""}
+permissions:
+  contents: write
+concurrency: {group: margin_hist, cancel-in-progress: false}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install requests pdfplumber
+      - uses: actions/cache/restore@v4
+        with: {path: build/mhist, key: "mhist-${{ github.run_id }}", restore-keys: "mhist-"}
+      - run: python src/margin_hist.py ${{ github.event.inputs.args || '--dump' }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with: {path: build/mhist, key: "mhist-${{ github.run_id }}"}
+      - name: commit
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A research/margin data/margin_hist_jp.json 2>/dev/null; git commit -m "margin: JPX 信用残の過去分（アーカイブ）" && (for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done) || true

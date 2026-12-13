@@ -1,0 +1,115 @@
+"""JPX の銘柄別信用取引残高の過去ファイル（インターネットアーカイブ web.archive.org に残っている分）を取り込む。
+JPX のサイトには直近5日分しか残らない（2026年9月まで週1回 syumatsuYYYYMMDD00.pdf、以後毎営業日 YYYYMMDD_mtall.pdf）。
+build/mhist/raw/{日付}.pdf にためる（Actions のキャッシュ）。--dump：形式の違う年のPDFの先頭を research/margin/old_*.txt に書く。
+data/margin_hist_jp.json：{"days": {"YYYY-MM-DD": {"コード": [売残, 買残]}}}（合計＝制度＋一般、株数。株探の信用残と同じ数字）"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+import re
+import sys
+import time
+
+import requests
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RAW = os.path.join(ROOT, "build", "mhist", "raw")
+OUT = os.path.join(ROOT, "data", "margin_hist_jp.json")
+H = {"User-Agent": "Mozilla/5.0"}
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+
+def cdx():
+    for i in range(5):
+        try:
+            r = requests.get("https://web.archive.org/cdx/search/cdx",
+                             params={"url": "jpx.co.jp/markets/statistics-equities/margin/*", "output": "json",
+                                     "fl": "original,timestamp,statuscode", "filter": "statuscode:200", "limit": "200000"},
+                             headers=H, timeout=180)
+            rows = r.json()[1:]
+            break
+        except Exception as e:  # noqa: BLE001
+            print("cdx retry", i, e, flush=True)
+            time.sleep(30)
+    else:
+        return {}
+    files = {}
+    for o, ts, _ in rows:
+        m = re.search(r"(?:syumatsu(\d{8})00|(\d{8})_mtall)\.pdf$", o)
+        if m:
+            d = m.group(1) or m.group(2)
+            files.setdefault(d, []).append((o, ts))
+    return files
+
+
+def download(files):
+    os.makedirs(RAW, exist_ok=True)
+    n = 0
+    for d in sorted(files):
+        fn = os.path.join(RAW, d + ".pdf")
+        if os.path.exists(fn) and os.path.getsize(fn) > 10000:
+            continue
+        for o, ts in sorted(files[d], key=lambda z: z[1], reverse=True)[:3]:
+            ok = False
+            for i in range(6):
+                try:
+                    r = requests.get(f"https://web.archive.org/web/{ts}id_/{o}", headers=H, timeout=180)
+                except Exception as e:  # noqa: BLE001
+                    print("get err", d, e, flush=True)
+                    time.sleep(20)
+                    continue
+                if r.status_code == 429:
+                    time.sleep(30 * (i + 1))
+                    continue
+                if r.status_code == 200 and r.content.startswith(b"%PDF"):
+                    open(fn, "wb").write(r.content)
+                    ok = True
+                break
+            time.sleep(4)
+            if ok:
+                n += 1
+                print("got", d, os.path.getsize(fn), flush=True)
+                break
+    print("downloaded", n, "have", len(os.listdir(RAW)), flush=True)
+
+
+def main():
+    files = cdx()
+    print("archive dates", len(files), flush=True)
+    download(files)
+    from margin_fetch import pdf_text, parse
+    if "--dump" in sys.argv:
+        ds = sorted(f[:8] for f in os.listdir(RAW))
+        pick = {}
+        for d in ds:
+            pick.setdefault(d[:4], d)
+        os.makedirs(os.path.join(ROOT, "research", "margin"), exist_ok=True)
+        for y, d in pick.items():
+            lines = pdf_text(open(os.path.join(RAW, d + ".pdf"), "rb").read())
+            open(os.path.join(ROOT, "research", "margin", f"old_{d}.txt"), "w", encoding="utf-8").write("\n".join(lines[:120]))
+            print(d, "lines", len(lines), "parsed(new fmt)", len(parse(lines)), flush=True)
+        return
+    js = json.load(open(OUT, encoding="utf-8")) if os.path.exists(OUT) else {"days": {}}
+    for f in sorted(os.listdir(RAW)):
+        d = f[:8]
+        key = f"{d[:4]}-{d[4:6]}-{d[6:]}"
+        if key in js["days"]:
+            continue
+        lines = pdf_text(open(os.path.join(RAW, f), "rb").read())
+        rec = parse_any(lines)
+        print(key, len(rec), flush=True)
+        if len(rec) > 500:
+            js["days"][key] = rec
+    json.dump(js, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print("days", len(js["days"]))
+
+
+def parse_any(lines):
+    from margin_fetch import parse
+    r = parse(lines)
+    return {k: v[:2] for k, v in r.items()}
+
+
+if __name__ == "__main__":
+    main()
