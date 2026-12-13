@@ -51,6 +51,12 @@ jobs:
           else
             echo "list=jp us" >> $GITHUB_OUTPUT
           fi
+      - name: margin（日本株：JPX の銘柄別信用取引残高を先に取り込む）
+        if: contains(steps.m.outputs.list, 'jp')
+        continue-on-error: true
+        run: |
+          pip install pdfplumber >/dev/null
+          python src/margin_fetch.py
       - name: compute
         if: steps.m.outputs.list != ''
         run: |
