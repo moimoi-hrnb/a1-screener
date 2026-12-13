@@ -148,8 +148,12 @@ def main():
 
 def pd_bd(a, b):
     """a から b までの営業日数（土日だけ除く）"""
-    import numpy as np
-    return int(np.busday_count(a, b))
+    x, y = dt.date.fromisoformat(a), dt.date.fromisoformat(b)
+    n = 0
+    while x < y:
+        x += dt.timedelta(days=1)
+        n += x.weekday() < 5
+    return n
 
 
 def diffs(lines):
