@@ -290,14 +290,6 @@ function render(){
   if(!data){return}
   const m=data.marketInfo||{};
   const s=[];
-  s.push(`<div class="card"><div class="k">データの日付</div><div class="v">${data.date}</div><div class="sub" title="計算が終わってサイトに送った時刻（日本時間）。表示されるのはその1〜2分後">更新 ${data.updated}</div></div>`);
-  if(mkt==="jp") s.push(`<div class="card"><div class="k">基準の指数</div><div class="ixsw"><button data-ix="topix" class="${ixSel==="topix"?"on":""}" title="既定。2020–26年の検証で年率 +1〜1.5% 良い">TOPIX</button><button data-ix="n225" class="${ixSel==="n225"?"on":""}" title="2000–26年の検証では年率 +4%・最大の落ち込みが約27ポイント浅い（2020–26年は TOPIX が上）">日経225</button></div><div class="sub">${ixFallback?"日経225のデータがまだ無いので TOPIX で表示":"地合い①・底打ちレーダー・RS に使う（ブラウザが覚えます）"}</div></div>`);
-  s.push(`<div class="card ${m.above200?'pos':'neg'}"><div class="k">${m.index} と200日線</div><div class="v">${m.above200?'上':'下'}</div><div class="sub">${fmt(m.indexClose)} / ${fmt(m.index200)}</div>${SPK_IX}</div>`);
-  s.push(`<div class="card ${m.mktOK?'pos':'neg'}"><div class="k">地合い（判定の①）</div><div class="v">${m.mktOK?'○ 買える':'× 見送り'}</div><div class="sub">${mkt==="us"?"S&P500が200日線の上":"底打ちレーダーが段階5でない・G/Vが過熱でない"}</div>${SPK_MK}</div>`);
-  if(mkt==="us") s.push(`<div class="card ${m.fear==null?'mid':(m.fear<40?'neg':'pos')}"><div class="k">恐怖指数（再現）</div><div class="v">${m.fear==null?'—':Math.round(m.fear)+(m.fear<40?' 見送り':' 買える')}</div><div class="sub">${m.fear!=null&&m.fear<40?"40まであと "+fmt(40-m.fear,1)+"。見送り中の合図は表に参考で表示":"40未満の日は新しい買いを見送り"}</div>${SPK_FG}</div>`);
-  if(mkt==="jp") s.push(`<div class="card ${GVPN[m.gv]||'mid'}"><div class="k">G/V地合い（前日の米国）</div><div class="v">${GV[m.gv]||"—"}</div><div class="sub">${m.gv===5?"強気・過熱の日は買わない":m.gv===4?"底打ちレーダーの買いはこの日だけ":"&nbsp;"}</div>${SPK_GV}</div>`);
-  if(mkt==="jp") s.push(`<div class="card ${m.b16===5?'neg':m.b16>=2&&m.b16<=4?'pos':'mid'}"><div class="k">底打ちレーダー（${m.index}）</div><div class="v">${m.b16==null?"—":m.b16+" "+(B16[m.b16]||"")}</div><div class="sub">${m.b16===5?"底割れの間は買わない":m.b16>=2&&m.b16<=4?"段階が進んだ日は買いの合図":"&nbsp;"}</div>${SPK_B16}</div>`);
-  // v125：騰落レシオ（25日）。調べている全銘柄の値上がり数÷値下がり数。検証（research/ext_breadth.md・ext2_port.md）：合図の見送りに使うと期間で向きが変わるので目安
   // v129：環境のカードに1年の推移（マウスを乗せると、その日の値）
   const S=m.series||null, SD=S&&S.d;
   const spk=(id,lines,opt={})=>{if(!SD) return ""; const W=150,H=opt.H||34,n=SD.length; let lo=opt.lo??Infinity, hi=opt.hi??-Infinity;
@@ -317,6 +309,14 @@ function render(){
   const SPK_B16=S&&S.b16?spk("b16",[{v:S.b16,c:"var(--text)",w:1.1}],{lo:0,hi:5,strip:i=>B16C[S.b16[i]],tip:i=>`${dd(i)}　段階 ${S.b16[i]??"—"} ${B16[S.b16[i]]||""}`}):"";
   const SPK_FG=S&&S.fg?spk("fg",[{v:S.fg,c:"var(--text)"}],{lo:0,hi:100,refs:[{v:40,c:"var(--neg)"}],tip:i=>`${dd(i)}　恐怖指数 ${ff(S.fg[i])}`}):"";
   const SPK_VIX=S&&S.vix?spk("vix",[{v:S.vix,c:"var(--text)"}],{refs:[{v:20,c:"var(--good)"},{v:30,c:"var(--neg)"}],tip:i=>`${dd(i)}　VIX ${ff(S.vix[i],2)}`}):"";
+  s.push(`<div class="card"><div class="k">データの日付</div><div class="v">${data.date}</div><div class="sub" title="計算が終わってサイトに送った時刻（日本時間）。表示されるのはその1〜2分後">更新 ${data.updated}</div></div>`);
+  if(mkt==="jp") s.push(`<div class="card"><div class="k">基準の指数</div><div class="ixsw"><button data-ix="topix" class="${ixSel==="topix"?"on":""}" title="既定。2020–26年の検証で年率 +1〜1.5% 良い">TOPIX</button><button data-ix="n225" class="${ixSel==="n225"?"on":""}" title="2000–26年の検証では年率 +4%・最大の落ち込みが約27ポイント浅い（2020–26年は TOPIX が上）">日経225</button></div><div class="sub">${ixFallback?"日経225のデータがまだ無いので TOPIX で表示":"地合い①・底打ちレーダー・RS に使う（ブラウザが覚えます）"}</div></div>`);
+  s.push(`<div class="card ${m.above200?'pos':'neg'}"><div class="k">${m.index} と200日線</div><div class="v">${m.above200?'上':'下'}</div><div class="sub">${fmt(m.indexClose)} / ${fmt(m.index200)}</div>${SPK_IX}</div>`);
+  s.push(`<div class="card ${m.mktOK?'pos':'neg'}"><div class="k">地合い（判定の①）</div><div class="v">${m.mktOK?'○ 買える':'× 見送り'}</div><div class="sub">${mkt==="us"?"S&P500が200日線の上":"底打ちレーダーが段階5でない・G/Vが過熱でない"}</div>${SPK_MK}</div>`);
+  if(mkt==="us") s.push(`<div class="card ${m.fear==null?'mid':(m.fear<40?'neg':'pos')}"><div class="k">恐怖指数（再現）</div><div class="v">${m.fear==null?'—':Math.round(m.fear)+(m.fear<40?' 見送り':' 買える')}</div><div class="sub">${m.fear!=null&&m.fear<40?"40まであと "+fmt(40-m.fear,1)+"。見送り中の合図は表に参考で表示":"40未満の日は新しい買いを見送り"}</div>${SPK_FG}</div>`);
+  if(mkt==="jp") s.push(`<div class="card ${GVPN[m.gv]||'mid'}"><div class="k">G/V地合い（前日の米国）</div><div class="v">${GV[m.gv]||"—"}</div><div class="sub">${m.gv===5?"強気・過熱の日は買わない":m.gv===4?"底打ちレーダーの買いはこの日だけ":"&nbsp;"}</div>${SPK_GV}</div>`);
+  if(mkt==="jp") s.push(`<div class="card ${m.b16===5?'neg':m.b16>=2&&m.b16<=4?'pos':'mid'}"><div class="k">底打ちレーダー（${m.index}）</div><div class="v">${m.b16==null?"—":m.b16+" "+(B16[m.b16]||"")}</div><div class="sub">${m.b16===5?"底割れの間は買わない":m.b16>=2&&m.b16<=4?"段階が進んだ日は買いの合図":"&nbsp;"}</div>${SPK_B16}</div>`);
+  // v125：騰落レシオ（25日）。調べている全銘柄の値上がり数÷値下がり数。検証（research/ext_breadth.md・ext2_port.md）：合図の見送りに使うと期間で向きが変わるので目安
   const B=data.breadth; if(B){const h=B.h||[], mx=Math.max(160,...h), mn=Math.min(50,...h), W=150, H=34, X=i=>i*(W-2)/Math.max(1,h.length-1)+1, Y=v=>2+(mx-v)/(mx-mn)*(H-4);
     const ln=v=>`<line x1="0" x2="${W}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="${v>=120?"var(--neg)":v<=70?"var(--good)":"var(--line)"}" stroke-dasharray="3 3" stroke-width=".9"/>`;
     SPK.br={n:h.length,X,tip:i=>`${SD&&SD.length===h.length?dd(i)+"　":""}騰落レシオ ${fmt(h[i],0)}`};
