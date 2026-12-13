@@ -407,7 +407,7 @@ const spark=(vals,w,h,showLbl)=>{const v=vals.filter(x=>x!=null); if(v.length<2)
 const bigLine=(vals,dates,w,h)=>{const n=vals.length, mx=Math.max(...vals), mn=Math.min(...vals), sp=(mx-mn)||1, pr=44;
   const X=i=>6+i*(w-pr-12)/(n-1), Y=x=>8+(mx-x)/sp*(h-28), up=vals[n-1]>=vals[0];
   let s=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="max-width:100%;height:auto">`;
-  for(let k=0;k<=4;k++){const v=mn+sp*k/4, yy=Y(v); s+=`<line x1="6" x2="${w-pr}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${w-pr+4}" y="${yy+3}" font-size="10" fill="var(--sub)">${(v/vals[n-1]*100-100>=0?"+":"")}${(v/vals[n-1]*100-100).toFixed(0)}%</text>`;}
+  for(let k=0;k<=4;k++){const v=mn+sp*k/4, yy=Y(v); s+=`<line x1="6" x2="${w-pr}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${w-pr+4}" y="${yy+3}" font-size="10" fill="var(--sub)">${(v/vals[0]*100-100>=0?"+":"")}${(v/vals[0]*100-100).toFixed(0)}%</text>`;}
   let lm=""; dates.forEach((d,i)=>{const m=d.slice(5,7); if(m!==lm&&i>0&&(+m%3===1)){s+=`<text x="${X(i)}" y="${h-4}" font-size="10" fill="var(--sub)" text-anchor="middle">${+m}月</text>`;} lm=m;});
   s+=`<polyline points="${vals.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="${up?"var(--good)":"var(--neg)"}" stroke-width="2"/></svg>`; return s;};
 const rankChart=(rk,dts,tot,w,h)=>{const n=rk.length; if(!n) return ""; const X=i=>34+i*(w-50)/Math.max(1,n-1), Y=r=>10+(r-1)/(Math.max(2,tot)-1)*(h-34);
@@ -436,7 +436,7 @@ function gpDetail(head,g,D){const per=GP.per, M=D.members, tot=D.groups.filter(x
     return `<div class="gr ${cl}" style="cursor:default"><div class="rk">${i+1}</div><div class="gn"><a class="mn" href="https://jp.tradingview.com/chart/?symbol=${encodeURIComponent(sym(c))}" target="_blank" rel="noopener">${m.n||c}</a><small>${c}・売買代金 ${m.tv}${mkt==="jp"?"億円":"百万ドル"}/日</small></div><div>${spark(m.w,150,40,true)}</div><div class="gv ${v>0?"pos":v<0?"ngv":""}">${fmtP(v)}<small class="${m.r[0]>0?"pos":m.r[0]<0?"ngv":""}">1日 ${fmtP(m.r[0])}</small></div></div>`;}).join("");
   const rkNow=D.groups.filter(x=>x.kind===g.kind&&x.r[per]!=null).sort((a,b)=>b.r[per]-a.r[per]).findIndex(x=>x===g)+1;
   gpEl.innerHTML=`<div class="gin">${head}<div class="bc"><button class="gx" data-back="1" style="margin-left:0">‹ 一覧へ</button><span>${g.kind}</span>›<span class="cur">${g.name}</span><span style="border:0;color:var(--sub);font-weight:600">${PERJ[per]} ${fmtP(g.r[per])}・${tot}${g.kind}中 ${rkNow}位</span></div>
-    <div class="box"><h3>指数の1年の推移（構成銘柄の騰落率の単純平均）</h3>${bigLine(g.idx,D.dates,900,220)}</div>
+    <div class="box"><h3>指数の1年の推移（構成銘柄の騰落率の単純平均。右の目盛りは1年前からの騰落率）</h3>${bigLine(g.idx,D.dates,900,220)}</div>
     <div class="box"><h3>順位の推移（各月末までの1か月の騰落率の順位）</h3>${rankChart(g.rank||[],D.rankDates||[],tot,900,170)}</div>
     <div class="box"><h3>構成銘柄（${ms.length}）　${PERJ[per]}の騰落率の順</h3><p class="note" style="margin:0 0 6px">銘柄名を押すと TradingView で開きます。線は1年の週足。</p><div class="gl">${list}</div></div></div>`;}
 document.getElementById("gpbtn").addEventListener("click",gpOpen);
