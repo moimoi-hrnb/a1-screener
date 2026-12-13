@@ -27,19 +27,28 @@ def pdf_text(b: bytes) -> list[str]:
     return out
 
 
-NUM = r"(?:▲\s?)?[\d,]+"
+TOK = re.compile(r"▲\s?[\d,]+|[\d,]+\.\d+%|\*|-|[\d,]+")
 
 
 def parse(lines: list[str]) -> dict:
-    """1行＝1銘柄。コード（5桁、末尾0）と ISIN の後の数字を読む。数字の並びは research/margin/sample.txt で確かめた形に合わせる。"""
+    """株数の行（「コード ISIN株数 Shs. …」）を読む。並び（research/margin/sample.txt で確かめた形）：
+    売残 合計・前日比・上場株数比、買残 合計・前日比・上場株数比、売残 一般・前日比、売残 制度・前日比、買残 一般・前日比、買残 制度・前日比。
+    返り値：{コード4桁: [売残, 買残, 売残（制度）, 買残（制度）]}"""
     out = {}
     for ln in lines:
-        m = re.search(r"\s(\d{3}[0-9A-Z]0)\s+JP[0-9A-Z]{10}\s+(.*)$", ln)
+        m = re.search(r"(\d{3}[0-9A-Z]0)\s*[A-Z]{2}[0-9A-Z]{10}\s*株数\s*Shs\.\s*(.*)$", ln)
         if not m:
             continue
-        code = m.group(1)[:4]
-        nums = [int(x.replace("▲", "-").replace(" ", "").replace(",", "")) for x in re.findall(NUM, m.group(2))]
-        out[code] = nums
+        tk = TOK.findall(m.group(2))
+        if len(tk) < 14:
+            continue
+        num = lambda s: int(s.replace("▲", "-").replace(" ", "").replace(",", ""))  # noqa: E731
+        try:
+            sell, buy = num(tk[0]), num(tk[3])
+            s_std, b_std = num(tk[8]), num(tk[12])
+        except ValueError:
+            continue
+        out[m.group(1)[:4]] = [sell, buy, s_std, b_std]
     return out
 
 

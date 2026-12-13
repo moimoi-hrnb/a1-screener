@@ -601,6 +601,7 @@ def code_metrics(p: pd.DataFrame | None, last_day) -> dict | None:
 
 
 THEME_LOO: dict = {}
+MGS: dict = {}
 BREADTH: dict = {}
 
 
@@ -936,6 +937,27 @@ def main(mkt: str) -> None:
     except Exception as e:  # noqa: BLE001
         print("breadth failed", e, file=sys.stderr)
 
+    MG = {}
+    if is_jp:   # v126：銘柄別信用取引残高（JPX、毎営業日。data/margin_jp.json に margin.yml がためる）
+        try:
+            mj = json.load(open(os.path.join(CACHE, "margin_jp.json"), encoding="utf-8"))["days"]
+            MG = {k: mj[k] for k in sorted(mj)}
+        except Exception as e:  # noqa: BLE001
+            print("margin data missing", e, file=sys.stderr)
+    MGD = list(MG)
+
+    def margin_of(code: str):
+        if not MGD:
+            return None, None
+        ser = [(d, MG[d][code]) for d in MGD if code in MG[d]]
+        if not ser:
+            return None, None
+        d, (s, b, ss, bs) = ser[-1]
+        prev = next((v for dd, v in reversed(ser[:-1]) if (pd.Timestamp(d) - pd.Timestamp(dd)).days >= 7), None)
+        rec_ = {"d": d, "s": s, "b": b, "r": round(b / s, 2) if s > 0 else None, "bs": bs, "ss": ss,
+                "bw": (b - prev[1]) if prev else None, "sw": (s - prev[0]) if prev else None}
+        return rec_, [[dd[2:].replace("-", ""), v[0], v[1]] for dd, v in ser[-130:]]
+
     rows = []
     rows2 = []  # 日経225 基準（日本株だけ）
     charts = {}
@@ -1000,6 +1022,13 @@ def main(mkt: str) -> None:
             if kd_ is not None:
                 av["kd"] = str(kd_.date())
                 av["kl"] = int((kd_ - last_day.normalize()).days)
+        if is_jp:
+            mg_, mgs_ = margin_of(str(rec["code"]))
+            if mg_:
+                rec["mg"] = mg_
+                if rec2 is not None:
+                    rec2["mg"] = mg_
+                MGS[str(rec["code"])] = mgs_
         if av:
             rec["av"] = av
             if rec2 is not None:
@@ -1174,6 +1203,9 @@ def main(mkt: str) -> None:
                 charts[code]["sf"] = sf
         except Exception as e:  # noqa: BLE001
             print("rank chart failed", code, e, file=sys.stderr)
+    for code_, ch_ in charts.items():   # v126：信用残の推移（チャートの下に小さく）
+        if code_ in MGS and MGS[code_]:
+            ch_["mg"] = MGS[code_]
     with open(os.path.join(DOCS, f"{mkt}_charts.json"), "w", encoding="utf-8") as f:  # サイトのチャート（マウスを乗せたときだけ読む）
         json.dump({"date": out["date"], "charts": charts}, f, separators=(",", ":"))
     print("charts", len(charts))
