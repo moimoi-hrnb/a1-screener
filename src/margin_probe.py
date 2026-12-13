@@ -9,15 +9,14 @@ import requests
 
 H = {"User-Agent": "Mozilla/5.0"}
 log = {}
-for pat in ["jpx.co.jp/markets/statistics-equities/margin/tvdivq0000001rnl-att/*",
-            "www.jpx.co.jp/markets/statistics-equities/margin/tvdivq0000001rnl-att/*",
-            "jpx.co.jp/markets/statistics-equities/margin/*"]:
+for pat in ["mtall", "syumatsu", "margin"]:
     u = "https://web.archive.org/cdx/search/cdx"
     for i in range(4):
         try:
-            r = requests.get(u, params={"url": pat, "output": "json", "fl": "original,timestamp,statuscode,mimetype,length",
-                                         "filter": "statuscode:200", "collapse": "urlkey", "limit": "200000"},
-                             headers=H, timeout=180)
+            r = requests.get(u, params={"url": "jpx.co.jp", "matchType": "domain", "output": "json",
+                                         "fl": "original,timestamp,statuscode,mimetype,length",
+                                         "filter": ["statuscode:200", f"original:.*{pat}.*\\.(pdf|xls|xlsx|csv)"],
+                                         "collapse": "urlkey", "limit": "200000"}, headers=H, timeout=300)
             rows = r.json()[1:] if r.text.strip().startswith("[") else []
             break
         except Exception as e:  # noqa: BLE001
@@ -26,13 +25,16 @@ for pat in ["jpx.co.jp/markets/statistics-equities/margin/tvdivq0000001rnl-att/*
             time.sleep(20)
     files = {}
     for o, ts, st, mt, ln in rows:
-        m = re.search(r"(syumatsu(\d{8})00|(\d{8})_mtall)\.(pdf|xls|xlsx|csv)", o)
+        m = re.search(r"(syumatsu(\d{8})\d*|(\d{8})_mtall)\.(pdf|xls|xlsx|csv)", o)
         if m:
             files[m.group(2) or m.group(3)] = files.get(m.group(2) or m.group(3), []) + [[o, ts, mt, ln]]
     ds = sorted(files)
     by_year = {}
     for d in ds:
         by_year[d[:4]] = by_year.get(d[:4], 0) + 1
+    from collections import Counter
+    pc = Counter(re.sub(r"\d", "9", x[0].split("?")[0].rsplit("/", 2)[-2] + "/" + x[0].split("?")[0].rsplit("/", 1)[-1]) for x in rows)
+    print("patterns", pc.most_common(40), flush=True)
     print(pat, "rows", len(rows), "dates", len(ds), ds[:3], ds[-3:], by_year, flush=True)
     log[pat] = {"rows": len(rows), "by_year": by_year, "files": files}
 # 1つ実際に取ってみて、PDF の中身が取れるか
