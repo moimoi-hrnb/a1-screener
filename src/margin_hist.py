@@ -81,6 +81,17 @@ def main():
     print("archive dates", len(files), flush=True)
     download(files)
     from margin_fetch import pdf_text, parse
+    if "--check" in sys.argv:   # 7203・9984 の行をそのまま出す（形式の確かめ）
+        os.makedirs(os.path.join(ROOT, "research", "margin"), exist_ok=True)
+        L = []
+        for f in sorted(os.listdir(RAW)):
+            if f[:8] < "20240101":
+                continue
+            lines = pdf_text(open(os.path.join(RAW, f), "rb").read())
+            L.append(f"## {f} lines={len(lines)} head={lines[1][:80] if len(lines) > 1 else ''}")
+            L += [ln for ln in lines if re.search(r"(72030|99840)\s*JP", ln)]
+        open(os.path.join(ROOT, "research", "margin", "check.txt"), "w", encoding="utf-8").write("\n".join(L))
+        return
     if "--dump" in sys.argv:
         ds = sorted(f[:8] for f in os.listdir(RAW))
         pick = {}
