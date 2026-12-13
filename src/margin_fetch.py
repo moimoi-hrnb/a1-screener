@@ -93,5 +93,39 @@ def main():
     print("new days", got, "kept", len(days))
 
 
+FLAGS = os.path.join(ROOT, "data", "jpx_flags.json")
+BD = "https://www.jpx.co.jp/markets/statistics-equities/margin/tvdivq0000001r92-att/"
+
+
+def daily_flags():
+    """v131：日々公表銘柄・規制銘柄（JPX が信用取引の過熱で指定する銘柄。YYYYMMDD_mtdaily.pdf）。
+    行の先頭の印「規」＝規制銘柄（増担保など）、「日」＝日々公表銘柄。data/jpx_flags.json に最新の日の一覧を置く。"""
+    for d in latest_dates():
+        r = requests.get(BD + f"{d:%Y%m%d}_mtdaily.pdf", headers=H, timeout=60)
+        if r.status_code != 200 or not r.content.startswith(b"%PDF"):
+            continue
+        lines = pdf_text(r.content)
+        f = {}
+        for ln in lines:
+            m = re.search(r"(\d{3}[0-9A-Z]0)\s*JP[0-9A-Z]{10}", ln)
+            if not m:
+                continue
+            head = ln[:m.start()]
+            k = re.match(r"^\s*(?:[A-Z]\s+)?((?:[規日監株喚○]\s*)+)", head)
+            mk = k.group(1) if k else ""
+            f[m.group(1)[:4]] = "規" if "規" in mk else ("日" if "日" in mk else "")
+        f = {c: v for c, v in f.items() if v}
+        if len(f) < 3:
+            print("flags parse failed?", d, len(f), lines[:5], file=sys.stderr)
+            continue
+        json.dump({"date": str(d), "f": f}, open(FLAGS, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        print("jpx flags", d, len(f), sum(1 for v in f.values() if v == "規"))
+        return
+
+
 if __name__ == "__main__":
     main()
+    try:
+        daily_flags()
+    except Exception as e:  # noqa: BLE001
+        print("daily flags failed", e, file=sys.stderr)

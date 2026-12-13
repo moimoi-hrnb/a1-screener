@@ -1074,6 +1074,12 @@ def main(mkt: str) -> None:
     rows = []
     rows2 = []  # 日経225 基準（日本株だけ）
     MSF = [None, None, None]
+    JPXF = {}
+    if is_jp:
+        try:   # v131：JPX の日々公表銘柄・規制銘柄（src/margin_fetch.py が毎日取る）
+            JPXF = json.load(open(os.path.join(CACHE, "jpx_flags.json"), encoding="utf-8")).get("f", {})
+        except Exception:  # noqa: BLE001
+            JPXF = {}
     charts = {}
     charts_x = {}   # v128：見送りの銘柄のチャート
     for t, i in tick.items():
@@ -1131,6 +1137,17 @@ def main(mkt: str) -> None:
             rec["d25"] = round(float(c_.iloc[-1] / c_.iloc[-25:].mean() - 1) * 100, 1) if len(c_) >= 25 else None
             vs = vcs_series(df)
             rec["vcs"], rec["vcs10"] = round(float(vs[-1])), round(float(vs[-10:].max()))
+            # v131：SNS などでの過熱の代わりの印（research/heat_eval.md）：売買代金の急増（5日平均÷その前60日の中央値）×20日の騰落率。
+            #   強＝3倍以上かつ+30%以上、弱＝2倍以上かつ+15%以上、-1＝勢いだけ（+30%以上だが売買代金は1.5倍未満）。直近10日でいちばん強いもの
+            tv_ = c_ * df["volume"].astype(float)
+            tvr_ = tv_.rolling(5).mean() / tv_.rolling(60, min_periods=40).median().shift(5).replace(0, np.nan)
+            r20_ = c_ / c_.shift(20) - 1
+            st_ = np.where((tvr_ >= 3) & (r20_ >= 0.30), 2, np.where((tvr_ >= 2) & (r20_ >= 0.15), 1, np.where((r20_ >= 0.30) & (tvr_ < 1.5), -1, 0)))
+            rec["ht"] = int(st_[-10:].max()) if st_[-10:].max() > 0 else int(st_[-10:].min())
+            rec["tvr"] = None if not (tvr_.iloc[-1] == tvr_.iloc[-1]) else round(float(tvr_.iloc[-1]), 1)
+            rec["r20"] = None if not (r20_.iloc[-1] == r20_.iloc[-1]) else round(float(r20_.iloc[-1]) * 100, 1)
+            if is_jp and JPXF.get(str(rec["code"])):
+                rec["jf"] = JPXF[str(rec["code"])]   # 日々公表銘柄（日）・規制銘柄（規）
         except Exception as e:  # noqa: BLE001
             print("d25/vcs failed", t, e, file=sys.stderr)
         try:   # v120：AVWAP の今の状態（表・絞り込み）
@@ -1156,8 +1173,8 @@ def main(mkt: str) -> None:
                 rec2["av"] = av
         rows.append(rec)
         if rec2 is not None:
-            for k in ("mpA", "mpB", "mpC", "mpAd", "mpBd", "mcN", "d25", "vcs", "vcs10"):
-                rec2[k] = rec[k]
+            for k in ("mpA", "mpB", "mpC", "mpAd", "mpBd", "mcN", "d25", "vcs", "vcs10", "ht", "tvr", "r20", "jf"):
+                rec2[k] = rec.get(k)
             rows2.append(rec2)
         # v128：見送りの銘柄もチャートを作る。見送り以外はこれまでどおり {mkt}_charts.json に、見送りは銘柄ごとのファイル（charts-{mkt} ブランチ）に
         if True:
