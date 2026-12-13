@@ -1,0 +1,21 @@
+name: margin_probe
+on:
+  push:
+    paths: ["src/margin_probe.py", ".github/workflows/margin_probe.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install requests
+      - run: python src/margin_probe.py
+      - name: commit
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/margin/probe.json && git commit -m "research: 信用残の過去データの範囲" && (for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done) || true
