@@ -704,6 +704,68 @@ def theme_strength(mkt: str, prices: dict, tick: dict, uni: pd.DataFrame, last_d
     return out, cmap
 
 
+PERS = [("1D", 1), ("5D", 5), ("10D", 10), ("1M", 21), ("3M", 63), ("6M", 126), ("1Y", 252)]
+
+
+def group_pages(groups: list, getp, names: dict, last_day) -> dict:
+    """v124：テーマ・業種のページ（stock-themes.com のような一覧と詳細）用のデータ。
+    groups：[(名前, 種類, [銘柄コード])]。指数は構成銘柄の日々の騰落率の単純平均をつないだもの（1日 ±30% で切る）。
+    返り値：{"dates": 直近260日, "groups": [{name, kind, n, idx（260日）, r（期間ごとの騰落率%）, rank（月末ごとの1か月の順位）}], "members": {code: {n, r, w（週足の終値）, tv}}}"""
+    mem: dict = {}
+    closes = {}
+    for _, _, codes in groups:
+        for c in codes:
+            if c in closes:
+                continue
+            p = getp(c)
+            if p is None:
+                continue
+            p = p[p.index <= last_day]
+            if len(p) < 30 or p.index[-1] < last_day - pd.Timedelta(days=10):
+                continue
+            closes[c] = p
+    if not closes:
+        return {}
+    C = pd.DataFrame({c: p["close"] for c, p in closes.items()}).sort_index()
+    C = C[C.index <= last_day].iloc[-300:].ffill()
+    R_ = C.pct_change(fill_method=None).clip(-0.3, 0.3)
+    dates = C.index[-260:]
+    for c, p in closes.items():
+        s = p["close"]
+        rr = [round((float(s.iloc[-1]) / float(s.iloc[-1 - k]) - 1) * 100, 1) if len(s) > k else None for _, k in PERS]
+        wk = s[s.index > last_day - pd.Timedelta(days=371)].resample("W-FRI").last().dropna()
+        tv = float((p["close"] * p["volume"]).iloc[-20:].mean())
+        mem[c] = {"n": names.get(c, c), "r": rr, "w": [float(f"{x:.4g}") for x in wk.to_numpy()], "tv": round(tv / 1e8, 1)}
+    out = []
+    for name, kind, codes in groups:
+        cs = [c for c in codes if c in R_.columns]
+        if len(cs) < 3:
+            continue
+        dr = R_[cs].mean(axis=1, skipna=True).fillna(0.0)
+        ix = (1 + dr).cumprod()
+        ix = ix / ix.iloc[-1] * 100
+        rr = [round((float(ix.iloc[-1]) / float(ix.iloc[-1 - k]) - 1) * 100, 1) if len(ix) > k else None for _, k in PERS]
+        out.append({"name": name, "kind": kind, "n": len(cs), "codes": cs,
+                    "idx": [round(float(v), 2) for v in ix.reindex(dates).to_numpy()], "r": rr})
+    # 月末ごとの1か月の順位（種類ごと）
+    me = pd.Series(dates, index=dates).groupby([dates.year, dates.month]).last().to_list()[-13:]
+    for kind in {g["kind"] for g in out}:
+        gs = [g for g in out if g["kind"] == kind]
+        for g in gs:
+            g["rank"] = []
+        for d in me[1:]:
+            i = list(dates).index(d)
+            if i < 21:
+                for g in gs:
+                    g["rank"].append(None)
+                continue
+            vals = [(g["idx"][i] / g["idx"][i - 21] - 1, g) for g in gs]
+            vals.sort(key=lambda z: -z[0])
+            for k, (_, g) in enumerate(vals):
+                g["rank"].append(k + 1)
+    return {"dates": [str(d.date()) for d in dates], "rankDates": [str(d.date()) for d in me[1:]], "groups": out, "members": mem}
+
+
 def recent_days(mkt: str, last_date: pd.Timestamp) -> list[str]:
     """直近の取引日（古い順、最後が last_date）。サイトの「合図の日」を出すのに使う。"""
     try:
@@ -982,6 +1044,36 @@ def main(mkt: str) -> None:
         with open(os.path.join(DOCS, f"{mkt}_n225.json"), "w", encoding="utf-8") as f:
             json.dump(out2, f, ensure_ascii=False, separators=(",", ":"))
         print("n225 counts", out2["counts"])
+    try:  # v124：テーマ・業種のページ用（docs/data/{mkt}_groups.json、ページを開いたときだけ読む）
+        names_ = {str(c): (n if isinstance(n, str) else "") for c, n in zip(uni["code"], uni.get("name", pd.Series(dtype=str)))}
+        groups = []
+        fn = os.path.join(CACHE, f"themes_{mkt}.json")
+        if os.path.exists(fn):
+            for th in json.load(open(fn, encoding="utf-8")).get("themes", []):
+                cs = [str(m["code"]) for m in th.get("members", []) if mkt != "jp" or str(m["code"]) in names_]
+                groups.append((th["name"], "テーマ", cs))
+        secs: dict = {}
+        for r in rows:
+            if r.get("sector"):
+                secs.setdefault(r["sector"], []).append(str(r["code"]))
+        tvs = {}
+        for s, cs in secs.items():  # 業種は売買代金の上位60銘柄（多すぎると重いので）
+            def tv_(c):
+                p = prices.get(yahoo_ticker(mkt, c))
+                return float((p["close"] * p["volume"]).iloc[-20:].mean()) if p is not None and len(p) >= 20 else 0.0
+            groups.append((s, "業種", sorted(cs, key=tv_, reverse=True)[:60]))
+
+        def getp(c):
+            t_ = yahoo_ticker(mkt, c)
+            return prices.get(t_) if t_ in prices else extra.get(t_)
+        gp = group_pages(groups, getp, names_, last_day)
+        if gp:
+            gp["market"], gp["date"] = mkt, str(last_day.date())
+            with open(os.path.join(DOCS, f"{mkt}_groups.json"), "w", encoding="utf-8") as f:
+                json.dump(gp, f, ensure_ascii=False, separators=(",", ":"))
+            print("groups page", len(gp["groups"]), "members", len(gp["members"]))
+    except Exception as e:  # noqa: BLE001
+        print("groups page failed", e, file=sys.stderr)
     # v78：業種・テーマランキングのリーダー・資金の中心の銘柄にもチャート（ランキングでマウスを乗せたとき）
     rk_codes = {str(l["code"]) for x in sectors for l in x.get("lead", [])} | \
                {str(l["code"]) for x in themes for k in ("lead", "big") for l in x.get(k, [])}
