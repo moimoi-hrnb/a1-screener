@@ -21,10 +21,18 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 
 def cdx():
+    files = {}
+    for pfx in ("jpx.co.jp/markets/statistics-equities/margin/*", "jpx.co.jp/english/markets/statistics-equities/margin/*"):
+        for d, v in cdx1(pfx).items():
+            files.setdefault(d, []).extend(v)
+    return files
+
+
+def cdx1(pfx):
     for i in range(5):
         try:
             r = requests.get("https://web.archive.org/cdx/search/cdx",
-                             params={"url": "jpx.co.jp/markets/statistics-equities/margin/*", "output": "json",
+                             params={"url": pfx, "output": "json",
                                      "fl": "original,timestamp,statuscode", "filter": "statuscode:200", "limit": "200000"},
                              headers=H, timeout=180)
             rows = r.json()[1:]
