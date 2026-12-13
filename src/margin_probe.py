@@ -9,13 +9,13 @@ import requests
 
 H = {"User-Agent": "Mozilla/5.0"}
 log = {}
-for pat in ["mtall", "syumatsu", "margin"]:
+for pat in ["jpx.co.jp/english/markets/statistics-equities/margin/", "jpx.co.jp/markets/statistics-equities/margin/", "jpx.co.jp/english/markets/statistics-equities/", "jpx.co.jp/markets/equities/margin-daily/"]:
     u = "https://web.archive.org/cdx/search/cdx"
     for i in range(4):
         try:
-            r = requests.get(u, params={"url": "jpx.co.jp", "matchType": "domain", "output": "json",
+            r = requests.get(u, params={"url": pat, "matchType": "prefix", "output": "json",
                                          "fl": "original,timestamp,statuscode,mimetype,length",
-                                         "filter": ["statuscode:200", f"original:.*{pat}.*\\.(pdf|xls|xlsx|csv)"],
+                                         "filter": ["statuscode:200", "original:.*\\.(pdf|xls|xlsx|csv)$"],
                                          "collapse": "urlkey", "limit": "200000"}, headers=H, timeout=300)
             rows = r.json()[1:] if r.text.strip().startswith("[") else []
             break
