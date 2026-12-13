@@ -681,14 +681,15 @@ MGS: dict = {}
 BREADTH: dict = {}
 
 
-def theme_strength(mkt: str, prices: dict, tick: dict, uni: pd.DataFrame, last_day, extra: dict) -> tuple[list, dict]:
+def theme_strength(mkt: str, prices: dict, tick: dict, uni: pd.DataFrame, last_day, extra: dict, js=None, loo=True, light=False) -> tuple[list, dict]:
     """テーマの強さ（v71）。テーマの表（data/themes_{mkt}.json：テーマETFの全保有銘柄＋自作、毎週土曜に更新）から。
     強さは「主力」の銘柄（5つ未満なら全員）の騰落率の中央値をテーマどうしで順位にしたもの（業種と同じ作り方）。
     リーダー：売買代金がテーマの中央値以上で3か月の上げが大きい上位3銘柄。資金の中心：売買代金の上位2銘柄。
     検証：テーマは今の構成銘柄なので過去に当てはめられず、成績への効き目は検証できない。監視用（絞り込みには使わない）。
     返り値：(ランキング, 銘柄コード→[(テーマ名, 主力か)])"""
-    fn = os.path.join(CACHE, f"themes_{mkt}.json")
-    js = json.load(open(fn, encoding="utf-8"))
+    if js is None:
+        fn = os.path.join(CACHE, f"themes_{mkt}.json")
+        js = json.load(open(fn, encoding="utf-8"))
     names = {str(c): (n if isinstance(n, str) else "") for c, n in zip(uni["code"], uni.get("name", pd.Series(dtype=str)))}
     cache: dict = {}
 
@@ -719,7 +720,7 @@ def theme_strength(mkt: str, prices: dict, tick: dict, uni: pd.DataFrame, last_d
         if float((p["close"] * p["volume"]).iloc[-20:].mean()) >= lthr:
             liq.add(c)
     RR = None
-    if len(liq) >= 50:
+    if len(liq) >= 50 and not light:   # v137：分野・テーマ(新) は見直し候補（相関）を出さない（light）
         Cm = pd.DataFrame(closes).sort_index().ffill()
         RR = Cm.pct_change(fill_method=None).iloc[-60:].clip(-0.5, 0.5)
         RR = RR.loc[:, RR.notna().sum() >= 54]
@@ -797,7 +798,8 @@ def theme_strength(mkt: str, prices: dict, tick: dict, uni: pd.DataFrame, last_d
     # v79：絞り込み「強いテーマ」は、その銘柄を除いたテーマの中央値で順位を出し直す（自分の値動きで自分のテーマが強く見えるのを防ぐ）。
     # 検証 research/strength2_summary.md（F）：10銘柄 2020–26 で年 +1.5pt、2008–19 は同じ、落ち込み −46%→−43%
     meds = {k: float(np.median(list(v.values()))) for k, v in r3mem.items() if len(v) >= 5}
-    THEME_LOO.clear()
+    LOO = THEME_LOO if loo else {}
+    LOO.clear()
     for nm_, rv in r3mem.items():
         if nm_ not in meds:
             continue
@@ -808,7 +810,7 @@ def theme_strength(mkt: str, prices: dict, tick: dict, uni: pd.DataFrame, last_d
                 continue
             m = float(np.median(rest))
             rk = (np.sum(others < m) + 1 + np.sum(others == m) / 2) / (len(others) + 1)  # pandas の rank(pct=True) と同じ
-            THEME_LOO[c] = max(THEME_LOO.get(c, 0.0), float(rk))
+            LOO[c] = max(LOO.get(c, 0.0), float(rk))
     # 追加候補は1銘柄＝1テーマ（いちばん相関が高いテーマだけ）。検証で当たりの割合は変わらず、同じ銘柄が並ぶのを防ぐ
     bestth = {}
     for nm_, ci in allci.items():
@@ -1293,6 +1295,30 @@ def main(mkt: str) -> None:
     except Exception as e:  # noqa: BLE001
         print("theme strength failed", e, file=sys.stderr)
         themes, tk = [], {}
+    themesN, tkN = [], {}
+    if is_jp:   # v137：分野・テーマ(新)（data/themes_new_jp.json）も同じ作り方で強さの順位と各銘柄のテーマ
+        try:
+            fnN = os.path.join(CACHE, "themes_new_jp.json")
+            if os.path.exists(fnN):
+                jn = json.load(open(fnN, encoding="utf-8"))
+                try:   # テーマ（ETF）と同じ名前は「（新）」を付けて分ける（テーマ・業種のページと同じ）
+                    etfn = {t["name"] for t in json.load(open(os.path.join(CACHE, "themes_jp.json"), encoding="utf-8")).get("themes", [])}
+                except Exception:  # noqa: BLE001
+                    etfn = set()
+                conv = {"themes": [{"name": th["t"] + ("（新）" if th["t"] in etfn else ""), "kind": fld, "members": [{"code": m["code"], "w": m.get("s", 0)} for m in th["members"]]}
+                                   for fld, ths in jn.get("fields", {}).items() for th in ths]}
+                themesN, tkN = theme_strength(mkt, prices, tick, uni, last_day, {}, js=conv, loo=False, light=True)
+                print("themes(new)", len(themesN))
+        except Exception as e:  # noqa: BLE001
+            print("theme(new) strength failed", e, file=sys.stderr)
+            themesN, tkN = [], {}
+    kN = {t["name"]: t["k3"] for t in themesN}
+    for rs in (rows, rows2):
+        for r in rs:
+            ts = sorted(tkN.get(str(r.get("code")), []), key=lambda z: -z[2])   # 有報での当てはまりの強い順
+            r["thn"] = [t[0] for t in ts]
+            ks = [kN[t[0]] for t in ts if t[0] in kN]
+            r["thnR3"] = round(max(ks), 3) if ks else None
     kmap = {t["name"]: t["k3"] for t in themes}
     kmapA = {t["name"]: t.get("k3a") for t in themes}
     for rs in (rows, rows2):
@@ -1317,6 +1343,7 @@ def main(mkt: str) -> None:
         "days": recent_days(mkt, last_day),
         "sectors": sectors,
         "themes": themes,
+        "themesN": themesN,
         "themesNewEtf": (json.load(open(os.path.join(CACHE, "themes_new_etf_jp.json"), encoding="utf-8")).get("etfs", [])
                          if is_jp and os.path.exists(os.path.join(CACHE, "themes_new_etf_jp.json")) else []),
         "rows": rows,
