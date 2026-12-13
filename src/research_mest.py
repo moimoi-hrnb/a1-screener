@@ -28,6 +28,7 @@ def main():
     J = load_jpx()
     jd = sorted(J)
     rows = []
+    ext = []
     for f in sorted(os.listdir(TS)) if os.path.isdir(TS) else []:
         if not f.endswith(".csv"):
             continue
@@ -39,6 +40,18 @@ def main():
         R = [(d, J[d][c]) for d in jd if c in J[d] and d in pos]
         if len(R) < 3:
             continue
+        # 実際の数字が後ろ（または前）にしか無い区間：比率を据え置いて日証金に掛ける（サイトの点線の、いちばん古い実際の数字より前の部分）
+        for a_ in range(len(R)):
+            for b_ in range(len(R)):
+                if a_ == b_:
+                    continue
+                (da, va), (db, vb) = R[a_], R[b_]
+                ia, ib = pos[da], pos[db]
+                for col, j, gk in (("買残", 1, "L"), ("売残", 0, "S")):
+                    Ga, Gb = g[gk].iloc[ia], g[gk].iloc[ib]
+                    if va[j] < 10000 or Ga <= 0 or Gb <= 0:
+                        continue
+                    ext.append((col, abs(ia - ib), abs(Ga * vb[j] / Gb / va[j] - 1), abs(vb[j] / va[j] - 1)))
         for k in range(1, len(R) - 1):
             (d0, v0), (d1, v1), (d2, v2) = R[k - 1], R[k], R[k + 1]
             i0, i1, i2 = pos[d0], pos[d1], pos[d2]
@@ -74,6 +87,12 @@ def main():
             for y, z in yy:
                 L.append(f"| {y} | {len(z):,} | {z['e_tsk'].median():.1%} | {z['e_lin'].median():.1%} |")
             L.append("")
+        E = pd.DataFrame(ext, columns=["col", "gap", "e_tsk", "e_flat"])
+        E["b"] = pd.cut(E["gap"], [0, 20, 60, 130, 250, 10000], labels=["〜20営業日", "21〜60", "61〜130", "131〜250", "251〜"])
+        L += ["## 片側だけ（比率を据え置く）：いちばん近い実際の数字から離れた日の誤差", "", "| 実際の数字からの距離 | 列 | 点の数 | 日証金：中央値 | 日証金：10%以内 | 日証金：80%点 | 実際の数字のまま：中央値 |", "|---|---|---|---|---|---|---|"]
+        for (b_, col), y in E.groupby(["b", "col"], observed=True):
+            L.append(f"| {b_} | {col} | {len(y):,} | {y['e_tsk'].median():.1%} | {(y['e_tsk'] <= 0.1).mean():.0%} | {y['e_tsk'].quantile(.8):.1%} | {y['e_flat'].median():.1%} |")
+        L.append("")
         summ = {col: {str(b): [round(float(y["e_tsk"].median()), 4), round(float((y["e_tsk"] <= 0.1).mean()), 3), len(y)]
                       for b, y in df[df["col"] == col].groupby("b", observed=True)} for col in ("買残", "売残")}
         json.dump(summ, open(os.path.join(ROOT, "research", "mest_eval.json"), "w", encoding="utf-8"), ensure_ascii=False)
