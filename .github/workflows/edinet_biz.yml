@@ -1,0 +1,37 @@
+name: edinet_biz
+# v135：分野・テーマ(新) の元（有価証券報告書の「事業の内容」）を EDINET から集め、テーマの判定（src/themes_new.py）まで
+on:
+  push:
+    paths: ["src/edinet_biz.py", "src/themes_new.py", "data/theme_dict_jp.json", ".github/workflows/edinet_biz.yml"]
+  workflow_dispatch:
+  schedule:
+    - cron: "13 17 * * 6"   # 日曜 2:13 JST（毎週：新しい有報の会社を入れ替え、テーマを判定し直す）
+permissions:
+  contents: write
+concurrency: {group: edinet_biz, cancel-in-progress: false}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with: {path: build/edinet_biz, key: "ebiz-${{ github.run_id }}", restore-keys: "ebiz-"}
+      - name: fetch
+        env:
+          EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}
+        run: python src/edinet_biz.py
+      - uses: actions/cache/save@v4
+        if: always()
+        with: {path: build/edinet_biz, key: "ebiz-${{ github.run_id }}"}
+      - name: classify
+        run: if [ -f src/themes_new.py ]; then python src/themes_new.py; fi
+      - name: commit
+        run: |
+          git config user.name "a1-bot"; git config user.email "a1-bot@users.noreply.github.com"
+          git add data/themes_new_jp.json research/themes_new_eval.md 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "themes(new): 分野・テーマ $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done
