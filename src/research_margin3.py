@@ -86,7 +86,14 @@ def main():
     A = pd.concat(recs, ignore_index=True)
     for h in ("x20", "x60"):
         A[h] = A[h].astype(float)
+        # v144：価格データの異常値（分割の調整漏れ等で数百倍）が平均を壊していたため、生の騰落率を −90%〜+300% に抑え、
+        # さらに日ごとに上下1%で切りそろえる（ウィンソライズ）。t は日を1点として計算
+        A.loc[~np.isfinite(A[h]), h] = np.nan
+        A[h] = A[h].clip(-0.9, 3.0)
         A[h] = A[h] - A.groupby("d")[h].transform("median")
+        lo = A.groupby("d")[h].transform(lambda x: x.quantile(0.01))
+        hi = A.groupby("d")[h].transform(lambda x: x.quantile(0.99))
+        A[h] = A[h].clip(lo, hi)
     A["ratio"] = np.where(A["s"] > 0, A["b"] / A["s"].clip(lower=1), np.inf)
     A["bd"] = A["b"] / A["av"]
     A["sd"] = A["s"] / A["av"]
