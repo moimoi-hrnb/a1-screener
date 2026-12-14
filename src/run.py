@@ -1145,6 +1145,11 @@ def main(mkt: str) -> None:
         try:   # v125：移動平均線乖離率（25日）と VCS（検証 research/ext_summary.md・ext2_port.md）
             c_ = df["close"].astype(float)
             rec["d25"] = round(float(c_.iloc[-1] / c_.iloc[-25:].mean() - 1) * 100, 1) if len(c_) >= 25 else None
+            # v140：乖離率（21日）が +2σ を超えた日が直近5日にあるか（research/md2s_summary.md：その合図を見送ると運用が良くなる。ご本人の判断で注意の表示だけ）
+            rt_ = c_ / c_.rolling(21).mean() * 100 - 100
+            hi_ = rt_.rolling(42).mean() + 2 * rt_.rolling(42).std()
+            ex_ = (rt_ > hi_).iloc[-5:].to_numpy()
+            rec["mdu"] = int(4 - max(i for i, x in enumerate(ex_) if x)) if ex_.any() else None   # 何日前か（0＝今日）
             vs = vcs_series(df)
             rec["vcs"], rec["vcs10"] = round(float(vs[-1])), round(float(vs[-10:].max()))
             # v131：SNS などでの過熱の代わりの印（research/heat_eval.md）：売買代金の急増（5日平均÷その前60日の中央値）×20日の騰落率。
@@ -1183,7 +1188,7 @@ def main(mkt: str) -> None:
                 rec2["av"] = av
         rows.append(rec)
         if rec2 is not None:
-            for k in ("mpA", "mpB", "mpC", "mpAd", "mpBd", "mcN", "d25", "vcs", "vcs10", "ht", "tvr", "r20", "jf"):
+            for k in ("mpA", "mpB", "mpC", "mpAd", "mpBd", "mcN", "d25", "mdu", "vcs", "vcs10", "ht", "tvr", "r20", "jf"):
                 rec2[k] = rec.get(k)
             rows2.append(rec2)
         # v128：見送りの銘柄もチャートを作る。見送り以外はこれまでどおり {mkt}_charts.json に、見送りは銘柄ごとのファイル（charts-{mkt} ブランチ）に
