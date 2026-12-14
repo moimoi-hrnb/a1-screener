@@ -2,6 +2,8 @@ name: research_grade
 # v139：色分けの段階（業種の強さ10段階・乖離率の帯）の検証（src/research_grade.py）
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "41 20 1 * *"   # v140：毎月2日 5:41 JST に検証し直す（提案C：効き目の向きは半年ごとに変わりやすいので、毎月の確認で見張り、ルールの変更は長い期間の結果で決める）
   push:
     paths: ["src/research_grade.py", ".github/workflows/research_grade.yml"]
 permissions:

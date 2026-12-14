@@ -2,6 +2,8 @@ name: research_md2s
 # v139：提案B（乖離率+2σ超えの運用）・C（業種の効き目の入れ替わり）の検証（src/research_md2s.py）
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "41 20 1 * *"   # v140：毎月2日 5:41 JST に検証し直す（提案C：効き目の向きは半年ごとに変わりやすいので、毎月の確認で見張り、ルールの変更は長い期間の結果で決める）
   push:
     paths: ["src/research_md2s.py", ".github/workflows/research_md2s.yml"]
 permissions:

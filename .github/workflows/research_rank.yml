@@ -1,6 +1,8 @@
 name: research-rank
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "11 17 1 * *"   # v140：毎月2日 2:11 JST に合図の一覧（rank_trades.json）と期待値を作り直す（そのあと 5:41 の検証が新しい合図で走る）
   push:
     paths: ["src/research_rank.py", ".github/workflows/research_rank.yml"]
 permissions:
