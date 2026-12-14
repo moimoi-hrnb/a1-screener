@@ -1270,6 +1270,7 @@ def main(mkt: str) -> None:
             "b16": any_row.get("b16"),
             "gv": any_row.get("gv"),
             "gvName": A.GV_NAME.get(any_row.get("gv", 0), "") if is_jp else None,
+            "gvD": getattr(A.gv_states, "last", None) if is_jp else None,   # v143：続いた日数・米国の日付・モメンタム
             "mktOK": any_row.get("mkt"),
             "fear": (round(float(fgs[fgs.index <= last_day].dropna().iloc[-1]), 1)
                      if (fgs is not None and len(fgs[fgs.index <= last_day].dropna())) else None),

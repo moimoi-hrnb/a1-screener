@@ -87,7 +87,16 @@ def gv_states(ratio: pd.Series) -> pd.Series:
             st[i] = 5 if ht == 1 else 6 if ht == 2 else (1 if b >= 0 else 2) if up else (3 if b >= 0 else 4)
         else:
             st[i] = 0
-    return pd.Series(st, index=idx)
+    out = pd.Series(st, index=idx)
+    # v143：サイトの環境カード（B20 Growth Value Regime の「かんたん」の表と同じ：状態・続いた日数・日付・モメンタム）
+    run_ = 0
+    for i in range(n - 1, -1, -1):
+        if st[i] != st[-1]:
+            break
+        run_ += 1
+    gv_states.last = {"date": str(idx[-1].date()) if n else None, "run": int(run_),
+                      "mom": (None if n == 0 or np.isnan(mov[-1]) else round(float(mov[-1]), 2))}
+    return out
 
 
 GV_NAME = {1: "リスクオン", 2: "強気・減速", 3: "回復の兆し", 4: "リスクオフ", 5: "強気・過熱", 6: "過熱・減速", 0: "計算中"}
