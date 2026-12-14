@@ -686,7 +686,7 @@ function mgUSVG(d,W,fs,z){const m=d&&d.mg, T=d&&d.t; if(!m||!m.length||!T||!T.le
     if(!lg) s+=`<text x="${W-PR+4}" y="${y0+20}" font-size="${fs-1}" fill="var(--sub)">${kfmt(Math.round(hi))}</text><text x="${W-PR+4}" y="${y0+RH-2}" font-size="${fs-1}" fill="var(--sub)">${kfmt(Math.round(lo))}</text>`;});
   const nr=real.length, est=!!EB;
   const tip=`JPX の銘柄別信用取引残高（株探の「信用残」と同じ数字：制度信用＋一般信用の合計、株数）。実線・点＝実際の数字（${nr}日分：毎営業日ためている分と、インターネットアーカイブに残っている JPX の過去のファイル）。${est?"点線＝実際の数字が無い日を、日証金の融資残・貸株残の動きで埋めた推定（前後の実際の数字の日とは必ず一致させています）。"+MEST.txt:"実際の数字が無い期間は空けています（日証金の動きで埋める推定は、検証で誤差が大きかったため使っていません）。"}前週比＝5営業日前の実際の数字との差。背景の赤＝売残が20日平均出来高の1日分以上（重い）：10年の検証（J-Quants 2016–26）でその後が弱い（全銘柄で同じ日の銘柄より60日後 −1.4%・−1.3%・−2.2%（2016–19／2020–22／2023–26 のどれも）。A1 の合図でも −1.8%・−4.8%・−4.1%。「売り長は踏み上げで上がる」は確かめられず、売り長×50日線の上はむしろ弱い）。買残が軽い銘柄は 2023–26 だけ良く、2016–22 は差なしなので色なし。信用倍率も A1 の合図では期間で向きが逆なので色なし。${MRT}`;
-  return `<div class="cl" style="margin-top:4px" title="${tip}"><b>信用残</b>（JPX・株探と同じ／${+dt.slice(2,4)}/${+dt.slice(4,6)}申込分）<span>　${nr}日分（20${String(T[real[0]]).slice(0,2)}/${+String(T[real[0]]).slice(2,4)}/${+String(T[real[0]]).slice(4,6)}〜）${d._jq?"・2026年9月までは週末の残高（J-Quants）":"・点線は数字の無い間"}</span></div>`+s+`</svg>`;}
+  return `<div class="cl" style="margin-top:4px" title="${tip}"><b>信用残</b>（JPX・株探と同じ／${+dt.slice(2,4)}/${+dt.slice(4,6)}申込分）<span>　${nr}日分（20${String(T[real[0]]).slice(0,2)}/${+String(T[real[0]]).slice(2,4)}/${+String(T[real[0]]).slice(4,6)}〜）${d._jq?"・2026年9月までは週末の残高（J-Quants）":"・点線は数字の無い間"}</span>${!d._jq&&mkt==="jp"?`<div style="color:var(--neg);font-weight:700">🔒 過去10年の信用残は、表の上の「🔒 信用残（過去10年）」に合言葉（日証金と同じ）を入れると、ここに表示されます</div>`:""}</div>`+s+`</svg>`;}
 async function load(){
   data=null; secPick=""; thPick=""; tnPick=""; render();
   ixFallback=false;
