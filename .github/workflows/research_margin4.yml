@@ -1,0 +1,34 @@
+name: research_margin4
+# v145：信用残（J-Quants・10年）の良いサイン・悪いサイン（サイトの色を毎月決め直す）（src/research_margin4.py）。出すのは集計した数字だけ
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "11 22 1 * *"   # 毎月2日 7:11 JST（margin3 のあと）
+permissions:
+  contents: write
+concurrency: {group: jquants, cancel-in-progress: false}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt scikit-learn cryptography
+      - uses: actions/cache/restore@v4
+        with: {path: build/jq, key: "jq-${{ github.run_id }}", restore-keys: "jq-"}
+      - name: restore from the encrypted copy if the cache is gone
+        env:
+          TAISYAKU_PASS: ${{ secrets.TAISYAKU_PASS }}
+        run: |
+          n=$(ls build/jq/margin 2>/dev/null | wc -l)
+          if [ "$n" -lt 100 ]; then git fetch -q origin jqm-jp && git show origin/jqm-jp:_raw.txt > /tmp/_raw.txt && python src/jquants_margin.py --restore /tmp/_raw.txt || true; fi
+      - run: python src/research_margin4.py
+      - name: commit
+        if: always()
+        run: |
+          git config user.name "a1-bot"; git config user.email "a1-bot@users.noreply.github.com"
+          git add research/margin4_eval.md docs/data/margin_rules.json || true
+          git diff --cached --quiet || git commit -m "research: 信用残10年 $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done

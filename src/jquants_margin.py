@@ -86,7 +86,34 @@ def dates():
     return out
 
 
+def _aes():
+    pw = os.environ.get("TAISYAKU_PASS", "")
+    if not pw:
+        return None
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+    return AESGCM(PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=b"a1-screener-taisyaku-v1", iterations=200000).derive(pw.encode()))
+
+
+def restore(path):
+    """v145：Actions のキャッシュは7日使わないと消えるので、暗号化した控え（jqm-jp の _raw.txt）から生データを戻す（J-Quants 解約後も毎月の検証を続けるため）"""
+    A = _aes()
+    if not A or not os.path.exists(path):
+        print("restore: 合言葉か控えが無い")
+        return
+    b = base64.b64decode(open(path).read())
+    js = json.loads(gzip.decompress(A.decrypt(b[:12], b[12:], None)))
+    os.makedirs(DIR, exist_ok=True)
+    for d, rec in js.items():
+        json.dump(rec, open(os.path.join(DIR, f"{d}.json"), "w"), separators=(",", ":"))
+    print("restored days", len(js))
+
+
 def main():
+    if "--restore" in sys.argv:
+        restore(sys.argv[sys.argv.index("--restore") + 1])
+        return
     if not KEY:
         print("JQUANTS_API_KEY が無いので何もしない")
         return
@@ -152,7 +179,12 @@ def publish(days):
         raw = gzip.compress(json.dumps(rows, separators=(",", ":")).encode())
         iv = os.urandom(12)
         open(os.path.join(out, f"{c}.txt"), "w").write(base64.b64encode(iv + A.encrypt(iv, raw, None)).decode())
-    print("published (encrypted)", len(by), "codes")
+    # v145：生データの控え（全日分、暗号化）。キャッシュが消えても --restore で戻せる
+    allr = {f[:10]: json.load(open(os.path.join(DIR, f))) for f in sorted(os.listdir(DIR)) if f.endswith(".json")}
+    raw = gzip.compress(json.dumps(allr, separators=(",", ":")).encode())
+    iv = os.urandom(12)
+    open(os.path.join(out, "_raw.txt"), "w").write(base64.b64encode(iv + A.encrypt(iv, raw, None)).decode())
+    print("published (encrypted)", len(by), "codes", "raw days", len(allr))
 
 
 if __name__ == "__main__":

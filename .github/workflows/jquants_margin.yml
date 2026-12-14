@@ -18,6 +18,12 @@ jobs:
       - run: pip install -r requirements.txt cryptography
       - uses: actions/cache/restore@v4
         with: {path: build/jq, key: "jq-${{ github.run_id }}", restore-keys: "jq-"}
+      - name: restore from the encrypted copy if the cache is gone
+        env:
+          TAISYAKU_PASS: ${{ secrets.TAISYAKU_PASS }}
+        run: |
+          n=$(ls build/jq/margin 2>/dev/null | wc -l)
+          if [ "$n" -lt 100 ]; then git fetch -q origin jqm-jp && git show origin/jqm-jp:_raw.txt > /tmp/_raw.txt && python src/jquants_margin.py --restore /tmp/_raw.txt || true; fi
       - name: fetch
         env:
           JQUANTS_API_KEY: ${{ secrets.JQUANTS_API_KEY }}
