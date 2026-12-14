@@ -1,0 +1,26 @@
+name: research_grade
+# v139：色分けの段階（業種の強さ10段階・乖離率の帯）の検証（src/research_grade.py）
+on:
+  workflow_dispatch:
+  push:
+    paths: ["src/research_grade.py", ".github/workflows/research_grade.yml"]
+permissions:
+  contents: write
+concurrency: {group: research-grade, cancel-in-progress: true}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt scikit-learn
+      - run: python src/research_grade.py
+      - name: commit
+        if: always()
+        run: |
+          git config user.name "a1-bot"; git config user.email "a1-bot@users.noreply.github.com"
+          git add research/grade_summary.md || true
+          git diff --cached --quiet || git commit -m "research: 色分けの段階 $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done
