@@ -41,7 +41,7 @@ h1{font-size:18px;margin:0}
 .new{font-size:11px;padding:1px 6px;border-radius:6px;border:1px solid var(--warn);color:var(--warn);white-space:nowrap}
 .chip.on{outline:2px solid var(--text)}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.tools[hidden]{display:none}span.shv{display:inline-block;font-size:10px;font-weight:700;color:#fff;background:var(--neg);border-radius:4px;padding:0 4px;line-height:14px;margin-left:2px}span.fbg{display:inline-block;color:#fff;font-size:10px;font-weight:700;border-radius:4px;padding:0 5px;line-height:15px;margin-right:2px}.nctl{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.nctl input{flex:1;min-width:160px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--cbg);color:var(--text)}h4.tb{margin:10px 0 4px;font-size:12px;color:var(--sub)}.tbb{margin:8px 0}span.secg{font-feature-settings:"palt";color:var(--sub);padding:0 4px;border-radius:4px}span.secg.s1{color:var(--good)}span.secg.s2{color:var(--good);font-weight:700}span.secg.s3{color:var(--good);font-weight:700;background:rgba(34,160,90,.16)}span.secg.s4{color:#fff;font-weight:800;background:#1f9d55}span.secg.sn{color:var(--neg)}td.htc{text-align:center;padding-left:2px;padding-right:2px}#fbtn.on{border-color:var(--good);color:var(--good);font-weight:700}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.tools[hidden]{display:none}#jqbox:not([hidden]){display:inline-flex;gap:4px;align-items:center}span.shv{display:inline-block;font-size:10px;font-weight:700;color:#fff;background:var(--neg);border-radius:4px;padding:0 4px;line-height:14px;margin-left:2px}span.fbg{display:inline-block;color:#fff;font-size:10px;font-weight:700;border-radius:4px;padding:0 5px;line-height:15px;margin-right:2px}.nctl{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.nctl input{flex:1;min-width:160px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--cbg);color:var(--text)}h4.tb{margin:10px 0 4px;font-size:12px;color:var(--sub)}.tbb{margin:8px 0}span.secg{font-feature-settings:"palt";color:var(--sub);padding:0 4px;border-radius:4px}span.secg.s1{color:var(--good)}span.secg.s2{color:var(--good);font-weight:700}span.secg.s3{color:var(--good);font-weight:700;background:rgba(34,160,90,.16)}span.secg.s4{color:#fff;font-weight:800;background:#1f9d55}span.secg.sn{color:var(--neg)}td.htc{text-align:center;padding-left:2px;padding-right:2px}#fbtn.on{border-color:var(--good);color:var(--good);font-weight:700}
 .sel{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font-size:14px}
 input[type=search]{flex:1;min-width:180px;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font-size:14px}
 .tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);max-height:calc(100vh - 290px)}
@@ -145,7 +145,7 @@ a.kb{color:inherit;text-decoration:none}a.kb:hover{text-decoration:underline;col
   <div class="status" id="status"></div>
   <div id="secbox"></div>
   <div class="counts" id="counts"></div>
-  <div class="tools"><button type="button" id="fbtn" class="sel btn" aria-expanded="false" title="絞り込みの条件（指数・業種・テーマ・信用・過熱など）を開く／閉じる">絞り込み条件 ▸</button><input type="search" id="q" placeholder="コード・銘柄名で絞り込み"><button id="allc" class="sel btn"></button><button id="tvc" class="sel btn" title="今の絞り込みで表に出ている銘柄を、TradingView のウォッチリストに貼れる形（TSE:3858,TSE:9401,…）でコピーし、TradingView を開きます。ウォッチリストの「＋（シンボルを追加）」に貼り付けて Enter で、まとめて追加されます">TradingViewへ</button><span id="tvmsg" class="sub" style="font-size:12px;margin-left:6px"></span></div>
+  <div class="tools"><button type="button" id="fbtn" class="sel btn" aria-expanded="false" title="絞り込みの条件（指数・業種・テーマ・信用・過熱など）を開く／閉じる">絞り込み条件 ▸</button><input type="search" id="q" placeholder="コード・銘柄名で絞り込み"><button type="button" id="jqbtn" class="sel btn" title="信用残（株探と同じ JPX の数字）の過去10年分。J-Quants（ご本人の契約）のデータで、規約上公開できないため合言葉（日証金と同じもの）で暗号化しています。合言葉はこのブラウザにだけ保存">🔒 信用残（過去10年）</button><span id="jqbox" hidden><input id="jqpw" type="password" placeholder="合言葉" style="width:110px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--cbg);color:var(--text)"><button type="button" id="jqok" class="sel btn">開く</button><span id="jqmsg" class="sub" style="font-size:11px"></span></span><button id="allc" class="sel btn"></button><button id="tvc" class="sel btn" title="今の絞り込みで表に出ている銘柄を、TradingView のウォッチリストに貼れる形（TSE:3858,TSE:9401,…）でコピーし、TradingView を開きます。ウォッチリストの「＋（シンボルを追加）」に貼り付けて Enter で、まとめて追加されます">TradingViewへ</button><span id="tvmsg" class="sub" style="font-size:12px;margin-left:6px"></span></div>
   <div class="tools" id="fbox" hidden><select id="ix" class="sel"></select><select id="sg" class="sel"></select><select id="secf" class="sel" title="業種・テーマの強さ（3か月の騰落率の中央値の順位）で絞り込み。強いテーマ＝その銘柄が入っているテーマのうち、その銘柄自身を除いた3か月の強さがいちばん高いテーマが上位40%。日本株の検証（research/strength_summary.md・strength2・strength3）で「強い業種」より 2008–19・2020–26 とも年 +2〜4.5% 良く、偽テーマ（同じ銘柄をでたらめに組み直したもの）12通りすべてより良かったので既定。テーマを業種で細かく分けると悪化（テーマは今の構成銘柄なので後知恵を含む）"></select><select id="wsf" class="sel" title="週足Stageで絞り込み"></select><select id="mpf" class="sel" title="月足パラボリック（上向きになって何か月目か）で絞り込み。1〜3M は★の期間"></select><select id="mcf" class="sel" title="月足雲（高値・安値の6か月平均の帯）に対する位置で絞り込み"></select><select id="rsf" class="sel" title="RS（相対の強さ）で絞り込み"></select><select id="dvf" class="sel" title="25日移動平均からの離れ（乖離率）で絞り込み"></select><select id="vcf" class="sel" title="VCS（直近10日の最大）で絞り込み"></select><select id="mgf" class="sel" title="信用倍率（買残÷売残）で絞り込み（日本株）"></select><select id="htf" class="sel" title="SNS などでの過熱（売買代金の急増×株価の急騰。直近10日）・JPX の日々公表銘柄／規制銘柄で絞り込み"></select><select id="kjf" class="sel" title="高値期日（前回高値の日の制度信用の返済期限）で絞り込み（日本株）"></select><select id="adf" class="sel" title="ADR%（1日の平均的な値幅）で絞り込み"></select><select id="atf" class="sel" title="ATR倍（50日平均からの離れ÷ATR）で絞り込み"></select><select id="avf" class="sel" title="日足の AVWAP STR auto（前回高値・前回安値からの AVWAP バンド）に対する位置・上抜けで絞り込み。検証（A1 の買う候補、2000〜2026年）：日本株は「安値バンドの下を除く」が10銘柄の運用で年率 +0.8%（2020〜26年 +1.0%、どの期間もプラス）。上抜けしたばかり（5日・20日以内）の合図は平均より弱く、接近してからの上抜けは接近なしの上抜けより強い（日本株。ただし平均並み）。詳しくは research/avwap_summary.md"></select></div>
   <div class="tablewrap"><table><thead><tr id="ghead"></tr><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
   <footer id="foot"></footer>
@@ -303,7 +303,7 @@ const shD=r=>{const g=r&&r.mg; if(!g||!g.s||!r.tv||!r.close) return null; return
 // v137：分野・テーマ(新) の強さの順位（3M）
 const TNK=()=>{const A=(data&&data.themesN)||[], v=A.filter(x=>x.r3!=null).sort((a,b)=>b.r3-a.r3), o={_n:v.length}; v.forEach((x,i)=>{o[x.name]={k:x.k3,rk:i+1,f:x.kind};}); return o;};
 function render(){ try{ if(typeof fUpd==="function") setTimeout(fUpd,0);}catch(_){}
-  tskBtn();
+  tskBtn(); try{jqBtn();}catch(_){}
   document.querySelectorAll(".tab[data-m]").forEach(b=>b.classList.toggle("on",b.dataset.m===mkt));
   if(!data){return}
   const m=data.marketInfo||{};
@@ -580,6 +580,14 @@ const tskOpen=async(pw,quiet)=>{const msg=document.getElementById("tskmsg"); try
   catch(e){TSK.key=null; TSK.state="bad"; if(msg&&!quiet) msg.textContent="合言葉が違います"; tskBtn(); return false;}};
 const tskOne=code=>{if(!TSK.key) return Promise.resolve(null); if(!TSK.cache[code]) TSK.cache[code]=fetch(TSKURL(code+".txt")).then(r=>r.ok?r.text():null).then(t=>t?tskDec(t):null).catch(()=>null); return TSK.cache[code];};
 const tskBtn=()=>{const b=document.getElementById("tskbtn"); if(!b) return; b.style.display=mkt==="jp"?"":"none"; b.textContent=TSK.state==="ok"?"🔓 日証金":"🔒 日証金"; const x=document.getElementById("tskbox"); if(mkt!=="jp"&&x) x.style.display="none";};
+// v141：信用残の過去分（J-Quants・ご本人の契約、過去10年の週末残高）。規約で公開できないので合言葉（日証金と同じ）で暗号化して jqm-jp に置き、ここで読み解く
+const JQ={key:null,cache:{},state:"none"};
+const JQURL=f=>`https://raw.githubusercontent.com/moimoi-hrnb/a1-screener/jqm-jp/${f}?d=${(data&&data.date)||""}`;
+const jqBtn=()=>{const b=document.getElementById("jqbtn"); if(!b) return; b.style.display=mkt==="jp"?"":"none"; b.textContent=JQ.state==="ok"?"🔓 信用残（過去10年）":"🔒 信用残（過去10年）";};
+const jqOpen=async(pw,quiet)=>{const msg=document.getElementById("jqmsg"); try{const k=await tskKey(pw); const r=await fetch(JQURL("7203.txt")); if(!r.ok){JQ.state="nofile"; if(msg&&!quiet) msg.textContent="データがまだありません"; return false;}
+    TSK.key=k; await tskDec(await r.text()); JQ.key=k; JQ.state="ok"; try{localStorage.setItem("a1jq",pw);}catch(_){} if(msg) msg.textContent="開きました"; jqBtn(); return true;}
+  catch(e){JQ.key=null; JQ.state="bad"; if(msg&&!quiet) msg.textContent="合言葉が違います"; jqBtn(); return false;}};
+const jqOne=code=>{if(!JQ.key) return Promise.resolve(null); if(!JQ.cache[code]) JQ.cache[code]=fetch(JQURL(code+".txt")).then(r=>r.ok?r.text():null).then(t=>{if(!t) return null; TSK.key=JQ.key; return tskDec(t);}).catch(()=>null); return JQ.cache[code];};
 // 貸借（日証金）の3段：融資残・貸株残はそれぞれ自分の目盛り、貸借倍率は対数。日足と同じ日付の位置に並べる
 function tskSVG(d,z,W,fs){if(!z||!z.d||!d.t) return ""; const PR=46, T=d.t, n=T.length, cw=(W-PR)/n, X=i=>i*cw+cw/2, zi=new Map(z.d.map((t,i)=>[t,i]));
   const pick=a=>T.map(t=>{const k=zi.get(t); return k==null?null:a[k];}), Lr=pick(z.L), Sr=pick(z.S), Rr=Lr.map((v,i)=>v!=null&&Sr[i]>0?v/Sr[i]:null);
@@ -643,7 +651,7 @@ function mgUSVG(d,W,fs,z){const m=d&&d.mg, T=d&&d.t; if(!m||!m.length||!T||!T.le
     const A=lg?RT:T.map((_,i)=>val(R,E,i)), v=A.filter((q,i)=>i>=i0&&q!=null&&(!lg||q>0)); if(!v.length) return;
     const tf=q=>lg?Math.log10(Math.max(0.01,q)):q; let lo=Math.min(...v.map(tf)), hi=Math.max(...v.map(tf)); if(hi-lo<(lg?0.15:Math.abs(hi)*0.04+1)){const c=(hi+lo)/2, h=lg?0.08:Math.abs(c)*0.02+1; lo=c-h; hi=c+h;}
     const Y=q=>y0+16+(1-(tf(q)-lo)/(hi-lo))*(RH-20);
-    if(lg) for(const b of [1,3,10,30]) if(tf(b)>lo&&tf(b)<hi) s+=`<line x1="0" x2="${W-PR}" y1="${Y(b).toFixed(1)}" y2="${Y(b).toFixed(1)}" stroke="var(--sub)" stroke-dasharray="3 3" stroke-width=".7" opacity=".7"/><text x="${W-PR+4}" y="${(Y(b)+3).toFixed(1)}" font-size="${fs-1}" fill="var(--sub)">${b}倍</text>`;
+    let ly_=-99; if(lg) for(const b of [1,3,10,30]) if(tf(b)>lo&&tf(b)<hi&&Math.abs(Y(b)-ly_)>=10&&(ly_=Y(b))) s+=`<line x1="0" x2="${W-PR}" y1="${Y(b).toFixed(1)}" y2="${Y(b).toFixed(1)}" stroke="var(--sub)" stroke-dasharray="3 3" stroke-width=".7" opacity=".7"/><text x="${W-PR+4}" y="${(Y(b)+3).toFixed(1)}" font-size="${fs-1}" fill="var(--sub)">${b}倍</text>`;
     // 推定の点線（実際の数字の無い日をつなぐ）
     const isR=i=>lg?RTr[i]!=null:R[i]!=null;
     if(E||lg) for(let i=1;i<n;i++){const p=A[i-1],q=A[i]; if(p==null||q==null||(isR(i-1)&&isR(i))||(lg&&!EB)) continue; s+=`<line x1="${X(i-1).toFixed(1)}" y1="${Y(p).toFixed(1)}" x2="${X(i).toFixed(1)}" y2="${Y(q).toFixed(1)}" stroke="${col}" stroke-width="1.1" stroke-dasharray="2 2" opacity=".75"/>`;}
@@ -655,7 +663,7 @@ function mgUSVG(d,W,fs,z){const m=d&&d.mg, T=d&&d.t; if(!m||!m.length||!T||!T.le
     if(!lg) s+=`<text x="${W-PR+4}" y="${y0+20}" font-size="${fs-1}" fill="var(--sub)">${kfmt(Math.round(hi))}</text><text x="${W-PR+4}" y="${y0+RH-2}" font-size="${fs-1}" fill="var(--sub)">${kfmt(Math.round(lo))}</text>`;});
   const nr=real.length, est=!!EB;
   const tip=`JPX の銘柄別信用取引残高（株探の「信用残」と同じ数字：制度信用＋一般信用の合計、株数）。実線・点＝実際の数字（${nr}日分：毎営業日ためている分と、インターネットアーカイブに残っている JPX の過去のファイル）。${est?"点線＝実際の数字が無い日を、日証金の融資残・貸株残の動きで埋めた推定（前後の実際の数字の日とは必ず一致させています）。"+MEST.txt:"実際の数字が無い期間は空けています（日証金の動きで埋める推定は、検証で誤差が大きかったため使っていません）。"}前週比＝5営業日前の実際の数字との差。背景の赤＝売残が20日平均出来高の1日分以上（重い）：検証でその後が弱い（同じ日の銘柄と比べて20日後 −1.3%・60日後 −3.6%。27日中26日で負け、t値 −7.5。2024・2025・2026 のどの年もマイナス。「売り長は踏み上げで上がる」は確かめられなかった）。買残が軽い銘柄は年によって向きが変わる（2024・2025 はマイナス、2026 はプラス）ので色なし。信用倍率は年によって向きが逆になり一貫した差が無いので色なし（2024年は売り長が弱く、2026年は売り長が強い）。検証は JPX の実際の数字が残っていた32日分（2024-04〜2026-12）で、日数が少ないため目安です。${MRT}`;
-  return `<div class="cl" style="margin-top:4px" title="${tip}"><b>信用残</b>（JPX・株探と同じ／${+dt.slice(2,4)}/${+dt.slice(4,6)}申込分）<span>　${nr}日分（20${String(T[real[0]]).slice(0,2)}/${+String(T[real[0]]).slice(2,4)}/${+String(T[real[0]]).slice(4,6)}〜）・点線は数字の無い間</span></div>`+s+`</svg>`;}
+  return `<div class="cl" style="margin-top:4px" title="${tip}"><b>信用残</b>（JPX・株探と同じ／${+dt.slice(2,4)}/${+dt.slice(4,6)}申込分）<span>　${nr}日分（20${String(T[real[0]]).slice(0,2)}/${+String(T[real[0]]).slice(2,4)}/${+String(T[real[0]]).slice(4,6)}〜）${d._jq?"・2026年9月までは週末の残高（J-Quants）":"・点線は数字の無い間"}</span></div>`+s+`</svg>`;}
 async function load(){
   data=null; secPick=""; thPick=""; tnPick=""; render();
   ixFallback=false;
@@ -796,6 +804,8 @@ const showPop=async(a,e)=>{const code=a.dataset.code, m=mkt; popCode=code; pop.c
   if(!d){d=await loadOne(m,code); if(popCode!==code) return;}
   if(!d){pop.innerHTML=tb()+`<div class="ct"><b>${r.code} ${kbA(r.code,r.name,"sub")}</b></div><div class="sub">この銘柄のチャートはまだありません（次の更新から出ます）</div>`; placePop(e); return;}
   drawPop(r,d,e,tb);
+  if(mkt==="jp"&&JQ.key){const z=await jqOne(code); if(popCode!==code||!z||!z.length) return; const mp=pop.querySelector(`.mgph[data-c="${code}"]`); if(!mp) return; const Wd=mp.querySelector("svg")?+mp.querySelector("svg").getAttribute("width"):(pop.querySelector(".cwrap svg")?+pop.querySelector(".cwrap svg").getAttribute("width"):460);
+    const M=new Map(z.map(q=>[String(q[0]),q])); for(const q of (d.mg||[])) M.set(String(q[0]),q); const mg=[...M.values()].sort((a,b)=>String(a[0]).localeCompare(String(b[0]))); mp.innerHTML=mgUSVG({...d,mg,_jq:1},Wd,10,null); placePop(e); return;}
   if(false&&mkt==="jp"&&TSK.key){const z=await tskOne(code); if(popCode!==code||!z) return; const ph=pop.querySelector(`.tskph[data-c="${code}"]`); const mp=pop.querySelector(`.mgph[data-c="${code}"]`), Wd=mp&&mp.querySelector("svg")?+mp.querySelector("svg").getAttribute("width"):(pop.querySelector(".cwrap svg")?+pop.querySelector(".cwrap svg").getAttribute("width"):460);
     if(mp&&mp.innerHTML) mp.innerHTML=mgUSVG(d,Wd,10,z); if(ph){ph.innerHTML=tskSVG(d,z,Wd,10); placePop(e);}}};
 // v131：チャートの描画を共通に（各銘柄・テーマ／業種の指数・市場の指数で同じチャート）。o.head＝題の行、o.bm＝重ねる市場の指数、o.title＝日足の題
@@ -881,6 +891,12 @@ const fUpd=()=>{const b=document.getElementById("fbtn"), x=document.getElementBy
 document.getElementById("fbtn").addEventListener("click",()=>{const x=document.getElementById("fbox"); x.hidden=!x.hidden; fUpd();});
 document.getElementById("fbox").addEventListener("change",fUpd);
 setTimeout(fUpd,1500);
+
+document.getElementById("jqbtn").onclick=()=>{const x=document.getElementById("jqbox"); if(JQ.state==="ok"){JQ.key=null; JQ.state="none"; JQ.cache={}; try{localStorage.removeItem("a1jq");}catch(_){} jqBtn(); return;} x.hidden=!x.hidden; if(!x.hidden) document.getElementById("jqpw").focus();};
+document.getElementById("jqok").onclick=async()=>{const pw=document.getElementById("jqpw").value; if(await jqOpen(pw)) document.getElementById("jqbox").hidden=true;};
+document.getElementById("jqpw").addEventListener("keydown",ev=>{if(ev.key==="Enter") document.getElementById("jqok").click();});
+{let pw=null; try{pw=localStorage.getItem("a1jq");}catch(_){} if(pw) jqOpen(pw,true);}
+jqBtn();
 </script>
 </body>
 </html>
