@@ -113,7 +113,10 @@ def main():
             continue
         rec = {}
         for x in rs:
-            c = str(x.get("Code", ""))[:4]
+            c5 = str(x.get("Code", ""))
+            if len(c5) == 5 and c5[4] != "0":   # 優先株などは外す（普通株だけ）
+                continue
+            c = c5[:4]
             v = pickcols(x)
             if c and v[0] is not None and v[1] is not None:
                 rec[c] = v
