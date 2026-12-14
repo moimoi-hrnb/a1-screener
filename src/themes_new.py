@@ -31,7 +31,8 @@ def pattern(k: str):
 
 
 def main():
-    fn = os.path.join(ROOT, "build", "edinet_biz", "biz.json")
+    asof = os.environ.get("BIZ_ASOF", "")   # v139：過去の時点の判定（検証用）。出力は build/edinet_biz/themes_{ASOF}.json（サイトには出さない）
+    fn = os.path.join(ROOT, "build", "edinet_biz", f"biz_{asof}.json" if asof else "biz.json")
     if not os.path.exists(fn):
         print("biz.json が無い")
         return
@@ -39,6 +40,9 @@ def main():
     uni = pd.read_csv(os.path.join(ROOT, "data", "universe_jp.csv"), dtype=str)
     name = dict(zip(uni["code"], uni.get("name", uni["code"])))
     D = json.load(open(os.path.join(ROOT, "data", "theme_dict_jp.json"), encoding="utf-8"))["fields"]
+    if asof:   # 過去の時点は、いま上場していない会社も入れる（生き残りの偏りを避ける）
+        for c, v in biz.items():
+            name.setdefault(c, v.get("n") or c)
     T = {c: (norm(v.get("biz")), norm(v.get("pol"))) for c, v in biz.items() if c in name}
     out = {"updated": str(dt.date.today()), "companies": len(T), "fields": {}}
     L = ["# 分野・テーマ(新) の判定結果（見直し用）", "", f"有報の事業の内容を読めた会社：{len(T):,}社（対象 {len(name):,}社）", ""]
@@ -61,6 +65,10 @@ def main():
             if len(mem) >= 3:
                 arr.append({"t": th["t"], "members": mem})
         out["fields"][fld] = arr
+    if asof:
+        json.dump(out, open(os.path.join(ROOT, "build", "edinet_biz", f"themes_{asof}.json"), "w", encoding="utf-8"), ensure_ascii=False)
+        print("\n".join(L[:6]))
+        return
     json.dump(out, open(os.path.join(ROOT, "data", "themes_new_jp.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     os.makedirs(os.path.join(ROOT, "research"), exist_ok=True)
     open(os.path.join(ROOT, "research", "themes_new_eval.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")

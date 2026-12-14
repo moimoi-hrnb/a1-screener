@@ -56,18 +56,21 @@ def texts(doc_id: str) -> dict:
     return out
 
 
+ASOF = os.environ.get("BIZ_ASOF", "")   # v139：過去の時点（例 2019-06-30）。その日から DAYS 日さかのぼった有報を集める（検証用、biz_{ASOF}.json）
+
+
 def main():
     if not KEY:
         print("EDINET_API_KEY が無いので何もしない")
         return
     os.makedirs(os.path.join(DIR, "days"), exist_ok=True)
     cm = code_map()
-    today = dt.date.today()
+    today = dt.date.fromisoformat(ASOF) if ASOF else dt.date.today()
     latest = {}   # code -> (date, docID, name)
     for k in range(DAYS):
         d = today - dt.timedelta(days=k)
         fn = os.path.join(DIR, "days", f"{d}.json")
-        if os.path.exists(fn) and k > 3:
+        if os.path.exists(fn) and (k > 3 or ASOF):
             docs = json.load(open(fn))
         else:
             r = get(f"{API}/documents.json", date=str(d), type=2)
@@ -82,7 +85,7 @@ def main():
             if c and c not in latest:
                 latest[c] = (str(d), x["id"], x.get("n"))
     print("companies with 有報 in", DAYS, "days:", len(latest), flush=True)
-    fn = os.path.join(DIR, "biz.json")
+    fn = os.path.join(DIR, f"biz_{ASOF}.json" if ASOF else "biz.json")
     biz = json.load(open(fn, encoding="utf-8")) if os.path.exists(fn) else {}
     todo = [c for c, (d, i, n) in latest.items() if biz.get(c, {}).get("id") != i]
     todo.sort(key=lambda c: (c in biz, latest[c][0]))   # まだ無い会社から

@@ -1,0 +1,33 @@
+name: edinet_biz_hist
+# v139：検証用。過去の時点（asof）の有価証券報告書の事業の内容を集め、その時点の分野・テーマを判定（build/edinet_biz/themes_{asof}.json、Actions のキャッシュ）
+on:
+  workflow_dispatch:
+    inputs:
+      asof: {description: "時点 YYYY-MM-DD", required: true, default: "2019-06-30"}
+      maxdoc: {description: "1回で取る社数", required: false, default: "1600"}
+permissions:
+  contents: read
+concurrency: {group: edinet_biz, cancel-in-progress: false}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with: {path: build/edinet_biz, key: "ebiz-${{ github.run_id }}", restore-keys: "ebiz-"}
+      - name: fetch
+        env:
+          EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}
+          BIZ_ASOF: ${{ inputs.asof }}
+          BIZ_MAXDOC: ${{ inputs.maxdoc }}
+        run: python src/edinet_biz.py
+      - name: classify
+        env: {BIZ_ASOF: "${{ inputs.asof }}"}
+        run: python src/themes_new.py
+      - uses: actions/cache/save@v4
+        if: always()
+        with: {path: build/edinet_biz, key: "ebiz-${{ github.run_id }}"}
