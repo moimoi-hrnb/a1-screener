@@ -31,17 +31,28 @@ H = {"User-Agent": "Mozilla/5.0"}
 
 def get(url, **params):
     params["Subscription-Key"] = KEY
-    for i in range(3):
+    n403 = 0
+    for i in range(3 + 6):
         try:
             r = requests.get(url, params=params, headers=H, timeout=60)
             if r.status_code == 200:
                 return r
-            if r.status_code in (401, 403):
-                print("EDINET: キーが受け付けられませんでした（status", r.status_code, "）", file=sys.stderr)
+            if r.status_code == 401:
+                print("EDINET: キーが受け付けられませんでした（status 401）", file=sys.stderr)
                 sys.exit(0)
+            if r.status_code == 403:   # v140：取りすぎの一時的な拒否もある（2つの取り込みが重なったとき）。間をあけて6回まで
+                n403 += 1
+                if n403 > 6:
+                    print("EDINET: 403 が続くのでやめる", file=sys.stderr)
+                    sys.exit(0)
+                print("EDINET: 403、", 60 * n403, "秒待つ", file=sys.stderr)
+                time.sleep(60 * n403)
+                continue
         except requests.RequestException as e:
             print("retry", i, type(e).__name__, file=sys.stderr)
-        time.sleep(3 + 5 * i)
+        if i >= 2 and n403 == 0:
+            break
+        time.sleep(3 + 5 * min(i, 3))
     return None
 
 
