@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "23 9 * * *"   # 毎日 18:23 JST（EDINET は夕方まで提出が続く）
+    - cron: "53 */3 * * *"   # v139：2021年7月までの取り込みを早めるため3時間ごと（そろったら外す）
   push:
     paths: ["src/edinet_fetch.py", ".github/workflows/edinet.yml"]
 permissions:
