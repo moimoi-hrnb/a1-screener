@@ -1,0 +1,35 @@
+name: jquants_margin
+# v141：J-Quants（ご本人の契約）から JPX の信用残の過去分を取る（src/jquants_margin.py）。生データは Actions のキャッシュだけ、サイト用は暗号化して jqm-jp ブランチ
+on:
+  workflow_dispatch:
+    inputs:
+      args: {description: "--probe / --publish", required: false, default: "--publish"}
+permissions:
+  contents: write
+concurrency: {group: jquants, cancel-in-progress: false}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt cryptography
+      - uses: actions/cache/restore@v4
+        with: {path: build/jq, key: "jq-${{ github.run_id }}", restore-keys: "jq-"}
+      - name: fetch
+        env:
+          JQUANTS_API_KEY: ${{ secrets.JQUANTS_API_KEY }}
+          TAISYAKU_PASS: ${{ secrets.TAISYAKU_PASS }}
+        run: python src/jquants_margin.py ${{ inputs.args }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with: {path: build/jq, key: "jq-${{ github.run_id }}"}
+      - name: push encrypted
+        run: |
+          if [ -d build/jqm_pub ]; then
+            cd build/jqm_pub && git init -q && git checkout -q -b jqm-jp && git add -A
+            git -c user.name=a1-bot -c user.email=a1-bot@users.noreply.github.com commit -qm "信用残（J-Quants、暗号化） $(date -u +%F)"
+            git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" jqm-jp
+          fi

@@ -1,0 +1,156 @@
+"""v141：J-Quants API（スタンダード、ご本人の契約）から、JPX の銘柄別信用取引残高（株探の信用残と同じ数字）を過去10年分まとめて取る。
+・GET https://api.jquants.com/v2/markets/margin-interest?date=YYYY-MM-DD（その申込日の全銘柄）。2026-09-24 までは週末（ふつう金曜）、以後は毎営業日
+・キーは Secret「JQUANTS_API_KEY」（ファイルにもログにも書かない）
+・J-Quants のデータは個人の利用に限るので、生データは Actions のキャッシュ（build/jq/）にだけ置き、リポジトリには置かない。
+  サイト用は合言葉（Secret「TAISYAKU_PASS」、日証金と同じ）で暗号化して orphan ブランチ jqm-jp に置く（--publish）
+・--probe：1日分だけ取って、返ってくる項目名を出す（中身の数字は出さない）
+出力：build/jq/margin/{YYYY-MM-DD}.json（{コード: [売残, 買残, 売残一般, 売残制度, 買残一般, 買残制度]}）"""
+from __future__ import annotations
+
+import base64
+import datetime as dt
+import gzip
+import json
+import os
+import sys
+import time
+
+import requests
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DIR = os.path.join(ROOT, "build", "jq", "margin")
+API = "https://api.jquants.com/v2/markets/margin-interest"
+KEY = os.environ.get("JQUANTS_API_KEY", "").strip()
+START = dt.date(2015, 12, 1)
+
+
+def get(params):
+    out, pk = [], None
+    for _ in range(50):
+        q = dict(params)
+        if pk:
+            q["pagination_key"] = pk
+        for i in range(6):
+            try:
+                r = requests.get(API, params=q, headers={"x-api-key": KEY}, timeout=60)
+            except requests.RequestException as e:
+                print("retry", type(e).__name__, file=sys.stderr)
+                time.sleep(5 * (i + 1))
+                continue
+            if r.status_code == 200:
+                break
+            if r.status_code in (401, 403):
+                print("J-Quants: キーが受け付けられませんでした（status", r.status_code, "）", r.text[:200].replace(KEY, "***"), file=sys.stderr)
+                sys.exit(1)
+            if r.status_code == 429:
+                time.sleep(30 * (i + 1))
+                continue
+            print("status", r.status_code, r.text[:200].replace(KEY, "***"), file=sys.stderr)
+            time.sleep(5 * (i + 1))
+        else:
+            return None
+        js = r.json()
+        data = js.get("data") or js.get("margin_interest") or next((v for v in js.values() if isinstance(v, list)), [])
+        out += data
+        pk = js.get("pagination_key")
+        if not pk:
+            return out
+    return out
+
+
+def pickcols(rec):
+    """項目名の違い（v1：ShortMarginTradeVolume…、v2：ShrtVol…）を吸収して [売残, 買残, 売一般, 売制度, 買一般, 買制度]"""
+    k = {x.lower(): x for x in rec}
+
+    def f(*names):
+        for n in names:
+            if n.lower() in k and rec[k[n.lower()]] is not None:
+                return int(float(rec[k[n.lower()]]))
+        return None
+    return [f("ShrtVol", "ShortMarginTradeVolume"), f("LongVol", "LongMarginTradeVolume"),
+            f("ShrtNegVol", "ShortNegotiableMarginTradeVolume"), f("ShrtStdVol", "ShortStandardizedMarginTradeVolume"),
+            f("LongNegVol", "LongNegotiableMarginTradeVolume"), f("LongStdVol", "LongStandardizedMarginTradeVolume")]
+
+
+def dates():
+    """取りに行く日：2026-09-24 までは金曜（祝日なら前の営業日の分が金曜付けで無いこともあるので木曜も）、以後は平日"""
+    d, out = START, []
+    today = dt.date.today()
+    while d <= today:
+        if d < dt.date(2026, 9, 25):
+            if d.weekday() in (3, 4):
+                out.append(d)
+        elif d.weekday() < 5:
+            out.append(d)
+        d += dt.timedelta(days=1)
+    return out
+
+
+def main():
+    if not KEY:
+        print("JQUANTS_API_KEY が無いので何もしない")
+        return
+    os.makedirs(DIR, exist_ok=True)
+    if "--probe" in sys.argv:
+        rs = get({"date": "2026-12-11"}) or []
+        print("rows", len(rs), "keys", sorted(rs[0].keys()) if rs else None)
+        if rs:
+            print("parsed sample ok:", all(v is not None for v in pickcols(rs[0])[:2]))
+        rs = get({"date": "2020-01-10"}) or []
+        print("2020-01-10 rows", len(rs))
+        return
+    have = {f[:10] for f in os.listdir(DIR)}
+    todo = [d for d in dates() if str(d) not in have or d >= dt.date.today() - dt.timedelta(days=10)]
+    print("dates to fetch", len(todo), flush=True)
+    n = 0
+    for d in todo:
+        rs = get({"date": str(d)})
+        if rs is None:
+            continue
+        if not rs:
+            if d < dt.date.today() - dt.timedelta(days=10):
+                json.dump({}, open(os.path.join(DIR, f"{d}.json"), "w"))   # その日の分は無い（木曜など）
+            continue
+        rec = {}
+        for x in rs:
+            c = str(x.get("Code", ""))[:4]
+            v = pickcols(x)
+            if c and v[0] is not None and v[1] is not None:
+                rec[c] = v
+        json.dump(rec, open(os.path.join(DIR, f"{d}.json"), "w"), separators=(",", ":"))
+        n += 1
+        if n % 50 == 0:
+            print("fetched", n, d, len(rec), flush=True)
+        time.sleep(0.4)
+    days = sorted(f[:10] for f in os.listdir(DIR) if os.path.getsize(os.path.join(DIR, f)) > 5)
+    print("margin days", len(days), days[:1], days[-1:], "new", n)
+    if "--publish" in sys.argv:
+        publish(days)
+
+
+def publish(days):
+    """サイト用：銘柄ごとの [日付, 売残, 買残] を合言葉で暗号化（日証金と同じ方式：PBKDF2-SHA256 20万回・AES-GCM）"""
+    pw = os.environ.get("TAISYAKU_PASS", "")
+    if not pw:
+        print("TAISYAKU_PASS が無いので暗号化して置かない")
+        return
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+    key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=b"a1-screener-taisyaku-v1", iterations=200000).derive(pw.encode())
+    A = AESGCM(key)
+    by = {}
+    for d in days:
+        for c, v in json.load(open(os.path.join(DIR, f"{d}.json"))).items():
+            by.setdefault(c, []).append([d.replace("-", "")[2:], v[0], v[1]])
+    out = os.path.join(ROOT, "build", "jqm_pub")
+    os.makedirs(out, exist_ok=True)
+    for c, rows in by.items():
+        raw = gzip.compress(json.dumps(rows, separators=(",", ":")).encode())
+        iv = os.urandom(12)
+        open(os.path.join(out, f"{c}.txt"), "w").write(base64.b64encode(iv + A.encrypt(iv, raw, None)).decode())
+    print("published (encrypted)", len(by), "codes")
+
+
+if __name__ == "__main__":
+    main()
