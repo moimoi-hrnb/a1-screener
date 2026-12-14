@@ -41,7 +41,7 @@ h1{font-size:18px;margin:0}
 .new{font-size:11px;padding:1px 6px;border-radius:6px;border:1px solid var(--warn);color:var(--warn);white-space:nowrap}
 .chip.on{outline:2px solid var(--text)}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.tools[hidden]{display:none}#jqbox:not([hidden]){display:inline-flex;gap:4px;align-items:center}span.ldb{cursor:default;display:inline-block;font-size:10px;font-weight:700;color:var(--text);border:1px solid var(--sub);border-radius:4px;padding:0 3px;line-height:13px;margin-right:2px}span.shv{cursor:default;display:inline-block;font-size:10px;font-weight:700;color:#fff;background:var(--neg);border-radius:4px;padding:0 4px;line-height:14px;margin-left:2px}span.fbg{display:inline-block;color:#fff;font-size:10px;font-weight:700;border-radius:4px;padding:0 5px;line-height:15px;margin-right:2px}.nctl{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.nctl input{flex:1;min-width:160px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--cbg);color:var(--text)}h4.tb{margin:10px 0 4px;font-size:12px;color:var(--sub)}.tbb{margin:8px 0}span.secg{font-feature-settings:"palt";color:var(--sub);padding:0 4px;border-radius:4px}span.secg.s1{color:var(--good)}span.secg.s2{color:var(--good);font-weight:700}span.secg.s3{color:var(--good);font-weight:700;background:rgba(34,160,90,.16)}span.secg.s4{color:#fff;font-weight:800;background:#1f9d55}span.secg.sn{color:var(--neg)}td.htc{text-align:center;padding-left:2px;padding-right:2px}#fbtn.on{border-color:var(--good);color:var(--good);font-weight:700}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.tools[hidden]{display:none}#jqbox:not([hidden]){display:inline-flex;gap:4px;align-items:center}span.ldb{cursor:default;display:inline-block;font-size:10px;font-weight:700;color:var(--text);border:1px solid var(--sub);border-radius:4px;padding:0 3px;line-height:13px;margin-right:2px}span.lvt{cursor:default;display:inline-block;font-size:10px;font-weight:700;color:#fff;background:var(--good);border-radius:4px;padding:0 3px;line-height:14px;margin-left:2px}span.shv{cursor:default;display:inline-block;font-size:10px;font-weight:700;color:#fff;background:var(--neg);border-radius:4px;padding:0 4px;line-height:14px;margin-left:2px}span.fbg{display:inline-block;color:#fff;font-size:10px;font-weight:700;border-radius:4px;padding:0 5px;line-height:15px;margin-right:2px}.nctl{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.nctl input{flex:1;min-width:160px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--cbg);color:var(--text)}h4.tb{margin:10px 0 4px;font-size:12px;color:var(--sub)}.tbb{margin:8px 0}span.secg{font-feature-settings:"palt";color:var(--sub);padding:0 4px;border-radius:4px}span.secg.s1{color:var(--good)}span.secg.s2{color:var(--good);font-weight:700}span.secg.s3{color:var(--good);font-weight:700;background:rgba(34,160,90,.16)}span.secg.s4{color:#fff;font-weight:800;background:#1f9d55}span.secg.sn{color:var(--neg)}td.htc{text-align:center;padding-left:2px;padding-right:2px}#fbtn.on{border-color:var(--good);color:var(--good);font-weight:700}
 .sel{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font-size:14px}
 input[type=search]{flex:1;min-width:180px;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font-size:14px}
 .tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);max-height:calc(100vh - 290px)}
@@ -261,6 +261,7 @@ const cols=()=>{
         // v122：向き（雲の中心が5本前より高い＝↑上向き・緑、そうでない＝↓灰）
         const dr=(u,l)=>u==null?"":`<small class="${u?"pos":"sub"}" title="${l}の雲が${u?"上向き（中心が5本前より高い）":"上向きでない"}">${u?"↑":"↓"}</small>`;
         return m(a.hp,"高")+dr(a.hu,"高値")+" "+m(a.lp,"安")+dr(a.lu,"安値")+brk+(a.cv&&!brk?` <span class="s10 sub" title="2本のすき間が ATR 以内で株価が2本の間（20日以内にどちらかへ抜けやすい）">接近</span>`:"");}},
+    {g:G2,k:"lv",t:`今<br><small class="jsm">${liveT()}</small>`,h:"場中の今の前日比（％、約20分遅れ・10分ごとに更新）。データの日より新しい取引日の場中だけ出す。判定の確からしさを場中に確かめる用：2 押し目待ちは指値に届いたか、1 スタンバイは目安の高値を超えたかを印で出す（マウスを乗せると値段）",cls:"chg",f:liveCell},
     {g:G2,k:"up",t:"騰落率<br><small class=\"jsm\">（%）</small>",h:"データの日の騰落率（前日の終値比・%）",cls:"chg",f:r=>r.up==null?"—":`<span class="${r.up>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up,1)}</span>`},
     {g:G2,k:"vol",t:"出来高<br><small class=\"jsm\">（倍）</small>",h:"50日平均の何倍か（条件④：1.5倍以上）。1.5倍以上 緑・1.5倍未満 灰",f:r=>r.vol==null?"—":`<span style="color:${r.vol>=1.5?"var(--good)":"var(--sub)"}">${fmt(r.vol,1)}</span>`},
     // v36：RS・ADR%・ATR倍は「今日」に（参考。米国株の RS・ADR は条件⑦⑧）
@@ -304,6 +305,18 @@ const shD=r=>{const g=r&&r.mg; if(!g||!g.s||!r.tv||!r.close) return null; return
 // v142：先導株（業種・テーマ・分野テーマ(新) のリーダー＝売買代金が中央値以上で3か月の上げが大きい上位）。検証（research/leader_summary.md）では
 //   業種の中で一番強い銘柄の合図は成績が良いわけではない（2000–26 で同じ月の平均より −0.7%）ので、色は付けず目印だけ
 let _ldK=null,_ld=null; const LEAD=()=>{if(_ldK===data&&_ld) return _ld; const o={}; const add=(arr,kind)=>(arr||[]).forEach(g=>(g.lead||[]).forEach((l,i)=>{(o[l.code]||(o[l.code]=[])).push(`${kind}「${g.name}」${i+1}位`);})); if(data){add(data.sectors,"業種"); add(data.themes,"テーマ"); add(data.themesN,"分野・テーマ(新)");} _ld=o; _ldK=data; return o;};
+// v142：場中の今の値段（orphan ブランチ live、src/live.py。約20分遅れ）
+const LIVE={jp:null,us:null};
+const liveNow=()=>{const L=LIVE[mkt]; return L&&data&&L.d>data.date?L:null;};
+const liveT=()=>{const L=liveNow(); return L?`（${L.t}）`:"（場中）";};
+const liveCell=r=>{const L=liveNow(); const q=L&&L.p[String(r.code)]; if(!q) return "—"; const [p,c]=q; const j=r.fj||r.judge, T=r.fj?r.fjT:r.target;
+  let tag="", tt=`${L.t}時点（約20分遅れ）の値段 ${px(p)}・前日比 ${c>0?"+":""}${fmt(c,1)}%`;
+  if(j===2&&T){const hit=p<=T; tt+=`。指値 ${px(T)} ${hit?"に届いた（買える値段）":"まで "+fmt((T/p-1)*100,1)+"%"}`; if(hit) tag=` <span class="lvt" title="${tt}">指値圏</span>`;}
+  else if(j===1&&T){const hit=p>=T; tt+=`。目安の高値 ${px(T)} ${hit?"を超えた":"まで +"+fmt((T/p-1)*100,1)+"%"}（出来高1.5倍もそろえば候補）`; if(hit) tag=` <span class="lvt" title="${tt}">高値超え</span>`;}
+  else if(j>=3&&r.close){tt+=`。データの日の終値 ${px(r.close)} から ${fmt((p/r.close-1)*100,1)}%`;}
+  return `<span class="${c>=0?"pos":"neg"}" title="${tt}">${c>0?"+":""}${fmt(c,1)}</span>${tag}`;};
+const liveLoad=async()=>{if(document.hidden) return; try{const r=await fetch(`https://raw.githubusercontent.com/moimoi-hrnb/a1-screener/live/${mkt}_live.json?t=${Math.floor(Date.now()/60000)}`); if(!r.ok) return; const L=await r.json(); const old=LIVE[mkt]; LIVE[mkt]=L; if(!old||old.t!==L.t||old.d!==L.d) render();}catch(_){}};
+setInterval(liveLoad,120000); document.addEventListener("visibilitychange",()=>{if(!document.hidden) liveLoad();});
 // v137：分野・テーマ(新) の強さの順位（3M）
 const TNK=()=>{const A=(data&&data.themesN)||[], v=A.filter(x=>x.r3!=null).sort((a,b)=>b.r3-a.r3), o={_n:v.length}; v.forEach((x,i)=>{o[x.name]={k:x.k3,rk:i+1,f:x.kind};}); return o;};
 function render(){ try{ if(typeof fUpd==="function") setTimeout(fUpd,0);}catch(_){}
@@ -678,7 +691,7 @@ async function load(){
     data=await r.json();
   }
   catch(e){ document.getElementById("status").innerHTML='<div class="card">データがまだありません（初回の計算が終わると表示されます）</div>'; document.getElementById("body").innerHTML=""; return; }
-  render();
+  render(); try{liveLoad();}catch(_){}
 }
 document.querySelectorAll(".tab[data-m]").forEach(b=>b.onclick=()=>{mkt=b.dataset.m; location.hash=mkt; sel='pos'; load();});
 document.getElementById("q").oninput=render;
