@@ -1078,6 +1078,9 @@ def main(mkt: str) -> None:
         prev = next((v for dd, v in reversed(ser[:-1]) if (pd.Timestamp(d) - pd.Timestamp(dd)).days >= 7), None)
         rec_ = {"d": d, "s": s, "b": b, "r": round(b / s, 2) if s > 0 else None, "bs": bs, "ss": ss,
                 "bw": (b - prev[1]) if prev else None, "sw": (s - prev[0]) if prev else None}
+        p4 = next((v for dd, v in reversed(ser[:-1]) if (pd.Timestamp(d) - pd.Timestamp(dd)).days >= 26), None)   # v145：4週前（信用残のサイン）
+        if p4:
+            rec_["b4"], rec_["s4"] = p4[1], p4[0]
         lim = str((pd.Timestamp(d) - pd.Timedelta(days=400)).date())   # v134：日足（1年）に重ねるので1年余り
         return rec_, [[dd[2:].replace("-", ""), v[0], v[1]] for dd, v in ser if dd >= lim]
 
@@ -1145,6 +1148,7 @@ def main(mkt: str) -> None:
         try:   # v125：移動平均線乖離率（25日）と VCS（検証 research/ext_summary.md・ext2_port.md）
             c_ = df["close"].astype(float)
             rec["d25"] = round(float(c_.iloc[-1] / c_.iloc[-25:].mean() - 1) * 100, 1) if len(c_) >= 25 else None
+            rec["u50"] = int(c_.iloc[-1] > c_.iloc[-50:].mean()) if len(c_) >= 50 else None   # v145：50日線の上か（信用残のサイン）
             # v140：乖離率（21日）が +2σ を超えた日が直近5日にあるか（research/md2s_summary.md：その合図を見送ると運用が良くなる。ご本人の判断で注意の表示だけ）
             rt_ = c_ / c_.rolling(21).mean() * 100 - 100
             hi_ = rt_.rolling(42).mean() + 2 * rt_.rolling(42).std()
