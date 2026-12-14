@@ -114,6 +114,24 @@ df["bd_hot"] = np.where(df["r20"] >= 0.15, df["bd"], np.nan)
 table("20日で+15%以上上がった銘柄の、買残の重さ", "bd_hot", [0, 3, 10, 1e9], ["3日分未満", "3〜10日分", "10日分以上"])
 df["ratio_up"] = np.where(df["up50"] == True, df["ratio"], np.nan)  # noqa: E712
 table("50日線の上にある銘柄の、信用倍率", "ratio_up", [0, 1, 3, 10, 1e11, 2e12], ["1倍未満（売り長）", "1〜3倍", "3〜10倍", "10倍以上", "売残0"])
+# v139：日ごとのばらつきを考えた確かめ方。同じ日の銘柄は一緒に動くので、日ごとに「その区分の平均 − ほかの平均」を出し、日の数で t 値を見る
+out += ["## 日ごとに比べた確かめ（同じ日の銘柄をまとめて1点として数える）", "",
+        "| 区分 | 見る先 | 日数 | 差の平均（％） | t 値 | 区分が勝った日の割合 | 2024 | 2025 | 2026 |", "|---|---|---|---|---|---|---|---|---|"]
+for nm_, cond in (("売残が出来高の1日分以上（重い）", df["sd"] >= 1), ("買残が出来高の1日分未満（軽い）", df["bd"] < 1),
+                  ("信用倍率1倍未満（売り長）", df["ratio"] < 1), ("信用倍率10倍以上", (df["ratio"] >= 10) & (df["ratio"] < 1e11))):
+    for h in H:
+        rows_ = []
+        for d_, y in df.assign(cnd=cond).dropna(subset=[f"x{h}"]).groupby("d"):
+            a_, b_ = y[y["cnd"]][f"x{h}"], y[~y["cnd"]][f"x{h}"]
+            if len(a_) >= 20 and len(b_) >= 20:
+                rows_.append((d_, (a_.mean() - b_.mean()) * 100))
+        if len(rows_) < 3:
+            continue
+        z = pd.DataFrame(rows_, columns=["d", "v"])
+        t = z["v"].mean() / (z["v"].std(ddof=1) / np.sqrt(len(z))) if len(z) > 2 and z["v"].std() > 0 else np.nan
+        yr = {y_: z[z["d"].str[:4] == y_]["v"].mean() for y_ in ("2024", "2025", "2026")}
+        out.append(f"| {nm_} | {h}日後 | {len(z)} | {z['v'].mean():+.2f} | {t:+.1f} | {(z['v'] > 0).mean():.0%} | " + " | ".join("—" if v != v else f"{v:+.2f}" for v in yr.values()) + " |")
+out += ["", "t 値の目安：絶対値が2以上なら、偶然では出にくい差（日数が少ないので目安）", ""]
 os.makedirs(os.path.join(ROOT, "research"), exist_ok=True)
 open(os.path.join(ROOT, "research", "margin2_eval.md"), "w", encoding="utf-8").write("\n".join(out) + "\n")
 json.dump(RES, open(os.path.join(ROOT, "research", "margin2_eval.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
