@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIR = os.path.join(ROOT, "build", "jq", "margin")
 API = "https://api.jquants.com/v2/markets/margin-interest"
 KEY = os.environ.get("JQUANTS_API_KEY", "").strip()
-START = dt.date(2015, 12, 1)
+START = dt.date(2016, 12, 15)   # v145：Standard は10年分。それより前は毎回エラーで待たされるので取らない
 
 
 def get(params):
@@ -46,6 +46,8 @@ def get(params):
                 time.sleep(30 * (i + 1))
                 continue
             print("status", r.status_code, r.text[:200].replace(KEY, "***"), file=sys.stderr)
+            if r.status_code == 400:   # 契約の範囲外など：待っても変わらない
+                return None
             time.sleep(5 * (i + 1))
         else:
             return None
