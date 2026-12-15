@@ -103,11 +103,13 @@ def dl_all(tickers):
     try_ = [t for t in tickers if t not in skip]
     got = RC.dl(try_)
     t_end = time.time() + 35 * 60
+    prev = -1
     for k in range(20):   # 取れなかった分は、小分け（20銘柄）にして間を空けて取り直す（35分まで）
         miss = [t for t in try_ if t not in got]
         print("prices", len(got), "missing", len(miss), flush=True)
-        if not miss or time.time() > t_end:
-            break
+        if not miss or time.time() > t_end or (k >= 2 and len(got) == prev):
+            break   # 2回続けて1つも増えなければ、残りは上場廃止など（取れない）
+        prev = len(got)
         time.sleep(30)
         for a in range(0, len(miss), 20):
             if time.time() > t_end:
