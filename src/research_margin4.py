@@ -247,7 +247,6 @@ def main():
             "全銘柄で一貫しない" if not cu else "A1 の合図では一貫しない" if not ca else "全銘柄と A1 の合図で向きが逆")
         f = lambda u: "／".join("—" if x is None else f"{x['m']:+.2f}（t{x['t']:+.1f}）" for x in u)  # noqa: E731
         fa = lambda u: "／".join(f"—（{x['n']}回）" if "m" not in x else f"{x['m']:+.1f}±{x['se']:.1f}（{x['n']}）" for x in u)  # noqa: E731
-        L.append(f"| {name} | {f(u20)} | {f(u60)} | {fa(aa)}　10年：{fa([aall])} | {why}{('・' + note) if note else ''} |")
         # 全期間と直近の違い
         rec = u60[-1]
         note = ""
@@ -263,6 +262,7 @@ def main():
         flat = [p_[0] for p_, x in zip(PERS, aa) if "m" in x and abs(x["m"]) < x["se"]]
         if sign and flat:
             note = ((note + "。") if note else "") + "A1 の合図では " + "・".join(flat) + " は差がはっきりしない"
+        L.append(f"| {name} | {f(u20)} | {f(u60)} | {fa(aa)}　10年：{fa([aall])} | {why}{('・' + note) if note else ''} |")
         out.append({"k": key, "name": name, "row": row, "rule": rule, "sign": sign, "why": why, "note": note, "recent": cr,
                     "u20": u20, "u60": u60, "a1": aa, "all": {"u20": s20, "u60": s60, "a1": aall}})
     L.append("")
