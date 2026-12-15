@@ -319,7 +319,7 @@ const mgX=r=>{const g=r&&r.mg; if(!g||!r.tv||!r.close) return null; return {s:g.
 const mgFmt=(u,f)=>(u||[]).map(v=>v==null||v.m==null?"—":f(v)).join("／");
 const mgTip=(q,x)=>`${q.sign<0?"悪いサイン":"良いサイン"}：${q.name}（${q.rule}${x&&x.av>0?`。今：売残は出来高の${(x.s/x.av).toFixed(1)}日分・買残は${(x.b/x.av).toFixed(1)}日分`:""}）。10年の検証（J-Quants ${MGR.data}、2016–19／2020–22／2023–26）：全銘柄の60日後は同じ日・同じ規模の銘柄より ${mgFmt(q.u60,v=>(v.m>=0?"+":"")+v.m.toFixed(1)+"%")}、A1 の合図では同じ月の合図より ${mgFmt(q.a1,v=>(v.m>=0?"+":"")+v.m.toFixed(1)+"%")}。${q.note?q.note+"。":""}見送りにはせず表示だけ（${MGR.asof} 時点の判定・毎月見直し）`;
 const mgSum=()=>{if(!MGR||!MGR.rules) return ""; const ng=MGR.rules.filter(q=>q.sign<0).map(q=>q.name), ps=MGR.rules.filter(q=>q.sign>0).map(q=>q.name), nz=MGR.rules.filter(q=>!q.sign).map(q=>q.name);
-  return `背景の赤＝悪いサイン（${ng.join("・")||"なし"}）、緑＝良いサイン（${ps.join("・")||"なし"}）。10年の検証（J-Quants ${MGR.data}）で、全銘柄でも A1 の合図でも3つの期間（2016–19／2020–22／2023–26）とも同じ向きだったものだけ。色なし（向きが一定でない）：${nz.join("・")}。詳しくは research/margin4_eval.md（${MGR.asof} 時点・毎月見直し）`;};
+  return `背景の赤＝悪いサイン（${ng.join("・")||"なし"}）、緑＝良いサイン（${ps.join("・")||"なし"}）。10年の検証（J-Quants ${MGR.data}）で、全銘柄でも A1 の合図でも3つの期間（2016–19／2020–22／2023–26）とも同じ向きだったものだけ。${MGR.rules.some(q=>!q.sign&&q.recent)?`参考（色なし）：2020年以降だけ一貫して${MGR.rules.filter(q=>!q.sign&&q.recent).map(q=>q.name+"＝"+(q.recent>0?"良い":"悪い")).join("・")}（2016–19 は違うので色は付けない）。`:""}色なし（向きが一定でない）：${MGR.rules.filter(q=>!q.sign&&!q.recent).map(q=>q.name).join("・")}。詳しくは research/margin4_eval.md（${MGR.asof} 時点・毎月見直し）`;};
 const shD=r=>{const g=r&&r.mg; if(!g||!g.s||!r.tv||!r.close) return null; return g.s/(r.tv*1e8/r.close);};
 // v142：先導株（業種・テーマ・分野テーマ(新) のリーダー＝売買代金が中央値以上で3か月の上げが大きい上位）。検証（research/leader_summary.md）では
 //   業種の中で一番強い銘柄の合図は成績が良いわけではない（2000–26 で同じ月の平均より −0.7%）ので、色は付けず目印だけ
