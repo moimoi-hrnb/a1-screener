@@ -1,34 +1,50 @@
 name: live
 # v142：場中の今の値段（約20分遅れ）を判定の付いた銘柄だけ取り、orphan ブランチ live に置く（src/live.py）
 on:
+  # v145：GitHub の定時実行は混むと何時間も飛ばされる（10分おきの指定がほとんど動かなかった）ので、
+  #   1回の実行の中で10分ごとに取り続ける（日本株 9:00〜15:35、米国株 23:30〜6:05 JST）。保険で毎時も起動（動いている間は待って、時間外ならすぐ終わる）
   schedule:
-    - cron: "*/10 0-6 * * 1-5"     # 日本株：平日 9:00〜15:50 JST
-    - cron: "*/10 14-21 * * 1-5"   # 米国株：平日（米国の場中を含む時間）
+    - cron: "50 23 * * 0-4"       # 日本株：8:50 JST に起動
+    - cron: "17 0-6 * * 1-5"      # 日本株：保険（毎時）
+    - cron: "20 14 * * 1-5"       # 米国株：23:20 JST に起動
+    - cron: "47 14-20 * * 1-5"    # 米国株：保険（毎時）
   workflow_dispatch:
     inputs:
-      mkt: {description: "jp / us", required: false, default: "jp"}
+      mkt: {description: "jp / us", required: false, default: ""}
+      once: {description: "1回だけ取る", required: false, default: ""}
 permissions:
   contents: write
-concurrency: {group: live, cancel-in-progress: true}
+concurrency: {group: live, cancel-in-progress: false}
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
         with: {sparse-checkout: "src\ndocs/data/jp.json\ndocs/data/us.json\nrequirements.txt", sparse-checkout-cone-mode: false}
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
       - run: pip install yfinance pandas
-      - name: fetch
+      - name: fetch and push every 10 minutes
         run: |
           H=$(date -u +%H)
-          if [ -n "${{ inputs.mkt }}" ]; then M="${{ inputs.mkt }}"; elif [ "$H" -lt 9 ]; then M=jp; else M=us; fi
-          python src/live.py $M
-      - name: push
-        run: |
-          mkdir -p pub && cd pub && git init -q && git checkout -q -b live
-          git fetch -q --depth 1 "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" live 2>/dev/null && git checkout -q FETCH_HEAD -- . 2>/dev/null || true
-          cp ../build/live/*.json . 2>/dev/null || exit 0
-          git add -A && git -c user.name=a1-bot -c user.email=a1-bot@users.noreply.github.com commit -qm "live $(date -u +%FT%H:%M)"
-          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" live
+          if [ -n "${{ inputs.mkt }}" ]; then M="${{ inputs.mkt }}"; elif [ "$H" -ge 23 ] || [ "$H" -lt 9 ]; then M=jp; else M=us; fi
+          if [ "$M" = jp ]; then END=$(date -u -d "$( [ "$H" -ge 23 ] && date -u -d tomorrow +%F || date -u +%F ) 06:35" +%s); else END=$(date -u -d "$(date -u +%F) 21:05" +%s); fi
+          LIM=$(( $(date -u +%s) + 345*60 )); [ "$LIM" -lt "$END" ] && END=$LIM
+          push() {
+            rm -rf pub && mkdir -p pub && cd pub && git init -q && git checkout -q -b live
+            git fetch -q --depth 1 "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" live 2>/dev/null && git checkout -q FETCH_HEAD -- . 2>/dev/null || true
+            cp ../build/live/*.json . 2>/dev/null || { cd ..; return 0; }
+            git add -A && git -c user.name=a1-bot -c user.email=a1-bot@users.noreply.github.com commit -qm "live $(date -u +%FT%H:%M)" || true
+            git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" live || true
+            cd ..
+          }
+          while :; do
+            T0=$(date -u +%s)
+            python src/live.py $M || true
+            push
+            [ -n "${{ inputs.once }}" ] && break
+            NX=$(( (T0 / 600 + 1) * 600 + 60 ))   # 次の10分の区切り＋1分
+            [ "$NX" -ge "$END" ] && break
+            sleep $(( NX - $(date -u +%s) > 0 ? NX - $(date -u +%s) : 1 ))
+          done
