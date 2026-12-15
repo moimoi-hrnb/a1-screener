@@ -190,10 +190,14 @@ def main():
     MS = {k: (v.fillna(False).astype(bool) & have) for k, v in masks(X).items()}
     print("signals", len(sg), "with margin", int(have.sum()), flush=True)
 
+    # 「とても重い」は合図の数が少ないので、A1 の合図では「重い（1日分以上）」全体で確かめる（重いほど悪い向きは全銘柄で確認済み）
+    MS["sh3a"] = MS["sh1"] | MS["sh3"]
+
     def a1(key, a, z):
         per = (sg["date"].str[:4] >= a) & (sg["date"].str[:4] < z) & have
-        m = MS[key] & per
-        o = per & ~MS[key]
+        mk = MS["sh3a"] if key == "sh3" else MS[key]
+        m = mk & per
+        o = per & ~mk
         n = int(m.sum())
         if n < 30:
             return {"n": n}
@@ -228,7 +232,15 @@ def main():
         if len(av_) >= 2 and len({np.sign(x["m"]) for x in av_}) == 1:
             ca = int(np.sign(av_[0]["m"]))
         sign = cu if cu and cu == ca else 0
-        why = ("採用（悪い）" if sign < 0 else "採用（良い）") if sign else (
+        # 参考：2020年以降だけ一貫（全銘柄の2期間で |t|≥2・同じ向き、A1 の合図も2期間同じ向き）→ 色は付けず、説明にだけ出す
+        cr = 0
+        if not sign:
+            u2 = u60[1:]
+            if all(x is not None for x in u2) and len({np.sign(x["m"]) for x in u2}) == 1 and all(abs(x["t"]) >= 2 for x in u2):
+                a2 = [x for x in aa[1:] if "m" in x]
+                if len(a2) == 2 and len({np.sign(x["m"]) for x in a2}) == 1 and np.sign(a2[0]["m"]) == np.sign(u2[0]["m"]):
+                    cr = int(np.sign(u2[0]["m"]))
+        why = ("採用（悪い）" if sign < 0 else "採用（良い）") if sign else (("2020年以降だけ" + ("悪い" if cr < 0 else "良い") + "（色なし・参考）") if cr else 
             "全銘柄で一貫しない" if not cu else "A1 の合図では一貫しない" if not ca else "全銘柄と A1 の合図で向きが逆")
         f = lambda u: "／".join("—" if x is None else f"{x['m']:+.2f}（t{x['t']:+.1f}）" for x in u)  # noqa: E731
         fa = lambda u: "／".join(f"—（{x['n']}回）" if "m" not in x else f"{x['m']:+.1f}±{x['se']:.1f}（{x['n']}）" for x in u)  # noqa: E731
@@ -245,7 +257,7 @@ def main():
             note = "直近（2023–26）ほど強い"
         elif s60 and rec and abs(rec["m"]) <= 0.5 * abs(s60["m"]):
             note = "直近（2023–26）は弱まっている"
-        out.append({"k": key, "name": name, "row": row, "rule": rule, "sign": sign, "why": why, "note": note,
+        out.append({"k": key, "name": name, "row": row, "rule": rule, "sign": sign, "why": why, "note": note, "recent": cr,
                     "u20": u20, "u60": u60, "a1": aa, "all": {"u20": s20, "u60": s60, "a1": aall}})
     L.append("")
     L += ["## 全期間と直近の違い", ""] + [f"- {o['name']}：{o['note']}" for o in out if o["note"]] + [""]
