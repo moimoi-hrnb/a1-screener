@@ -1,0 +1,35 @@
+name: e2e
+# サイト（docs/）を本物のブラウザで開いて、表・更新日・テーマ一覧・免責事項が正しく出ているかを確かめる。
+# サイトの中身は変えない（読むだけ）。失敗したら GitHub から通知が届く。
+on:
+  workflow_run:
+    workflows: ["update"]   # データの更新が終わるたびに確かめる
+    types: [completed]
+  pull_request:
+    paths: ["docs/**", "tests/e2e/**", ".github/workflows/e2e.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: e2e
+  cancel-in-progress: true
+jobs:
+  e2e:
+    # 更新そのものが失敗した回は、update 側の失敗として通知されるのでここでは見ない
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # update が積んだ最新のコミット（docs/data を含む）を確かめる
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || '' }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install
+        run: |
+          pip install "playwright>=1.48" pytest
+          python -m playwright install --with-deps chromium
+      - name: test
+        run: python -m pytest tests/e2e -q
