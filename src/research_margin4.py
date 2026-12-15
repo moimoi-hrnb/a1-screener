@@ -85,7 +85,7 @@ PXC = os.path.join(ROOT, "build", "pxcache", "prices.pkl.gz")
 
 def dl_all(tickers):
     """v145：yfinance が混んでいると一部が取れず、回によって銘柄数（=結果）が変わってしまう（2026-12-15：1,831〜4,056銘柄）。
-    取れた株価は Actions のキャッシュ（build/pxcache）に残し、取れなかった銘柄はキャッシュの分を使う。取り直しも5回まで"""
+    取れた株価は Actions のキャッシュ（build/pxcache）に残し、取れなかった銘柄はキャッシュの分を使う。取り直しは小分けで35分まで"""
     import pickle
     import time
     cache = {}
@@ -95,14 +95,27 @@ def dl_all(tickers):
         except Exception as e:  # noqa: BLE001
             print("pxcache unreadable", e, flush=True)
     print("pxcache", len(cache), flush=True)
-    got = RC.dl(tickers)
-    for k in range(5):
-        miss = [t for t in tickers if t not in got]
+    fail = cache.pop("_fail", {})
+    # 3回続けて取れない銘柄（上場廃止など）は4回に1回だけ試す（時間の節約）
+    skip = {t for t in tickers if fail.get(t, 0) >= 3 and fail.get(t, 0) % 4 != 0}
+    for t in skip:
+        fail[t] = fail.get(t, 0) + 1
+    try_ = [t for t in tickers if t not in skip]
+    got = RC.dl(try_)
+    t_end = time.time() + 35 * 60
+    for k in range(20):   # 取れなかった分は、小分け（20銘柄）にして間を空けて取り直す（35分まで）
+        miss = [t for t in try_ if t not in got]
         print("prices", len(got), "missing", len(miss), flush=True)
-        if not miss:
+        if not miss or time.time() > t_end:
             break
-        time.sleep(120)
-        got.update(RC.dl(miss))
+        time.sleep(30)
+        for a in range(0, len(miss), 20):
+            if time.time() > t_end:
+                break
+            got.update(RC.dl(miss[a:a + 20]))
+            time.sleep(3)
+    for t in try_:
+        fail[t] = 0 if t in got else fail.get(t, 0) + 1
     used = 0
     for t in tickers:
         if t not in got and t in cache:
@@ -111,6 +124,7 @@ def dl_all(tickers):
     print("prices final", len(got), "from cache", used, flush=True)
     for t, d in got.items():
         cache[t] = d[["open", "high", "low", "close", "volume"]].astype("float32")
+    cache["_fail"] = fail
     os.makedirs(os.path.dirname(PXC), exist_ok=True)
     pickle.dump(cache, gzip.open(PXC, "wb", compresslevel=3))
     return got
