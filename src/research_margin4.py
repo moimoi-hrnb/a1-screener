@@ -211,7 +211,7 @@ def main():
                   "全銘柄の値＝その後の騰落率 − 同じ日・同じ売買代金の大きさ（5段階）の銘柄の中央値（％）を、サインのある銘柄とない銘柄で比べた差。"
                   "t＝週を1点とし、期間の重なりを Newey-West で補正した t 値（20日後は4週、60日後は12週）。勝ち＝差がプラスだった週の割合。",
                   "A1 の合図＝合図の前に公表済みの信用残で分け、同じ月の合図の平均との差（％、60日・決済までの成績）の、サインあり − なし ± 標準誤差。",
-                  "採用（色）＝全銘柄の60日後か20日後で3期間とも同じ向き・|t| ≥ 2、かつ A1 の合図でも3期間とも同じ向き（30回未満の期間は数えない・2期間以上必要）。", ""]
+                  "採用（色）＝全銘柄の60日後か20日後で3期間とも同じ向き・|t| ≥ 2、かつ A1 の合図で10年まとめて同じ向き・|差÷標準誤差| ≥ 2、どの期間もはっきり逆（差が標準誤差より大きく逆）ではない。", ""]
     L += ["| サイン | 全銘柄 20日後（2016–19／2020–22／2023–26） | 全銘柄 60日後（同） | A1 の合図（同） | 判定 |", "|---|---|---|---|---|"]
     for key, name, row, rule in RULES:
         u20 = [uni(key, "x20", a, z) for _, a, z in PERS]
@@ -227,10 +227,13 @@ def main():
             sg_ = {np.sign(x["m"]) for x in u}
             return int(sg_.pop()) if len(sg_) == 1 and all(abs(x["t"]) >= 2 for x in u) else 0
         cu = cons(u60) or cons(u20)
+        # A1 の合図：10年まとめて |t| ≥ 2 で、どの期間もはっきり逆向き（差が標準誤差より大きく逆）ではないこと
         av_ = [x for x in aa if "m" in x]
         ca = 0
-        if len(av_) >= 2 and len({np.sign(x["m"]) for x in av_}) == 1:
-            ca = int(np.sign(av_[0]["m"]))
+        if "m" in aall and aall["se"] > 0 and abs(aall["m"]) / aall["se"] >= 2:
+            sa = np.sign(aall["m"])
+            if not any(np.sign(x["m"]) == -sa and abs(x["m"]) > x["se"] for x in av_):
+                ca = int(sa)
         sign = cu if cu and cu == ca else 0
         # 参考：2020年以降だけ一貫（全銘柄の2期間で |t|≥2・同じ向き、A1 の合図も2期間同じ向き）→ 色は付けず、説明にだけ出す
         cr = 0
@@ -244,7 +247,7 @@ def main():
             "全銘柄で一貫しない" if not cu else "A1 の合図では一貫しない" if not ca else "全銘柄と A1 の合図で向きが逆")
         f = lambda u: "／".join("—" if x is None else f"{x['m']:+.2f}（t{x['t']:+.1f}）" for x in u)  # noqa: E731
         fa = lambda u: "／".join(f"—（{x['n']}回）" if "m" not in x else f"{x['m']:+.1f}±{x['se']:.1f}（{x['n']}）" for x in u)  # noqa: E731
-        L.append(f"| {name} | {f(u20)} | {f(u60)} | {fa(aa)} | {why} |")
+        L.append(f"| {name} | {f(u20)} | {f(u60)} | {fa(aa)}　10年：{fa([aall])} | {why}{('・' + note) if note else ''} |")
         # 全期間と直近の違い
         rec = u60[-1]
         note = ""
@@ -257,6 +260,9 @@ def main():
             note = "直近（2023–26）ほど強い"
         elif s60 and rec and abs(rec["m"]) <= 0.5 * abs(s60["m"]):
             note = "直近（2023–26）は弱まっている"
+        flat = [p_[0] for p_, x in zip(PERS, aa) if "m" in x and abs(x["m"]) < x["se"]]
+        if sign and flat:
+            note = ((note + "。") if note else "") + "A1 の合図では " + "・".join(flat) + " は差がはっきりしない"
         out.append({"k": key, "name": name, "row": row, "rule": rule, "sign": sign, "why": why, "note": note, "recent": cr,
                     "u20": u20, "u60": u60, "a1": aa, "all": {"u20": s20, "u60": s60, "a1": aall}})
     L.append("")
