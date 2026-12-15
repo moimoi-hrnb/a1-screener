@@ -263,7 +263,7 @@ def main():
         if sign and flat:
             note = ((note + "。") if note else "") + "A1 の合図では " + "・".join(flat) + " は差がはっきりしない"
         L.append(f"| {name} | {f(u20)} | {f(u60)} | {fa(aa)}　10年：{fa([aall])} | {why}{('・' + note) if note else ''} |")
-        out.append({"k": key, "name": name, "row": row, "rule": rule, "sign": sign, "why": why, "note": note, "recent": cr,
+        out.append({"k": key, "name": name, "row": row, "rule": rule, "sign": sign, "why": why, "note": note, "recent": cr, "share": round(float(MS[key].sum()) / max(1, int(have.sum())), 3),
                     "u20": u20, "u60": u60, "a1": aa, "all": {"u20": s20, "u60": s60, "a1": aall}})
     L.append("")
     L += ["## 全期間と直近の違い", ""] + [f"- {o['name']}：{o['note']}" for o in out if o["note"]] + [""]
