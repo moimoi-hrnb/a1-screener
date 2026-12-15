@@ -31,7 +31,7 @@ jobs:
         id: commit
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A data/margin_jp.json research/margin 2>/dev/null || true
+          git add -A data/margin_jp.json data/margin_weekly_jp.json research/margin 2>/dev/null || true
           if git diff --cached --quiet; then echo "new=0" >> $GITHUB_OUTPUT; else git commit -m "margin: 銘柄別信用取引残高 $(date -u +%F)" && for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done; echo "new=1" >> $GITHUB_OUTPUT; fi
       # v138：新しい信用残が入ったら、すぐ日本株のサイトを計算し直す（16:07 の回は前の日の分のままなので、1日遅れを無くす）
       - name: rebuild site

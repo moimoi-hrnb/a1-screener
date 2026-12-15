@@ -1,0 +1,24 @@
+name: clock
+# v146：時計。GitHub の定時実行（schedule）は混むと何時間も遅れる・飛ばされるので、
+# 1回の実行（約5時間45分）の中で時刻まで待って各ワークフローを起動し、最後に自分を起動してつなぐ（src/clock.py）。
+# 下の schedule は、つながりが切れたときに立ち上げ直すための予備（動いている間は待ち、1つだけ残る）。
+on:
+  workflow_dispatch:
+    inputs:
+      since: {description: "前の時計の終わり（UNIX 秒）", required: false, default: ""}
+  schedule:
+    - cron: "29 */2 * * *"
+permissions:
+  contents: read
+  actions: write
+concurrency: {group: clock, cancel-in-progress: false}
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - name: wait and dispatch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 src/clock.py ${{ inputs.since && format('--since {0}', inputs.since) || '' }}

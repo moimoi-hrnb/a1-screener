@@ -19,12 +19,12 @@ on:
       market:
         description: "更新する市場"
         type: choice
-        options: [both, jp, us]
+        options: [both, jp, us, auto]   # v146：auto＝定時と同じ（必要な市場だけ。src/clock.py が使う）
         default: both
   push:
     branches: [main]
     # v131：検証だけのスクリプト・ワークフローを変えたときは、サイトの更新を走らせない
-    paths: ["src/**", ".github/workflows/**", "requirements.txt", "!src/research_*.py", "!src/*_probe.py", "!.github/workflows/research_*.yml", "!.github/workflows/*_probe.yml", "!src/edinet_fetch.py", "!.github/workflows/edinet.yml", "!src/margin_hist.py", "!.github/workflows/margin_hist.yml", "!src/edinet_biz.py", "!.github/workflows/edinet_biz.yml", "!.github/workflows/edinet_biz_hist.yml", "!src/jquants_margin.py", "!.github/workflows/jquants_margin.yml", "!src/live.py", "!.github/workflows/live.yml", "!src/themes_new.py"]
+    paths: ["src/**", ".github/workflows/**", "requirements.txt", "!src/research_*.py", "!src/*_probe.py", "!.github/workflows/research_*.yml", "!.github/workflows/*_probe.yml", "!src/edinet_fetch.py", "!.github/workflows/edinet.yml", "!src/margin_hist.py", "!.github/workflows/margin_hist.yml", "!src/edinet_biz.py", "!.github/workflows/edinet_biz.yml", "!.github/workflows/edinet_biz_hist.yml", "!src/jquants_margin.py", "!.github/workflows/jquants_margin.yml", "!src/live.py", "!.github/workflows/live.yml", "!src/clock.py", "!.github/workflows/clock.yml", "!src/themes_new.py"]
 
 permissions:
   contents: write
@@ -47,7 +47,7 @@ jobs:
       - name: decide market
         id: m
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ]; then
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.market }}" = "auto" ]; then
             echo "list=$(python src/need_update.py)" >> $GITHUB_OUTPUT
           elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.market }}" != "both" ]; then
             echo "list=${{ inputs.market }}" >> $GITHUB_OUTPUT

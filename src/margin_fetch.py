@@ -86,11 +86,33 @@ def main():
         js["days"][key] = rec
         got += 1
         print("margin", key, len(rec))
+    weekly_archive(js["days"])
     days = sorted(js["days"])[-260:]
     js["days"] = {k: js["days"][k] for k in days}
     os.makedirs(os.path.dirname(FN), exist_ok=True)
     json.dump(js, open(FN, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("new days", got, "kept", len(days))
+
+
+WK = os.path.join(ROOT, "data", "margin_weekly_jp.json")
+
+
+def weekly_archive(days):
+    """v146：週ごとの控え（その週の最後の日の 売残・買残）を消さずにためる。margin_jp.json は260日で古い日を消すので、
+    J-Quants（2026-12-11 まで）より後の分を毎月の検証（research_margin3・4）が使えるように。JPX の公開データ"""
+    try:
+        wk = json.load(open(WK, encoding="utf-8"))
+    except (OSError, ValueError):
+        wk = {}
+    allr = dict(wk)
+    allr.update({k: {c: v[:2] for c, v in recs.items()} for k, recs in days.items()})
+    fri = lambda k: dt.date.fromisoformat(k) + dt.timedelta(days=(4 - dt.date.fromisoformat(k).weekday()) % 7)  # noqa: E731
+    best = {}
+    for k in sorted(allr):
+        best[fri(k)] = k   # その週の最後の日
+    wk = {k: allr[k] for k in best.values()}
+    json.dump({k: wk[k] for k in sorted(wk)}, open(WK, "w", encoding="utf-8"), separators=(",", ":"))
+    print("weekly archive", len(wk))
 
 
 FLAGS = os.path.join(ROOT, "data", "jpx_flags.json")

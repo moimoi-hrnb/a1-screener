@@ -35,6 +35,24 @@ def load():
         js = json.load(open(os.path.join(DIR, f)))
         S[d] = {c: v[0] for c, v in js.items()}
         B[d] = {c: v[1] for c, v in js.items()}
+    # v146：J-Quants の後（解約後）は、JPX の公開データの週ごとの控え（data/margin_weekly_jp.json、margin_fetch が毎日ためる）を足す
+    try:
+        wk = json.load(open(os.path.join(ROOT, "data", "margin_weekly_jp.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        wk = {}
+    lastj = max(S) if S else pd.Timestamp("1900-01-01")
+    chk = []
+    for k, rec in wk.items():
+        d = pd.Timestamp(k)
+        rec = {c[:4]: v for c, v in rec.items() if len(c) == 5 and c.endswith("0")} or rec
+        if d in S:   # 重なる日は数字が同じか確かめる（J-Quants と JPX は同じ元データ）
+            both = [(S[d][c], v[0]) for c, v in rec.items() if c in S[d] and S[d][c]]
+            if both:
+                chk.append(float(np.median([b_ / a_ for a_, b_ in both])))
+        elif d > lastj:
+            S[d] = {c: v[0] for c, v in rec.items()}
+            B[d] = {c: v[1] for c, v in rec.items()}
+    print("jpx weekly added", sum(1 for k in wk if pd.Timestamp(k) > lastj), "overlap ratio", chk[:5], flush=True)
     S, B = pd.DataFrame(S).T.sort_index(), pd.DataFrame(B).T.sort_index()
     # 2026-09-25 からは毎日。週ごとの比較をそろえるため、毎日の分は金曜（なければその週の最後）だけ使う
     wk = S.index.to_period("W-FRI")
