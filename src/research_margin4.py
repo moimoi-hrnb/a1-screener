@@ -103,11 +103,13 @@ def dl_all(tickers):
     try_ = [t for t in tickers if t not in skip]
     got = RC.dl(try_)
     t_end = time.time() + 35 * 60
+    prev = -1
     for k in range(20):   # 取れなかった分は、小分け（20銘柄）にして間を空けて取り直す（35分まで）
         miss = [t for t in try_ if t not in got]
         print("prices", len(got), "missing", len(miss), flush=True)
-        if not miss or time.time() > t_end:
-            break
+        if not miss or time.time() > t_end or (k >= 2 and len(got) == prev):
+            break   # 2回続けて1つも増えなければ、残りは上場廃止など（取れない）
+        prev = len(got)
         time.sleep(30)
         for a in range(0, len(miss), 20):
             if time.time() > t_end:
@@ -239,7 +241,11 @@ def main():
         if n < 30:
             return {"n": n}
         y1, y0 = sg.loc[m, "yd"] * 100, sg.loc[o, "yd"] * 100
-        se = np.sqrt(y1.var() / n + y0.var() / max(1, len(y0)))
+        # v146：同じ月の合図は動きがそろうので、標準誤差は月ごとのかたまりで計算（独立とみなすと小さく出すぎる）
+        def cse(y):
+            e = (y - y.mean()).groupby(sg.loc[y.index, "date"].str[:7]).sum()
+            return float((e ** 2).sum()) / max(1, len(y)) ** 2
+        se = np.sqrt(cse(y1) + cse(y0))
         return {"m": round(float(y1.mean() - y0.mean()), 2), "se": round(float(se), 2), "n": n}
 
     out, L = [], ["# 信用残の良いサイン・悪いサイン（10年・J-Quants、自動生成・毎月）", "",
@@ -247,7 +253,7 @@ def main():
                   "申込日の3営業日後の終値から測る（公表後なので先読みなし）。",
                   "全銘柄の値＝その後の騰落率 − 同じ日・同じ売買代金の大きさ（5段階）の銘柄の中央値（％）を、サインのある銘柄とない銘柄で比べた差。"
                   "t＝週を1点とし、期間の重なりを Newey-West で補正した t 値（20日後は4週、60日後は12週）。勝ち＝差がプラスだった週の割合。",
-                  "A1 の合図＝合図の前に公表済みの信用残で分け、同じ月の合図の平均との差（％、60日・決済までの成績）の、サインあり − なし ± 標準誤差。",
+                  "A1 の合図＝合図の前に公表済みの信用残で分け、同じ月の合図の平均との差（％、60日・決済までの成績）の、サインあり − なし ± 標準誤差（同じ月の合図をひとかたまりとして計算）。",
                   "採用（色）＝全銘柄の60日後か20日後で3期間とも同じ向き・|t| ≥ 2、かつ A1 の合図で10年まとめて同じ向き・|差÷標準誤差| ≥ 2、どの期間もはっきり逆（差が標準誤差より大きく逆）ではない。", ""]
     L += ["| サイン | 全銘柄 20日後（2016–19／2020–22／2023–26） | 全銘柄 60日後（同） | A1 の合図（同） | 判定 |", "|---|---|---|---|---|"]
     for key, name, row, rule in RULES:
