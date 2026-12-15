@@ -12,6 +12,7 @@ margin3 より厳しく：
 from __future__ import annotations
 
 import datetime as dt
+import gzip
 import json
 import os
 import sys
@@ -79,17 +80,39 @@ def nw_t(x, lag):
     return float(x.mean() / np.sqrt(max(s, 1e-18) / n))
 
 
+PXC = os.path.join(ROOT, "build", "pxcache", "prices.pkl.gz")
+
+
 def dl_all(tickers):
-    """v145：yfinance が混んでいると一部が取れない（2026-12-15 の1回目は 5146銘柄中 約1800 しか取れなかった）。取れなかった分を間を空けて取り直す"""
+    """v145：yfinance が混んでいると一部が取れず、回によって銘柄数（=結果）が変わってしまう（2026-12-15：1,831〜4,056銘柄）。
+    取れた株価は Actions のキャッシュ（build/pxcache）に残し、取れなかった銘柄はキャッシュの分を使う。取り直しも5回まで"""
+    import pickle
     import time
+    cache = {}
+    if os.path.exists(PXC):
+        try:
+            cache = pickle.load(gzip.open(PXC))
+        except Exception as e:  # noqa: BLE001
+            print("pxcache unreadable", e, flush=True)
+    print("pxcache", len(cache), flush=True)
     got = RC.dl(tickers)
-    for k in range(3):
+    for k in range(5):
         miss = [t for t in tickers if t not in got]
         print("prices", len(got), "missing", len(miss), flush=True)
         if not miss:
             break
-        time.sleep(90)
+        time.sleep(120)
         got.update(RC.dl(miss))
+    used = 0
+    for t in tickers:
+        if t not in got and t in cache:
+            got[t] = cache[t]
+            used += 1
+    print("prices final", len(got), "from cache", used, flush=True)
+    for t, d in got.items():
+        cache[t] = d[["open", "high", "low", "close", "volume"]].astype("float32")
+    os.makedirs(os.path.dirname(PXC), exist_ok=True)
+    pickle.dump(cache, gzip.open(PXC, "wb", compresslevel=3))
     return got
 
 

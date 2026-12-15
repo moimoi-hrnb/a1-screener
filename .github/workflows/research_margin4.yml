@@ -24,7 +24,12 @@ jobs:
         run: |
           n=$(ls build/jq/margin 2>/dev/null | wc -l)
           if [ "$n" -lt 100 ]; then git fetch -q origin jqm-jp && git show origin/jqm-jp:_raw.txt > /tmp/_raw.txt && python src/jquants_margin.py --restore /tmp/_raw.txt || true; fi
+      - uses: actions/cache/restore@v4
+        with: {path: build/pxcache, key: "px-${{ github.run_id }}", restore-keys: "px-"}
       - run: python src/research_margin4.py
+      - uses: actions/cache/save@v4
+        if: always()
+        with: {path: build/pxcache, key: "px-${{ github.run_id }}"}
       - name: commit
         if: always()
         run: |
