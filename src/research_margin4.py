@@ -79,11 +79,25 @@ def nw_t(x, lag):
     return float(x.mean() / np.sqrt(max(s, 1e-18) / n))
 
 
+def dl_all(tickers):
+    """v145：yfinance が混んでいると一部が取れない（2026-12-15 の1回目は 5146銘柄中 約1800 しか取れなかった）。取れなかった分を間を空けて取り直す"""
+    import time
+    got = RC.dl(tickers)
+    for k in range(3):
+        miss = [t for t in tickers if t not in got]
+        print("prices", len(got), "missing", len(miss), flush=True)
+        if not miss:
+            break
+        time.sleep(90)
+        got.update(RC.dl(miss))
+    return got
+
+
 def main():
     S, B = load()
     print("weeks", len(S), S.index[0].date(), S.index[-1].date(), "codes", S.shape[1], flush=True)
     codes = list(S.columns)
-    prices = RC.dl([f"{c}.T" for c in codes])
+    prices = dl_all([f"{c}.T" for c in codes])
     C = pd.DataFrame({t[:-2]: p["close"] for t, p in prices.items() if p is not None and len(p)}).sort_index()
     V = pd.DataFrame({t[:-2]: p["volume"] for t, p in prices.items() if p is not None and len(p)}).sort_index()
     C = C[C.index >= "2015-06-01"].astype("float64")
@@ -251,7 +265,7 @@ def main():
                 "悪いサインを見送る": (adr, ~neg)}
     L += [f"## 運用（採用した良いサイン {int(pos.sum())}回・悪いサイン {int(neg.sum())}回 ／ 合図 {len(sg)}回）", ""]
     dl0 = RC.dl
-    pr = RC.dl(sorted(set(sg["tic"])))
+    pr = dl_all(sorted(set(sg["tic"])))
     RC.dl = lambda tickers, adjusted=False: {t: pr[t] for t in tickers if t in pr}
     P = R2.portfolio_setup(sg)
     R2.PER = [("2017–26", 2017, 2027), ("2020–26（確かめる期間）", 2020, 2027), ("2017–19", 2017, 2020)]   # 合図は2017年から
