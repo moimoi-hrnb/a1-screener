@@ -8,7 +8,7 @@ on:
     paths: ["src/research_lead2.py", ".github/workflows/research_lead2.yml"]
 permissions:
   contents: write
-concurrency: {group: research-md2s, cancel-in-progress: true}
+concurrency: {group: research-lead2, cancel-in-progress: true}
 jobs:
   run:
     runs-on: ubuntu-latest
