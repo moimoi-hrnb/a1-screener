@@ -1,0 +1,20 @@
+name: verify_jq
+# v149：信用残（J-Quants・過去10年）を本物の合言葉で確かめる（src/verify_jq.py）。ログは件数・期間・成否だけ（残高の数字は出さない）
+on:
+  workflow_dispatch:
+  push:
+    paths: ["src/verify_jq.py", ".github/workflows/verify_jq.yml"]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install cryptography "playwright>=1.48" && python -m playwright install --with-deps chromium
+      - env:
+          TAISYAKU_PASS: ${{ secrets.TAISYAKU_PASS }}
+        run: python src/verify_jq.py
