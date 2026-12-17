@@ -116,6 +116,13 @@ def main():
     if "--restore" in sys.argv:
         restore(sys.argv[sys.argv.index("--restore") + 1])
         return
+    if "--publish-only" in sys.argv:   # v151：J-Quants に問い合わせず、手元（キャッシュか控え）の分だけで暗号化して置き直す（解約後も使える）
+        days = sorted(f[:10] for f in os.listdir(DIR) if f.endswith(".json")) if os.path.isdir(DIR) else []
+        days = [d for d in days if json.load(open(os.path.join(DIR, f"{d}.json")))]
+        print("publish-only days", len(days))
+        if days:
+            publish(days)
+        return
     if not KEY:
         print("JQUANTS_API_KEY が無いので何もしない")
         return
@@ -181,6 +188,32 @@ def publish(days):
         raw = gzip.compress(json.dumps(rows, separators=(",", ":")).encode())
         iv = os.urandom(12)
         open(os.path.join(out, f"{c}.txt"), "w").write(base64.b64encode(iv + A.encrypt(iv, raw, None)).decode())
+    # v151：指数（TOPIX・日経225）の信用残＝今の構成銘柄の合計（data/universe_jp.csv の idx）。9割以上の銘柄に数字がある日だけ
+    try:
+        import csv
+        mem = {"topix": set(), "n225": set()}
+        for u in csv.DictReader(open(os.path.join(ROOT, "data", "universe_jp.csv"), encoding="utf-8")):
+            if "TOPIX" in (u.get("idx") or ""):
+                mem["topix"].add(u["code"])
+            if "日経225" in (u.get("idx") or ""):
+                mem["n225"].add(u["code"])
+        for k, cs in mem.items():
+            rows, cnt = [], {}
+            per = {}
+            for d in days:
+                rec = json.load(open(os.path.join(DIR, f"{d}.json")))
+                hit = [rec[c] for c in cs if c in rec]
+                per[d] = hit
+            mx = max((len(v) for v in per.values()), default=0)
+            for d, hit in per.items():
+                if mx and len(hit) >= 0.9 * mx:
+                    rows.append([d.replace("-", "")[2:], int(sum(v[0] for v in hit)), int(sum(v[1] for v in hit))])
+            raw = gzip.compress(json.dumps(rows, separators=(",", ":")).encode())
+            iv = os.urandom(12)
+            open(os.path.join(out, f"_ix_{k}.txt"), "w").write(base64.b64encode(iv + A.encrypt(iv, raw, None)).decode())
+            print("index", k, len(cs), "codes", len(rows), "days")
+    except Exception as e:  # noqa: BLE001
+        print("index sums failed", e)
     # v145：生データの控え（全日分、暗号化）。キャッシュが消えても --restore で戻せる
     allr = {f[:10]: json.load(open(os.path.join(DIR, f))) for f in sorted(os.listdir(DIR)) if f.endswith(".json")}
     raw = gzip.compress(json.dumps(allr, separators=(",", ":")).encode())

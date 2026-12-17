@@ -24,7 +24,7 @@ on:
   push:
     branches: [main]
     # v131：検証だけのスクリプト・ワークフローを変えたときは、サイトの更新を走らせない
-    paths: ["src/**", ".github/workflows/**", "requirements.txt", "!src/research_*.py", "!src/*_probe.py", "!.github/workflows/research_*.yml", "!.github/workflows/*_probe.yml", "!src/edinet_fetch.py", "!.github/workflows/edinet.yml", "!src/margin_hist.py", "!.github/workflows/margin_hist.yml", "!src/edinet_biz.py", "!.github/workflows/edinet_biz.yml", "!.github/workflows/edinet_biz_hist.yml", "!src/jquants_margin.py", "!.github/workflows/jquants_margin.yml", "!src/live.py", "!.github/workflows/live.yml", "!src/clock.py", "!.github/workflows/clock.yml", "!src/verify_jq.py", "!.github/workflows/verify_jq.yml", "!src/themes_new.py"]
+    paths: ["src/**", ".github/workflows/**", "requirements.txt", "!src/research_*.py", "!src/*_probe.py", "!.github/workflows/research_*.yml", "!.github/workflows/*_probe.yml", "!src/edinet_fetch.py", "!.github/workflows/edinet.yml", "!src/margin_hist.py", "!.github/workflows/margin_hist.yml", "!src/edinet_biz.py", "!.github/workflows/edinet_biz.yml", "!.github/workflows/edinet_biz_hist.yml", "!src/jquants_margin.py", "!.github/workflows/jquants_margin.yml", "!src/live.py", "!.github/workflows/live.yml", "!src/clock.py", "!.github/workflows/clock.yml", "!src/verify_jq.py", "!.github/workflows/verify_jq.yml", "!src/finra_si.py", "!.github/workflows/finra_si.yml", "!src/themes_new.py"]
 
 permissions:
   contents: write

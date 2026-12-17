@@ -50,6 +50,7 @@ def events_for(day: dt.date):
     at(8, 17, "margin.yml", None, MF)
     at(23, 43, "margin.yml", None, SUTH)
     at(9, 23, "edinet.yml")
+    at(12, 31, "finra_si.yml")   # 米国株の空売り残高（FINRA、月2回の決済日の約1週間後に出る）
     # 毎月・毎週の検証（schedule は飛ばされやすいので時計からも起動）
     if day.day == 1:   # 毎月2日の JST 朝（UTC では1日）
         at(17, 11, "research_rank.yml")

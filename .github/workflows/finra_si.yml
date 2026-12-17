@@ -1,0 +1,24 @@
+name: finra_si
+# v151：米国株の空売り残高（FINRA、月2回の決済日。鍵なし）を data/si_us.json にためる（src/finra_si.py）。時計が毎日起動
+on:
+  workflow_dispatch:
+  push:
+    paths: ["src/finra_si.py", ".github/workflows/finra_si.yml"]
+permissions:
+  contents: write
+concurrency: {group: finra-si, cancel-in-progress: false}
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install requests && python src/finra_si.py
+      - name: commit
+        run: |
+          git config user.name "a1-bot"; git config user.email "a1-bot@users.noreply.github.com"
+          git add data/si_us.json
+          git diff --cached --quiet || git commit -m "finra: 米国株の空売り残高 $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done

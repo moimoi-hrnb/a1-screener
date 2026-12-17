@@ -1084,6 +1084,7 @@ def main(mkt: str) -> None:
         lim = str((pd.Timestamp(d) - pd.Timedelta(days=400)).date())   # v134：日足（1年）に重ねるので1年余り
         return rec_, [[dd[2:].replace("-", ""), v[0], v[1]] for dd, v in ser if dd >= lim]
 
+    IXV, IXM = {}, {}   # v151：指数（TOPIX・日経225）の信用残＝構成銘柄の合計。出来高も構成銘柄の合計（出来高の何日分かに使う）
     rows = []
     rows2 = []  # 日経225 基準（日本株だけ）
     MSF = [None, None, None]
@@ -1184,6 +1185,16 @@ def main(mkt: str) -> None:
             if kd_ is not None:
                 av["kd"] = str(kd_.date())
                 av["kl"] = int((kd_ - last_day.normalize()).days)
+        if (not is_jp) and "S&P500" in (rec.get("idx") or ""):
+            IXM.setdefault("S&P500", set()).add(str(rec["code"]))
+        if is_jp and rec.get("idx"):
+            try:
+                for nm_ in ("TOPIX", "日経225"):
+                    if nm_ in rec["idx"]:
+                        IXM.setdefault(nm_, set()).add(str(rec["code"]))
+                        IXV.setdefault(nm_, []).append(df["volume"].astype(float).iloc[-300:])
+            except Exception:  # noqa: BLE001
+                pass
         if is_jp:
             mg_, mgs_ = margin_of(str(rec["code"]))
             if mg_:
@@ -1417,6 +1428,42 @@ def main(mkt: str) -> None:
                 if df_ is not None:
                     try:
                         IXC[nm_] = chart_data(df_[df_.index <= last_day], False)
+                        if (not is_jp) and IXM.get(nm_):   # v151：S&P500 の空売り残高＝構成銘柄の合計（FINRA、月2回。data/si_us.json）
+                            try:
+                                si_ = json.load(open(os.path.join(CACHE, "si_us.json"), encoding="utf-8"))
+                                mem = IXM[nm_]
+                                cnt = {d: sum(1 for c in mem if c in si_[d]) for d in si_}
+                                mx = max(cnt.values()) if cnt else 0
+                                ser_ = []
+                                for d in sorted(si_):
+                                    if cnt[d] < 0.9 * mx:
+                                        continue
+                                    hit = [si_[d][c] for c in mem if c in si_[d]]
+                                    ser_.append([d[2:].replace("-", ""), int(sum(v[0] for v in hit)), int(sum(v[1] for v in hit))])
+                                if ser_:
+                                    IXC[nm_]["si"] = ser_
+                                    IXC[nm_]["ixn"] = f"{nm_}の構成銘柄（{len(mem)}）の合計"
+                            except Exception as e:  # noqa: BLE001
+                                print("short interest missing", e, file=sys.stderr)
+                        if is_jp and MGD and IXM.get(nm_):   # v151：指数の信用残（構成銘柄の合計。9割以上の銘柄に数字がある日だけ）
+                            mem = IXM[nm_]
+                            cnt = {d: sum(1 for c in mem if c in MG[d]) for d in MGD}
+                            mx = max(cnt.values()) if cnt else 0
+                            lim_ = str((last_day - pd.Timedelta(days=400)).date())
+                            ser_ = []
+                            for d in MGD:
+                                if d < lim_ or cnt[d] < 0.9 * mx:
+                                    continue
+                                ss_ = sum(MG[d][c][0] for c in mem if c in MG[d])
+                                bb_ = sum(MG[d][c][1] for c in mem if c in MG[d])
+                                ser_.append([d[2:].replace("-", ""), int(ss_), int(bb_)])
+                            IXC[nm_]["mg"] = ser_
+                            IXC[nm_]["ix"] = 1
+                            IXC[nm_]["ixn"] = f"{nm_}の構成銘柄（{len(mem)}）の合計"
+                            if IXV.get(nm_):
+                                vv_ = pd.concat(IXV[nm_], axis=1).sum(axis=1, min_count=1)
+                                D_t = pd.to_datetime([f"20{x:06d}" for x in IXC[nm_]["t"]], format="%Y%m%d")
+                                IXC[nm_]["mv"] = [None if not (x == x) else int(x) for x in vv_.reindex(D_t).to_numpy()]
                     except Exception as e:  # noqa: BLE001
                         print("index chart failed", nm_, e, file=sys.stderr)
             if GCH:   # v129：ランキングのテーマ・業種にマウスを乗せたときのチャート。市場の指数（TOPIX・S&P500）を同じ日から重ねて比べる
