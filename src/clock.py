@@ -50,6 +50,15 @@ def events_for(day: dt.date):
     at(8, 17, "margin.yml", None, MF)
     at(23, 43, "margin.yml", None, SUTH)
     at(9, 23, "edinet.yml")
+    # 毎月・毎週の検証（schedule は飛ばされやすいので時計からも起動）
+    if day.day == 1:   # 毎月2日の JST 朝（UTC では1日）
+        at(17, 11, "research_rank.yml")
+        at(20, 41, "research_grade.yml")
+        at(20, 41, "research_md2s.yml")
+        at(21, 11, "research_lead2.yml")
+        at(21, 41, "research_margin3.yml")
+        at(22, 11, "research_margin4.yml")
+    at(2, 7, "research_lvh.yml", None, (6,))   # 日曜 11:07 JST
     for h in range(0, 24, 3):   # 大量保有の過去分の取り込み（edinet.yml の3時間ごとと同じ。そろったら外す）
         at(h, 53, "edinet.yml")
     return ev
