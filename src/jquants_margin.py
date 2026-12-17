@@ -116,6 +116,13 @@ def main():
     if "--restore" in sys.argv:
         restore(sys.argv[sys.argv.index("--restore") + 1])
         return
+    if "--publish-only" in sys.argv:   # v151：J-Quants に問い合わせず、手元（キャッシュか控え）の分だけで暗号化して置き直す（解約後も使える）
+        days = sorted(f[:10] for f in os.listdir(DIR) if f.endswith(".json")) if os.path.isdir(DIR) else []
+        days = [d for d in days if json.load(open(os.path.join(DIR, f"{d}.json")))]
+        print("publish-only days", len(days))
+        if days:
+            publish(days)
+        return
     if not KEY:
         print("JQUANTS_API_KEY が無いので何もしない")
         return

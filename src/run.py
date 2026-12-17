@@ -1185,6 +1185,8 @@ def main(mkt: str) -> None:
             if kd_ is not None:
                 av["kd"] = str(kd_.date())
                 av["kl"] = int((kd_ - last_day.normalize()).days)
+        if (not is_jp) and "S&P500" in (rec.get("idx") or ""):
+            IXM.setdefault("S&P500", set()).add(str(rec["code"]))
         if is_jp and rec.get("idx"):
             try:
                 for nm_ in ("TOPIX", "日経225"):
@@ -1426,6 +1428,23 @@ def main(mkt: str) -> None:
                 if df_ is not None:
                     try:
                         IXC[nm_] = chart_data(df_[df_.index <= last_day], False)
+                        if (not is_jp) and IXM.get(nm_):   # v151：S&P500 の空売り残高＝構成銘柄の合計（FINRA、月2回。data/si_us.json）
+                            try:
+                                si_ = json.load(open(os.path.join(CACHE, "si_us.json"), encoding="utf-8"))
+                                mem = IXM[nm_]
+                                cnt = {d: sum(1 for c in mem if c in si_[d]) for d in si_}
+                                mx = max(cnt.values()) if cnt else 0
+                                ser_ = []
+                                for d in sorted(si_):
+                                    if cnt[d] < 0.9 * mx:
+                                        continue
+                                    hit = [si_[d][c] for c in mem if c in si_[d]]
+                                    ser_.append([d[2:].replace("-", ""), int(sum(v[0] for v in hit)), int(sum(v[1] for v in hit))])
+                                if ser_:
+                                    IXC[nm_]["si"] = ser_
+                                    IXC[nm_]["ixn"] = f"{nm_}の構成銘柄（{len(mem)}）の合計"
+                            except Exception as e:  # noqa: BLE001
+                                print("short interest missing", e, file=sys.stderr)
                         if is_jp and MGD and IXM.get(nm_):   # v151：指数の信用残（構成銘柄の合計。9割以上の銘柄に数字がある日だけ）
                             mem = IXM[nm_]
                             cnt = {d: sum(1 for c in mem if c in MG[d]) for d in MGD}
