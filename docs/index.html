@@ -64,7 +64,7 @@ th.gs,td.gs{border-left:1px solid var(--line)}
 td.l,th.l{text-align:left}
 td.name{position:sticky;left:0;background:var(--panel);z-index:1;white-space:nowrap}
 td.nm{font-size:11px;letter-spacing:-.02em;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.jsm{font-size:10px;font-weight:500}td.miss{max-width:250px;overflow:hidden;text-overflow:ellipsis}td.secc{font-size:11px;letter-spacing:-.03em;max-width:118px;overflow:hidden;text-overflow:ellipsis}td.thc{font-size:11px;letter-spacing:-.03em;max-width:118px;overflow:hidden;text-overflow:ellipsis}.s10{font-size:10px;color:var(--sub);font-weight:400}#ghead th{padding:3px 4px}@media (min-width:1640px){th,td{padding:7px 6px}#ghead th{padding:3px 6px}}  /* v54：「（乗り遅れ）」は小さく */
+.jsm{font-size:10px;font-weight:500}td.miss{max-width:270px;min-width:200px;white-space:normal;line-height:1.7}td.miss span{margin-bottom:1px}td.secc{font-size:11px;letter-spacing:-.03em;max-width:118px;overflow:hidden;text-overflow:ellipsis}td.thc{font-size:11px;letter-spacing:-.03em;max-width:118px;overflow:hidden;text-overflow:ellipsis}.s10{font-size:10px;color:var(--sub);font-weight:400}#ghead th{padding:3px 4px}@media (min-width:1640px){th,td{padding:7px 6px}#ghead th{padding:3px 6px}}  /* v54：「（乗り遅れ）」は小さく */
 .badge{display:inline-block;min-width:86px;text-align:center;border-radius:5px;padding:1px 8px;font-weight:600;border:1px solid transparent}
 .j5{background:var(--j5)}.j4{background:var(--j4)}.j3{background:var(--j3)}.j2{background:var(--j2)}.j1{background:var(--j1)}.j0{background:var(--j0);color:var(--sub)}
 tr.r0 td{color:var(--sub)}
@@ -272,7 +272,7 @@ const cols=()=>{
         const [c,t]=r.adr>=8?["var(--neg)","値動きが荒い（損益のばらつきが大きく、複利で不利）"]:r.adr>=5?["var(--j5)","値動きがやや荒い"]:r.adr>=2&&r.adr<3?["var(--good)","値動きがちょうどよい（2〜3%が最適）"]:["var(--sub)","ふつう"];
         return `<span style="color:${c}${r.adr>=8?";font-weight:700":""}" title="${t}">${fmt(r.adr,1)}</span>`;}},{g:G6,k:"atrx",t:"ATR倍",h:"50日平均からの離れが ATR（14日）の何倍か（TradingView の ATR display と同じ）。0未満 灰・0〜4 緑・4〜7 黄・7以上 赤（伸びすぎ）",f:r=>r.atrx==null?"—":`<span style="color:${r.atrx<0?"var(--sub)":r.atrx<4?"var(--good)":r.atrx<7?"var(--j5)":"var(--neg)"}">${fmt(r.atrx,1)}</span>`},
     {g:G5,k:"since",t:"合図の日",h:"買いの合図が出た日（終値で判定した日。翌朝の寄りが買う日）と、そこから何営業日目か。当日＝5 本命・4 エントリー、1〜4日目＝3 後乗り・2 押し目待ち。4日目が最後で、次の引けで判定が変わる（合図から4営業日まで。検証で最良）。押すと並べ替え",f:r=>{const d=sinceOf(r), s=md(sigDay(r)).replace(/<span class="sub">.*?<\/span>/,""); if(d==null) return s; return s+` <span class="s10">${d===0?"当日":d+"日目"}</span>`+(d===4?`<b class="s10" style="color:var(--warn)">最後</b>`:"")+fnTag(r);}},
-    {g:G3,k:"missCode",t:mkt==="us"?"足りない条件・注意・売り":"足りない条件・注意・好材料",l:1,cls:"miss",h:"灰＝今すぐ買うのに足りないもの（2＝値段：この値段以下で指値・残り日数／1＝高値抜け・出来高／0＝そろっていない条件）。赤＝検証でその後が弱い注意（地合い×・小型★なし・乖離+2σ・売残が重い・弱い業種）。灰の「売り長」は監視用（10年の検証で向きが一定でない）。緑＝検証でその後が良い材料（強い業種）。マウスを乗せると中身",f:r=>missOf(r)+supAlert(r)+(mkt==="us"&&r.sellUS==2?'<span class="sell" title="今日Stage 3・4に変わった。持っていれば翌日の寄りで売る">売り：今日 Stage3・4</span>':"")},
+    {g:G3,k:"missCode",t:mkt==="us"?"足りない条件・注意・売り":"足りない条件・注意・好材料",l:1,cls:"miss",h:"灰＝今すぐ買うのに足りないもの（2＝値段：この値段以下で指値・残り日数／1＝高値抜け・出来高／0＝そろっていない条件）。赤＝検証でその後が弱い注意（地合い×・小型★なし・乖離+2σ・信用残の悪いサイン・弱い業種・月足パラ下向き・25日線+20%超・20日+30%超など）。緑＝検証でその後が良い材料（強い業種・★あり・25日線に近い・RS控えめなど）。どれも A1 の合図で期間を通して同じ向きだったものだけで、毎月の検証で自動で入れ替わる（research/signs_eval.md・margin4_eval.md）。マウスを乗せると中身",f:r=>missOf(r)+supAlert(r)+(mkt==="us"&&r.sellUS==2?'<span class="sell" title="今日Stage 3・4に変わった。持っていれば翌日の寄りで売る">売り：今日 Stage3・4</span>':"")},
   ];
   if(!allCols) return c;
   c.push(
@@ -303,8 +303,21 @@ const supAlert=r=>{if(mkt!=="jp") return ""; const sd=shD(r), g=r.mg; const o=[]
   else if(sd!=null&&sd>=1) o.push(`<span class="neg" style="color:var(--neg);font-weight:700" title="需給の注意：売残が20日平均出来高の${sd.toFixed(1)}日分（1日分以上）。10年の検証（J-Quants・research/margin3_eval.md）：A1 の合図のうち売残が重いものは、同じ月の合図より −1.8%（2016–19）・−4.8%（2020–22）・−4.1%（2023–26）とどの期間も弱い。全銘柄でも60日後 −1.3〜−2.2%（どの期間も）。ただし見送っても運用成績は良くならない（10銘柄で年率 17.5%→16.8%）ので、見送りにはせず判定を点線で表示">需給 売残重 ${sd.toFixed(1)}日分</span>`);
   if(!(MGR&&MGR.rules)&&!(sd!=null&&sd>=1)&&g&&g.r!=null&&g.r<1) o.push(`<span style="color:var(--muted)" title="需給：売り長（信用倍率 ${g.r.toFixed(2)}倍）。監視用（色なし）。10年の検証：A1 の合図では 2016–19 は平均より +0.4%（良い）、2020–22 は −1.7%、2023–26 は −1.5% と向きが一定でない。全銘柄では弱めだが 2023–26 は弱まっている">売り長</span>`);
   if(r.secR3!=null&&(r.judge>=1||r.fj)){ if(r.secR3>0.6) o.push(`<span style="color:var(--good);font-weight:700" title="業種が強い（3か月で上位${Math.round((1-r.secR3)*100)}%）。検証（research/grade_summary.md）：2020〜26年は業種が上位40%の合図が平均より良い（+0.2〜+1.9%）。ただし2008〜19年は向きが逆">強い業種</span>`); else if(r.secR3<=0.3) o.push(`<span style="color:var(--neg)" title="業種が弱い（3か月で下位${Math.round(r.secR3*100)}%）。検証：2020〜26年は下位30%の合図が平均より −1.2〜−2.2%。2008〜19年は逆">弱い業種</span>`);}
+  if(SGR&&SGR.rules&&(r.judge>=1||r.fj)){ for(const q of SGR.rules){ if(!q.sign||!SGF[q.k]) continue; if(SGD.has(q.k)&&r.since) continue; let hit=false; try{hit=!!SGF[q.k](r);}catch(_){}
+      if(hit) o.push(`<span style="color:var(${q.sign<0?"--neg":"--good"});font-weight:700" title="${sgTip(q)}">${SGS[q.k]||q.name}</span>`); } }
   if(r.mdu!=null) o.push(`<span style="color:var(--neg);font-weight:700" title="乖離率（21日）が${r.mdu===0?"今日":r.mdu+"日前に"}+2σを超えた（伸び切り）。検証（research/md2s_summary.md）：合図の前5日に+2σを超えた合図を見送ると、10銘柄の運用で年率 +2.5%（2008〜19年も2020〜26年も）・最大の落ち込み −58%→−50%。ただし2026年は見送らない方が良かった。見送りにはせず注意の表示">乖離+2σ ${r.mdu===0?"今日":r.mdu+"日前"}</span>`);
   return o.join("");};
+// v150：判定のメモの良いサイン・悪いサイン（research/signs_eval.md：A1 の合図 2008–26 で総当たり。全期間 |差÷誤差| ≥ 2.5・期間で同じ向きのものだけ色。毎月 docs/data/sign_rules.json で決め直す）
+let SGR=null; const sgrLoad=()=>{if(SGR!==null) return; SGR={}; fetch(`data/sign_rules.json?t=${Date.now()}`).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.rules){SGR=j; try{render();}catch(_){}}}).catch(()=>{});};
+const nn=v=>v!=null&&v===v;
+const SGF={rs95:r=>nn(r.rs)&&r.rs>=95, rs80:r=>nn(r.rs)&&r.rs<80, vol2:r=>nn(r.vol)&&r.vol>=2, vol12:r=>nn(r.vol)&&r.vol<1.2, up8:r=>nn(r.up)&&r.up>=8, up2:r=>nn(r.up)&&r.up<2,
+  adrm:r=>nn(r.adr)&&r.adr>=2&&r.adr<=3.5, adrh:r=>nn(r.adr)&&r.adr>=6, atrh:r=>nn(r.atrx)&&r.atrx>=8, wst2:r=>r.wStage===2, mpa0:r=>r.mpA===0, mpa13:r=>nn(r.mpA)&&r.mpA>=13, star:r=>r.star===1,
+  d25l:r=>nn(r.d25)&&r.d25<=8, d25h:r=>nn(r.d25)&&r.d25>=20, r20h:r=>nn(r.r20)&&r.r20>=30, r20l:r=>nn(r.r20)&&r.r20<=5, hi95:r=>nn(r.h52)&&r.h52>=0.95, hi75:r=>nn(r.h52)&&r.h52<0.75,
+  tmpl:r=>r.tmpl===1, u200n:r=>r.u200===0, tv10:r=>nn(r.tv)&&r.tv>=10, tv1:r=>nn(r.tv)&&r.tv<1};
+const SGS={rs95:"RS 95以上",rs80:"RS控えめ（80未満）",vol2:"出来高2倍以上",vol12:"出来高少なめ",up8:"上げ8%以上",up2:"上げ2%未満",adrm:"値幅ほどよい",adrh:"値幅大",atrh:"ATR倍8以上",wst2:"週足Stage2",
+  mpa0:"月足パラ下向き",mpa13:"月足パラ13か月以上",star:"★あり",d25l:"25日線に近い",d25h:"25日線+20%超",r20h:"20日+30%超",r20l:"20日+5%以下",hi95:"52週高値の近く",hi75:"52週高値から遠い",tmpl:"上昇の並び",u200n:"200日線の下",tv10:"売買代金10億超",tv1:"売買代金1億未満"};
+const SGD=new Set(["vol2","vol12","up8","up2"]);   // 合図の日の値なので、合図の日（since=0）だけに出す
+const sgTip=q=>`${q.sign<0?"悪いサイン":"良いサイン"}：${q.rule}。検証（research/signs_eval.md、A1 の合図 2008–26・${SGR.n.toLocaleString()}回）：同じ月の合図の平均より ${(q.all.m>=0?"+":"")+q.all.m.toFixed(1)}%（±${q.all.se.toFixed(1)}）。期間ごと（2008–14／2015–19／2020–22／2023–26）：${(q.per||[]).map(v=>v?(v.m>=0?"+":"")+v.m.toFixed(1)+"%":"—").join("／")}。${q.note?q.note+"。":""}合図の${Math.round(q.share*100)}%に当てはまる（${SGR.asof} 時点・毎月見直し）`;
 const supWarn=r=>mkt==="jp"&&((MGR&&MGR.rules?mgSigns(mgX(r)).some(([k,q])=>q.sign<0):(shD(r)||0)>=1)||r.mdu!=null);
 // v145：信用残の良いサイン・悪いサイン（research/margin4_eval.md：10年・J-Quants。全銘柄で3期間とも同じ向き・|t|≥2、かつ A1 の合図でも3期間同じ向きのものだけ色。毎月 docs/data/margin_rules.json で決め直す）
 let MGR=null; const mgrLoad=()=>{if(MGR!==null) return; MGR={}; fetch(`data/margin_rules.json?t=${Date.now()}`).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.rules){MGR=j; try{render();}catch(_){}}}).catch(()=>{});};
@@ -726,7 +739,7 @@ async function load(){
     data=await r.json();
   }
   catch(e){ document.getElementById("status").innerHTML='<div class="card">データがまだありません（初回の計算が終わると表示されます）</div>'; document.getElementById("body").innerHTML=""; return; }
-  render(); try{liveLoad();}catch(_){} if(mkt==="jp") mgrLoad();
+  render(); try{liveLoad();}catch(_){} if(mkt==="jp"){ mgrLoad(); sgrLoad(); }
 }
 document.querySelectorAll(".tab[data-m]").forEach(b=>b.onclick=()=>{mkt=b.dataset.m; location.hash=mkt; sel='pos'; load();});
 document.getElementById("q").oninput=render;
