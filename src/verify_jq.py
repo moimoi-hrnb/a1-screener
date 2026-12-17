@@ -61,6 +61,13 @@ def main():
         shape = all(isinstance(p, list) and len(p) >= 3 and re.fullmatch(r"\d{6}", str(p[0])) for p in pts[:50])
         ds = sorted(str(p[0]) for p in pts)
         check(f"{c} の復号と形", shape and len(pts) > 300, f"{len(pts)}件・20{ds[0][:2]}/{ds[0][2:4]}〜20{ds[-1][:2]}/{ds[-1][2:4]}" if ds else "0件")
+    for k in ("_ix_topix", "_ix_n225"):   # v151：指数の信用残（構成銘柄の合計）
+        if f"{k}.txt" not in files:
+            check(f"{k} がある", False)
+            continue
+        z = dec(A, subprocess.run(["git", "show", f"origin/jqm-jp:{k}.txt"], capture_output=True, text=True).stdout)
+        ds = sorted(str(p[0]) for p in z)
+        check(f"{k} の復号と形", len(z) > 300 and all(len(p) == 3 for p in z), f"{len(z)}件・20{ds[0][:2]}/{ds[0][2:4]}〜20{ds[-1][:2]}/{ds[-1][2:4]}")
     if "_raw.txt" in files:
         txt = subprocess.run(["git", "show", "origin/jqm-jp:_raw.txt"], capture_output=True, text=True).stdout
         try:
