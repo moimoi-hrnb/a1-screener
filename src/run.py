@@ -1149,6 +1149,11 @@ def main(mkt: str) -> None:
             c_ = df["close"].astype(float)
             rec["d25"] = round(float(c_.iloc[-1] / c_.iloc[-25:].mean() - 1) * 100, 1) if len(c_) >= 25 else None
             rec["u50"] = int(c_.iloc[-1] > c_.iloc[-50:].mean()) if len(c_) >= 50 else None   # v145：50日線の上か（信用残のサイン）
+            # v150：判定のメモのサイン（research_signs と同じ定義）
+            rec["h52"] = round(float(c_.iloc[-1] / c_.iloc[-252:].max()), 3) if len(c_) >= 120 else None
+            if len(c_) >= 150:
+                m50_, m200_ = float(c_.iloc[-50:].mean()), float(c_.iloc[-200:].mean())
+                rec["tmpl"], rec["u200"] = int(c_.iloc[-1] > m50_ > m200_), int(c_.iloc[-1] > m200_)
             # v140：乖離率（21日）が +2σ を超えた日が直近5日にあるか（research/md2s_summary.md：その合図を見送ると運用が良くなる。ご本人の判断で注意の表示だけ）
             rt_ = c_ / c_.rolling(21).mean() * 100 - 100
             hi_ = rt_.rolling(42).mean() + 2 * rt_.rolling(42).std()
