@@ -1,522 +1,522 @@
 tv,code,name,sector,mcap,idx
-NASDAQ:HLT,HLT,Hilton Worldwide Holdings Inc.,Consumer Services,78270357685.0,S&P500・NDX100
-NYSE:AIG,AIG,"American International Group, Inc.",Finance,39028080046.0,S&P500
-NYSE:AME,AME,"AMETEK, Inc.",Producer Manufacturing,55378003429.0,S&P500
-NYSE:AOS,AOS,A. O. Smith Corporation,Producer Manufacturing,8120253347.0,S&P500
-NYSE:FDXF,FDXF,"FedEx Freight Holding Company, Inc.",Transportation,17999370162.0,S&P500
-NYSE:MGM,MGM,MGM Resorts International,Consumer Services,8382239587.0,S&P500
-NASDAQ:FLEX,FLEX,Flex Ltd,Electronic Technology,32378700790.0,S&P500
-NASDAQ:AMZN,AMZN,"Amazon.com, Inc.",Retail Trade,2915438132612.0,S&P500・NDX100
-NASDAQ:MAR,MAR,"Marriott International, Inc. Class A",Consumer Services,103290161477.0,S&P500・NDX100
-NASDAQ:ON,ON,ON Semiconductor Corporation,Electronic Technology,27666448220.0,S&P500
-NYSE:LHX,LHX,L3Harris Technologies Inc,Electronic Technology,50704320160.0,S&P500
-NASDAQ:GOOGL,GOOGL,Alphabet Inc. Class A,Technology Services,3522914847534.0,S&P500・NDX100
-NYSE:OXY,OXY,Occidental Petroleum Corporation,Energy Minerals,50974635192.0,S&P500
-NYSE:RTX,RTX,RTX Corporation,Electronic Technology,277188588678.0,S&P500
-NYSE:TDG,TDG,TransDigm Group Incorporated,Electronic Technology,69822586124.0,S&P500
-NYSE:CNP,CNP,"CenterPoint Energy, Inc.",Utilities,26435640698.0,S&P500
-NYSE:COP,COP,ConocoPhillips,Energy Minerals,156505673006.0,S&P500
-NYSE:UPS,UPS,"United Parcel Service, Inc. Class B",Transportation,95654060807.0,S&P500
-NASDAQ:MRVL,MRVL,"Marvell Technology, Inc.",Electronic Technology,153597176775.0,S&P500・NDX100
-NASDAQ:NDAQ,NDAQ,"Nasdaq, Inc.",Finance,62305668163.0,S&P500
-NYSE:BRK.B,BRK.B,Berkshire Hathaway Inc. Class B,Finance,1228341068403.0,S&P500
-NYSE:HUBB,HUBB,Hubbell Incorporated,Producer Manufacturing,23253225783.0,S&P500
-NYSE:PG,PG,Procter & Gamble Company,Consumer Non-Durables,401115555474.0,S&P500
-NASDAQ:PANW,PANW,"Palo Alto Networks, Inc.",Technology Services,404966468018.0,S&P500・NDX100
-NASDAQ:STLD,STLD,"Steel Dynamics, Inc.",Non-Energy Minerals,30647867699.0,S&P500
-NYSE:CHD,CHD,"Church & Dwight Co., Inc.",Consumer Non-Durables,26043774811.0,S&P500
-NYSE:KR,KR,Kroger Co.,Retail Trade,39281336142.0,S&P500
-NYSE:PHM,PHM,"PulteGroup, Inc.",Consumer Durables,20617715576.0,S&P500
-NYSE:ROL,ROL,"Rollins, Inc.",Commercial Services,18070111525.0,S&P500
-NASDAQ:NWS,NWS,News Corporation Class B,Consumer Services,14811231600.0,S&P500
-NYSE:ZBH,ZBH,"Zimmer Biomet Holdings, Inc.",Health Technology,19470439785.0,S&P500
-NASDAQ:FOX,FOX,Fox Corporation Class B,Consumer Services,38957291021.0,S&P500
-NASDAQ:TSCO,TSCO,Tractor Supply Company,Retail Trade,17973763303.0,S&P500
 NYSE:BG,BG,Bunge Global SA,Process Industries,16812581062.000002,S&P500
-NYSE:BX,BX,Blackstone Inc.,Finance,142705916049.0,S&P500
-NYSE:HUM,HUM,Humana Inc.,Health Services,52834620530.0,S&P500
-NYSE:RMD,RMD,ResMed Inc.,Health Technology,33933519096.000004,S&P500
-NYSE:ABT,ABT,Abbott Laboratories,Health Technology,182806446484.0,S&P500
-NYSE:BRO,BRO,"Brown & Brown, Inc.",Finance,24150481587.0,S&P500
-NASDAQ:EQIX,EQIX,"Equinix, Inc.",Finance,104434658664.0,S&P500
-NASDAQ:INCY,INCY,Incyte Corporation,Health Technology,23697565608.0,S&P500
-NYSE:BXP,BXP,BXP Inc,Finance,10060339277.0,S&P500
-NYSE:CRH,CRH,CRH public limited company,Non-Energy Minerals,57954906852.0,S&P500
-NYSE:EOG,EOG,"EOG Resources, Inc.",Energy Minerals,74438779228.0,S&P500
-NYSE:OKE,OKE,"ONEOK, Inc.",Industrial Services,57484471262.0,S&P500
-NYSE:STE,STE,STERIS plc,Health Technology,24151488876.0,S&P500
-NASDAQ:IDXX,IDXX,"IDEXX Laboratories, Inc.",Health Technology,56669385208.0,S&P500・NDX100
-NYSE:BSX,BSX,Boston Scientific Corporation,Health Technology,66009013888.0,S&P500
-NYSE:VRT,VRT,Vertiv Holdings Co. Class A,Electronic Technology,75117582423.0,S&P500
-NASDAQ:IBKR,IBKR,"Interactive Brokers Group, Inc. Class A",Finance,141261667947.01,S&P500
-NYSE:AZO,AZO,"AutoZone, Inc.",Retail Trade,46602073700.0,S&P500
 NYSE:BR,BR,"Broadridge Financial Solutions, Inc.",Technology Services,21745803483.0,S&P500
-NYSE:CLX,CLX,Clorox Company,Consumer Non-Durables,12653845550.0,S&P500
-NYSE:CMG,CMG,"Chipotle Mexican Grill, Inc.",Consumer Services,45640299435.0,S&P500
-NYSE:LUV,LUV,Southwest Airlines Co.,Transportation,20661221083.0,S&P500
-NASDAQ:ULTA,ULTA,Ulta Beauty Inc.,Retail Trade,25671597671.0,S&P500
-NYSE:VZ,VZ,Verizon Communications Inc.,Communications,207975936157.0,S&P500
-NASDAQ:NTAP,NTAP,"NetApp, Inc.",Electronic Technology,38776754471.0,S&P500
-NASDAQ:NXPI,NXPI,NXP Semiconductors NV,Electronic Technology,68646630237.00001,S&P500・NDX100
-NASDAQ:VRTX,VRTX,Vertex Pharmaceuticals Incorporated,Health Technology,132889240138.0,S&P500・NDX100
-NYSE:SLB,SLB,SLB Limited,Industrial Services,67543114904.99999,S&P500
-NASDAQ:ABNB,ABNB,"Airbnb, Inc. Class A",Consumer Services,110504716133.0,S&P500・NDX100
-NASDAQ:CDW,CDW,CDW Corporation,Technology Services,22956177045.0,S&P500
-NASDAQ:SNDK,SNDK,Sandisk Corporation,Electronic Technology,104554214419.0,S&P500・NDX100
-NYSE:TSN,TSN,"Tyson Foods, Inc. Class A",Consumer Non-Durables,21047074762.0,S&P500
-NASDAQ:CHTR,CHTR,"Charter Communications, Inc. Class A",Consumer Services,22557319481.0,S&P500
-NASDAQ:ROIV,ROIV,Roivant Sciences Ltd.,Health Technology,30431581421.0,S&P500
-NASDAQ:ADBE,ADBE,Adobe Inc.,Technology Services,78855814711.0,S&P500・NDX100
-NASDAQ:EVRG,EVRG,"Evergy, Inc.",Utilities,19336594231.0,S&P500
-NYSE:AON,AON,Aon Plc Class A,Finance,67835130034.0,S&P500
-NYSE:AXP,AXP,American Express Company,Finance,200850440326.0,S&P500
-NYSE:CARR,CARR,Carrier Global Corp.,Producer Manufacturing,40474386948.0,S&P500
-NYSE:TWLO,TWLO,"Twilio, Inc. Class A",Technology Services,27593718792.0,S&P500
-NASDAQ:FSLR,FSLR,"First Solar, Inc.",Electronic Technology,16460737124.0,S&P500
-NASDAQ:LITE,LITE,"Lumentum Holdings, Inc.",Producer Manufacturing,62472346555.0,S&P500・NDX100
-NASDAQ:MRNA,MRNA,"Moderna, Inc.",Health Technology,99399189385.0,S&P500・NDX100
-NYSE:MMM,MMM,3M Company,Producer Manufacturing,95713812936.0,S&P500
-NYSE:GWW,GWW,"W.W. Grainger, Inc.",Distribution Services,66537419364.99999,S&P500
-NYSE:MAS,MAS,Masco Corporation,Producer Manufacturing,14889485181.0,S&P500
-NYSE:NEM,NEM,Newmont Corporation,Non-Energy Minerals,110871529025.0,S&P500
-NYSE:PH,PH,Parker-Hannifin Corporation,Producer Manufacturing,119290091644.0,S&P500
-NYSE:PNC,PNC,"PNC Financial Services Group, Inc.",Finance,79423054563.0,S&P500
-NYSE:DELL,DELL,"Dell Technologies, Inc. Class C",Electronic Technology,221777912057.0,S&P500
-NYSE:EXPD,EXPD,"Expeditors International of Washington, Inc.",Transportation,25727884160.0,S&P500
-NASDAQ:CSCO,CSCO,"Cisco Systems, Inc.",Electronic Technology,518431943848.0,S&P500・NDX100
-NYSE:HIG,HIG,"Hartford Insurance Group, Inc.",Finance,33584446811.0,S&P500
-NYSE:OTIS,OTIS,Otis Worldwide Corporation,Industrial Services,26539329321.0,S&P500
-NYSE:ARES,ARES,Ares Management Corporation Class A,Finance,29532425734.0,S&P500
-NYSE:HPQ,HPQ,HP Inc.,Electronic Technology,27539944917.0,S&P500
-NYSE:ORCL,ORCL,Oracle Corporation,Technology Services,379810311198.0,S&P500
-NYSE:PWR,PWR,"Quanta Services, Inc.",Industrial Services,99844701781.0,S&P500
-NYSE:SN,SN,"SharkNinja, Inc.",Consumer Durables,35701337479.0,S&P500
-NYSE:STZ,STZ,"Constellation Brands, Inc. Class A",Consumer Non-Durables,22498017323.0,S&P500
-NASDAQ:GM,GM,General Motors Company,Consumer Durables,77125725417.0,S&P500・NDX100
-NASDAQ:PFG,PFG,"Principal Financial Group, Inc.",Finance,20511319363.0,S&P500
-NASDAQ:SBUX,SBUX,Starbucks Corporation,Consumer Services,117931944258.0,S&P500・NDX100
-NASDAQ:SMCI,SMCI,"Super Micro Computer, Inc.",Electronic Technology,17495832798.0,S&P500
-NYSE:BNY,BNY,Bank of New York Mellon Corp,Finance,94239436773.0,S&P500
-NYSE:GNRC,GNRC,Generac Holdings Inc.,Producer Manufacturing,13474852118.0,S&P500
-NYSE:HRL,HRL,Hormel Foods Corporation,Consumer Non-Durables,10132498053.0,S&P500
-NYSE:VICI,VICI,VICI Properties Inc,Finance,25897533141.0,S&P500
-NYSE:KIM,KIM,Kimco Realty Corporation,Finance,16253421567.0,S&P500
-NYSE:XOM,XOM,Exxonmobil Holdings Corporation,Energy Minerals,635950749150.0,S&P500
-NASDAQ:BKR,BKR,Baker Hughes Company Class A,Industrial Services,47747215676.0,S&P500・NDX100
-NASDAQ:COIN,COIN,"Coinbase Global, Inc. Class A",Finance,25637098120.0,S&P500
-NASDAQ:HONA,HONA,Honeywell Aerospace Inc,Electronic Technology,54378882677.0,S&P500・NDX100
-NASDAQ:META,META,Meta Platforms Inc Class A,Technology Services,1846858574119.0,S&P500・NDX100
-NYSE:HD,HD,"Home Depot, Inc.",Retail Trade,326856475296.0,S&P500
-NYSE:OMC,OMC,Omnicom Group Inc,Commercial Services,23874153900.0,S&P500
-NYSE:VMRK,VMRK,Vivmark Residential,Finance,51283920166.0,S&P500
-NASDAQ:ROST,ROST,"Ross Stores, Inc.",Retail Trade,62431614084.0,S&P500・NDX100
-NYSE:FERG,FERG,Ferguson Enterprises Inc.,Distribution Services,46254905991.0,S&P500
-NYSE:LYV,LYV,"Live Nation Entertainment, Inc.",Consumer Services,44970724641.0,S&P500
-NYSE:WRB,WRB,W. R. Berkley Corporation,Finance,27005482780.0,S&P500
-NASDAQ:LRCX,LRCX,Lam Research Corporation,Producer Manufacturing,238754063249.0,S&P500・NDX100
-NYSE:WST,WST,"West Pharmaceutical Services, Inc.",Health Technology,26320030284.0,S&P500
-NASDAQ:TROW,TROW,"T. Rowe Price Group, Inc.",Finance,20056903009.0,S&P500
-NYSE:ALL,ALL,Allstate Corporation,Finance,63790007020.0,S&P500
-NYSE:CAH,CAH,"Cardinal Health, Inc.",Distribution Services,62448500489.0,S&P500
-NYSE:RDDT,RDDT,"Reddit, Inc. Class A",Technology Services,21904552909.0,S&P500
-NASDAQ:LIN,LIN,Linde plc,Process Industries,229771427261.0,S&P500・NDX100
-NYSE:MSI,MSI,"Motorola Solutions, Inc.",Electronic Technology,92618419467.0,S&P500
-NYSE:RKT,RKT,"Rocket Companies, Inc. Class A",Finance,44810388061.0,S&P500
-NASDAQ:AVGO,AVGO,Broadcom Inc.,Electronic Technology,1912586030801.0,S&P500・NDX100
-NYSE:SYF,SYF,Synchrony Financial,Finance,19515741141.0,S&P500
-NYSE:USB,USB,U.S. Bancorp,Finance,81992948670.0,S&P500
-NYSE:VLO,VLO,Valero Energy Corporation,Energy Minerals,100671693564.0,S&P500
-NASDAQ:ERIE,ERIE,Erie Indemnity Company Class A,Finance,11947627301.0,S&P500
-NYSE:BAX,BAX,Baxter International Inc.,Health Technology,13326889894.0,S&P500
-NYSE:KEY,KEY,KeyCorp,Finance,18986515176.0,S&P500
-NYSE:LMT,LMT,Lockheed Martin Corporation,Electronic Technology,140868938145.0,S&P500
-NYSE:SPGI,SPGI,"S&P Global, Inc.",Commercial Services,134928152036.00002,S&P500
-NASDAQ:NVDA,NVDA,NVIDIA Corporation,Electronic Technology,3394560058594.0,S&P500・NDX100
-NYSE:COF,COF,Capital One Financial Corp,Finance,102483198481.0,S&P500
-NYSE:UHS,UHS,"Universal Health Services, Inc. Class B",Health Services,10957921813.0,S&P500
-NYSE:ZTS,ZTS,"Zoetis, Inc. Class A",Health Technology,33187904244.999996,S&P500
-NASDAQ:JBHT,JBHT,"J.B. Hunt Transport Services, Inc.",Transportation,20580828774.0,S&P500
-NASDAQ:VTRS,VTRS,"Viatris, Inc.",Health Technology,22459047981.0,S&P500
-NYSE:AVY,AVY,Avery Dennison Corporation,Process Industries,13022702839.0,S&P500
-NYSE:GS,GS,"Goldman Sachs Group, Inc.",Finance,236718280422.0,S&P500
-NYSE:SKYD,SKYD,Skydance Corporation Class B,Consumer Services,42573237836.0,S&P500
-NYSE:CMS,CMS,CMS Energy Corporation,Utilities,21671529197.0,S&P500
-NYSE:MPC,MPC,Marathon Petroleum Corporation,Energy Minerals,98702329254.0,S&P500
-NYSE:PPL,PPL,PPL Corporation,Utilities,24712711742.0,S&P500
-NYSE:DAL,DAL,"Delta Air Lines, Inc.",Transportation,54086973980.0,S&P500
-NYSE:HCA,HCA,HCA Healthcare Inc,Health Services,102864933147.0,S&P500
-NYSE:WFC,WFC,Wells Fargo & Company,Finance,234894789246.0,S&P500
-NASDAQ:CINF,CINF,Cincinnati Financial Corporation,Finance,27191285538.0,S&P500
-NASDAQ:DPZ,DPZ,"Domino's Pizza, Inc.",Consumer Services,12034217054.0,S&P500
-NYSE:MET,MET,"MetLife, Inc.",Finance,56861446817.0,S&P500
-CBOE:CBOE,CBOE,Cboe Global Markets Inc,Finance,38407088342.0,S&P500
-NASDAQ:CSGP,CSGP,"CoStar Group, Inc.",Technology Services,13329435536.0,S&P500
-NASDAQ:DASH,DASH,"DoorDash, Inc. Class A",Transportation,76544960485.0,S&P500・NDX100
-NASDAQ:FOXA,FOXA,Fox Corporation Class A,Consumer Services,38957291021.0,S&P500
-NYSE:DOV,DOV,Dover Corporation,Producer Manufacturing,26250397864.0,S&P500
-NYSE:NOW,NOW,"ServiceNow, Inc.",Technology Services,81576416199.0,S&P500
-NASDAQ:FAST,FAST,Fastenal Company,Distribution Services,59028663754.0,S&P500・NDX100
-NYSE:ICE,ICE,"Intercontinental Exchange, Inc.",Finance,99197376556.0,S&P500
-NYSE:O,O,Realty Income Corporation,Finance,55376558969.0,S&P500
-NASDAQ:AXON,AXON,Axon Enterprise Inc,Electronic Technology,36299445043.0,S&P500・NDX100
-NASDAQ:CASY,CASY,"Casey's General Stores, Inc.",Retail Trade,27960791792.0,S&P500
-NASDAQ:EXPE,EXPE,"Expedia Group, Inc.",Consumer Services,28075916038.0,S&P500
-NYSE:DD,DD,"DuPont de Nemours, Inc.",Process Industries,19960697108.0,S&P500
-NYSE:FE,FE,FirstEnergy Corp.,Utilities,25997553062.0,S&P500
-NYSE:HWM,HWM,Howmet Aerospace Inc.,Electronic Technology,98027285685.0,S&P500
-NASDAQ:INTU,INTU,Intuit Inc.,Technology Services,72841365941.0,S&P500・NDX100
-NYSE:BDX,BDX,"Becton, Dickinson and Company",Health Technology,56290423141.0,S&P500
-NYSE:TPR,TPR,"Tapestry, Inc.",Retail Trade,24199041044.0,S&P500
-NYSE:TYL,TYL,"Tyler Technologies, Inc.",Technology Services,16073582856.0,S&P500
-NASDAQ:AKAM,AKAM,"Akamai Technologies, Inc.",Technology Services,17212308829.0,S&P500
-NYSE:JCI,JCI,Johnson Controls International plc,Producer Manufacturing,84970285561.0,S&P500
-NYSE:RF,RF,Regions Financial Corporation,Finance,20448731347.0,S&P500
-NYSE:ALLE,ALLE,Allegion Public Limited Company,Consumer Durables,15214958384.0,S&P500
-NYSE:CRM,CRM,"Salesforce, Inc.",Technology Services,123658604858.0,S&P500
-NYSE:FDX,FDX,FedEx Corporation,Transportation,70978800562.0,S&P500
-NYSE:GEV,GEV,GE Vernova Inc.,Producer Manufacturing,217609536354.0,S&P500
-NYSE:ADM,ADM,Archer-Daniels-Midland Company,Process Industries,29121494549.0,S&P500
-NYSE:IT,IT,"Gartner, Inc.",Technology Services,10759786713.0,S&P500
-NYSE:APTV,APTV,Aptiv PLC,Producer Manufacturing,7609346897.0,S&P500
-NYSE:PM,PM,Philip Morris International Inc.,Consumer Non-Durables,281617889556.0,S&P500
-NYSE:RL,RL,Ralph Lauren Corporation Class A,Consumer Non-Durables,22488822102.0,S&P500
-NYSE:STT,STT,State Street Corporation,Finance,42397920450.0,S&P500
-NYSE:UNH,UNH,UnitedHealth Group Incorporated,Health Services,312469986501.0,S&P500
-NASDAQ:WDC,WDC,Western Digital Corporation,Electronic Technology,137170767851.99998,S&P500・NDX100
-NYSE:CRL,CRL,"Charles River Laboratories International, Inc.",Commercial Services,16774468732.000002,S&P500
-NYSE:FCX,FCX,"Freeport-McMoRan, Inc.",Non-Energy Minerals,73942252140.0,S&P500
-NYSE:TFC,TFC,Truist Financial Corporation,Finance,50180708167.0,S&P500
-NASDAQ:CEG,CEG,Constellation Energy Corporation,Utilities,98707055258.0,S&P500・NDX100
-NASDAQ:ILMN,ILMN,"Illumina, Inc.",Health Technology,35958384382.0,S&P500
-NYSE:BALL,BALL,Ball Corporation,Process Industries,16322881885.0,S&P500
-NYSE:EL,EL,Estee Lauder Companies Inc. Class A,Consumer Non-Durables,37801936393.0,S&P500
-NYSE:AMT,AMT,American Tower Corporation,Finance,92321413256.0,S&P500
-NYSE:LVS,LVS,Las Vegas Sands Corp.,Consumer Services,22308309344.0,S&P500
-NYSE:NCLH,NCLH,Norwegian Cruise Line Holdings Ltd.,Consumer Services,8836459585.0,S&P500
-NYSE:SYK,SYK,Stryker Corporation,Health Technology,110956198382.0,S&P500
-NASDAQ:NFLX,NFLX,"Netflix, Inc.",Technology Services,258985990407.0,S&P500・NDX100
-NASDAQ:NWSA,NWSA,News Corporation Class A,Consumer Services,14811231600.0,S&P500
-NASDAQ:ODFL,ODFL,"Old Dominion Freight Line, Inc.",Transportation,34915520545.0,S&P500
-NYSE:EIX,EIX,Edison International,Utilities,24491707869.0,S&P500
-NYSE:TJX,TJX,TJX Companies Inc,Retail Trade,149164526247.0,S&P500
-NYSE:VTR,VTR,"Ventas, Inc.",Finance,48787267543.0,S&P500
-NASDAQ:HBAN,HBAN,Huntington Bancshares Incorporated,Finance,26885265649.0,S&P500
-NYSE:CPT,CPT,Camden Property Trust,Finance,13171041207.0,S&P500
-NYSE:DHR,DHR,Danaher Corporation,Health Technology,167792101227.0,S&P500
-NYSE:IEX,IEX,IDEX Corporation,Producer Manufacturing,17052068132.0,S&P500
-NASDAQ:BKNG,BKNG,Booking Holdings Inc.,Consumer Services,112484811478.0,S&P500・NDX100
-NASDAQ:CSX,CSX,CSX Corporation,Transportation,88658238360.0,S&P500・NDX100
-NASDAQ:QCOM,QCOM,QUALCOMM Incorporated,Electronic Technology,176710493469.0,S&P500・NDX100
-NYSE:GE,GE,GE Aerospace,Electronic Technology,360867161806.0,S&P500
-NYSE:JNJ,JNJ,Johnson & Johnson,Health Technology,612491942693.0,S&P500
-NYSE:MCK,MCK,McKesson Corporation,Distribution Services,122273231053.0,S&P500
-NYSE:NUE,NUE,Nucor Corporation,Non-Energy Minerals,59767668208.0,S&P500
-NYSE:XYZ,XYZ,"Block, Inc. Class A",Commercial Services,44444456918.0,S&P500
-NASDAQ:EBAY,EBAY,eBay Inc.,Retail Trade,43482951340.0,S&P500
-NASDAQ:JKHY,JKHY,"Jack Henry & Associates, Inc.",Technology Services,10537488500.0,S&P500
-NASDAQ:MPWR,MPWR,"Monolithic Power Systems, Inc.",Electronic Technology,74738915010.0,S&P500・NDX100
-NASDAQ:VRSN,VRSN,"VeriSign, Inc.",Technology Services,29842292204.0,S&P500
-NYSE:CCI,CCI,Crown Castle Inc.,Finance,38276288468.0,S&P500
-NYSE:DGX,DGX,Quest Diagnostics Incorporated,Health Services,29522517776.0,S&P500
-NYSE:PCG,PCG,PG&E Corporation,Utilities,32353691185.0,S&P500
-NYSE:TRV,TRV,"Travelers Companies, Inc.",Finance,77691059643.0,S&P500
-NASDAQ:PYPL,PYPL,"PayPal Holdings, Inc.",Commercial Services,46035082861.0,S&P500・NDX100
-NASDAQ:WDAY,WDAY,"Workday, Inc. Class A",Technology Services,39372338257.0,S&P500・NDX100
-NYSE:IR,IR,Ingersoll Rand Inc.,Producer Manufacturing,32657042051.0,S&P500
-NYSE:MO,MO,"Altria Group, Inc.",Consumer Non-Durables,126088521312.0,S&P500
-NYSE:VST,VST,Vistra Corp.,Utilities,50535866352.0,S&P500
-NYSE:WELL,WELL,Welltower Inc.,Finance,187481334869.0,S&P500
-NYSE:YUM,YUM,"Yum! Brands, Inc.",Consumer Services,43471317805.0,S&P500
-NASDAQ:MNST,MNST,Monster Beverage Corporation,Consumer Non-Durables,85288790307.0,S&P500・NDX100
-NYSE:MDT,MDT,Medtronic Plc,Health Technology,113686848516.0,S&P500
-NASDAQ:AEP,AEP,"American Electric Power Company, Inc.",Utilities,67548489940.0,S&P500・NDX100
-NASDAQ:LULU,LULU,lululemon athletica inc.,Consumer Non-Durables,10166244102.0,S&P500
-NYSE:PSA,PSA,Public Storage,Finance,59900144184.0,S&P500
-NYSE:SNA,SNA,Snap-on Incorporated,Consumer Durables,17745491863.0,S&P500
-NYSE:WY,WY,Weyerhaeuser Company,Finance,13484839076.0,S&P500
-NASDAQ:OKTA,OKTA,"Okta, Inc. Class A",Technology Services,39232342154.0,S&P500
-NYSE:ALB,ALB,Albemarle Corporation,Process Industries,9941149474.0,S&P500
-NYSE:CMI,CMI,Cummins Inc.,Producer Manufacturing,60329350853.0,S&P500
-NASDAQ:WTW,WTW,Willis Towers Watson Public Limited Company,Finance,32141046394.0,S&P500
-NYSE:ED,ED,"Consolidated Edison, Inc.",Utilities,42587598793.0,S&P500
-NYSE:ELV,ELV,"Elevance Health, Inc.",Health Services,81857095105.0,S&P500
-NASDAQ:SWKS,SWKS,"Skyworks Solutions, Inc.",Electronic Technology,18623972837.0,S&P500
-NYSE:AMP,AMP,"Ameriprise Financial, Inc.",Finance,41003266222.0,S&P500
-NYSE:DECK,DECK,Deckers Outdoor Corporation,Consumer Non-Durables,10101764963.0,S&P500
-NYSE:LLY,LLY,Eli Lilly and Company,Health Technology,1236581046171.0,S&P500
-NYSE:MLM,MLM,"Martin Marietta Materials, Inc.",Non-Energy Minerals,38916747464.0,S&P500
-NYSE:UNP,UNP,Union Pacific Corporation,Transportation,167964879634.0,S&P500
-NYSE:GDDY,GDDY,"GoDaddy, Inc. Class A",Technology Services,12281488865.0,S&P500
-NASDAQ:AMD,AMD,"Advanced Micro Devices, Inc.",Electronic Technology,828145675305.0,S&P500・NDX100
-NASDAQ:NDSN,NDSN,Nordson Corporation,Producer Manufacturing,18189367427.0,S&P500
-NYSE:ABBV,ABBV,"AbbVie, Inc.",Health Technology,507889142154.0,S&P500
-NYSE:ETR,ETR,Entergy Corporation,Utilities,49526781502.0,S&P500
-NYSE:SRE,SRE,Sempra,Utilities,51036927484.0,S&P500
-NYSE:NOC,NOC,Northrop Grumman Corp.,Electronic Technology,80526413691.0,S&P500
-NASDAQ:ACGL,ACGL,Arch Capital Group Ltd.,Finance,32806442319.0,S&P500
-NASDAQ:GOOG,GOOG,Alphabet Inc. Class C,Technology Services,3522914847534.0,S&P500・NDX100
-NASDAQ:TXN,TXN,Texas Instruments Incorporated,Electronic Technology,273244739082.0,S&P500・NDX100
-NASDAQ:XEL,XEL,Xcel Energy Inc.,Utilities,50207420316.0,S&P500・NDX100
-NYSE:APD,APD,"Air Products and Chemicals, Inc.",Process Industries,64824049016.0,S&P500
-NYSE:EMR,EMR,Emerson Electric Co.,Electronic Technology,89202359379.0,S&P500
-NYSE:LYB,LYB,LyondellBasell Industries NV,Process Industries,15289369657.0,S&P500
-NYSE:PPG,PPG,"PPG Industries, Inc.",Process Industries,25465351027.0,S&P500
-NASDAQ:KLAC,KLAC,KLA Corporation,Electronic Technology,191587582893.0,S&P500・NDX100
-NYSE:IQV,IQV,IQVIA Holdings Inc,Health Technology,44825600830.0,S&P500
-NYSE:KHC,KHC,Kraft Heinz Company,Consumer Non-Durables,27867335261.0,S&P500
-NYSE:MCD,MCD,McDonald's Corporation,Consumer Services,198706638635.0,S&P500
-NYSE:SOLV,SOLV,Solventum Corporation,Health Services,14899718541.0,S&P500
-NYSE:TMO,TMO,Thermo Fisher Scientific Inc.,Health Technology,267353138410.0,S&P500
-NYSE:WAB,WAB,Westinghouse Air Brake Technologies Corporation,Producer Manufacturing,47681046225.0,S&P500
-NASDAQ:ADP,ADP,"Automatic Data Processing, Inc.",Technology Services,121491166011.0,S&P500・NDX100
-NYSE:DRI,DRI,"Darden Restaurants, Inc.",Consumer Services,27358032543.0,S&P500
-NYSE:ESS,ESS,"Essex Property Trust, Inc.",Finance,17466349764.0,S&P500
-NYSE:GRMN,GRMN,Garmin Ltd.,Electronic Technology,53594343963.0,S&P500
-NYSE:URI,URI,"United Rentals, Inc.",Finance,68556526328.00001,S&P500
-NYSE:VLTO,VLTO,Veralto Corporation,Producer Manufacturing,28126647020.0,S&P500
-NASDAQ:CTSH,CTSH,Cognizant Technology Solutions Corporation Class A,Technology Services,26929113614.0,S&P500
-NYSE:DG,DG,Dollar General Corporation,Retail Trade,30353859670.0,S&P500
-NYSE:EME,EME,"EMCOR Group, Inc.",Industrial Services,30222717731.0,S&P500
-NYSE:KMI,KMI,Kinder Morgan Inc Class P,Industrial Services,73737374091.0,S&P500
-NYSE:UDR,UDR,"UDR, Inc.",Finance,11785093812.0,S&P500
-NYSE:FIS,FIS,"Fidelity National Information Services, Inc.",Technology Services,12654794880.0,S&P500
-NYSE:PGR,PGR,Progressive Corporation,Finance,129615395726.0,S&P500
-NYSE:WAT,WAT,Waters Corporation,Health Technology,47865101456.0,S&P500
-NYSE:FDS,FDS,FactSet Research Systems Inc.,Commercial Services,10675004822.0,S&P500
-NYSE:UBER,UBER,"Uber Technologies, Inc.",Transportation,123371477728.0,S&P500
-NYSE:XYL,XYL,Xylem Inc.,Producer Manufacturing,22041348039.0,S&P500
-NYSE:CVS,CVS,CVS Health Corporation,Retail Trade,101219208158.0,S&P500
-NYSE:MAA,MAA,"Mid-America Apartment Communities, Inc.",Finance,13726636028.0,S&P500
-NASDAQ:FANG,FANG,"Diamondback Energy, Inc.",Energy Minerals,47773994965.0,S&P500・NDX100
-NYSE:APO,APO,Apollo Global Management Inc,Finance,68501983183.00001,S&P500
-NYSE:MTD,MTD,Mettler-Toledo International Inc.,Health Technology,33478135357.0,S&P500
-NYSE:Q,Q,"Qnity Electronics, Inc.",Electronic Technology,23935465347.0,S&P500
-NYSE:SYY,SYY,Sysco Holdings Corporation,Distribution Services,37939306703.0,S&P500
-NASDAQ:CTAS,CTAS,Cintas Corporation,Commercial Services,88602551474.0,S&P500・NDX100
-NYSE:AFL,AFL,Aflac Incorporated,Finance,56340691522.0,S&P500
-NYSE:SHW,SHW,Sherwin-Williams Company,Process Industries,82062635115.0,S&P500
-NASDAQ:HST,HST,"Host Hotels & Resorts, Inc.",Finance,16340972457.0,S&P500
-NASDAQ:MDLZ,MDLZ,"Mondelez International, Inc. Class A",Consumer Non-Durables,79380723582.0,S&P500・NDX100
-NASDAQ:ADSK,ADSK,"Autodesk, Inc.",Technology Services,44921760254.0,S&P500・NDX100
-NYSE:GIS,GIS,"General Mills, Inc.",Consumer Non-Durables,16084146248.0,S&P500
-NYSE:SCHW,SCHW,Charles Schwab Corp,Finance,162313764788.0,S&P500
-NYSE:APH,APH,Amphenol Corporation Class A,Electronic Technology,195590179805.0,S&P500
-NYSE:DTE,DTE,DTE Energy Company,Utilities,27708586465.0,S&P500
-NYSE:ITW,ITW,Illinois Tool Works Inc.,Producer Manufacturing,78078272476.0,S&P500
-NYSE:PFE,PFE,Pfizer Inc.,Health Technology,148823178772.0,S&P500
-NYSE:CB,CB,Chubb Limited,Finance,135779491837.00002,S&P500
-NYSE:COHR,COHR,Coherent Corp.,Electronic Technology,56042624262.0,S&P500
-NYSE:WMB,WMB,"Williams Companies, Inc.",Industrial Services,92114921661.0,S&P500
 NYSE:DHI,DHI,"D.R. Horton, Inc.",Consumer Durables,34276737212.0,S&P500
-NYSE:GL,GL,Globe Life Inc.,Finance,10589475292.0,S&P500
-NYSE:IVZ,IVZ,Invesco Ltd.,Finance,12262856998.0,S&P500
-NYSE:P,P,"Everpure, Inc. Class A",Electronic Technology,45899162714.0,S&P500
-NYSE:VYLR,VYLR,Vylor Inc,Commercial Services,45496717279.0,S&P500
-NASDAQ:MU,MU,"Micron Technology, Inc.",Electronic Technology,904524121094.0,S&P500・NDX100
-NYSE:AMCR,AMCR,Amcor PLC,Process Industries,18771233602.0,S&P500
-NYSE:FIX,FIX,"Comfort Systems USA, Inc.",Industrial Services,42592186785.0,S&P500
-NYSE:HAL,HAL,Halliburton Company,Industrial Services,24863417422.0,S&P500
-NASDAQ:HSIC,HSIC,"Henry Schein, Inc.",Distribution Services,9517367787.0,S&P500
-NYSE:AWK,AWK,"American Water Works Company, Inc.",Utilities,30164355995.0,S&P500
-NYSE:CI,CI,Cigna Group,Health Services,68676674406.00001,S&P500
-NYSE:DUK,DUK,Duke Energy Corporation,Utilities,97962551968.0,S&P500
-NYSE:GLW,GLW,Corning Inc,Electronic Technology,95382949247.0,S&P500
-NYSE:J,J,Jacobs Solutions Inc.,Technology Services,16888480672.999998,S&P500
-NYSE:SW,SW,Smurfit Westrock PLC,Process Industries,19932690113.0,S&P500
-NASDAQ:EXE,EXE,Expand Energy Corporation,Energy Minerals,18899239263.0,S&P500
-NASDAQ:HAS,HAS,"Hasbro, Inc.",Consumer Durables,14695362772.0,S&P500
-NYSE:DOW,DOW,"Dow, Inc.",Process Industries,18900558365.0,S&P500
-NYSE:FRT,FRT,Federal Realty Investment Trust,Finance,9355835281.0,S&P500
-NYSE:MS,MS,Morgan Stanley,Finance,263216570293.99997,S&P500
+NYSE:ESS,ESS,"Essex Property Trust, Inc.",Finance,17466349764.0,S&P500
+NYSE:TWLO,TWLO,"Twilio, Inc. Class A",Technology Services,27593718792.0,S&P500
+NYSE:VMRK,VMRK,Vivmark Residential,Finance,51283920166.0,S&P500
+NYSE:KR,KR,Kroger Co.,Retail Trade,39281336142.0,S&P500
+NYSE:MLM,MLM,"Martin Marietta Materials, Inc.",Non-Energy Minerals,38916747464.0,S&P500
+NASDAQ:MRVL,MRVL,"Marvell Technology, Inc.",Electronic Technology,153597176775.0,S&P500・NDX100
+NYSE:BRO,BRO,"Brown & Brown, Inc.",Finance,24150481587.0,S&P500
+NYSE:FE,FE,FirstEnergy Corp.,Utilities,25997553062.0,S&P500
 NYSE:MTB,MTB,M&T Bank Corporation,Finance,26972845560.0,S&P500
-NYSE:BF.B,BF.B,Brown-Forman Corporation Class B,Consumer Non-Durables,12657655945.0,S&P500
-NYSE:DIS,DIS,Walt Disney Company,Consumer Services,223290710558.0,S&P500
-NYSE:DVA,DVA,DaVita Inc.,Health Services,10165897939.0,S&P500
-NYSE:ES,ES,Eversource Energy,Utilities,25958346750.0,S&P500
-NYSE:V,V,Visa Inc. Class A,Finance,801743985757.0,S&P500
-NASDAQ:KDP,KDP,Keurig Dr Pepper Inc.,Consumer Non-Durables,46285150408.0,S&P500・NDX100
-NASDAQ:PLTR,PLTR,Palantir Technologies Inc. Class A,Technology Services,498862309425.0,S&P500・NDX100
-NASDAQ:CME,CME,CME Group Inc. Class A,Finance,112323234282.0,S&P500
-NASDAQ:NTRS,NTRS,Northern Trust Corporation,Finance,27884899722.0,S&P500
-NASDAQ:TRMB,TRMB,Trimble Inc.,Technology Services,12904088467.0,S&P500
-NASDAQ:GEN,GEN,Gen Digital Inc.,Technology Services,19139084765.0,S&P500
-NYSE:CPAY,CPAY,"Corpay, Inc.",Commercial Services,29339399999.0,S&P500
-NYSE:IBM,IBM,International Business Machines Corporation,Technology Services,265994797044.0,S&P500
-NYSE:SJM,SJM,J.M. Smucker Company,Consumer Non-Durables,13313305027.0,S&P500
-NYSE:TT,TT,Trane Technologies plc,Producer Manufacturing,86632206293.0,S&P500
-NYSE:COR,COR,"Cencora, Inc.",Distribution Services,66659577558.00001,S&P500
-NYSE:LII,LII,Lennox International Inc.,Producer Manufacturing,11904534073.0,S&P500
-NYSE:PRU,PRU,"Prudential Financial, Inc.",Finance,37373279686.0,S&P500
-NASDAQ:DXCM,DXCM,"DexCom, Inc.",Health Technology,29944230329.0,S&P500
-NASDAQ:ALGN,ALGN,"Align Technology, Inc.",Health Technology,10259390767.0,S&P500
-NASDAQ:TER,TER,"Teradyne, Inc.",Electronic Technology,38142838723.0,S&P500・NDX100
-NYSE:A,A,"Agilent Technologies, Inc.",Health Technology,52666378262.0,S&P500
-NYSE:SPG,SPG,"Simon Property Group, Inc.",Finance,70790130596.0,S&P500
-NASDAQ:PCAR,PCAR,PACCAR Inc,Producer Manufacturing,54498565769.0,S&P500・NDX100
-NYSE:CFG,CFG,"Citizens Financial Group, Inc.",Finance,23034767649.0,S&P500
-NYSE:KKR,KKR,KKR & Co Inc,Finance,83664849418.0,S&P500
-NYSE:KO,KO,Coca-Cola Company,Consumer Non-Durables,399130494202.0,S&P500
-NYSE:VMC,VMC,Vulcan Materials Company,Non-Energy Minerals,35820928792.0,S&P500
-NYSE:D,D,Dominion Energy Inc,Utilities,57593987254.0,S&P500
-NYSE:EXR,EXR,Extra Space Storage Inc.,Finance,32393317503.0,S&P500
-NYSE:PLD,PLD,"Prologis, Inc.",Finance,124843244297.0,S&P500
-NYSE:MKC,MKC,"McCormick & Company, Incorporated",Consumer Non-Durables,12273680150.0,S&P500
-NYSE:PNW,PNW,Pinnacle West Capital Corp,Utilities,11980738672.0,S&P500
-NASDAQ:CHRW,CHRW,"C.H. Robinson Worldwide, Inc.",Transportation,16712985997.0,S&P500
-NYSE:TGT,TGT,Target Corporation,Retail Trade,72072020217.0,S&P500
-NASDAQ:COST,COST,Costco Wholesale Corporation,Retail Trade,457334991051.0,S&P500・NDX100
-NYSE:DE,DE,Deere & Company,Producer Manufacturing,169059626317.0,S&P500
-NYSE:JBL,JBL,Jabil Inc.,Producer Manufacturing,31968799871.0,S&P500
-NYSE:WM,WM,"Waste Management, Inc.",Industrial Services,93611211718.0,S&P500
-NASDAQ:DDOG,DDOG,"Datadog, Inc. Class A",Technology Services,73719227523.0,S&P500・NDX100
-NASDAQ:ORLY,ORLY,"O'Reilly Automotive, Inc.",Retail Trade,69489504691.0,S&P500・NDX100
-NASDAQ:UAL,UAL,"United Airlines Holdings, Inc.",Transportation,34604500965.0,S&P500
-NYSE:CVNA,CVNA,Carvana Co. Class A,Retail Trade,89419315531.0,S&P500
-NYSE:ROK,ROK,"Rockwell Automation, Inc.",Producer Manufacturing,43686146467.0,S&P500
-NYSE:RSG,RSG,"Republic Services, Inc.",Industrial Services,73908625293.0,S&P500
-NASDAQ:FFIV,FFIV,"F5, Inc.",Technology Services,25822794093.0,S&P500
-NYSE:CCL,CCL,Carnival Corporation Ltd.,Consumer Services,41803928445.0,S&P500
-NYSE:EFX,EFX,Equifax Inc.,Commercial Services,19731435269.0,S&P500
-NYSE:EQT,EQT,EQT Corporation,Energy Minerals,28994215519.0,S&P500
-NYSE:TPL,TPL,Texas Pacific Land Corporation,Miscellaneous,19045978184.0,S&P500
-NASDAQ:CDNS,CDNS,"Cadence Design Systems, Inc.",Technology Services,88462533686.0,S&P500・NDX100
-NASDAQ:GEHC,GEHC,GE Healthcare Technologies Inc.,Health Technology,35185367186.0,S&P500・NDX100
-NYSE:CF,CF,"CF Industries Holdings, Inc.",Process Industries,16222996976.0,S&P500
-NYSE:DLR,DLR,"Digital Realty Trust, Inc.",Finance,65230945244.0,S&P500
-NASDAQ:ADI,ADI,"Analog Devices, Inc.",Electronic Technology,177731101505.0,S&P500・NDX100
-NASDAQ:CMCSA,CMCSA,Comcast Corporation Class A,Consumer Services,93142895898.0,S&P500・NDX100
-NYSE:AIZ,AIZ,"Assurant, Inc.",Finance,14744098049.0,S&P500
-NYSE:BA,BA,Boeing Company,Electronic Technology,127727077326.0,S&P500
-NYSE:L,L,Loews Corporation,Finance,21015246049.0,S&P500
 NYSE:RCL,RCL,Royal Caribbean Group,Consumer Services,85085179117.0,S&P500
-NYSE:RVTY,RVTY,"Revvity, Inc.",Health Technology,17682462463.0,S&P500
-NASDAQ:AMGN,AMGN,Amgen Inc.,Health Technology,254298725677.0,S&P500・NDX100
-NASDAQ:COO,COO,"Cooper Companies, Inc.",Health Technology,10857410251.0,S&P500
-NASDAQ:GILD,GILD,"Gilead Sciences, Inc.",Health Technology,193071114606.0,S&P500・NDX100
-NYSE:ATO,ATO,Atmos Energy Corporation,Utilities,27826043423.0,S&P500
-NYSE:RJF,RJF,"Raymond James Financial, Inc.",Finance,29206298108.0,S&P500
-NASDAQ:CPRT,CPRT,"Copart, Inc.",Retail Trade,29159734009.0,S&P500・NDX100
-NASDAQ:STX,STX,Seagate Technology Holdings PLC,Electronic Technology,140417938970.0,S&P500・NDX100
-NYSE:CVX,CVX,Chevron Corporation,Energy Minerals,401515971773.0,S&P500
-NYSE:LEN,LEN,Lennar Corporation Class A,Consumer Durables,14901821353.0,S&P500
+NASDAQ:WDC,WDC,Western Digital Corporation,Electronic Technology,137170767851.99998,S&P500・NDX100
+NYSE:ANET,ANET,Arista Networks Inc,Electronic Technology,291429016319.0,S&P500
+NYSE:NEM,NEM,Newmont Corporation,Non-Energy Minerals,110871529025.0,S&P500
 NASDAQ:CRWD,CRWD,"CrowdStrike Holdings, Inc. Class A",Technology Services,263956385305.0,S&P500・NDX100
-NASDAQ:WMT,WMT,Walmart Inc.,Retail Trade,963361115336.0,S&P500・NDX100
-NYSE:LOW,LOW,"Lowe's Companies, Inc.",Retail Trade,121006809680.0,S&P500
-NYSE:TRGP,TRGP,Targa Resources Corp.,Utilities,66164414523.0,S&P500
-NASDAQ:ECHO,ECHO,EchoStar Corporation Class A,Consumer Services,29714689829.0,S&P500
-NASDAQ:FTNT,FTNT,"Fortinet, Inc.",Technology Services,143363922536.0,S&P500・NDX100
-NASDAQ:HON,HON,Honeywell International Inc.,Producer Manufacturing,72865518246.0,S&P500・NDX100
-NASDAQ:REGN,REGN,"Regeneron Pharmaceuticals, Inc.",Health Technology,106519154034.0,S&P500・NDX100
-NASDAQ:TMUS,TMUS,"T-Mobile US, Inc.",Communications,178540397099.0,S&P500・NDX100
-NYSE:AJG,AJG,Arthur J. Gallagher & Co.,Finance,71894556724.0,S&P500
-NYSE:GPN,GPN,Global Payments Inc.,Technology Services,23248254909.0,S&P500
-NYSE:HSY,HSY,Hershey Company,Consumer Non-Durables,33750680648.0,S&P500
-NASDAQ:PTC,PTC,PTC Inc.,Technology Services,21431180322.0,S&P500
-NASDAQ:ROP,ROP,"Roper Technologies, Inc.",Technology Services,44633737709.0,S&P500・NDX100
-NYSE:IP,IP,International Paper Company,Process Industries,15263145014.0,S&P500
+NYSE:AVY,AVY,Avery Dennison Corporation,Process Industries,13022702839.0,S&P500
+NYSE:CBRE,CBRE,"CBRE Group, Inc. Class A",Finance,39013126112.0,S&P500
+NYSE:GPC,GPC,Genuine Parts Company,Distribution Services,16103973525.0,S&P500
 NYSE:KEYS,KEYS,Keysight Technologies Inc,Electronic Technology,56070723430.0,S&P500
-NYSE:MCO,MCO,Moody's Corporation,Commercial Services,82603735601.0,S&P500
-NYSE:MRK,MRK,"Merck & Co., Inc.",Health Technology,335470659729.0,S&P500
-NYSE:CNC,CNC,Centene Corporation,Health Services,31758612517.0,S&P500
-NYSE:HPE,HPE,Hewlett Packard Enterprise Co.,Electronic Technology,63655935580.0,S&P500
-NYSE:NSC,NSC,Norfolk Southern Corporation,Transportation,72185062627.0,S&P500
-NASDAQ:AAPL,AAPL,Apple Inc.,Electronic Technology,4970151584826.0,S&P500・NDX100
-NYSE:FICO,FICO,Fair Isaac Corporation,Commercial Services,13128745755.0,S&P500
-NYSE:GD,GD,General Dynamics Corporation,Electronic Technology,101301471109.0,S&P500
-NYSE:TXT,TXT,Textron Inc.,Electronic Technology,13597735717.0,S&P500
-NASDAQ:KMB,KMB,Kimberly-Clark Corporation,Consumer Non-Durables,62956946058.0,S&P500・NDX100
-NYSE:CIEN,CIEN,Ciena Corporation,Electronic Technology,41612461127.0,S&P500
-NYSE:EW,EW,Edwards Lifesciences Corporation,Health Technology,60863749123.0,S&P500
-NYSE:FTV,FTV,Fortive Corp.,Electronic Technology,19162350175.0,S&P500
-NYSE:INVH,INVH,"Invitation Homes, Inc.",Finance,15625311636.0,S&P500
-NYSE:SWK,SWK,"Stanley Black & Decker, Inc.",Consumer Durables,14835420649.0,S&P500
-NASDAQ:INTC,INTC,Intel Corporation,Electronic Technology,314648004055.0,S&P500・NDX100
-NASDAQ:REG,REG,Regency Centers Corporation,Finance,13286639966.0,S&P500
-NASDAQ:TTWO,TTWO,"Take-Two Interactive Software, Inc.",Technology Services,39309215825.0,S&P500・NDX100
-NYSE:BBY,BBY,"Best Buy Co., Inc.",Retail Trade,19172813361.0,S&P500
-NYSE:LH,LH,Labcorp Holdings Inc.,Health Services,30895786046.0,S&P500
-NYSE:MSCI,MSCI,MSCI Inc. Class A,Technology Services,45545500000.0,S&P500
-NYSE:NKE,NKE,"NIKE, Inc. Class B",Consumer Non-Durables,48109154189.0,S&P500
-NYSE:NRG,NRG,"NRG Energy, Inc.",Utilities,22909122263.0,S&P500
-NASDAQ:APA,APA,APA Corporation,Energy Minerals,13705560306.0,S&P500
-NASDAQ:DLTR,DLTR,"Dollar Tree, Inc.",Retail Trade,27051288689.0,S&P500
-NASDAQ:PAYX,PAYX,"Paychex, Inc.",Technology Services,38253660846.0,S&P500・NDX100
-NYSE:BEN,BEN,"Franklin Templeton, Inc.",Finance,15804957894.0,S&P500
-NYSE:C,C,Citigroup Inc.,Finance,183148376885.0,S&P500
-NYSE:F,F,Ford Motor Company,Consumer Durables,49915219431.0,S&P500
+NYSE:Q,Q,"Qnity Electronics, Inc.",Electronic Technology,23935465347.0,S&P500
 NYSE:SO,SO,Southern Company,Utilities,107275006570.0,S&P500
-NASDAQ:MCHP,MCHP,Microchip Technology Incorporated,Electronic Technology,35336440645.0,S&P500
-NASDAQ:SNPS,SNPS,"Synopsys, Inc.",Technology Services,89924766653.0,S&P500・NDX100
-NYSE:LNG,LNG,"Cheniere Energy, Inc.",Industrial Services,64381406351.0,S&P500
-NASDAQ:EXC,EXC,Exelon Corporation,Utilities,44893821188.0,S&P500・NDX100
-NASDAQ:PEP,PEP,"PepsiCo, Inc.",Consumer Non-Durables,186463865685.0,S&P500・NDX100
 NASDAQ:ZBRA,ZBRA,Zebra Technologies Corporation Class A,Electronic Technology,15422553075.0,S&P500
-NYSE:BAC,BAC,Bank of America Corp,Finance,323619811896.0,S&P500
-NYSE:IRM,IRM,"Iron Mountain, Inc.",Finance,33408013520.0,S&P500
-NYSE:PEG,PEG,Public Service Enterprise Group Inc,Utilities,36775480224.0,S&P500
+NYSE:EL,EL,Estee Lauder Companies Inc. Class A,Consumer Non-Durables,37801936393.0,S&P500
+NYSE:GIS,GIS,"General Mills, Inc.",Consumer Non-Durables,16084146248.0,S&P500
+NASDAQ:AEP,AEP,"American Electric Power Company, Inc.",Utilities,67548489940.0,S&P500・NDX100
+NYSE:CNP,CNP,"CenterPoint Energy, Inc.",Utilities,26435640698.0,S&P500
+NASDAQ:IBKR,IBKR,"Interactive Brokers Group, Inc. Class A",Finance,141261667947.01,S&P500
+NASDAQ:LIN,LIN,Linde plc,Process Industries,229771427261.0,S&P500・NDX100
+NYSE:IQV,IQV,IQVIA Holdings Inc,Health Technology,44825600830.0,S&P500
+NYSE:NKE,NKE,"NIKE, Inc. Class B",Consumer Non-Durables,48109154189.0,S&P500
+NASDAQ:PCAR,PCAR,PACCAR Inc,Producer Manufacturing,54498565769.0,S&P500・NDX100
+NYSE:FERG,FERG,Ferguson Enterprises Inc.,Distribution Services,46254905991.0,S&P500
+NASDAQ:HOOD,HOOD,"Robinhood Markets, Inc. Class A",Finance,67581869999.99999,S&P500
+NASDAQ:VRTX,VRTX,Vertex Pharmaceuticals Incorporated,Health Technology,132889240138.0,S&P500・NDX100
+NASDAQ:WTW,WTW,Willis Towers Watson Public Limited Company,Finance,32141046394.0,S&P500
+NYSE:ETR,ETR,Entergy Corporation,Utilities,49526781502.0,S&P500
+NYSE:SLB,SLB,SLB Limited,Industrial Services,67543114904.99999,S&P500
+NASDAQ:FLEX,FLEX,Flex Ltd,Electronic Technology,32378700790.0,S&P500
+NASDAQ:HLT,HLT,Hilton Worldwide Holdings Inc.,Consumer Services,78270357685.0,S&P500・NDX100
+NYSE:BSX,BSX,Boston Scientific Corporation,Health Technology,66009013888.0,S&P500
+NASDAQ:AVGO,AVGO,Broadcom Inc.,Electronic Technology,1912586030801.0,S&P500・NDX100
+NASDAQ:BKR,BKR,Baker Hughes Company Class A,Industrial Services,47747215676.0,S&P500・NDX100
+NASDAQ:ECHO,ECHO,EchoStar Corporation Class A,Consumer Services,29714689829.0,S&P500
+NASDAQ:LNT,LNT,Alliant Energy Corporation,Utilities,18048977235.0,S&P500
+NASDAQ:OKTA,OKTA,"Okta, Inc. Class A",Technology Services,39232342154.0,S&P500
+NYSE:GS,GS,"Goldman Sachs Group, Inc.",Finance,236718280422.0,S&P500
+NYSE:ECL,ECL,Ecolab Inc.,Process Industries,85091121892.0,S&P500
+NYSE:L,L,Loews Corporation,Finance,21015246049.0,S&P500
+NYSE:MTD,MTD,Mettler-Toledo International Inc.,Health Technology,33478135357.0,S&P500
+NYSE:PPG,PPG,"PPG Industries, Inc.",Process Industries,25465351027.0,S&P500
+NYSE:RMD,RMD,ResMed Inc.,Health Technology,33933519096.000004,S&P500
+NYSE:WST,WST,"West Pharmaceutical Services, Inc.",Health Technology,26320030284.0,S&P500
+NYSE:XYL,XYL,Xylem Inc.,Producer Manufacturing,22041348039.0,S&P500
+NASDAQ:PODD,PODD,Insulet Corporation,Health Technology,9876355761.0,S&P500
+NYSE:BALL,BALL,Ball Corporation,Process Industries,16322881885.0,S&P500
+NYSE:BX,BX,Blackstone Inc.,Finance,142705916049.0,S&P500
+NYSE:GL,GL,Globe Life Inc.,Finance,10589475292.0,S&P500
+NYSE:IT,IT,"Gartner, Inc.",Technology Services,10759786713.0,S&P500
+NYSE:PGR,PGR,Progressive Corporation,Finance,129615395726.0,S&P500
 NASDAQ:FISV,FISV,"Fiserv, Inc.",Commercial Services,25921366030.0,S&P500
-NYSE:NI,NI,NiSource Inc,Utilities,20582582585.0,S&P500
-NASDAQ:VRSK,VRSK,"Verisk Analytics, Inc.",Technology Services,26515517873.0,S&P500
-NYSE:CAT,CAT,Caterpillar Inc.,Producer Manufacturing,266063559535.0,S&P500
-NYSE:DVN,DVN,Devon Energy Corporation,Energy Minerals,47936382222.0,S&P500
-NYSE:NVR,NVR,"NVR, Inc.",Consumer Durables,12791645660.0,S&P500
+NYSE:AMCR,AMCR,Amcor PLC,Process Industries,18771233602.0,S&P500
+NYSE:BAC,BAC,Bank of America Corp,Finance,323619811896.0,S&P500
+NYSE:LHX,LHX,L3Harris Technologies Inc,Electronic Technology,50704320160.0,S&P500
+NYSE:UDR,UDR,"UDR, Inc.",Finance,11785093812.0,S&P500
+NASDAQ:HONA,HONA,Honeywell Aerospace Inc,Electronic Technology,54378882677.0,S&P500・NDX100
+NASDAQ:ORLY,ORLY,"O'Reilly Automotive, Inc.",Retail Trade,69489504691.0,S&P500・NDX100
+NYSE:AIZ,AIZ,"Assurant, Inc.",Finance,14744098049.0,S&P500
+NYSE:FCX,FCX,"Freeport-McMoRan, Inc.",Non-Energy Minerals,73942252140.0,S&P500
+NYSE:LOW,LOW,"Lowe's Companies, Inc.",Retail Trade,121006809680.0,S&P500
+NYSE:NEE,NEE,"NextEra Energy, Inc.",Utilities,172461471872.0,S&P500
+NASDAQ:CMCSA,CMCSA,Comcast Corporation Class A,Consumer Services,93142895898.0,S&P500・NDX100
+NASDAQ:FFIV,FFIV,"F5, Inc.",Technology Services,25822794093.0,S&P500
+NYSE:USB,USB,U.S. Bancorp,Finance,81992948670.0,S&P500
+NYSE:WM,WM,"Waste Management, Inc.",Industrial Services,93611211718.0,S&P500
+NASDAQ:FANG,FANG,"Diamondback Energy, Inc.",Energy Minerals,47773994965.0,S&P500・NDX100
+NYSE:BEN,BEN,"Franklin Templeton, Inc.",Finance,15804957894.0,S&P500
+NYSE:JCI,JCI,Johnson Controls International plc,Producer Manufacturing,84970285561.0,S&P500
+NASDAQ:HSIC,HSIC,"Henry Schein, Inc.",Distribution Services,9517367787.0,S&P500
+NYSE:ES,ES,Eversource Energy,Utilities,25958346750.0,S&P500
+NYSE:SWK,SWK,"Stanley Black & Decker, Inc.",Consumer Durables,14835420649.0,S&P500
+NYSE:ALLE,ALLE,Allegion Public Limited Company,Consumer Durables,15214958384.0,S&P500
+NYSE:CAH,CAH,"Cardinal Health, Inc.",Distribution Services,62448500489.0,S&P500
+NASDAQ:FOXA,FOXA,Fox Corporation Class A,Consumer Services,38957291021.0,S&P500
+NYSE:CMG,CMG,"Chipotle Mexican Grill, Inc.",Consumer Services,45640299435.0,S&P500
+NYSE:HUBB,HUBB,Hubbell Incorporated,Producer Manufacturing,23253225783.0,S&P500
+NYSE:SCHW,SCHW,Charles Schwab Corp,Finance,162313764788.0,S&P500
 NYSE:WSM,WSM,"Williams-Sonoma, Inc.",Retail Trade,21262916054.0,S&P500
 NYSE:BMY,BMY,Bristol-Myers Squibb Company,Health Technology,113957784210.0,S&P500
-NYSE:CL,CL,Colgate-Palmolive Company,Consumer Non-Durables,75143831171.0,S&P500
-NYSE:PKG,PKG,Packaging Corporation of America,Process Industries,20287746885.0,S&P500
-NYSE:VEEV,VEEV,Veeva Systems Inc. Class A,Technology Services,44040760924.0,S&P500
-NASDAQ:APP,APP,AppLovin Corp. Class A,Technology Services,164388889111.0,S&P500・NDX100
-NASDAQ:PODD,PODD,Insulet Corporation,Health Technology,9876355761.0,S&P500
-NYSE:AEE,AEE,Ameren Corporation,Utilities,29682161335.0,S&P500
-NYSE:TKO,TKO,"TKO Group Holdings, Inc. Class A",Consumer Services,41567184579.0,S&P500
-NASDAQ:BIIB,BIIB,Biogen Inc.,Health Technology,43958778027.0,S&P500
-NASDAQ:MSFT,MSFT,Microsoft Corporation,Technology Services,3406840986076.0,S&P500・NDX100
-NYSE:BE,BE,Bloom Energy Corporation Class A,Electronic Technology,62300775390.0,S&P500
-NYSE:DOC,DOC,"Healthpeak Properties, Inc.",Finance,14371100231.0,S&P500
-NYSE:PSX,PSX,Phillips 66,Energy Minerals,96971997962.0,S&P500
-NYSE:TEL,TEL,TE Connectivity plc,Electronic Technology,62482330549.0,S&P500
-NYSE:ANET,ANET,Arista Networks Inc,Electronic Technology,291429016319.0,S&P500
-NYSE:IFF,IFF,International Flavors & Fragrances Inc.,Consumer Non-Durables,19800944177.0,S&P500
-NYSE:MA,MA,Mastercard Incorporated Class A,Finance,574096335887.0,S&P500
-NYSE:PNR,PNR,Pentair plc,Producer Manufacturing,10478137103.0,S&P500
-NYSE:T,T,AT&T Inc,Communications,158778681470.0,S&P500
-NASDAQ:HOOD,HOOD,"Robinhood Markets, Inc. Class A",Finance,67581869999.99999,S&P500
-NYSE:ECL,ECL,Ecolab Inc.,Process Industries,85091121892.0,S&P500
-NYSE:ETN,ETN,Eaton Corp. Plc,Producer Manufacturing,130940043320.0,S&P500
-NYSE:HII,HII,"Huntington Ingalls Industries, Inc.",Electronic Technology,12530339158.0,S&P500
-NYSE:LDOS,LDOS,"Leidos Holdings, Inc.",Technology Services,16995081021.000002,S&P500
-NYSE:MRSH,MRSH,"Marsh & McLennan Companies, Inc.",Finance,98692997061.0,S&P500
-NYSE:TDY,TDY,Teledyne Technologies Incorporated,Electronic Technology,31113254596.0,S&P500
-NASDAQ:ISRG,ISRG,"Intuitive Surgical, Inc.",Health Technology,149022127642.0,S&P500・NDX100
-NASDAQ:LNT,LNT,Alliant Energy Corporation,Utilities,18048977235.0,S&P500
-NASDAQ:TSLA,TSLA,"Tesla, Inc.",Consumer Durables,1547662923273.0,S&P500・NDX100
-NASDAQ:WYNN,WYNN,"Wynn Resorts, Limited",Consumer Services,8341547814.0,S&P500
-NYSE:ACN,ACN,Accenture Plc Class A,Technology Services,129004677127.0,S&P500
-NYSE:BLK,BLK,"BlackRock, Inc.",Finance,181117525471.0,S&P500
-NYSE:GPC,GPC,Genuine Parts Company,Distribution Services,16103973525.0,S&P500
-NYSE:JPM,JPM,JPMorgan Chase & Co.,Finance,812430631333.0,S&P500
-NASDAQ:AMAT,AMAT,"Applied Materials, Inc.",Producer Manufacturing,250109783295.0,S&P500・NDX100
-NYSE:FITB,FITB,Fifth Third Bancorp,Finance,42191218918.0,S&P500
-NYSE:WEC,WEC,WEC Energy Group Inc,Utilities,37817668489.0,S&P500
+NYSE:EIX,EIX,Edison International,Utilities,24491707869.0,S&P500
+NYSE:GWW,GWW,"W.W. Grainger, Inc.",Distribution Services,66537419364.99999,S&P500
+NASDAQ:COST,COST,Costco Wholesale Corporation,Retail Trade,457334991051.0,S&P500・NDX100
+NASDAQ:LITE,LITE,"Lumentum Holdings, Inc.",Producer Manufacturing,62472346555.0,S&P500・NDX100
+NYSE:MMM,MMM,3M Company,Producer Manufacturing,95713812936.0,S&P500
 NASDAQ:SBAC,SBAC,SBA Communications Corp. Class A,Finance,19679455108.0,S&P500
-NYSE:CBRE,CBRE,"CBRE Group, Inc. Class A",Finance,39013126112.0,S&P500
+NYSE:CI,CI,Cigna Group,Health Services,68676674406.00001,S&P500
+NYSE:LUV,LUV,Southwest Airlines Co.,Transportation,20661221083.0,S&P500
+NYSE:MRK,MRK,"Merck & Co., Inc.",Health Technology,335470659729.0,S&P500
+NYSE:MS,MS,Morgan Stanley,Finance,263216570293.99997,S&P500
+NYSE:RF,RF,Regions Financial Corporation,Finance,20448731347.0,S&P500
+NYSE:TPL,TPL,Texas Pacific Land Corporation,Miscellaneous,19045978184.0,S&P500
+NASDAQ:AMGN,AMGN,Amgen Inc.,Health Technology,254298725677.0,S&P500・NDX100
+NYSE:DAL,DAL,"Delta Air Lines, Inc.",Transportation,54086973980.0,S&P500
+NYSE:IEX,IEX,IDEX Corporation,Producer Manufacturing,17052068132.0,S&P500
+NASDAQ:TSLA,TSLA,"Tesla, Inc.",Consumer Durables,1547662923273.0,S&P500・NDX100
+NYSE:AWK,AWK,"American Water Works Company, Inc.",Utilities,30164355995.0,S&P500
+NYSE:BRK.B,BRK.B,Berkshire Hathaway Inc. Class B,Finance,1228341068403.0,S&P500
+NYSE:DD,DD,"DuPont de Nemours, Inc.",Process Industries,19960697108.0,S&P500
+NYSE:LVS,LVS,Las Vegas Sands Corp.,Consumer Services,22308309344.0,S&P500
+NYSE:ZTS,ZTS,"Zoetis, Inc. Class A",Health Technology,33187904244.999996,S&P500
+NYSE:COR,COR,"Cencora, Inc.",Distribution Services,66659577558.00001,S&P500
+NYSE:LII,LII,Lennox International Inc.,Producer Manufacturing,11904534073.0,S&P500
+NYSE:VRT,VRT,Vertiv Holdings Co. Class A,Electronic Technology,75117582423.0,S&P500
+NASDAQ:ROIV,ROIV,Roivant Sciences Ltd.,Health Technology,30431581421.0,S&P500
+NASDAQ:TXN,TXN,Texas Instruments Incorporated,Electronic Technology,273244739082.0,S&P500・NDX100
+NYSE:RKT,RKT,"Rocket Companies, Inc. Class A",Finance,44810388061.0,S&P500
+NASDAQ:ADI,ADI,"Analog Devices, Inc.",Electronic Technology,177731101505.0,S&P500・NDX100
+NYSE:TDY,TDY,Teledyne Technologies Incorporated,Electronic Technology,31113254596.0,S&P500
+NASDAQ:APP,APP,AppLovin Corp. Class A,Technology Services,164388889111.0,S&P500・NDX100
+NASDAQ:MSFT,MSFT,Microsoft Corporation,Technology Services,3406840986076.0,S&P500・NDX100
+NYSE:COHR,COHR,Coherent Corp.,Electronic Technology,56042624262.0,S&P500
+NYSE:D,D,Dominion Energy Inc,Utilities,57593987254.0,S&P500
+NYSE:IBM,IBM,International Business Machines Corporation,Technology Services,265994797044.0,S&P500
+NASDAQ:PLTR,PLTR,Palantir Technologies Inc. Class A,Technology Services,498862309425.0,S&P500・NDX100
+NASDAQ:TER,TER,"Teradyne, Inc.",Electronic Technology,38142838723.0,S&P500・NDX100
+NYSE:CVNA,CVNA,Carvana Co. Class A,Retail Trade,89419315531.0,S&P500
+NYSE:JPM,JPM,JPMorgan Chase & Co.,Finance,812430631333.0,S&P500
+NASDAQ:TSCO,TSCO,Tractor Supply Company,Retail Trade,17973763303.0,S&P500
+NYSE:CFG,CFG,"Citizens Financial Group, Inc.",Finance,23034767649.0,S&P500
+NYSE:MSCI,MSCI,MSCI Inc. Class A,Technology Services,45545500000.0,S&P500
+NYSE:SKYD,SKYD,Skydance Corporation Class B,Consumer Services,42573237836.0,S&P500
+NASDAQ:DLTR,DLTR,"Dollar Tree, Inc.",Retail Trade,27051288689.0,S&P500
+NASDAQ:ILMN,ILMN,"Illumina, Inc.",Health Technology,35958384382.0,S&P500
+NYSE:UBER,UBER,"Uber Technologies, Inc.",Transportation,123371477728.0,S&P500
+NASDAQ:MCHP,MCHP,Microchip Technology Incorporated,Electronic Technology,35336440645.0,S&P500
+NYSE:DE,DE,Deere & Company,Producer Manufacturing,169059626317.0,S&P500
+NYSE:EQT,EQT,EQT Corporation,Energy Minerals,28994215519.0,S&P500
+NYSE:TXT,TXT,Textron Inc.,Electronic Technology,13597735717.0,S&P500
+NASDAQ:CHRW,CHRW,"C.H. Robinson Worldwide, Inc.",Transportation,16712985997.0,S&P500
+NYSE:MGM,MGM,MGM Resorts International,Consumer Services,8382239587.0,S&P500
+NYSE:SNA,SNA,Snap-on Incorporated,Consumer Durables,17745491863.0,S&P500
+NASDAQ:DXCM,DXCM,"DexCom, Inc.",Health Technology,29944230329.0,S&P500
+NASDAQ:KDP,KDP,Keurig Dr Pepper Inc.,Consumer Non-Durables,46285150408.0,S&P500・NDX100
+NYSE:F,F,Ford Motor Company,Consumer Durables,49915219431.0,S&P500
+NYSE:MSI,MSI,"Motorola Solutions, Inc.",Electronic Technology,92618419467.0,S&P500
+NYSE:NUE,NUE,Nucor Corporation,Non-Energy Minerals,59767668208.0,S&P500
+NYSE:WAT,WAT,Waters Corporation,Health Technology,47865101456.0,S&P500
+NASDAQ:HST,HST,"Host Hotels & Resorts, Inc.",Finance,16340972457.0,S&P500
+NYSE:DVA,DVA,DaVita Inc.,Health Services,10165897939.0,S&P500
+NYSE:HCA,HCA,HCA Healthcare Inc,Health Services,102864933147.0,S&P500
+NYSE:LNG,LNG,"Cheniere Energy, Inc.",Industrial Services,64381406351.0,S&P500
+NYSE:PCG,PCG,PG&E Corporation,Utilities,32353691185.0,S&P500
+NASDAQ:CPRT,CPRT,"Copart, Inc.",Retail Trade,29159734009.0,S&P500・NDX100
+NASDAQ:FAST,FAST,Fastenal Company,Distribution Services,59028663754.0,S&P500・NDX100
+NASDAQ:GILD,GILD,"Gilead Sciences, Inc.",Health Technology,193071114606.0,S&P500・NDX100
+NASDAQ:NTRS,NTRS,Northern Trust Corporation,Finance,27884899722.0,S&P500
+NYSE:ABBV,ABBV,"AbbVie, Inc.",Health Technology,507889142154.0,S&P500
+NYSE:EMR,EMR,Emerson Electric Co.,Electronic Technology,89202359379.0,S&P500
 NYSE:EG,EG,"Everest Group, Ltd.",Finance,14490109029.0,S&P500
-NYSE:NEE,NEE,"NextEra Energy, Inc.",Utilities,172461471872.0,S&P500
-NASDAQ:NBIS,NBIS,Nebius Group N.V. Class A,Technology Services,29105712697.0,NDX100
-NASDAQ:ANT,ANT,"Anthropic, PBC Class A",Technology Services,1984946379160.0,NDX100
+NYSE:KKR,KKR,KKR & Co Inc,Finance,83664849418.0,S&P500
+NYSE:MPC,MPC,Marathon Petroleum Corporation,Energy Minerals,98702329254.0,S&P500
+NYSE:OXY,OXY,Occidental Petroleum Corporation,Energy Minerals,50974635192.0,S&P500
+NYSE:V,V,Visa Inc. Class A,Finance,801743985757.0,S&P500
+NASDAQ:AXON,AXON,Axon Enterprise Inc,Electronic Technology,36299445043.0,S&P500・NDX100
+NYSE:BNY,BNY,Bank of New York Mellon Corp,Finance,94239436773.0,S&P500
+NYSE:FIX,FIX,"Comfort Systems USA, Inc.",Industrial Services,42592186785.0,S&P500
+NYSE:SYY,SYY,Sysco Holdings Corporation,Distribution Services,37939306703.0,S&P500
+NYSE:TJX,TJX,TJX Companies Inc,Retail Trade,149164526247.0,S&P500
+NASDAQ:STLD,STLD,"Steel Dynamics, Inc.",Non-Energy Minerals,30647867699.0,S&P500
+NYSE:AJG,AJG,Arthur J. Gallagher & Co.,Finance,71894556724.0,S&P500
+NYSE:DGX,DGX,Quest Diagnostics Incorporated,Health Services,29522517776.0,S&P500
+NYSE:DOV,DOV,Dover Corporation,Producer Manufacturing,26250397864.0,S&P500
+NASDAQ:ACGL,ACGL,Arch Capital Group Ltd.,Finance,32806442319.0,S&P500
+NASDAQ:SNPS,SNPS,"Synopsys, Inc.",Technology Services,89924766653.0,S&P500・NDX100
+NASDAQ:TROW,TROW,"T. Rowe Price Group, Inc.",Finance,20056903009.0,S&P500
+NYSE:PEG,PEG,Public Service Enterprise Group Inc,Utilities,36775480224.0,S&P500
+NYSE:TEL,TEL,TE Connectivity plc,Electronic Technology,62482330549.0,S&P500
+NASDAQ:SBUX,SBUX,Starbucks Corporation,Consumer Services,117931944258.0,S&P500・NDX100
+NYSE:MCO,MCO,Moody's Corporation,Commercial Services,82603735601.0,S&P500
+NASDAQ:COIN,COIN,"Coinbase Global, Inc. Class A",Finance,25637098120.0,S&P500
+NYSE:ABT,ABT,Abbott Laboratories,Health Technology,182806446484.0,S&P500
+NYSE:FDS,FDS,FactSet Research Systems Inc.,Commercial Services,10675004822.0,S&P500
+NYSE:O,O,Realty Income Corporation,Finance,55376558969.0,S&P500
+NASDAQ:META,META,Meta Platforms Inc Class A,Technology Services,1846858574119.0,S&P500・NDX100
+NASDAQ:NDSN,NDSN,Nordson Corporation,Producer Manufacturing,18189367427.0,S&P500
+NYSE:AIG,AIG,"American International Group, Inc.",Finance,39028080046.0,S&P500
+NYSE:ALL,ALL,Allstate Corporation,Finance,63790007020.0,S&P500
+NYSE:PPL,PPL,PPL Corporation,Utilities,24712711742.0,S&P500
+NYSE:SYF,SYF,Synchrony Financial,Finance,19515741141.0,S&P500
+NYSE:LDOS,LDOS,"Leidos Holdings, Inc.",Technology Services,16995081021.000002,S&P500
+NYSE:VLTO,VLTO,Veralto Corporation,Producer Manufacturing,28126647020.0,S&P500
+NASDAQ:MDLZ,MDLZ,"Mondelez International, Inc. Class A",Consumer Non-Durables,79380723582.0,S&P500・NDX100
+NASDAQ:PAYX,PAYX,"Paychex, Inc.",Technology Services,38253660846.0,S&P500・NDX100
+NYSE:GNRC,GNRC,Generac Holdings Inc.,Producer Manufacturing,13474852118.0,S&P500
+NYSE:TYL,TYL,"Tyler Technologies, Inc.",Technology Services,16073582856.0,S&P500
+NYSE:GRMN,GRMN,Garmin Ltd.,Electronic Technology,53594343963.0,S&P500
+NYSE:PKG,PKG,Packaging Corporation of America,Process Industries,20287746885.0,S&P500
+NYSE:SJM,SJM,J.M. Smucker Company,Consumer Non-Durables,13313305027.0,S&P500
+NYSE:AEE,AEE,Ameren Corporation,Utilities,29682161335.0,S&P500
+NYSE:CHD,CHD,"Church & Dwight Co., Inc.",Consumer Non-Durables,26043774811.0,S&P500
+NYSE:PSX,PSX,Phillips 66,Energy Minerals,96971997962.0,S&P500
+NASDAQ:ADP,ADP,"Automatic Data Processing, Inc.",Technology Services,121491166011.0,S&P500・NDX100
+NASDAQ:ROST,ROST,"Ross Stores, Inc.",Retail Trade,62431614084.0,S&P500・NDX100
+NASDAQ:VTRS,VTRS,"Viatris, Inc.",Health Technology,22459047981.0,S&P500
+NYSE:IP,IP,International Paper Company,Process Industries,15263145014.0,S&P500
+NYSE:SRE,SRE,Sempra,Utilities,51036927484.0,S&P500
+NYSE:WELL,WELL,Welltower Inc.,Finance,187481334869.0,S&P500
+NYSE:BA,BA,Boeing Company,Electronic Technology,127727077326.0,S&P500
+NYSE:CL,CL,Colgate-Palmolive Company,Consumer Non-Durables,75143831171.0,S&P500
+NYSE:EOG,EOG,"EOG Resources, Inc.",Energy Minerals,74438779228.0,S&P500
+NYSE:GEV,GEV,GE Vernova Inc.,Producer Manufacturing,217609536354.0,S&P500
+NYSE:LLY,LLY,Eli Lilly and Company,Health Technology,1236581046171.0,S&P500
+NYSE:UNP,UNP,Union Pacific Corporation,Transportation,167964879634.0,S&P500
+NYSE:IR,IR,Ingersoll Rand Inc.,Producer Manufacturing,32657042051.0,S&P500
+NYSE:KO,KO,Coca-Cola Company,Consumer Non-Durables,399130494202.0,S&P500
+NYSE:PLD,PLD,"Prologis, Inc.",Finance,124843244297.0,S&P500
+NYSE:WY,WY,Weyerhaeuser Company,Finance,13484839076.0,S&P500
+NYSE:BXP,BXP,BXP Inc,Finance,10060339277.0,S&P500
+NYSE:CMI,CMI,Cummins Inc.,Producer Manufacturing,60329350853.0,S&P500
+NYSE:NVR,NVR,"NVR, Inc.",Consumer Durables,12791645660.0,S&P500
+NYSE:RTX,RTX,RTX Corporation,Electronic Technology,277188588678.0,S&P500
+NYSE:STT,STT,State Street Corporation,Finance,42397920450.0,S&P500
+NASDAQ:AMAT,AMAT,"Applied Materials, Inc.",Producer Manufacturing,250109783295.0,S&P500・NDX100
+NASDAQ:DASH,DASH,"DoorDash, Inc. Class A",Transportation,76544960485.0,S&P500・NDX100
+NASDAQ:ROP,ROP,"Roper Technologies, Inc.",Technology Services,44633737709.0,S&P500・NDX100
+NYSE:A,A,"Agilent Technologies, Inc.",Health Technology,52666378262.0,S&P500
+NYSE:LMT,LMT,Lockheed Martin Corporation,Electronic Technology,140868938145.0,S&P500
+NYSE:P,P,"Everpure, Inc. Class A",Electronic Technology,45899162714.0,S&P500
+NYSE:CCI,CCI,Crown Castle Inc.,Finance,38276288468.0,S&P500
+NYSE:EW,EW,Edwards Lifesciences Corporation,Health Technology,60863749123.0,S&P500
+NYSE:MAS,MAS,Masco Corporation,Producer Manufacturing,14889485181.0,S&P500
+NASDAQ:LRCX,LRCX,Lam Research Corporation,Producer Manufacturing,238754063249.0,S&P500・NDX100
+NASDAQ:PTC,PTC,PTC Inc.,Technology Services,21431180322.0,S&P500
+NASDAQ:SNDK,SNDK,Sandisk Corporation,Electronic Technology,104554214419.0,S&P500・NDX100
+NYSE:GDDY,GDDY,"GoDaddy, Inc. Class A",Technology Services,12281488865.0,S&P500
+NYSE:NRG,NRG,"NRG Energy, Inc.",Utilities,22909122263.0,S&P500
+NYSE:STZ,STZ,"Constellation Brands, Inc. Class A",Consumer Non-Durables,22498017323.0,S&P500
+NYSE:DELL,DELL,"Dell Technologies, Inc. Class C",Electronic Technology,221777912057.0,S&P500
+NYSE:TMO,TMO,Thermo Fisher Scientific Inc.,Health Technology,267353138410.0,S&P500
+NASDAQ:CSX,CSX,CSX Corporation,Transportation,88658238360.0,S&P500・NDX100
+NASDAQ:LULU,LULU,lululemon athletica inc.,Consumer Non-Durables,10166244102.0,S&P500
+NYSE:NCLH,NCLH,Norwegian Cruise Line Holdings Ltd.,Consumer Services,8836459585.0,S&P500
+NYSE:RSG,RSG,"Republic Services, Inc.",Industrial Services,73908625293.0,S&P500
+NYSE:TDG,TDG,TransDigm Group Incorporated,Electronic Technology,69822586124.0,S&P500
+NASDAQ:NXPI,NXPI,NXP Semiconductors NV,Electronic Technology,68646630237.00001,S&P500・NDX100
+NASDAQ:UAL,UAL,"United Airlines Holdings, Inc.",Transportation,34604500965.0,S&P500
+NYSE:APD,APD,"Air Products and Chemicals, Inc.",Process Industries,64824049016.0,S&P500
+NYSE:BLK,BLK,"BlackRock, Inc.",Finance,181117525471.0,S&P500
+NYSE:JNJ,JNJ,Johnson & Johnson,Health Technology,612491942693.0,S&P500
+NYSE:NOW,NOW,"ServiceNow, Inc.",Technology Services,81576416199.0,S&P500
+NYSE:URI,URI,"United Rentals, Inc.",Finance,68556526328.00001,S&P500
+NYSE:CRH,CRH,CRH public limited company,Non-Energy Minerals,57954906852.0,S&P500
+NYSE:ETN,ETN,Eaton Corp. Plc,Producer Manufacturing,130940043320.0,S&P500
+NYSE:PNR,PNR,Pentair plc,Producer Manufacturing,10478137103.0,S&P500
+NYSE:XOM,XOM,Exxonmobil Holdings Corporation,Energy Minerals,635950749150.0,S&P500
+NASDAQ:IDXX,IDXX,"IDEXX Laboratories, Inc.",Health Technology,56669385208.0,S&P500・NDX100
+NYSE:EXR,EXR,Extra Space Storage Inc.,Finance,32393317503.0,S&P500
+NYSE:FICO,FICO,Fair Isaac Corporation,Commercial Services,13128745755.0,S&P500
+NYSE:FITB,FITB,Fifth Third Bancorp,Finance,42191218918.0,S&P500
+NYSE:HII,HII,"Huntington Ingalls Industries, Inc.",Electronic Technology,12530339158.0,S&P500
+NYSE:MET,MET,"MetLife, Inc.",Finance,56861446817.0,S&P500
+NASDAQ:ADSK,ADSK,"Autodesk, Inc.",Technology Services,44921760254.0,S&P500・NDX100
+NASDAQ:VRSN,VRSN,"VeriSign, Inc.",Technology Services,29842292204.0,S&P500
+NYSE:AME,AME,"AMETEK, Inc.",Producer Manufacturing,55378003429.0,S&P500
+NYSE:ARES,ARES,Ares Management Corporation Class A,Finance,29532425734.0,S&P500
+NYSE:OKE,OKE,"ONEOK, Inc.",Industrial Services,57484471262.0,S&P500
+NYSE:RVTY,RVTY,"Revvity, Inc.",Health Technology,17682462463.0,S&P500
+NASDAQ:CSCO,CSCO,"Cisco Systems, Inc.",Electronic Technology,518431943848.0,S&P500・NDX100
+NASDAQ:DDOG,DDOG,"Datadog, Inc. Class A",Technology Services,73719227523.0,S&P500・NDX100
+NASDAQ:EVRG,EVRG,"Evergy, Inc.",Utilities,19336594231.0,S&P500
+NYSE:DRI,DRI,"Darden Restaurants, Inc.",Consumer Services,27358032543.0,S&P500
+NYSE:DTE,DTE,DTE Energy Company,Utilities,27708586465.0,S&P500
+NASDAQ:EQIX,EQIX,"Equinix, Inc.",Finance,104434658664.0,S&P500
+NASDAQ:MRNA,MRNA,"Moderna, Inc.",Health Technology,99399189385.0,S&P500・NDX100
+NYSE:HIG,HIG,"Hartford Insurance Group, Inc.",Finance,33584446811.0,S&P500
+NYSE:KEY,KEY,KeyCorp,Finance,18986515176.0,S&P500
+NYSE:CIEN,CIEN,Ciena Corporation,Electronic Technology,41612461127.0,S&P500
+NYSE:PH,PH,Parker-Hannifin Corporation,Producer Manufacturing,119290091644.0,S&P500
+NYSE:ZBH,ZBH,"Zimmer Biomet Holdings, Inc.",Health Technology,19470439785.0,S&P500
+NASDAQ:JKHY,JKHY,"Jack Henry & Associates, Inc.",Technology Services,10537488500.0,S&P500
+NYSE:AOS,AOS,A. O. Smith Corporation,Producer Manufacturing,8120253347.0,S&P500
+NASDAQ:KMB,KMB,Kimberly-Clark Corporation,Consumer Non-Durables,62956946058.0,S&P500・NDX100
+NASDAQ:TMUS,TMUS,"T-Mobile US, Inc.",Communications,178540397099.0,S&P500・NDX100
+NYSE:ACN,ACN,Accenture Plc Class A,Technology Services,129004677127.0,S&P500
+NYSE:CLX,CLX,Clorox Company,Consumer Non-Durables,12653845550.0,S&P500
+NYSE:HRL,HRL,Hormel Foods Corporation,Consumer Non-Durables,10132498053.0,S&P500
+NYSE:KIM,KIM,Kimco Realty Corporation,Finance,16253421567.0,S&P500
+NASDAQ:AMZN,AMZN,"Amazon.com, Inc.",Retail Trade,2915438132612.0,S&P500・NDX100
+NASDAQ:TRMB,TRMB,Trimble Inc.,Technology Services,12904088467.0,S&P500
+NYSE:CNC,CNC,Centene Corporation,Health Services,31758612517.0,S&P500
+NYSE:DIS,DIS,Walt Disney Company,Consumer Services,223290710558.0,S&P500
+NYSE:FTV,FTV,Fortive Corp.,Electronic Technology,19162350175.0,S&P500
+NASDAQ:ODFL,ODFL,"Old Dominion Freight Line, Inc.",Transportation,34915520545.0,S&P500
+NASDAQ:WYNN,WYNN,"Wynn Resorts, Limited",Consumer Services,8341547814.0,S&P500
+NYSE:XYZ,XYZ,"Block, Inc. Class A",Commercial Services,44444456918.0,S&P500
+NASDAQ:BKNG,BKNG,Booking Holdings Inc.,Consumer Services,112484811478.0,S&P500・NDX100
+NASDAQ:EXC,EXC,Exelon Corporation,Utilities,44893821188.0,S&P500・NDX100
+NYSE:AFL,AFL,Aflac Incorporated,Finance,56340691522.0,S&P500
+NYSE:DLR,DLR,"Digital Realty Trust, Inc.",Finance,65230945244.0,S&P500
+NYSE:PNW,PNW,Pinnacle West Capital Corp,Utilities,11980738672.0,S&P500
+NYSE:PSA,PSA,Public Storage,Finance,59900144184.0,S&P500
+NYSE:CB,CB,Chubb Limited,Finance,135779491837.00002,S&P500
+NYSE:DUK,DUK,Duke Energy Corporation,Utilities,97962551968.0,S&P500
+NYSE:IRM,IRM,"Iron Mountain, Inc.",Finance,33408013520.0,S&P500
+NYSE:JBL,JBL,Jabil Inc.,Producer Manufacturing,31968799871.0,S&P500
+NASDAQ:CHTR,CHTR,"Charter Communications, Inc. Class A",Consumer Services,22557319481.0,S&P500
+NYSE:AON,AON,Aon Plc Class A,Finance,67835130034.0,S&P500
+NYSE:PHM,PHM,"PulteGroup, Inc.",Consumer Durables,20617715576.0,S&P500
+NYSE:ROK,ROK,"Rockwell Automation, Inc.",Producer Manufacturing,43686146467.0,S&P500
+NYSE:VST,VST,Vistra Corp.,Utilities,50535866352.0,S&P500
+NYSE:WEC,WEC,WEC Energy Group Inc,Utilities,37817668489.0,S&P500
+NASDAQ:ADBE,ADBE,Adobe Inc.,Technology Services,78855814711.0,S&P500・NDX100
+NASDAQ:CTSH,CTSH,Cognizant Technology Solutions Corporation Class A,Technology Services,26929113614.0,S&P500
+NASDAQ:ERIE,ERIE,Erie Indemnity Company Class A,Finance,11947627301.0,S&P500
+NYSE:MCD,MCD,McDonald's Corporation,Consumer Services,198706638635.0,S&P500
+NYSE:MKC,MKC,"McCormick & Company, Incorporated",Consumer Non-Durables,12273680150.0,S&P500
+NYSE:ORCL,ORCL,Oracle Corporation,Technology Services,379810311198.0,S&P500
+NYSE:TGT,TGT,Target Corporation,Retail Trade,72072020217.0,S&P500
+NASDAQ:CTAS,CTAS,Cintas Corporation,Commercial Services,88602551474.0,S&P500・NDX100
+NASDAQ:NWS,NWS,News Corporation Class B,Consumer Services,14811231600.0,S&P500
+NYSE:CPT,CPT,Camden Property Trust,Finance,13171041207.0,S&P500
+NYSE:CRM,CRM,"Salesforce, Inc.",Technology Services,123658604858.0,S&P500
+NYSE:MAA,MAA,"Mid-America Apartment Communities, Inc.",Finance,13726636028.0,S&P500
+NASDAQ:ON,ON,ON Semiconductor Corporation,Electronic Technology,27666448220.0,S&P500
+NASDAQ:TTWO,TTWO,"Take-Two Interactive Software, Inc.",Technology Services,39309215825.0,S&P500・NDX100
+NYSE:FRT,FRT,Federal Realty Investment Trust,Finance,9355835281.0,S&P500
+NYSE:NSC,NSC,Norfolk Southern Corporation,Transportation,72185062627.0,S&P500
+NYSE:APH,APH,Amphenol Corporation Class A,Electronic Technology,195590179805.0,S&P500
+NYSE:BBY,BBY,"Best Buy Co., Inc.",Retail Trade,19172813361.0,S&P500
+NYSE:COF,COF,Capital One Financial Corp,Finance,102483198481.0,S&P500
+NYSE:COP,COP,ConocoPhillips,Energy Minerals,156505673006.0,S&P500
+NYSE:HD,HD,"Home Depot, Inc.",Retail Trade,326856475296.0,S&P500
+NYSE:SOLV,SOLV,Solventum Corporation,Health Services,14899718541.0,S&P500
+NASDAQ:INTU,INTU,Intuit Inc.,Technology Services,72841365941.0,S&P500・NDX100
+NASDAQ:NWSA,NWSA,News Corporation Class A,Consumer Services,14811231600.0,S&P500
+NYSE:CRL,CRL,"Charles River Laboratories International, Inc.",Commercial Services,16774468732.000002,S&P500
+NYSE:FDX,FDX,FedEx Corporation,Transportation,70978800562.0,S&P500
+NYSE:GPN,GPN,Global Payments Inc.,Technology Services,23248254909.0,S&P500
+NYSE:MCK,MCK,McKesson Corporation,Distribution Services,122273231053.0,S&P500
+NASDAQ:VRSK,VRSK,"Verisk Analytics, Inc.",Technology Services,26515517873.0,S&P500
+NYSE:PFE,PFE,Pfizer Inc.,Health Technology,148823178772.0,S&P500
+NYSE:PM,PM,Philip Morris International Inc.,Consumer Non-Durables,281617889556.0,S&P500
+NYSE:UHS,UHS,"Universal Health Services, Inc. Class B",Health Services,10957921813.0,S&P500
+NYSE:CPAY,CPAY,"Corpay, Inc.",Commercial Services,29339399999.0,S&P500
+NYSE:OMC,OMC,Omnicom Group Inc,Commercial Services,23874153900.0,S&P500
+NASDAQ:CSGP,CSGP,"CoStar Group, Inc.",Technology Services,13329435536.0,S&P500
+NYSE:APTV,APTV,Aptiv PLC,Producer Manufacturing,7609346897.0,S&P500
+NYSE:DHR,DHR,Danaher Corporation,Health Technology,167792101227.0,S&P500
+NYSE:EME,EME,"EMCOR Group, Inc.",Industrial Services,30222717731.0,S&P500
+NYSE:UNH,UNH,UnitedHealth Group Incorporated,Health Services,312469986501.0,S&P500
+NASDAQ:AMD,AMD,"Advanced Micro Devices, Inc.",Electronic Technology,828145675305.0,S&P500・NDX100
+NASDAQ:QCOM,QCOM,QUALCOMM Incorporated,Electronic Technology,176710493469.0,S&P500・NDX100
+NYSE:PWR,PWR,"Quanta Services, Inc.",Industrial Services,99844701781.0,S&P500
+NYSE:RJF,RJF,"Raymond James Financial, Inc.",Finance,29206298108.0,S&P500
+NYSE:AXP,AXP,American Express Company,Finance,200850440326.0,S&P500
+NYSE:DOW,DOW,"Dow, Inc.",Process Industries,18900558365.0,S&P500
+NYSE:LEN,LEN,Lennar Corporation Class A,Consumer Durables,14901821353.0,S&P500
+NYSE:SPGI,SPGI,"S&P Global, Inc.",Commercial Services,134928152036.00002,S&P500
+NYSE:TKO,TKO,"TKO Group Holdings, Inc. Class A",Consumer Services,41567184579.0,S&P500
+NASDAQ:GM,GM,General Motors Company,Consumer Durables,77125725417.0,S&P500・NDX100
+NYSE:DVN,DVN,Devon Energy Corporation,Energy Minerals,47936382222.0,S&P500
+NYSE:FIS,FIS,"Fidelity National Information Services, Inc.",Technology Services,12654794880.0,S&P500
+NASDAQ:FOX,FOX,Fox Corporation Class B,Consumer Services,38957291021.0,S&P500
+NASDAQ:GEHC,GEHC,GE Healthcare Technologies Inc.,Health Technology,35185367186.0,S&P500・NDX100
+NASDAQ:HBAN,HBAN,Huntington Bancshares Incorporated,Finance,26885265649.0,S&P500
+NYSE:CAT,CAT,Caterpillar Inc.,Producer Manufacturing,266063559535.0,S&P500
+NYSE:WRB,WRB,W. R. Berkley Corporation,Finance,27005482780.0,S&P500
+NASDAQ:APA,APA,APA Corporation,Energy Minerals,13705560306.0,S&P500
+NASDAQ:INCY,INCY,Incyte Corporation,Health Technology,23697565608.0,S&P500
+NYSE:J,J,Jacobs Solutions Inc.,Technology Services,16888480672.999998,S&P500
+NASDAQ:CME,CME,CME Group Inc. Class A,Finance,112323234282.0,S&P500
+NYSE:KMI,KMI,Kinder Morgan Inc Class P,Industrial Services,73737374091.0,S&P500
+NYSE:NI,NI,NiSource Inc,Utilities,20582582585.0,S&P500
+NASDAQ:HAS,HAS,"Hasbro, Inc.",Consumer Durables,14695362772.0,S&P500
+NASDAQ:HON,HON,Honeywell International Inc.,Producer Manufacturing,72865518246.0,S&P500・NDX100
+NYSE:CVS,CVS,CVS Health Corporation,Retail Trade,101219208158.0,S&P500
+NYSE:DG,DG,Dollar General Corporation,Retail Trade,30353859670.0,S&P500
+NYSE:EFX,EFX,Equifax Inc.,Commercial Services,19731435269.0,S&P500
+NASDAQ:GOOGL,GOOGL,Alphabet Inc. Class A,Technology Services,3522914847534.0,S&P500・NDX100
+NYSE:SW,SW,Smurfit Westrock PLC,Process Industries,19932690113.0,S&P500
+NYSE:DECK,DECK,Deckers Outdoor Corporation,Consumer Non-Durables,10101764963.0,S&P500
+NYSE:MDT,MDT,Medtronic Plc,Health Technology,113686848516.0,S&P500
+NYSE:TPR,TPR,"Tapestry, Inc.",Retail Trade,24199041044.0,S&P500
+NYSE:TT,TT,Trane Technologies plc,Producer Manufacturing,86632206293.0,S&P500
+NASDAQ:GEN,GEN,Gen Digital Inc.,Technology Services,19139084765.0,S&P500
+NYSE:GE,GE,GE Aerospace,Electronic Technology,360867161806.0,S&P500
+NYSE:LYB,LYB,LyondellBasell Industries NV,Process Industries,15289369657.0,S&P500
+NYSE:VLO,VLO,Valero Energy Corporation,Energy Minerals,100671693564.0,S&P500
+NASDAQ:EBAY,EBAY,eBay Inc.,Retail Trade,43482951340.0,S&P500
+NASDAQ:EXE,EXE,Expand Energy Corporation,Energy Minerals,18899239263.0,S&P500
+NASDAQ:FTNT,FTNT,"Fortinet, Inc.",Technology Services,143363922536.0,S&P500・NDX100
+NASDAQ:AAPL,AAPL,Apple Inc.,Electronic Technology,4970151584826.0,S&P500・NDX100
+NASDAQ:REG,REG,Regency Centers Corporation,Finance,13286639966.0,S&P500
+NASDAQ:CDW,CDW,CDW Corporation,Technology Services,22956177045.0,S&P500
+NASDAQ:CEG,CEG,Constellation Energy Corporation,Utilities,98707055258.0,S&P500・NDX100
+NASDAQ:SMCI,SMCI,"Super Micro Computer, Inc.",Electronic Technology,17495832798.0,S&P500
+NYSE:CVX,CVX,Chevron Corporation,Energy Minerals,401515971773.0,S&P500
+NYSE:PG,PG,Procter & Gamble Company,Consumer Non-Durables,401115555474.0,S&P500
+NYSE:SHW,SHW,Sherwin-Williams Company,Process Industries,82062635115.0,S&P500
+NASDAQ:MNST,MNST,Monster Beverage Corporation,Consumer Non-Durables,85288790307.0,S&P500・NDX100
+NASDAQ:NDAQ,NDAQ,"Nasdaq, Inc.",Finance,62305668163.0,S&P500
+NYSE:ALB,ALB,Albemarle Corporation,Process Industries,9941149474.0,S&P500
+NYSE:TRGP,TRGP,Targa Resources Corp.,Utilities,66164414523.0,S&P500
+NASDAQ:PYPL,PYPL,"PayPal Holdings, Inc.",Commercial Services,46035082861.0,S&P500・NDX100
+NYSE:AMT,AMT,American Tower Corporation,Finance,92321413256.0,S&P500
+NYSE:BE,BE,Bloom Energy Corporation Class A,Electronic Technology,62300775390.0,S&P500
+NYSE:TFC,TFC,Truist Financial Corporation,Finance,50180708167.0,S&P500
+NYSE:VZ,VZ,Verizon Communications Inc.,Communications,207975936157.0,S&P500
+NASDAQ:MU,MU,"Micron Technology, Inc.",Electronic Technology,904524121094.0,S&P500・NDX100
+NYSE:CARR,CARR,Carrier Global Corp.,Producer Manufacturing,40474386948.0,S&P500
+NYSE:CCL,CCL,Carnival Corporation Ltd.,Consumer Services,41803928445.0,S&P500
+NYSE:EXPD,EXPD,"Expeditors International of Washington, Inc.",Transportation,25727884160.0,S&P500
+NYSE:HPQ,HPQ,HP Inc.,Electronic Technology,27539944917.0,S&P500
+NASDAQ:NFLX,NFLX,"Netflix, Inc.",Technology Services,258985990407.0,S&P500・NDX100
+NASDAQ:PANW,PANW,"Palo Alto Networks, Inc.",Technology Services,404966468018.0,S&P500・NDX100
+NASDAQ:ULTA,ULTA,Ulta Beauty Inc.,Retail Trade,25671597671.0,S&P500
+NYSE:TRV,TRV,"Travelers Companies, Inc.",Finance,77691059643.0,S&P500
+NYSE:UPS,UPS,"United Parcel Service, Inc. Class B",Transportation,95654060807.0,S&P500
+NYSE:VICI,VICI,VICI Properties Inc,Finance,25897533141.0,S&P500
+NYSE:VYLR,VYLR,Vylor Inc,Commercial Services,45496717279.0,S&P500
+CBOE:CBOE,CBOE,Cboe Global Markets Inc,Finance,38407088342.0,S&P500
+NASDAQ:ALGN,ALGN,"Align Technology, Inc.",Health Technology,10259390767.0,S&P500
+NYSE:ATO,ATO,Atmos Energy Corporation,Utilities,27826043423.0,S&P500
+NYSE:LYV,LYV,"Live Nation Entertainment, Inc.",Consumer Services,44970724641.0,S&P500
+NYSE:OTIS,OTIS,Otis Worldwide Corporation,Industrial Services,26539329321.0,S&P500
+NYSE:WAB,WAB,Westinghouse Air Brake Technologies Corporation,Producer Manufacturing,47681046225.0,S&P500
+NASDAQ:CDNS,CDNS,"Cadence Design Systems, Inc.",Technology Services,88462533686.0,S&P500・NDX100
+NASDAQ:COO,COO,"Cooper Companies, Inc.",Health Technology,10857410251.0,S&P500
+NYSE:HUM,HUM,Humana Inc.,Health Services,52834620530.0,S&P500
+NASDAQ:INTC,INTC,Intel Corporation,Electronic Technology,314648004055.0,S&P500・NDX100
+NYSE:KHC,KHC,Kraft Heinz Company,Consumer Non-Durables,27867335261.0,S&P500
+NYSE:YUM,YUM,"Yum! Brands, Inc.",Consumer Services,43471317805.0,S&P500
+NASDAQ:STX,STX,Seagate Technology Holdings PLC,Electronic Technology,140417938970.0,S&P500・NDX100
+NASDAQ:WMT,WMT,Walmart Inc.,Retail Trade,963361115336.0,S&P500・NDX100
+NYSE:BF.B,BF.B,Brown-Forman Corporation Class B,Consumer Non-Durables,12657655945.0,S&P500
+NASDAQ:MAR,MAR,"Marriott International, Inc. Class A",Consumer Services,103290161477.0,S&P500・NDX100
+NYSE:APO,APO,Apollo Global Management Inc,Finance,68501983183.00001,S&P500
+NYSE:C,C,Citigroup Inc.,Finance,183148376885.0,S&P500
+NASDAQ:ABNB,ABNB,"Airbnb, Inc. Class A",Consumer Services,110504716133.0,S&P500・NDX100
+NASDAQ:NVDA,NVDA,NVIDIA Corporation,Electronic Technology,3394560058594.0,S&P500・NDX100
+NYSE:CMS,CMS,CMS Energy Corporation,Utilities,21671529197.0,S&P500
+NYSE:GD,GD,General Dynamics Corporation,Electronic Technology,101301471109.0,S&P500
+NYSE:SPG,SPG,"Simon Property Group, Inc.",Finance,70790130596.0,S&P500
+NYSE:VEEV,VEEV,Veeva Systems Inc. Class A,Technology Services,44040760924.0,S&P500
+NASDAQ:BIIB,BIIB,Biogen Inc.,Health Technology,43958778027.0,S&P500
+NASDAQ:NTAP,NTAP,"NetApp, Inc.",Electronic Technology,38776754471.0,S&P500
+NYSE:BAX,BAX,Baxter International Inc.,Health Technology,13326889894.0,S&P500
+NYSE:IFF,IFF,International Flavors & Fragrances Inc.,Consumer Non-Durables,19800944177.0,S&P500
+NYSE:SYK,SYK,Stryker Corporation,Health Technology,110956198382.0,S&P500
+NYSE:TSN,TSN,"Tyson Foods, Inc. Class A",Consumer Non-Durables,21047074762.0,S&P500
+NYSE:VTR,VTR,"Ventas, Inc.",Finance,48787267543.0,S&P500
+NASDAQ:JBHT,JBHT,"J.B. Hunt Transport Services, Inc.",Transportation,20580828774.0,S&P500
+NYSE:BDX,BDX,"Becton, Dickinson and Company",Health Technology,56290423141.0,S&P500
+NYSE:HWM,HWM,Howmet Aerospace Inc.,Electronic Technology,98027285685.0,S&P500
+NYSE:STE,STE,STERIS plc,Health Technology,24151488876.0,S&P500
+NASDAQ:CINF,CINF,Cincinnati Financial Corporation,Finance,27191285538.0,S&P500
+NASDAQ:ISRG,ISRG,"Intuitive Surgical, Inc.",Health Technology,149022127642.0,S&P500・NDX100
+NYSE:DOC,DOC,"Healthpeak Properties, Inc.",Finance,14371100231.0,S&P500
+NYSE:MA,MA,Mastercard Incorporated Class A,Finance,574096335887.0,S&P500
+NYSE:MRSH,MRSH,"Marsh & McLennan Companies, Inc.",Finance,98692997061.0,S&P500
+NYSE:IVZ,IVZ,Invesco Ltd.,Finance,12262856998.0,S&P500
+NYSE:PNC,PNC,"PNC Financial Services Group, Inc.",Finance,79423054563.0,S&P500
+NASDAQ:DPZ,DPZ,"Domino's Pizza, Inc.",Consumer Services,12034217054.0,S&P500
+NASDAQ:GOOG,GOOG,Alphabet Inc. Class C,Technology Services,3522914847534.0,S&P500・NDX100
+NYSE:AMP,AMP,"Ameriprise Financial, Inc.",Finance,41003266222.0,S&P500
+NYSE:MO,MO,"Altria Group, Inc.",Consumer Non-Durables,126088521312.0,S&P500
+NASDAQ:PFG,PFG,"Principal Financial Group, Inc.",Finance,20511319363.0,S&P500
+NASDAQ:WDAY,WDAY,"Workday, Inc. Class A",Technology Services,39372338257.0,S&P500・NDX100
+NYSE:SN,SN,"SharkNinja, Inc.",Consumer Durables,35701337479.0,S&P500
+NYSE:T,T,AT&T Inc,Communications,158778681470.0,S&P500
+NASDAQ:KLAC,KLAC,KLA Corporation,Electronic Technology,191587582893.0,S&P500・NDX100
+NASDAQ:XEL,XEL,Xcel Energy Inc.,Utilities,50207420316.0,S&P500・NDX100
+NYSE:CF,CF,"CF Industries Holdings, Inc.",Process Industries,16222996976.0,S&P500
+NYSE:ELV,ELV,"Elevance Health, Inc.",Health Services,81857095105.0,S&P500
+NYSE:HAL,HAL,Halliburton Company,Industrial Services,24863417422.0,S&P500
+NYSE:ICE,ICE,"Intercontinental Exchange, Inc.",Finance,99197376556.0,S&P500
+NYSE:ROL,ROL,"Rollins, Inc.",Commercial Services,18070111525.0,S&P500
+NYSE:VMC,VMC,Vulcan Materials Company,Non-Energy Minerals,35820928792.0,S&P500
+NASDAQ:CASY,CASY,"Casey's General Stores, Inc.",Retail Trade,27960791792.0,S&P500
+NASDAQ:SWKS,SWKS,"Skyworks Solutions, Inc.",Electronic Technology,18623972837.0,S&P500
+NYSE:ADM,ADM,Archer-Daniels-Midland Company,Process Industries,29121494549.0,S&P500
+NYSE:HSY,HSY,Hershey Company,Consumer Non-Durables,33750680648.0,S&P500
+NYSE:WFC,WFC,Wells Fargo & Company,Finance,234894789246.0,S&P500
+NYSE:FDXF,FDXF,"FedEx Freight Holding Company, Inc.",Transportation,17999370162.0,S&P500
+NYSE:HPE,HPE,Hewlett Packard Enterprise Co.,Electronic Technology,63655935580.0,S&P500
+NASDAQ:EXPE,EXPE,"Expedia Group, Inc.",Consumer Services,28075916038.0,S&P500
+NASDAQ:REGN,REGN,"Regeneron Pharmaceuticals, Inc.",Health Technology,106519154034.0,S&P500・NDX100
+NYSE:GLW,GLW,Corning Inc,Electronic Technology,95382949247.0,S&P500
+NYSE:NOC,NOC,Northrop Grumman Corp.,Electronic Technology,80526413691.0,S&P500
+NYSE:RDDT,RDDT,"Reddit, Inc. Class A",Technology Services,21904552909.0,S&P500
+NASDAQ:FSLR,FSLR,"First Solar, Inc.",Electronic Technology,16460737124.0,S&P500
+NYSE:INVH,INVH,"Invitation Homes, Inc.",Finance,15625311636.0,S&P500
+NYSE:RL,RL,Ralph Lauren Corporation Class A,Consumer Non-Durables,22488822102.0,S&P500
+NASDAQ:AKAM,AKAM,"Akamai Technologies, Inc.",Technology Services,17212308829.0,S&P500
+NASDAQ:PEP,PEP,"PepsiCo, Inc.",Consumer Non-Durables,186463865685.0,S&P500・NDX100
+NYSE:AZO,AZO,"AutoZone, Inc.",Retail Trade,46602073700.0,S&P500
+NYSE:ITW,ITW,Illinois Tool Works Inc.,Producer Manufacturing,78078272476.0,S&P500
+NASDAQ:MPWR,MPWR,"Monolithic Power Systems, Inc.",Electronic Technology,74738915010.0,S&P500・NDX100
+NYSE:LH,LH,Labcorp Holdings Inc.,Health Services,30895786046.0,S&P500
+NYSE:PRU,PRU,"Prudential Financial, Inc.",Finance,37373279686.0,S&P500
+NYSE:WMB,WMB,"Williams Companies, Inc.",Industrial Services,92114921661.0,S&P500
+NYSE:ED,ED,"Consolidated Edison, Inc.",Utilities,42587598793.0,S&P500
 NASDAQ:FER,FER,Ferrovial N.V.,Industrial Services,43157587366.074875,NDX100
-NASDAQ:MSTR,MSTR,Strategy Inc Class A,Finance,24488105337.0,NDX100
-NASDAQ:PDD,PDD,PDD Holdings Inc. Sponsored ADR Class A,Retail Trade,124888802535.0,NDX100
 NASDAQ:TRI,TRI,Thomson Reuters Corporation,Technology Services,42962282558.723206,NDX100
-NASDAQ:MDLN,MDLN,"Medline, Inc. Class A",Health Technology,54139289346.0,NDX100
 NASDAQ:SHOP,SHOP,"Shopify, Inc. Class A",Commercial Services,223266249412.2503,NDX100
-NASDAQ:SPCX,SPCX,Space Exploration Technologies Corp,Communications,2061198066425.0,NDX100
-NASDAQ:ARM,ARM,ARM Holdings PLC Sponsored ADR,Electronic Technology,211003996735.0,NDX100
+NASDAQ:MDLN,MDLN,"Medline, Inc. Class A",Health Technology,54139289346.0,NDX100
 NASDAQ:ASML,ASML,ASML Holding NV Sponsored ADR,Electronic Technology,529347058260.33685,NDX100
-NASDAQ:RKLB,RKLB,Rocket Lab Corporation,Electronic Technology,41224480549.0,NDX100
-NASDAQ:MELI,MELI,"MercadoLibre, Inc.",Retail Trade,75474861345.0,NDX100
-NASDAQ:CCEP,CCEP,Coca-Cola Europacific Partners plc,Consumer Non-Durables,49921908233.0,NDX100
+NASDAQ:SPCX,SPCX,Space Exploration Technologies Corp,Communications,2061198066425.0,NDX100
+NASDAQ:NBIS,NBIS,Nebius Group N.V. Class A,Technology Services,29105712697.0,NDX100
+NASDAQ:PDD,PDD,PDD Holdings Inc. Sponsored ADR Class A,Retail Trade,124888802535.0,NDX100
 NASDAQ:ALAB,ALAB,"Astera Labs, Inc.",Electronic Technology,39236828747.0,NDX100
+NASDAQ:MSTR,MSTR,Strategy Inc Class A,Finance,24488105337.0,NDX100
+NASDAQ:ANT,ANT,"Anthropic, PBC Class A",Technology Services,1984946379160.0,NDX100
+NASDAQ:CCEP,CCEP,Coca-Cola Europacific Partners plc,Consumer Non-Durables,49921908233.0,NDX100
+NASDAQ:MELI,MELI,"MercadoLibre, Inc.",Retail Trade,75474861345.0,NDX100
+NASDAQ:RKLB,RKLB,Rocket Lab Corporation,Electronic Technology,41224480549.0,NDX100
+NASDAQ:ARM,ARM,ARM Holdings PLC Sponsored ADR,Electronic Technology,211003996735.0,NDX100
 AMEX:BTG,BTG,B2Gold Corp.,Non-Energy Minerals,6356091945.4133005,
 AMEX:CECO,CECO,CECO Environmental Corp.,Producer Manufacturing,3928024006.0,
 AMEX:CFR,CFR,"Cullen/Frost Bankers, Inc.",Finance,8066057509.0,
