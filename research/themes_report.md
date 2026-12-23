@@ -1,6 +1,6 @@
 # テーマの表の取り込み（自動生成）
 
-2026-12-22
+2026-12-23
 
 | 市場 | テーマ | 出どころ | 結果 | 銘柄数 |
 |---|---|---|---|---|
@@ -39,7 +39,7 @@
 | us | AI・ロボット | Global X AIQ | 取れた | 67 |
 | us | AI・ロボット | ARK ARKQ | 取れた | 36 |
 | us | データセンター・AIインフラ | Global X DTCR | 取れた | 19 |
-| us | 量子コンピュータ | Defiance QTUM | 取れず（前回 2026-12-22 を使用）：`Import html5lib` failed.  Use pip, conda, or your preferred package management  | 74 |
+| us | 量子コンピュータ | Defiance QTUM | 取れた | 74 |
 | us | 宇宙 | ARK ARKX | 取れた | 30 |
 | us | 防衛・航空宇宙 | SPDR XAR | 取れた | 48 |
 | us | 防衛・航空宇宙 | Global X SHLD | 取れた | 25 |
