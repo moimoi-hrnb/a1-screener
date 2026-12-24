@@ -24,6 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import research_cloud as RC  # noqa: E402
 import research_rank2 as R2  # noqa: E402
 from research_margin3 import load  # noqa: E402
+from research_signs import cdiff  # noqa: E402
 
 ROOT = R2.ROOT
 OUT = R2.OUT
@@ -235,18 +236,10 @@ def main():
     def a1(key, a, z):
         per = (sg["date"].str[:4] >= a) & (sg["date"].str[:4] < z) & have
         mk = MS["sh3a"] if key == "sh3" else MS[key]
-        m = mk & per
-        o = per & ~mk
-        n = int(m.sum())
-        if n < 30:
-            return {"n": n}
-        y1, y0 = sg.loc[m, "yd"] * 100, sg.loc[o, "yd"] * 100
+        n = int((mk & per).sum())
         # v146：同じ月の合図は動きがそろうので、標準誤差は月ごとのかたまりで計算（独立とみなすと小さく出すぎる）
-        def cse(y):
-            e = (y - y.mean()).groupby(sg.loc[y.index, "date"].str[:7]).sum()
-            return float((e ** 2).sum()) / max(1, len(y)) ** 2
-        se = np.sqrt(cse(y1) + cse(y0))
-        return {"m": round(float(y1.mean() - y0.mean()), 2), "se": round(float(se), 2), "n": n}
+        # 式は判定のメモのサインと同じもの。以前は「あり」と「なし」の誤差を別々に足していて、小さく出ていた
+        return cdiff(sg.loc[per, "yd"] * 100, mk[per], sg["mon"]) or {"n": n}
 
     out, L = [], ["# 信用残の良いサイン・悪いサイン（10年・J-Quants、自動生成・毎月）", "",
                   f"データ：申込日 {S.index[0].date()}〜{S.index[-1].date()}（{len(S)}週）、{A['c'].nunique():,}銘柄、{len(A):,}点。"
