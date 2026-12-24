@@ -1338,6 +1338,8 @@ def main(mkt: str) -> None:
         ixc = idx["close"]
         m200 = ixc.rolling(200).mean().iloc[-1]
         any_row = rows[0] if rows else {}
+        from fg import last_value
+        fear, fear_d = last_value(fgs, last_day)
         return {
             "index": name,
             "indexTicker": idx_t,
@@ -1350,8 +1352,8 @@ def main(mkt: str) -> None:
             "gvName": A.GV_NAME.get(any_row.get("gv", 0), "") if is_jp else None,
             "gvD": getattr(A.gv_states, "last", None) if is_jp else None,   # v143：続いた日数・米国の日付・モメンタム
             "mktOK": any_row.get("mkt"),
-            "fear": (round(float(fgs[fgs.index <= last_day].dropna().iloc[-1]), 1)
-                     if (fgs is not None and len(fgs[fgs.index <= last_day].dropna())) else None),
+            "fear": fear,
+            "fearD": fear_d,   # 恐怖指数の値の日付（データの日付より古ければ、サイトに注意を出す）
         }
     mkt_info = market_info(rows, idx, idx_t, "TOPIX" if is_jp else "S&P500")
     mkt_info["series"] = market_series(idx, MSF[0])

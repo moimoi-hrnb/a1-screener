@@ -92,6 +92,12 @@ def compute(data: dict[str, pd.DataFrame]) -> pd.Series:
     return fg
 
 
+def last_value(fgs: pd.Series | None, day) -> tuple[float | None, str | None]:
+    """day までで最後に値がある日の（値, 日付）。サイトの表示用（日付が day より古ければ、その日の値は取れていない）。"""
+    s = fgs[fgs.index <= day].dropna() if fgs is not None else []
+    return (round(float(s.iloc[-1]), 1), str(s.index[-1].date())) if len(s) else (None, None)
+
+
 def load() -> pd.Series:
     import tvhist
     data = {k: tvhist.history(s, 3000) for k, s in SYMS.items()}
