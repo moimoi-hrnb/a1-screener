@@ -16,10 +16,12 @@ TradingView の Pine「A1」と同じ判定を Python で再現し、日本株�
 
 ## 理由（WHY）
 - 判定は Pine と同じ式・同じ順番に保つ。片方だけ変えるとチャートとサイトで判定が食い違う。
+- Pine の原本の写しは `notes/pine/`（手元だけ。git に入れない）。元は TradingView にあるので、比べる前に写しの日付を見る。
 - 数字や並び順の根拠は `research/` の検証結果にある。変える前に該当する md を読む。
 - 信用残の過去分（J-Quants）と日証金のデータは、規約で公開できないため暗号化して置いている。平文で `docs/` やコミットに入れない。
 
 ## 検証（HOW）
+- Python は GitHub Actions の版（3.12）に合わせる。手元の `.venv-e2e` が新しくても、3.12 で動かない書き方はしない。
 - 初回の準備：`python3 -m venv .venv-e2e && .venv-e2e/bin/pip install "playwright>=1.48" pytest "pandas>=2.1" "numpy>=1.26" && .venv-e2e/bin/python -m playwright install chromium`
 - 判定の式を変えたら `python -m pytest tests/calc -q` を通す。固定の答えだけが失敗したときは、Pine にも同じ変更を入れたか確かめ、意図した変更なら `python tests/calc/make_expected.py` で作り直して差分を見せる。テストを通すためだけに作り直さない。
 - 画面を変えたら `python -m pytest tests/e2e -q` を通す（手元では `.venv-e2e/bin/python` を使う）。
