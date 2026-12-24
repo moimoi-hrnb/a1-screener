@@ -1,0 +1,38 @@
+name: research_map
+# v154：業種マップ（強さ×資金の向き）の検証と試作のデータ（src/research_map.py）、話題の量の下調べ（src/news_probe.py）
+on:
+  workflow_dispatch:
+  push:
+    paths: ["src/research_map.py", "src/news_probe.py", ".github/workflows/research_map.yml"]
+permissions:
+  contents: write
+concurrency: {group: research-map, cancel-in-progress: true}
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install requests && python src/news_probe.py
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt scikit-learn
+      - uses: actions/cache/restore@v4
+        with: {path: build/pxcache, key: "px-${{ github.run_id }}", restore-keys: "px-"}
+      - run: python src/research_map.py
+      - uses: actions/cache/save@v4
+        if: always()
+        with: {path: build/pxcache, key: "px-${{ github.run_id }}"}
+      - name: commit
+        run: |
+          git config user.name "a1-bot"; git config user.email "a1-bot@users.noreply.github.com"
+          git add research/map_summary.md research/map_proto.json
+          git diff --cached --quiet || git commit -m "research: 業種マップ $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done
