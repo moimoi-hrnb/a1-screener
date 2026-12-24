@@ -94,3 +94,20 @@ def test_site_fields_and_report(picked):
     late = text.split("## 別の期間での確かめ")[1].split("## 採用したもの")[0]
     assert "| ★あり | 通った | 良い |" in late and "| 25日線から離れすぎ（+20%以上） | 通った | 悪い |" in late
     assert "| 20日で+30%以上 | 通らない | 悪い |" in late and "逆" not in late.split("|---|")[-1]
+
+
+# ───────── 候補 ─────────
+def test_trading_value_is_not_a_candidate(picked):
+    """売買代金10億円以上は A1 の合図の条件。「10億円以上」「1億円未満」は必ず100%と0%になり、比べられない"""
+    out, text = picked
+    assert not {"tv10", "tv1"} & set(out) and "tv" not in S.NEED.values()
+    assert "売買代金 10億円以上" not in text and "売買代金 1億円未満" not in text
+    assert set(S.NEED) <= {c[0] for c in S.CANDS}
+
+
+def test_all_or_nothing_candidates_do_not_change_the_rest(picked, monkeypatch):
+    """外した2つ（必ず100%・0%）を戻しても、ほかの候補の結果は1つも変わらない"""
+    monkeypatch.setattr(S, "CANDS", S.CANDS + [("all1", "全部", "", lambda d: d["rs"] > 0), ("all0", "なし", "", lambda d: d["rs"] < 0)])
+    out = {o["k"]: o for o in S.evaluate(signals())[0]}
+    assert [out.pop(k)["all"] for k in ("all1", "all0")] == [None, None]
+    assert out == picked[0]

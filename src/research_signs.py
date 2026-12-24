@@ -2,7 +2,8 @@
 
 候補（しきい値は検証の前に決めた。サイトの表の値と同じ定義で計算できるものだけ）：
   合図の日の値（rank_trades.json）：RS・出来高倍・上げ%・ADR%・ATR倍・週足Stage・月足パラボリックの月数・★
-  株価から：25日線乖離・20日騰落・52週高値からの位置・50日線と200日線・売買代金
+  株価から：25日線乖離・20日騰落・52週高値からの位置・50日線と200日線・売買代金の増え方
+  （売買代金の大きさは候補にしない。10億円以上が A1 の合図の条件なので、比べる相手がいない）
 比べ方：同じ月の合図の平均との差（yd、%、決済までの1回の損益）で、サインあり − なし。
   標準誤差は同じ月の合図をひとかたまりに。期間：2008–14／2015–19／2020–22／2023–26。
 採用（候補が多いので厳しめ）：
@@ -55,14 +56,12 @@ CANDS = [
     ("hi75", "52週高値から遠い（75%未満）", "終値が52週高値の75%未満", lambda d: d["h52"] < 0.75),
     ("tmpl", "50日線＞200日線の上", "終値が50日線の上、50日線が200日線の上", lambda d: d["tmpl"] == 1),
     ("u200n", "200日線の下", "終値が200日線の下", lambda d: d["u200"] == 0),
-    ("tv10", "売買代金 10億円以上", "売買代金20日平均が10億円以上", lambda d: d["tv"] >= 10),
     ("attf", "注目が先（売買代金は増、株価はまだ）", "20日平均の売買代金が120日平均より（市場全体の増減を差し引いて）増え、20日の騰落率が+10%未満", lambda d: (d["att"] > 0) & (d["r20"] < 10)),
-    ("tv1", "売買代金 1億円未満", "売買代金20日平均が1億円未満", lambda d: d["tv"] < 1),
 ]
 
 
 NEED = {"d25l": "d25", "d25h": "d25", "r20h": "r20", "r20l": "r20", "hi95": "h52", "hi75": "h52", "tmpl": "tmpl", "u200n": "u200",
-        "tv10": "tv", "tv1": "tv", "attf": "att"}
+        "attf": "att"}
 HOLD = ("2008–19", "2008", "2020"), ("2020–26", "2020", "2027")   # 別の期間での確かめ：前で選び、後で見る
 
 
@@ -213,13 +212,12 @@ def main():
     C, V = C.astype("float64"), V.astype("float64")
     ma25, ma50, ma200 = C.rolling(25, min_periods=20).mean(), C.rolling(50, min_periods=40).mean(), C.rolling(200, min_periods=150).mean()
     h252 = C.rolling(252, min_periods=120).max()
-    tv = (C * V).rolling(20, min_periods=10).mean() / 1e8
     TVD = C * V
     mt = TVD[[c for c in TVD.columns if c in mkt]].sum(axis=1)
     att = ((TVD.rolling(20, min_periods=14).mean() / TVD.rolling(120, min_periods=84).mean())
            .div(mt.rolling(20, min_periods=14).mean() / mt.rolling(120, min_periods=84).mean(), axis=0) - 1) * 100
     pos = C.index.searchsorted(pd.to_datetime(df["date"]), side="right") - 1
-    cols = {k: np.full(len(df), np.nan) for k in ("d25", "r20", "h52", "tmpl", "u200", "tv", "att")}
+    cols = {k: np.full(len(df), np.nan) for k in ("d25", "r20", "h52", "tmpl", "u200", "att")}
     for i, (p, t) in enumerate(zip(pos, df["tic"])):
         if t not in C.columns or p < 200:
             continue
@@ -233,7 +231,6 @@ def main():
         m50, m200 = ma50.iat[p, j], ma200.iat[p, j]
         cols["tmpl"][i] = float(c > m50 and m50 > m200) if m200 == m200 else np.nan
         cols["u200"][i] = float(c > m200) if m200 == m200 else np.nan
-        cols["tv"][i] = tv.iat[p, j]
         cols["att"][i] = att.iat[p, j]
     for k, v in cols.items():
         df[k] = v

@@ -273,6 +273,115 @@ def test_star_sign_is_shown(page, base_url):
     assert not errors
 
 
+def _color(page, var):
+    return page.evaluate("""v => { const e = document.body.appendChild(document.createElement('i'));
+        e.style.color = `var(${v})`; const c = getComputedStyle(e).color; e.remove(); return c; }""", var)
+
+
+# (名前, 行の中身, 色が付くか)。since が None は値なし、"無し" は項目ごと無い
+SIGN_ROWS = [
+    ("合図の日の判定5", dict(judge=5, star=1, since=0), True),
+    ("合図の日の判定4", dict(judge=4, star=0, since=0), True),
+    ("合図の日・小型の見送り", dict(judge=4, star=0, since=0, mcap=500), True),   # 検証に入っている合図
+    ("翌日も判定4", dict(judge=4, star=0, since=1), False),
+    ("判定3", dict(judge=3, star=0, since=2), False),
+    ("判定2", dict(judge=2, star=0, since=4), False),
+    ("判定1", dict(judge=1, star=0, since=30), False),
+    ("合図の日なのに判定1", dict(judge=1, star=0, since=0), False),
+    ("since が null", dict(judge=4, star=0, since=None), False),
+    ("since が無い", dict(judge=4, star=0, since="無し"), False),
+    ("地合いの見送り", dict(judge=0, star=0, since=40, fj=4, fjR=2), False),
+]
+
+
+def test_sign_color_only_on_the_signal_day(page, base_url):
+    """サインの色は、検証した場面（合図の日の判定4・5）だけ。ほかの行は同じ文字を色なしで出し、確かめていないと説明する"""
+    codes = []
+
+    def rows(route):
+        res = route.fetch()
+        data = res.json()
+        for r, (_, change, _) in zip(data["rows"], SIGN_ROWS):
+            r.update({"fj": None, "fjR": None, "mcap": 5000, "d25": 25.0, "vol": 3.0, "secR3": 0.5, "mpA": 5, "mdu": None, **change})
+            if r["since"] == "無し":
+                del r["since"]
+            codes.append(r["code"])
+        route.fulfill(response=res, json=data)
+
+    def rules(route):
+        res = route.fetch()
+        data = res.json()
+        stat = {"m": -1.0, "se": 0.3, "n": 3000}
+        for q in data["rules"]:   # 良い（★）・悪い（25日線+20%超）・合図の日だけに出すもの（出来高2倍以上）を1つずつ
+            q["sign"] = {"star": 1, "d25h": -1, "vol2": 1}.get(q["k"], 0)
+            q["all"] = q["all"] or stat
+        route.fulfill(response=res, json=data)
+
+    page.route(re.compile(r"/data/jp\.json"), rows)
+    page.route(re.compile(r"/data/sign_rules\.json"), rules)
+    errors = _open(page, base_url, "jp")
+    page.wait_for_function("() => !!(SGR && SGR.rules)", timeout=30_000)
+    page.wait_for_selector("td.miss span:text-is('25日線+20%超')")
+    red, green, plain = _color(page, "--neg"), _color(page, "--good"), _color(page, "--sub")
+    assert len({red, green, plain}) == 3
+    for code, (name, change, colored) in zip(codes, SIGN_ROWS):
+        memo = page.locator("tr", has=page.get_by_text(code, exact=True)).locator("td.miss")
+        assert memo.count() == 1, name
+        far = memo.get_by_text("25日線+20%超", exact=True)
+        assert far.count() == 1, f"{name}：文字が出ていない"
+        tip, color = far.get_attribute("title"), far.evaluate("e => getComputedStyle(e).color")
+        if colored:
+            assert color == red and tip.startswith("悪いサイン") and "確かめていない" not in tip, name
+        else:
+            assert color == plain and "合図の日以外では確かめていない" in tip and "悪いサイン" not in tip, name
+        # 「合図の日」の列は判定4・5が続くと「当日」と出るので、2日目からは色が無い理由を説明に出す
+        assert ("最初に出てから1営業日" in tip) == (name == "翌日も判定4"), name
+        # 合図の日の値で見るサインは、今までどおり合図の日より後には出さない
+        assert memo.get_by_text("出来高2倍以上", exact=True).count() == (0 if change["since"] not in (0, None, "無し") else 1), name
+        if change["star"]:
+            assert memo.get_by_text("★あり", exact=True).evaluate("e => getComputedStyle(e).color") == green
+    assert not errors
+
+
+def test_removed_candidates_in_old_rules_are_ignored(page, base_url):
+    """候補から外した売買代金の2つが古い sign_rules.json に残っていても、画面は壊れず、メモにも出ない"""
+    def rules(route):
+        res = route.fetch()
+        data = res.json()
+        have = {q["k"] for q in data["rules"]}
+        base = next(q for q in data["rules"] if q["all"])
+        data["rules"] += [dict(base, k=k, name=n) for k, n in (("tv10", "売買代金 10億円以上"), ("tv1", "売買代金 1億円未満")) if k not in have]
+        for q in data["rules"]:
+            if q["k"] in ("tv10", "tv1"):
+                q.update(sign=1, all=base["all"], per=base["per"])
+        route.fulfill(response=res, json=data)
+
+    page.route(re.compile(r"/data/sign_rules\.json"), rules)
+    errors = _open(page, base_url, "jp")
+    page.wait_for_function("() => !!(SGR && SGR.rules && SGR.rules.some(q => q.k === 'tv10' && q.sign))", timeout=30_000)
+    memos = page.locator("td.miss").all_inner_texts()
+    assert memos and not [t for t in memos if "売買代金10億" in t or "売買代金 10億" in t or "売買代金1億" in t or "売買代金 1億" in t]
+    assert not errors
+
+
+@pytest.mark.parametrize("market", ["jp", "us"])
+def test_map_notes_say_what_was_checked(page, base_url, market):
+    """地図の「図の読み方」：テーマは未検証、差が無かったという結論は日本株だけ、米国株の検証は根拠に使えない"""
+    errors = _open(page, base_url, market)
+    page.locator("#mpbtn").click()
+    page.wait_for_selector("#mp svg.map text", timeout=30_000)
+    kinds = page.evaluate("() => [...document.querySelectorAll('#mp [data-v]')].map(b => b.dataset.v)")
+    assert {"テーマ", "業種", "K"} <= set(kinds)
+    for kind in kinds:
+        page.locator(f'#mp [data-v="{kind}"]').click()
+        note = page.locator("#mp .nt").inner_text()
+        assert ("検証したのは業種だけ。テーマは確かめていない" in note) == (kind in ("テーマ", "新テーマ")), kind
+        assert "日米とも" not in note
+        assert ("日本株では区画による一貫した差は無かった" in note) == (kind != "K"), kind
+        assert ("今の売買代金の上位60銘柄で作ったため、検証の根拠に使えない" in note) == (kind != "K"), kind
+    assert not errors
+
+
 def test_footer_icon_and_private_data(page, base_url):
     _open(page, base_url, "jp")
     foot = page.locator("footer#foot").inner_text()
