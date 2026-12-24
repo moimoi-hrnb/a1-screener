@@ -42,11 +42,10 @@ def test_too_few_marks_give_no_answer():
 
 
 # ───────── 選び方 ─────────
-@pytest.fixture(scope="module")
-def picked():
-    """2008〜26年、毎月60回の合図。効果があるのは ★（+4%）と 25日線+20%以上（−4%）だけ。
+def signals(seed=3, star_effect=0.04, far_effect=-0.04):
+    """2008〜26年、毎月60回の合図。効果があるのは ★ と 25日線+20%以上だけ。
     「20日で+30%以上」は、25日線+20%以上と85%重なるだけで、それ自体に効果は無い"""
-    rng = np.random.default_rng(3)
+    rng = np.random.default_rng(seed)
     mon = [f"{y}-{m:02d}" for y in range(2008, 2027) for m in range(1, 13)]
     n = len(mon) * 60
     star, far = rng.random(n) < 0.2, rng.random(n) < 0.2
@@ -55,9 +54,14 @@ def picked():
         "date": np.repeat([f"{x}-10" for x in mon], 60), "mon": np.repeat(mon, 60), "star": star.astype(int),
         "d25": np.where(far, 25.0, 12.0), "r20": np.where(hot, 35.0, 15.0), "att": -1.0,
         "rs": 90.0, "vol": 1.5, "up": 4.0, "adr": 5.0, "atrx": 5.0, "wst": 1, "mpA": 5, "h52": 0.9, "tmpl": 1.0, "u200": 1.0, "tv": 5.0})
-    df["ret"] = 0.04 * star - 0.04 * far + rng.normal(0.02, 0.10, n)
+    df["ret"] = star_effect * star + far_effect * far + rng.normal(0.02, 0.10, n)
     df["yd"] = df["ret"] - df.groupby("mon")["ret"].transform("mean")
-    out, lines = S.evaluate(df)
+    return df
+
+
+@pytest.fixture(scope="module")
+def picked():
+    out, lines = S.evaluate(signals())
     return {o["k"]: o for o in out}, "\n".join(lines)
 
 
@@ -71,6 +75,14 @@ def test_overlapping_sign_is_dropped(picked):
     assert o["all"]["m"] / o["all"]["se"] < -2.5        # 単独では、はっきり差がある
     assert o["sign"] == 0 and "重なり" in o["why"]
     assert o["recent"] == 0                             # 全期間で差があるのに「2020年以降だけ」と書かない
+
+
+@pytest.mark.parametrize("seed,low,high,sign", [(5, 2.2, 2.5, 0), (64, 2.5, 2.8, 1)])
+def test_threshold_is_two_and_a_half_errors(seed, low, high, sign):
+    """差が誤差の2.4倍では採用しない、2.6倍なら採用する。どちらも全期間で同じ向きなので、分けるのは 2.5 の基準だけ"""
+    o = {x["k"]: x for x in S.select(signals(seed, 0.0062, 0.0), S.PERS, S.ALLP, 3)}["star"]
+    assert low < o["all"]["m"] / o["all"]["se"] < high and all(p["m"] > 0 for p in o["per"])
+    assert o["sign"] == sign
 
 
 def test_site_fields_and_report(picked):
