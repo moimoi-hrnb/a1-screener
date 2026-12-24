@@ -81,6 +81,7 @@ tr.r0 td{color:var(--sub)}
 :root[data-theme=light] .badge.j5,:root[data-theme=light] .badge.j4{background:color-mix(in srgb,currentColor 9%,transparent);font-weight:600}
 :root[data-theme=light] .badge.j3,:root[data-theme=light] .badge.j2,:root[data-theme=light] .badge.j1,:root[data-theme=light] .badge.jh{background:transparent;font-weight:500}
 .tag.fear{border-color:var(--warn);color:var(--warn)}
+#fearwarn{border:1px solid var(--warn);border-radius:10px;background:var(--panel);padding:8px 12px;margin:0 0 12px;font-size:14px}#fearwarn b{color:var(--warn)}
 .code{font-weight:700}
 .sub{color:var(--sub);font-size:12px}
 .miss span{display:inline-block;border:1px solid var(--line);color:var(--sub);border-radius:4px;padding:0 4px;margin-left:3px;font-size:12px}
@@ -166,6 +167,7 @@ a.kb{color:inherit;text-decoration:none}a.kb:hover{text-decoration:underline;col
 <div id="mp" hidden></div><div id="gp" hidden></div>
 <div class="wrap">
   <div class="status" id="status"></div>
+  <div id="fearwarn" role="alert" hidden></div>
   <div id="secbox"></div>
   <div class="counts" id="counts"></div>
   <div class="tools"><button type="button" id="fbtn" class="sel btn" aria-expanded="false" title="絞り込みの条件（指数・業種・テーマ・信用・過熱など）を開く／閉じる">絞り込み条件 ▸</button><input type="search" id="q" placeholder="コード・銘柄名で絞り込み"><button type="button" id="pinbtn" class="sel btn" title="PC：チャートを画面の右に固定して、「‹ 前」「次 ›」のボタンか ← → キーで次の銘柄へ。固定中は銘柄のコードを押すとチャート（TradingView はチャートの上の「TV ↗」から）。もう一度押すと今までどおり（マウスを乗せると出る）">📌 チャート固定</button><button type="button" id="jqbtn" class="sel btn" title="信用残（株探と同じ JPX の数字）の過去10年分。J-Quants（ご本人の契約）のデータで、規約上公開できないため合言葉（日証金と同じもの）で暗号化しています。合言葉はこのブラウザにだけ保存">🔒 信用残（過去10年）</button><span id="jqbox" hidden><input id="jqpw" type="password" placeholder="合言葉" style="width:110px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--cbg);color:var(--text)"><button type="button" id="jqok" class="sel btn">開く</button><span id="jqmsg" class="sub" style="font-size:11px"></span></span><button id="allc" class="sel btn"></button><button id="tvc" class="sel btn" title="今の絞り込みで表に出ている銘柄を、TradingView のウォッチリストに貼れる形（TSE:3858,TSE:9401,…）でコピーし、TradingView を開きます。ウォッチリストの「＋（シンボルを追加）」に貼り付けて Enter で、まとめて追加されます">TradingViewへ</button><span id="tvmsg" class="sub" style="font-size:12px;margin-left:6px"></span></div>
@@ -409,7 +411,14 @@ function render(){ try{ if(typeof fUpd==="function") setTimeout(fUpd,0);}catch(_
   if(mkt==="jp") s.push(`<div class="card"><div class="k">基準の指数</div><div class="ixsw"><button data-ix="topix" data-ixc="TOPIX" class="${ixSel==="topix"?"on":""}" title="既定。2020–26年の検証で年率 +1〜1.5% 良い">TOPIX</button><button data-ix="n225" data-ixc="日経225" class="${ixSel==="n225"?"on":""}" title="2000–26年の検証では年率 +4%・最大の落ち込みが約27ポイント浅い（2020–26年は TOPIX が上）">日経225</button></div><div class="sub">${ixFallback?"日経225のデータがまだ無いので TOPIX で表示":"地合い①・底打ちレーダー・RS に使う（ブラウザが覚えます）"}</div></div>`);
   s.push(`<div class="card ${m.above200?'pos':'neg'}" data-ixc="${m.index}" style="cursor:pointer"><div class="k" title="推移の線：200日線（点線）より上は緑、下は赤。マウスを乗せる（スマホは押す）と${m.index}のチャート">${m.index} と200日線 <span class="gci" style="display:inline-block">📈</span></div><div class="v">${m.above200?'上':'下'}</div><div class="sub">${fmt(m.indexClose)} / ${fmt(m.index200)}</div>${SPK_IX}</div>`);
   s.push(`<div class="card cp1 ${m.mktOK?'pos':'neg'}"><div class="k">地合い（判定の①）</div><div class="v">${m.mktOK?'○ 買える':'× 見送り'}</div><div class="sub">${mkt==="us"?"S&P500が200日線の上":"底打ちレーダーが段階5でない・G/Vが過熱でない"}</div>${SPK_MK}</div>`);
-  if(mkt==="us") s.push(`<div class="card cp2 ${m.fear==null?'mid':(m.fear<40?'neg':'pos')}"><div class="k">恐怖指数（再現）</div><div class="v">${m.fear==null?'—':Math.round(m.fear)+(m.fear<40?' 見送り':' 買える')}</div><div class="sub">${m.fear!=null&&m.fear<40?"40まであと "+fmt(40-m.fear,1)+"。見送り中の合図は表に参考で表示":"40未満の日は新しい買いを見送り"}</div>${SPK_FG}</div>`);
+  // 恐怖指数が取れなかった日の注意（米国株だけ）。判定の式は、値が無い日は見送りなしで計算する。推移の最後が空のときも、その日の値は無い（m.fear は前の日の値になる）
+  const fgNo=mkt==="us"&&(m.fear==null||!!(S&&S.fg&&S.fg.length&&S.fg[S.fg.length-1]==null));
+  // その日の行ごと無いときは、判定も前の日の値を使う（推移の最後も前の日の値なので、日付 fearD で見分ける）
+  const fgOld=mkt==="us"&&!fgNo&&!!m.fearD&&m.fearD<data.date, fgOd=fgOld?`${+m.fearD.slice(5,7)}/${+m.fearD.slice(8,10)}`:"";
+  const fw=document.getElementById("fearwarn"); fw.hidden=!(fgNo||fgOld);
+  const fwT=fgNo||fgOld?`<b>⚠ この日の恐怖指数を取得できていません。</b>${m.mktOK?(fgOld?`取れているのは ${fgOd} の値（${fmt(m.fear,1)}${m.fear<40?"、40未満":""}）までです。この日の値なら、出る合図が変わる可能性があります。`:"40未満なら見送るはずの合図が、そのまま表に出ている可能性があります。")+"買う前に、CNN の Fear &amp; Greed Index が40以上かを確かめてください（このサイトの値は再現なので、少し違うことがあります）。":"地合い①が×なので、新しい買いはもともと見送りです。"}`:"";
+  if(fw.dataset.t!==fwT){fw.dataset.t=fwT; fw.innerHTML=fwT;}  // 検索の1文字ごとに書き直さない（画面の読み上げが繰り返されるため）
+  if(mkt==="us") s.push(`<div class="card cp2 ${fgNo||fgOld?'mid':(m.fear<40?'neg':'pos')}"><div class="k">恐怖指数（再現）</div><div class="v">${fgNo?'<span class="warnt">取得できず</span>':fgOld?`<span class="warnt">${fgOd} の値 ${fmt(m.fear,1)}</span>`:Math.round(m.fear)+(m.fear<40?' 見送り':' 買える')}</div><div class="sub">${fgNo?"この日の判定には、恐怖指数の見送りが効いていません":fgOld?(m.fear<40&&S?"前の日の値で見送り中。":"")+"この日の値は取得できていません":m.fear<40?"40まであと "+fmt(40-m.fear,1)+"。見送り中の合図は表に参考で表示":"40未満の日は新しい買いを見送り"}</div>${SPK_FG}</div>`);
   if(mkt==="jp"){  // v143：TradingView の B20_Growth Value Regime の「かんたん」の表と同じ中身（状態・続いた日数・日付・モメンタム・日本株でどうするか）
     const gd=m.gvD||{}, GVDS={1:"構造の上 + モメンタム上昇。成長株に資金が向かう",2:"構造の上だが、モメンタム低下。一服に注意",3:"構造の下だがモメンタム上昇。試し玉まで",4:"構造割れ + モメンタム低下。現金・守り",5:"構造から大きく上に乖離。強いが過熱に注意",6:"構造から大きく上に乖離。勢いは落ち着いてきた",0:"データ不足"};
     const act=m.gv===5?"新規の買いは見送り":m.gv===4?"底打ちの合図でも買える":m.gv?"ふだんどおり（底打ちは見送り）":"";
@@ -872,7 +881,7 @@ async function load(){
     if(!r) r=await fetch(`data/${mkt}.json?t=${Date.now()}`);
     data=await r.json();
   }
-  catch(e){ document.getElementById("status").innerHTML='<div class="card">データがまだありません（初回の計算が終わると表示されます）</div>'; document.getElementById("body").innerHTML=""; return; }
+  catch(e){ document.getElementById("fearwarn").hidden=true; document.getElementById("status").innerHTML='<div class="card">データがまだありません（初回の計算が終わると表示されます）</div>'; document.getElementById("body").innerHTML=""; return; }
   render(); try{liveLoad();}catch(_){} if(mkt==="jp"){ mgrLoad(); sgrLoad(); }
 }
 document.querySelectorAll(".tab[data-m]").forEach(b=>b.onclick=()=>{mkt=b.dataset.m; location.hash=mkt; sel='pos'; load();});

@@ -1,12 +1,12 @@
 name: calc
-# 判定の式（src/a1calc.py）のテスト（tests/calc）。作り物の相場だけを使い、ネットの株価もサイトのデータも使わない。
+# 判定の式（src/a1calc.py）と恐怖指数の日付（src/fg.py）のテスト（tests/calc）。作り物の相場だけを使い、ネットの株価もサイトのデータも使わない。
 # 失敗したら「判定が変わった」か「式が壊れた」。見分け方は tests/calc/test_a1calc.py の先頭。
 on:
   pull_request:
-    paths: ["src/a1calc.py", "tests/calc/**", "requirements.txt", ".github/workflows/calc.yml"]
+    paths: ["src/a1calc.py", "src/fg.py", "tests/calc/**", "requirements.txt", ".github/workflows/calc.yml"]
   push:
     branches: [main]
-    paths: ["src/a1calc.py", "tests/calc/**", "requirements.txt", ".github/workflows/calc.yml"]
+    paths: ["src/a1calc.py", "src/fg.py", "tests/calc/**", "requirements.txt", ".github/workflows/calc.yml"]
   workflow_dispatch:
 permissions:
   contents: read

@@ -9,9 +9,11 @@ docs/ をローカルで配信し、本物のブラウザ（Chromium）で開い
     python -m pytest tests/e2e -q
 """
 import datetime as dt
+import json
 import re
 
 import pytest
+from conftest import DOCS
 
 MAX_AGE_DAYS = 7  # 年末年始・連休でも誤報しない幅（データの日付が今日から何日前まで許すか）
 JST = dt.timezone(dt.timedelta(hours=9))
@@ -123,6 +125,87 @@ def test_map_labels_and_edges(page, base_url, market, width):
               if (o.cx - o.r < 0 || o.cx + Math.max(o.r, b) > W || o.cy - Math.max(o.r, b) < 0 || o.cy + o.r > H) bad.push(o.n); }
             MP.sel = null; mpDraw(); return bad; }""")
         assert not cut, f"地図（{kind}）で選ぶと図の外に切れる丸: {cut[:5]}"
+
+
+def _edit_us(page, change):
+    """米国株のデータを、画面に渡す直前に書き換える（ファイルは変えない）"""
+    def handle(route):
+        res = route.fetch()
+        data = res.json()
+        change(data["marketInfo"])
+        route.fulfill(response=res, json=data)
+    page.route(re.compile(r"/data/us\.json"), handle)
+
+
+def _fear(value, last, ok=1):
+    def change(m):
+        m["fear"], m["mktOK"] = value, ok
+        m.pop("fearD", None)   # 日付が無い古いデータでも見分けられること
+        m["series"]["fg"][-1] = last
+    return change
+
+
+def _old_day(value):
+    """当日の行ごと無い：値も推移の最後も前の日の値で埋まり、日付だけが古い"""
+    def change(m):
+        m["fear"], m["fearD"], m["mktOK"] = value, "2020-01-06", 1
+        m["series"]["fg"][-1] = value
+    return change
+
+
+def _no_series(m):
+    m["fear"], m["mktOK"] = None, 1
+    m["series"] = None
+
+
+@pytest.mark.parametrize("change,text", [
+    (_fear(None, None), "40以上かを確かめて"),       # まったく取れなかった
+    (_fear(55.0, None), "40以上かを確かめて"),       # その日だけ無い（カードの値は前の日のもの）
+    (_no_series, "40以上かを確かめて"),              # 推移のデータも無い
+    (_fear(None, None, ok=0), "もともと見送り"),     # 地合い①が×の日
+], ids=["全部なし", "その日だけなし", "推移もなし", "地合い×"])
+def test_missing_fear_index_warns(page, base_url, change, text):
+    """恐怖指数が取れなかった日は、米国株の画面に注意が出る。日本株に切り替えると消える"""
+    _edit_us(page, change)
+    errors = _open(page, base_url, "us")
+    warn = page.locator("#fearwarn")
+    assert warn.is_visible() and "取得できていません" in warn.inner_text() and text in warn.inner_text()
+    card = page.locator("#status .card", has_text="恐怖指数（再現）").inner_text()
+    assert "取得できず" in card and "買える" not in card
+    page.get_by_role("button", name="日本株", exact=True).click()
+    page.wait_for_function("() => !/S&P500/.test(document.querySelector('#status').innerText)", timeout=60_000)
+    assert warn.is_hidden(), "日本株の画面に、米国株の注意が残っている"
+    assert not errors
+
+
+@pytest.mark.parametrize("value,held", [(45.0, False), (35.0, True)])
+def test_fear_index_from_older_day_warns(page, base_url, value, held):
+    """当日の値が無く前の日の値で判定した日は、「買える」と言い切らず、いつの値かを出す"""
+    _edit_us(page, _old_day(value))
+    errors = _open(page, base_url, "us")
+    warn = page.locator("#fearwarn")
+    assert warn.is_visible() and f"1/6 の値（{value}" in warn.inner_text()
+    card = page.locator("#status .card", has_text="恐怖指数（再現）").inner_text()
+    assert f"1/6 の値 {value}" in card and "買える" not in card
+    assert ("前の日の値で見送り中" in card) == held
+    # 検索で文字を打っても、同じ注意を書き直さない
+    page.evaluate("""() => { window.nW = 0; new MutationObserver(m => { window.nW += m.length; })
+        .observe(document.querySelector('#fearwarn'), {childList: true, subtree: true, characterData: true}); }""")
+    page.locator("#q").press_sequentially("AAPL")
+    page.wait_for_timeout(200)
+    assert page.evaluate("() => window.nW") == 0
+    assert not errors
+
+
+@pytest.mark.parametrize("value,text", [(0.0, "0 見送り"), (39.4, "39 見送り"), (39.9, "40 見送り"), (40.0, "40 買える")])
+def test_fear_index_present_has_no_warning(page, base_url, value, text):
+    """値がある日は注意を出さない（0 を「値なし」と取り違えない）"""
+    date = json.loads((DOCS / "data/us.json").read_text(encoding="utf-8"))["date"]
+    _edit_us(page, lambda m: (_fear(value, value)(m), m.update(fearD=date)))
+    errors = _open(page, base_url, "us")
+    assert page.locator("#fearwarn").is_hidden()
+    assert text in page.locator("#status .card", has_text="恐怖指数（再現）").inner_text()
+    assert not errors
 
 
 def test_footer_icon_and_private_data(page, base_url):
