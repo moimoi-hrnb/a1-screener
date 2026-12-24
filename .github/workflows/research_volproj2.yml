@@ -1,0 +1,25 @@
+name: research_volproj2
+# 出来高の合図・場中の見込み方の検証（src/research_volproj2.py）
+on:
+  workflow_dispatch:
+  push:
+    paths: ["src/research_volproj2.py"]
+permissions:
+  contents: write
+concurrency: {group: research-volproj2, cancel-in-progress: true}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt scikit-learn
+      - run: python src/research_volproj2.py
+      - name: commit
+        run: |
+          git config user.name "a1-bot"; git config user.email "a1-bot@users.noreply.github.com"
+          git add research/volproj2_summary.md
+          git diff --cached --quiet || git commit -m "research: 出来高の見込み2 $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done
