@@ -133,7 +133,9 @@ def test_late_entry_window(jp):
     """合図の翌日から4営業日：終値が合図の日以下なら3（後乗り）、上なら2（押し目待ち）。5営業日目で終わり"""
     for k in range(1, 5):
         low, high = case(jp, after=[.999] * k), case(jp, after=[1.001] * k)
+        same = case(jp, after=[1.0] * k)                                # 合図の日とちょうど同じ終値は「以下」に入る
         assert (low["judge"], low["left"]) == (3, 5 - k)
+        assert (same["judge"], same["left"]) == (3, 5 - k)
         assert (high["judge"], high["left"]) == (2, 5 - k)
         assert high["target"] == pytest.approx(high["close"] / 1.001)   # 目安の値段＝合図の日の終値
     assert case(jp, after=[.999] * 5)["judge"] not in (2, 3)
@@ -177,11 +179,13 @@ def test_parabolic_and_star_months():
 def test_follow_through_day():
     """指数が8%以上下げたあと、反発4〜12日目に1.25%以上＋出来高増で上げたら地合い回復（FTD）。VIX が30に届かない下げでは、
     FTD と VIX25以下がそろって初めて段階3になる"""
-    def stages(jump, bigger_volume=True, wait=3):
+    def stages(jump, bigger_volume=True, wait=3, no_volume=False):
         ix = np.r_[np.full(260, 100.0), np.linspace(99, 88, 12), 88 * 1.002 ** np.arange(1, wait + 1)]
         ix = np.r_[ix, ix[-1] * jump, ix[-1] * jump * np.ones(3)]
         v = np.full(len(ix), 1e9)
         v[260 + 12 + wait] = 1.5e9 if bigger_volume else .8e9
+        if no_volume:
+            v[:] = 0.0
         d = m.DAYS[: len(ix)]
         r = A.compute(m.bars(1000 * 1.002 ** np.arange(len(ix)), 1e7), True, m.bars(ix, v, 1.0, 1.0), pd.Series(20.0, d),
                       None, pd.Series(1, d), m.next_day(d[-1]))
@@ -189,6 +193,7 @@ def test_follow_through_day():
     assert stages(1.02) >= 3
     assert stages(1.0126) >= 3 and stages(1.0124) == 1      # 1.25%から
     assert stages(1.02, bigger_volume=False) == 1           # 出来高が前日より少ない
+    assert stages(1.02, no_volume=True) >= 3                # 指数の出来高が取れない（0の）日は、出来高の条件を問わない
     assert stages(1.02, wait=2) == 1                        # 反発3日目では早すぎる
     assert stages(1.02, wait=11) >= 3 and stages(1.02, wait=12) == 1  # 12日目まで
 
@@ -217,6 +222,7 @@ def test_matches_expected():
     got = make_expected.everything()
     assert got.keys() == want.keys()
     for name in want:
+        assert got[name].keys() == want[name].keys(), f"{name} の列が expected.json と違う"
         for col, w in want[name].items():
             g = got[name][col]
             if isinstance(w, str):

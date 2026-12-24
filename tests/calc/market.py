@@ -79,7 +79,7 @@ def choppy(seed):
 
 
 def run_choppy():
-    """地合いの段階を細かく固定する18相場。指数の出来高なし・VIX なしの日も混ぜる"""
+    """地合いの段階を細かく固定する18相場。指数の出来高が無い（0の）相場も混ぜる"""
     out = {}
     for sd in range(18):
         rs, idx, vix, gvr = choppy(100 + sd)
