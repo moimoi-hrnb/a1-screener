@@ -70,6 +70,30 @@ def test_theme_panel(page, base_url):
     assert not errors, f"テーマ・業種でスクリプトのエラー: {errors[:3]}"
 
 
+def test_map_page(page, base_url):
+    """地図（v155）：開く・種類を切り替える・丸を押すと中身が出る・閉じる。データがまだ無いときは、その旨が出る"""
+    errors = _open(page, base_url, "jp")
+    page.locator("#mpbtn").click()
+    page.wait_for_selector("#mp svg.map text", timeout=30_000)
+    if page.evaluate("() => !!MP.data"):
+        for kind, least in (("テーマ", 10), ("業種", 25)):
+            page.locator(f'#mp [data-v="{kind}"]').click()
+            n = page.locator("#mp svg.map g.pt").count()
+            assert n >= least, f"地図（{kind}）の丸が {n} 個しか出ていない"
+        page.locator("#mp svg.map g.pt").first.click()
+        page.wait_for_selector("#mp .sd .kv", timeout=5_000)
+        # 丸の中心は、自分の区画の外に出ない（A1の銘柄：縦の線と横の線で分かれる）
+        page.locator('#mp [data-v="K"]').click()
+        bad = page.evaluate("""() => MP.hits.filter(o => { const b = o.bz; return b && o.id !== MP.sel &&
+            (o.cx < b[0] - 1 || o.cx > b[1] + 1 || o.cy < b[2] - 1 || o.cy > b[3] + 1); }).length""")
+        assert bad == 0, f"区画の外にずれた丸が {bad} 個ある"
+    else:
+        assert "次の更新" in page.locator("#mp").inner_text()
+    page.locator("#mp [data-x]").click()
+    assert page.locator("#mp").is_hidden()
+    assert not errors, f"地図でスクリプトのエラー: {errors[:3]}"
+
+
 def test_footer_icon_and_private_data(page, base_url):
     _open(page, base_url, "jp")
     foot = page.locator("footer#foot").inner_text()

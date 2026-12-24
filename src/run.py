@@ -839,6 +839,64 @@ def theme_strength(mkt: str, prices: dict, tick: dict, uni: pd.DataFrame, last_d
 PERS = [("1D", 1), ("5D", 5), ("10D", 10), ("1M", 21), ("3M", 63), ("6M", 126), ("1Y", 252)]
 
 
+def map_data(prices: dict, tick: dict, uni: pd.DataFrame, last_day, groups: list, getp, code_of, weeks: int = 13) -> tuple[dict, dict]:
+    """v155：「地図」のページ（{mkt}_map.json）と、各銘柄の売買代金の増え方（att）。
+    横＝3か月（63日）の騰落率の中央値の、同じ種類どうしの順位（0〜100）。縦＝売買代金の市場シェアの変化（20日平均のシェア÷120日平均のシェア−1、％）。
+    att＝その銘柄の売買代金の20日平均÷120日平均を、市場全体の同じ比で割ったもの−1（％）。
+    式は検証（src/research_map.py・src/research_signs.py、research/map_summary.md・signs_eval.md）と同じ"""
+    def cut(p):
+        return p[p.index <= last_day].iloc[-260:] if p is not None else None
+    P = {code_of(uni.iloc[i]): cut(prices.get(t)) for t, i in tick.items()}
+    base = {c for c, p in P.items() if p is not None and len(p)}
+    for _, _, cs in groups:
+        for c in cs:
+            if c not in P:
+                P[c] = cut(getp(c))
+    P = {c: p for c, p in P.items() if p is not None and len(p) >= 30}
+    base &= set(P)
+    C = pd.DataFrame({c: p["close"] for c, p in P.items()}).sort_index()
+    TV = pd.DataFrame({c: p["close"] * p["volume"] for c, p in P.items()}).reindex(C.index)
+    n = C[list(base)].notna().sum(axis=1)
+    keep = n >= 0.5 * n.median()   # 祝日などで一部の銘柄だけ日付がある行は外す
+    C, TV = C[keep], TV[keep]
+
+    def rs_(x, k):
+        return x.rolling(k, min_periods=int(k * 0.7)).mean()
+    mt = TV[sorted(base)].sum(axis=1)
+    m20, m120 = rs_(mt, 20), rs_(mt, 120)
+    a = ((rs_(TV, 20).iloc[-1] / rs_(TV, 120).iloc[-1]) / (m20.iloc[-1] / m120.iloc[-1]) - 1) * 100
+    att = {c: round(float(v), 1) for c, v in a.items() if np.isfinite(v)}
+    r63 = C / C.shift(63) - 1
+    days = C.index[::-1][::5][:weeks][::-1]
+    out: dict = {"date": str(C.index[-1].date()), "w": [d.strftime("%y%m%d") for d in days], "kinds": {}}
+    secs: dict = {}
+    for t, i in tick.items():
+        u = uni.iloc[i]
+        if isinstance(u.get("sector"), str) and u["sector"] and code_of(u) in P:
+            secs.setdefault(u["sector"], []).append(code_of(u))
+    allg = [(k, "業種", v) for k, v in secs.items() if len(v) >= 5] + [(nm, kd, cs) for nm, kd, cs in groups if kd != "業種"]
+    for kind in dict.fromkeys(g[1] for g in allg):
+        X, Y, S = {}, {}, {}
+        for nm, kd, cs in allg:
+            cs = [c for c in cs if c in P]
+            if kd != kind or len(cs) < 3:
+                continue
+            tv = TV[cs].sum(axis=1)
+            t20 = rs_(tv, 20)
+            if kd != "業種" and float(t20.iloc[-1] / m20.iloc[-1]) > 0.5:   # 市場の半分を超えるもの（国策など）は、シェアの増減に意味が無いので載せない
+                continue
+            X[nm] = r63[cs].median(axis=1)
+            Y[nm] = ((t20 / m20) / (rs_(tv, 120) / m120) - 1) * 100
+            S[nm] = (len(cs), float(t20.iloc[-1]))
+        if not X:
+            continue
+        rk = (pd.DataFrame(X).rank(axis=1, pct=True) * 100).loc[days]
+        yy = pd.DataFrame(Y).loc[days]
+        f = lambda v: None if not np.isfinite(v) else round(float(v), 1)  # noqa: E731
+        out["kinds"][kind] = [{"n": nm, "m": S[nm][0], "tv": round(S[nm][1] / 1e8, 1), "x": [f(v) for v in rk[nm]], "y": [f(v) for v in yy[nm]]} for nm in X]
+    return out, att
+
+
 GCH: dict = {}   # v129：テーマ・業種の指数のチャート（{mkt}_gcharts.json）
 
 
@@ -1415,6 +1473,21 @@ def main(mkt: str) -> None:
         def getp(c):
             t_ = yahoo_ticker(mkt, c)
             return prices.get(t_) if t_ in prices else extra.get(t_)
+        try:   # v155：「地図」のページと、各銘柄の売買代金の増え方
+            mp_, att_ = map_data(prices, tick, uni, last_day, groups, getp, lambda u: str(u["code"]))
+            for rs in (rows, rows2):
+                for r in rs:
+                    r["att"] = att_.get(str(r["code"]))
+            with open(os.path.join(DOCS, f"{mkt}_map.json"), "w", encoding="utf-8") as f:
+                json.dump(mp_, f, ensure_ascii=False, separators=(",", ":"))
+            with open(os.path.join(DOCS, f"{mkt}.json"), "w", encoding="utf-8") as f:   # 銘柄の一覧はこの前に保存しているので、att を入れて保存し直す
+                json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+            if is_jp and rows2:
+                with open(os.path.join(DOCS, f"{mkt}_n225.json"), "w", encoding="utf-8") as f:
+                    json.dump(out2, f, ensure_ascii=False, separators=(",", ":"))
+            print("map", mp_["date"], {k: len(v) for k, v in mp_["kinds"].items()}, "att", len(att_))
+        except Exception as e:  # noqa: BLE001
+            print("map failed", repr(e), file=sys.stderr)
         gp = group_pages(groups, getp, names_, last_day)
         if gp:
             gp["market"], gp["date"] = mkt, str(last_day.date())
