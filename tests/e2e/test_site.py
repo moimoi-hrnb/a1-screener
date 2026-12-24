@@ -239,6 +239,40 @@ def test_late_fear_inputs(page, base_url, fear, late, ok, shown, held):
     assert not errors
 
 
+def test_star_sign_is_shown(page, base_url):
+    """★ありの緑：★の付く合図（判定4以上）のメモに出る。★の無い合図には出ない"""
+    seen = []
+
+    def rows(route):
+        res = route.fetch()
+        data = res.json()
+        # 実物の行を2つ借りて、★以外は同じ中身にする。その日の合図の有無で結果が変わらないように
+        for r, star in zip(data["rows"][:2], (1, 0)):
+            r.update(judge=5 if star else 4, star=star, fj=None, since=0, mcap=5000, secR3=0.9, mpA=1 if star else 5)
+            seen.append(r["code"])
+        route.fulfill(response=res, json=data)
+
+    def rules(route):
+        # サインは毎月選び直すので、★が採用された月の形に固定する
+        res = route.fetch()
+        data = res.json()
+        for q in data["rules"]:
+            q["sign"] = 1 if q["k"] == "star" else 0
+        route.fulfill(response=res, json=data)
+
+    page.route(re.compile(r"/data/jp\.json"), rows)
+    page.route(re.compile(r"/data/sign_rules\.json"), rules)
+    errors = _open(page, base_url, "jp")
+    page.wait_for_function("() => !!(SGR && SGR.rules)", timeout=30_000)
+    with_star, without = (page.locator("tr", has=page.get_by_text(c, exact=True)).locator("td.miss") for c in seen[:2])
+    sign = with_star.locator("span[title^='良いサイン']", has_text="★あり")
+    assert sign.count() == 1, "★の付く合図のメモに「★あり」が出ていない"
+    green = page.evaluate("() => { const e = document.body.appendChild(document.createElement('i')); e.style.color = 'var(--good)'; return getComputedStyle(e).color; }")
+    assert sign.evaluate("e => getComputedStyle(e).color") == green
+    assert without.count() == 1 and "★あり" not in without.inner_text()
+    assert not errors
+
+
 def test_footer_icon_and_private_data(page, base_url):
     _open(page, base_url, "jp")
     foot = page.locator("footer#foot").inner_text()

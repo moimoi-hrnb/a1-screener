@@ -334,7 +334,7 @@ const supAlert=r=>{if(mkt!=="jp") return ""; const sd=shD(r), g=r.mg; const o=[]
 let SGR=null; const sgrLoad=()=>{if(SGR!==null) return; SGR={}; fetch(`data/sign_rules.json?t=${Date.now()}`).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.rules){SGR=j; try{render();}catch(_){}}}).catch(()=>{});};
 const nn=v=>v!=null&&v===v;
 const SGF={rs95:r=>nn(r.rs)&&r.rs>=95, rs80:r=>nn(r.rs)&&r.rs<80, vol2:r=>nn(r.vol)&&r.vol>=2, vol12:r=>nn(r.vol)&&r.vol<1.2, up8:r=>nn(r.up)&&r.up>=8, up2:r=>nn(r.up)&&r.up<2,
-  adrm:r=>nn(r.adr)&&r.adr>=2&&r.adr<=3.5, adrh:r=>nn(r.adr)&&r.adr>=6, atrh:r=>nn(r.atrx)&&r.atrx>=8, wst2:r=>r.wStage===2, mpa0:r=>r.mpA===0, mpa13:r=>nn(r.mpA)&&r.mpA>=13, star:r=>r.star===1,
+  adrm:r=>nn(r.adr)&&r.adr>=2&&r.adr<=3.5, adrh:r=>nn(r.adr)&&r.adr>=6, atrh:r=>nn(r.atrx)&&r.atrx>=8, wst2:r=>r.wStage===2, mpa0:r=>r.mpA===0, mpa13:r=>nn(r.mpA)&&r.mpA>=13, star:r=>!!r.star,
   d25l:r=>nn(r.d25)&&r.d25<=8, d25h:r=>nn(r.d25)&&r.d25>=20, r20h:r=>nn(r.r20)&&r.r20>=30, r20l:r=>nn(r.r20)&&r.r20<=5, hi95:r=>nn(r.h52)&&r.h52>=0.95, hi75:r=>nn(r.h52)&&r.h52<0.75,
   tmpl:r=>r.tmpl===1, u200n:r=>r.u200===0, tv10:r=>nn(r.tv)&&r.tv>=10, tv1:r=>nn(r.tv)&&r.tv<1, attf:r=>nn(r.att)&&r.att>0&&nn(r.r20)&&r.r20<10};
 const SGS={rs95:"RS 95以上",rs80:"RS控えめ（80未満）",vol2:"出来高2倍以上",vol12:"出来高少なめ",up8:"上げ8%以上",up2:"上げ2%未満",adrm:"値幅ほどよい",adrh:"値幅大",atrh:"ATR倍8以上",wst2:"週足Stage2",
