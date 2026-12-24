@@ -889,10 +889,11 @@ const showPop=async(a,e)=>{const code=a.dataset.code, m=mkt; popCode=code; pop.c
   if(!d){pop.innerHTML=tb()+`<div class="ct"><b>${r.code} ${kbA(r.code,r.name,"sub")}</b></div><div class="sub">この銘柄のチャートはまだありません（次の更新から出ます）</div>`; placePop(e); return;}
   drawPop(r,d,e,tb); popMark();
   if(mkt==="jp"&&JQ.key){const z=await jqOne(code); if(popCode!==code||!z||!z.length) return; const mp=pop.querySelector(`.mgph[data-c="${code}"]`); if(!mp) return; const Wd=mp.querySelector("svg")?+mp.querySelector("svg").getAttribute("width"):(pop.querySelector(".cwrap svg")?+pop.querySelector(".cwrap svg").getAttribute("width"):460);
-    const M=new Map(z.map(q=>[String(q[0]),q])); for(const q of (d.mg||[])) M.set(String(q[0]),q); const mg=[...M.values()].sort((a,b)=>String(a[0]).localeCompare(String(b[0]))); mp.innerHTML=mgUSVG({...d,mg,_jq:1},Wd,10,null); placePop(e); return;}
+    const M=new Map(z.map(q=>[String(q[0]),q])); for(const q of (d.mg||[])) M.set(String(q[0]),q); const mg=[...M.values()].sort((a,b)=>String(a[0]).localeCompare(String(b[0]))); mp.innerHTML=mgUSVG({...d,mg,_jq:1},Wd,10,null); popFit(); placePop(e); return;}
   if(false&&mkt==="jp"&&TSK.key){const z=await tskOne(code); if(popCode!==code||!z) return; const ph=pop.querySelector(`.tskph[data-c="${code}"]`); const mp=pop.querySelector(`.mgph[data-c="${code}"]`), Wd=mp&&mp.querySelector("svg")?+mp.querySelector("svg").getAttribute("width"):(pop.querySelector(".cwrap svg")?+pop.querySelector(".cwrap svg").getAttribute("width"):460);
     if(mp&&mp.innerHTML) mp.innerHTML=mgUSVG(d,Wd,10,z); if(ph){ph.innerHTML=tskSVG(d,z,Wd,10); placePop(e);}}};
 // v131：チャートの描画を共通に（各銘柄・テーマ／業種の指数・市場の指数で同じチャート）。o.head＝題の行、o.bm＝重ねる市場の指数、o.title＝日足の題
+let popFit=()=>{};
 const drawPop=(r,d,e,tb,o={})=>{
   const j=r.fj||r.judge, wide=(TOUCH||innerWidth>=900)&&(d.w||d.m);
   // v104：画面に余裕があれば大きく（横1120px・縦760px以上）。日足 580×372、週足・月足 410×182
@@ -901,6 +902,10 @@ const drawPop=(r,d,e,tb,o={})=>{
   SH=big?182:140, SV=big?28:22, SF=big?10:9, DW=big?580:460, DH=big?396:300, DV=big?58:48;
   // v129：日足は1年（250本）。画面に余裕があれば日足を横に広げる（最大760px）
   if(big&&wide) DW=Math.max(580,Math.min(760,innerWidth-40-SW-62));
+  // v153：高さの低い画面（760px 未満）でも、横に余裕があれば日足を広げる
+  if(!big&&wide&&!TOUCH) DW=Math.max(460,Math.min(760,innerWidth-190-SW-62));
+  // v153：信用の段があると左の列が高くなり、週足・月足が縦長になるので、画面に余裕があれば横にも広げる（表のコードの列は隠さない）
+  if(big&&wide&&(d.mg||d.si)) SW=Math.max(SW,Math.min(460,innerWidth-190-DW-62));
   // v114：スマホを横向きにしたとき（横長）は PC と同じ横並び（左に日足、右に週足・月足）。画面の高さに収まる大きさで描く
   // v117：並べ方は「縦（日足→週足→月足）」と「横（左に日足、右に週足・月足）」を選べる。スマホの縦向き・横向きそれぞれで覚える（既定：縦向き＝縦、横向き＝横）
   const land=TOUCH&&!!wide&&layNow()==="h", lp=innerHeight>=innerWidth; pop.classList.toggle("land",land); pop.classList.toggle("lp",land&&lp);
@@ -911,15 +916,20 @@ const drawPop=(r,d,e,tb,o={})=>{
   const dl=`<div class="cl cl1 cld"><span title="高値の21EMAと安値の21EMAの帯。緑＝上向き、赤＝下向き"><i style="color:var(--ecu);border-top-width:6px;opacity:1"></i><i style="color:var(--ecd);border-top-width:6px;opacity:1;margin-left:1px"></i>21EMA<span class="tl">クラウド</span></span><span title="200日線。緑＝上向き、赤＝下向き"><i style="color:var(--good)"></i><i style="color:var(--neg);margin-left:1px"></i>200日線</span>${((d.vh&&d.vh.u.some(v=>v!=null))||(d.vl&&d.vl.u.some(v=>v!=null)))?`<span title="AVWAP STR auto：左の色＝前回高値を起点、右の色＝前回安値を起点にした AVWAP の帯（上限＝高値・下限＝安値）。濃い所＝上向きの区間">${d.vh?'<i style="color:var(--av1);border-top-width:6px;opacity:.6"></i>':''}${d.vl?`<i style="color:var(--av2);border-top-width:6px;opacity:.6${d.vh?';margin-left:1px':''}"></i>`:''}AVWAP</span>`:''}${j===2?LG("var(--j2)","指値",1):''}${j===1?LG("var(--j1)","高値抜け",1):''}${d.sg?'<span style="color:var(--j4)" title="過去6か月の合図の日（判定4になった最初の日）">▲ 合図</span>'+(d.sf?'<span style="color:#3d8ef0" title="月足パラボリックが上向きになってから1回目の合図（TradingView の Decision Panel の「初」と同じ）">▲ 初動</span>':''):(j>=2?'<span style="color:var(--j4)">▲ 合図</span>':'')}${d.pv?'<span title="Liquidity Pools（TradingView）の山谷：左右5本のピボット。点の緑＝切り上げ（高値・安値を前の山・谷より上げた）、赤＝切り下げ。薄い大きな●＝上位の格（左右10本でも山・谷）"><b style="color:var(--good)">•</b><b style="color:var(--neg)">•</b> 山谷<span class="tl">（<b style="color:var(--sub);opacity:.5">●</b>上位）</span></span>':''}${o.bm?`<span><i class="dash" style="color:var(--sub)"></i>${o.bmName||"市場"}</span>`:''}${KJ?'<span style="color:#e0a03a" title="高値期日：前回高値（と過去の高値）の日に制度信用で買った建玉の返済期限（6か月目の応当日の前営業日）までの矢印。点線は通過済み">→ 期日</span>':''}</div>`;
   const sideF=SH=>wide?`<div class="cside">${d.w?chartSVG(r,d.w,{noA:1,dates:"w",W:SW,PR:42,H1:SH,H2:SV,fs:SF,sar:1,sg:d.sg,sf:d.sf,title:"週足 2年"})+`<div class="cl cl1" title="線・帯の緑＝上向き、赤＝下向き"><span><i style="color:var(--good)"></i><i style="color:var(--neg);margin-left:1px"></i>30週線</span>${d.w.u?'<span><i style="color:var(--good);border-top-width:6px;opacity:.6"></i><i style="color:var(--neg);border-top-width:6px;opacity:.6;margin-left:1px"></i>MAクラウド</span>':''}${d.sg?'<span style="color:var(--j4)">▲ 合図</span>'+(d.sf?'<span style="color:#3d8ef0">▲ 初動</span>':''):''}${d.w.p?'<span><b style="color:var(--good)">•</b><b style="color:var(--neg)">•</b> パラボリック</span>':''}</div>`:''}${d.m?chartSVG(r,d.m,{dates:"m",W:SW,PR:42,H1:SH,H2:SV,fs:SF,sar:1,sg:d.sg,sf:d.sf,title:"月足 6年"})+`<div class="cl cl1" title="線・帯の緑＝上向き、赤＝下向き">${d.m.b?'<span><i style="color:var(--good)"></i><i style="color:var(--neg);margin-left:1px"></i>10か月線</span>':''}<span><i style="color:var(--good);border-top-width:6px;opacity:.6"></i><i style="color:var(--neg);border-top-width:6px;opacity:.6;margin-left:1px"></i>MAクラウド</span>${d.sg?'<span style="color:var(--j4)">▲ 合図</span>'+(d.sf?'<span style="color:#3d8ef0">▲ 初動</span>':''):''}<span><b style="color:var(--good)">•</b><b style="color:var(--neg)">•</b> パラボリック</span></div>`:''}</div>`:'';   /* v129：信用残は週足・月足の列の下（左の列が高くなりすぎないように） */
   const side=sideF(SH);
-  pop.classList.toggle("wide",!!wide); pop.classList.toggle("big",big); pop.classList.toggle("touch",TOUCH); pop.style.width=(big&&wide&&!TOUCH)?(DW+SW+62)+"px":"";
+  pop.classList.toggle("wide",!!wide); pop.classList.toggle("big",big); pop.classList.toggle("touch",TOUCH); pop.style.width=(wide&&!TOUCH&&(big||DW>460))?(DW+SW+62)+"px":"";
   pop.innerHTML=tb()+(o.head||`<div class="ct"><b>${r.code} ${kbA(r.code,r.name,"sub")}${hotB(r)}</b><span>${J[j]||""}　終値 <b>${px(r.close)}</b> <span class="${(r.up||0)>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}%</span></span></div>`)+
     `<div class="cwrap"><div>${vcsSVG(d,DW,46,land?8:10)}${chartSVG(r,d,{levels:1,noA:1,ema:1,pv:1,dates:"d",W:DW,H1:DH,H2:DV,fs:land?8:10,sg:d.sg,sf:d.sf,bm:o.bm,title:o.title||"日足 1年"})}${dl}${land?"":mdSVG(d,DW,10)}${land?"":`<div class="mgph" data-c="${r.code}">${mgUSVG(d,DW,10,null)}</div>`}</div>${side}</div>`;
-  // v116：日足の列と週足・月足の列の下の端をそろえる（凡例の行数や画面で高さがずれるので、描いてから測って日足の高さを直す）
-  const cw=pop.querySelector(".cwrap"); if(side&&cw&&getComputedStyle(cw).flexDirection==="row"){const L=cw.children[0], S=cw.children[1], df=S.offsetHeight-L.offsetHeight;
-    // v128：日足の列（VCS・信用残を含む）のほうが高いときは、画面に余裕があれば週足・月足を大きくしてそろえる（日足を縮めない）
-    const room=innerHeight-16-pop.offsetHeight;
-    if(df<-1&&!land&&room>1){const g=Math.min(-df,room); S.outerHTML=sideF(SH+Math.round(g/2)); const S2=cw.children[1], d2=S2.offsetHeight-L.offsetHeight; if(d2<-1&&DH+d2>220){const sv=L.querySelectorAll("svg")[d.vc?1:0]; if(sv) sv.outerHTML=chartSVG(r,d,{levels:1,noA:1,ema:1,pv:1,dates:"d",W:DW,H1:DH+d2,H2:DV,fs:land?8:10,sg:d.sg,sf:d.sf,bm:o.bm,title:o.title||"日足 1年"});}}
-    else if(Math.abs(df)>1&&DH+df>120){const sv=L.querySelectorAll("svg")[d.vc?1:0]; if(sv) sv.outerHTML=chartSVG(r,d,{levels:1,noA:1,ema:1,pv:1,dates:"d",W:DW,H1:DH+df,H2:DV,fs:land?8:10,sg:d.sg,sf:d.sf,bm:o.bm,title:o.title||"日足 1年"});}}
+  // v153：左（日足・乖離率・信用）と右（週足・月足）の下の端をそろえる。高さは「2つの列の高いほう」、画面に収まらなければ画面いっぱい。
+  //   以前は画面の余りだけで週足・月足を伸ばし、足りない分を日足から削っていたため、画面に空きがあっても日足がつぶれた。
+  //   信用残を過去10年分に差し替えたあと（段の高さが変わる）も popFit() で合わせ直す
+  let dh=DH, sh=SH; const dayS=h=>chartSVG(r,d,{levels:1,noA:1,ema:1,pv:1,dates:"d",W:DW,H1:h,H2:DV,fs:land?8:10,sg:d.sg,sf:d.sf,bm:o.bm,title:o.title||"日足 1年"});
+  popFit=()=>{const cw=pop.querySelector(".cwrap"); if(!cw||!cw.children[1]||getComputedStyle(cw).flexDirection!=="row") return;
+    const L=cw.children[0], h=x=>x.getBoundingClientRect().height, L0=h(L)-dh+DH, S0=h(cw.children[1])-2*(sh-SH)*(d.w&&d.m?1:0.5), head=pop.offsetHeight-h(cw);
+    const T=land?S0:Math.min(Math.max(L0,S0),innerHeight-16-head);
+    const nd=Math.max(land?120:200,Math.round(DH+T-L0)), k=d.w&&d.m?2:1, ns=Math.max(110,Math.round(SH+(T-S0)/k));
+    if(nd!==dh){const sv=L.querySelectorAll("svg")[d.vc?1:0]; if(sv){sv.outerHTML=dayS(nd); dh=nd;}}
+    if(!land&&ns!==sh){cw.children[1].outerHTML=sideF(ns); sh=ns;}};
+  popFit();
   placePop(e);};
 ["body","secbox"].forEach(id=>document.getElementById(id).addEventListener("mouseover",e=>{if(TOUCH||pinOn()) return; const a=e.target.closest("a[data-code]"); if(a) showPop(a,e);}));
 ["body","secbox"].forEach(id=>document.getElementById(id).addEventListener("click",e=>{if(!TOUCH&&!pinOn()) return; const a=e.target.closest("a[data-code]"); if(!a) return; e.preventDefault(); showPop(a,e);}));
@@ -947,12 +957,12 @@ const showGPop=async(el,e,ixName)=>{const name=ixName||el.dataset.g, m=mkt, key=
   // v151：指数の信用残の過去10年（J-Quants、合言葉で開いたとき）。構成銘柄の合計
   if(ixName&&mkt==="jp"&&d.ix&&JQ.key){const fk_=name==="TOPIX"?"_ix_topix":name==="日経225"?"_ix_n225":null; if(!fk_) return; const z=await jqOne(fk_); if(popCode!==key||!z||!z.length) return;
     const mp=pop.querySelector(`.mgph[data-c="${name}"]`); if(!mp) return; const Wd=mp.querySelector("svg")?+mp.querySelector("svg").getAttribute("width"):(pop.querySelector(".cwrap svg")?+pop.querySelector(".cwrap svg").getAttribute("width"):460);
-    const M=new Map(z.map(q=>[String(q[0]),q])); for(const q of (d.mg||[])) M.set(String(q[0]),q); const mg=[...M.values()].sort((a,b)=>String(a[0]).localeCompare(String(b[0]))); mp.innerHTML=mgUSVG({...d,mg,_jq:1},Wd,10,null); placePop(e);}};
+    const M=new Map(z.map(q=>[String(q[0]),q])); for(const q of (d.mg||[])) M.set(String(q[0]),q); const mg=[...M.values()].sort((a,b)=>String(a[0]).localeCompare(String(b[0]))); mp.innerHTML=mgUSVG({...d,mg,_jq:1},Wd,10,null); popFit(); placePop(e);}};
 // v131：環境のカードの指数（TOPIX・日経225・S&P500）にマウスを乗せる（スマホは押す）と、その指数のチャート
 document.getElementById("status").addEventListener("mouseover",e=>{if(TOUCH||pinOn()) return; const c=e.target.closest("[data-ixc]"); if(c) showGPop(c,e,c.dataset.ixc);});
 document.getElementById("status").addEventListener("mouseout",e=>{if(TOUCH||pinOn()) return; const c=e.target.closest("[data-ixc]"); if(c&&!c.contains(e.relatedTarget)&&popCode&&String(popCode).startsWith("g:")){popCode=null; pop.style.display="none"; pop.style.width="";}});
 document.getElementById("status").addEventListener("mousemove",e=>{if(TOUCH||pinOn()) return; if(pop.style.display==="block"&&e.target.closest("[data-ixc]")) placePop(e);});
-document.getElementById("status").addEventListener("click",e=>{if(!TOUCH&&!pinOn()) return; const c=e.target.closest("[data-ixc]"); if(!c||e.target.closest("button")) return; e.stopPropagation(); showGPop(c,e,c.dataset.ixc);});
+document.getElementById("status").addEventListener("click",e=>{if(!TOUCH&&!pinOn()) return; const c=e.target.closest("[data-ixc]"), bt=e.target.closest("button"); if(!c||(bt&&!(pinOn()&&bt===c))) return; e.stopPropagation(); showGPop(c,e,c.dataset.ixc);});   // v153：固定中は基準の指数のボタンでもチャートを出す
 ["mouseover"].forEach(ev=>document.getElementById("secbox").addEventListener(ev,e=>{if(TOUCH||pinOn()) return; const g=e.target.closest(".gnm"); if(g) showGPop(g,e);}));
 document.getElementById("secbox").addEventListener("mouseout",e=>{if(TOUCH||pinOn()) return; const g=e.target.closest(".gnm"); if(g&&!g.contains(e.relatedTarget)&&popCode&&String(popCode).startsWith("g:")){popCode=null; pop.style.display="none"; pop.style.width="";}});
 document.getElementById("secbox").addEventListener("mousemove",e=>{if(TOUCH||pinOn()) return; if(pop.style.display==="block"&&e.target.closest(".gnm")) placePop(e);});
