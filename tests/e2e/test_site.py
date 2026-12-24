@@ -145,10 +145,12 @@ def _fear(value, last, ok=1):
     return change
 
 
-def _old_day(m):
+def _old_day(value):
     """当日の行ごと無い：値も推移の最後も前の日の値で埋まり、日付だけが古い"""
-    m["fear"], m["fearD"], m["mktOK"] = 45.0, "2020-01-06", 1
-    m["series"]["fg"][-1] = 45.0
+    def change(m):
+        m["fear"], m["fearD"], m["mktOK"] = value, "2020-01-06", 1
+        m["series"]["fg"][-1] = value
+    return change
 
 
 def _no_series(m):
@@ -176,14 +178,22 @@ def test_missing_fear_index_warns(page, base_url, change, text):
     assert not errors
 
 
-def test_fear_index_from_older_day_warns(page, base_url):
+@pytest.mark.parametrize("value,held", [(45.0, False), (35.0, True)])
+def test_fear_index_from_older_day_warns(page, base_url, value, held):
     """当日の値が無く前の日の値で判定した日は、「買える」と言い切らず、いつの値かを出す"""
-    _edit_us(page, _old_day)
+    _edit_us(page, _old_day(value))
     errors = _open(page, base_url, "us")
     warn = page.locator("#fearwarn")
-    assert warn.is_visible() and "1/6 の値（45.0）で判定" in warn.inner_text()
+    assert warn.is_visible() and f"1/6 の値（{value}" in warn.inner_text()
     card = page.locator("#status .card", has_text="恐怖指数（再現）").inner_text()
-    assert "1/6 の値 45.0" in card and "買える" not in card
+    assert f"1/6 の値 {value}" in card and "買える" not in card
+    assert ("前の日の値で見送り中" in card) == held
+    # 検索で文字を打っても、同じ注意を書き直さない
+    page.evaluate("""() => { window.nW = 0; new MutationObserver(m => { window.nW += m.length; })
+        .observe(document.querySelector('#fearwarn'), {childList: true, subtree: true, characterData: true}); }""")
+    page.locator("#q").press_sequentially("AAPL")
+    page.wait_for_timeout(200)
+    assert page.evaluate("() => window.nW") == 0
     assert not errors
 
 
