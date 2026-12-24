@@ -20,29 +20,24 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import research_cloud as RC  # noqa: E402
-import research_rank2 as R2  # noqa: E402
+import research_signs as S  # noqa: E402
 
-ROOT = R2.ROOT
-OUT = R2.OUT
+ROOT, OUT = S.ROOT, S.OUT
 PERS = [("2008–14", "2008", "2015"), ("2015–19", "2015", "2020"), ("2020–22", "2020", "2023"), ("2023–26", "2023", "2027"),
         ("全期間 2008–26", "2008", "2027")]
 
 
 def cdiff(y, m, month):
-    """サインあり − なし と、月ごとのかたまりの標準誤差"""
-    y1, y0 = y[m], y[~m]
-    if len(y1) < 20 or len(y0) < 20:
-        return None
-
-    def cse(v, mo):
-        e = (v - v.mean()).groupby(mo).sum()
-        return float((e ** 2).sum()) / len(v) ** 2
-    se = np.sqrt(cse(y1, month[m]) + cse(y0, month[~m]))
-    return float(y1.mean() - y0.mean()), float(se), int(len(y1)), int(len(y0))
+    """サインあり − なし と、月ごとのかたまりの標準誤差。式は判定のメモのサインと同じもの（research_signs.cdiff）を使う。
+    以前は「あり」と「なし」の誤差を別々に足していて、小さく出ていた。どちらかが30回未満なら比べない"""
+    r = S.cdiff(y, m, month)
+    return r and (r["m"], r["se"], r["n"], int((~m).sum()))
 
 
 def main():
+    import research_cloud as RC          # 株価を取る道具が要るので、ここで読む（tests/calc は pandas と numpy だけで動かす）
+    import research_rank2 as R2
+
     res = json.load(open(os.path.join(OUT, "rank_trades.json")))
     df = R2.RK.prep(res["jp"])
     df = df[df["date"] >= "2008-01-01"].reset_index(drop=True)
