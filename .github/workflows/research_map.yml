@@ -1,21 +1,13 @@
 name: research_map
-# v154：業種マップ（強さ×資金の向き）の検証と試作のデータ（src/research_map.py）、話題の量の下調べ（src/news_probe.py）
+# v154：業種マップ（強さ×資金の向き）の検証と試作のデータ（src/research_map.py）
 on:
   workflow_dispatch:
   push:
-    paths: ["src/research_map.py", "src/news_probe.py", ".github/workflows/research_map.yml"]
+    paths: ["src/research_map.py", ".github/workflows/research_map.yml"]
 permissions:
   contents: write
 concurrency: {group: research-map, cancel-in-progress: true}
 jobs:
-  news:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
-      - run: pip install requests && python src/news_probe.py
   run:
     runs-on: ubuntu-latest
     timeout-minutes: 200

@@ -35,6 +35,9 @@ YN = {"share": "売買代金シェアの変化", "net": "上げ下げの売買�
 def frames(prices, start):
     C = pd.DataFrame({t: p["close"] for t, p in prices.items()}).sort_index()
     C = C[C.index >= start].astype("float32")
+    n = C.notna().sum(axis=1)
+    while len(C) > 30 and n.iloc[-1] < 0.7 * n.iloc[-21:-1].median():   # 取り込み途中の最終日（株価がほとんど空）は使わない
+        C, n = C.iloc[:-1], n.iloc[:-1]
     V = pd.DataFrame({t: p["volume"] for t, p in prices.items()}).reindex(C.index).astype("float32")
     return C, C * V
 
@@ -112,6 +115,13 @@ def signal_test(A, df, sec):
                 r = cdiff(y[sub], pd.Series(q[sub] == n, index=y[sub].index), df["mon"])
                 cells.append("—" if r is None else f"{r['m']:+.1f}±{r['se']:.1f}（{r['n']}）")
             L.append(f"| {YN[k]} | {QN[n]} | " + " | ".join(cells) + " |")
+        for nm, u, v in (("強い業種の中：流入 − 流出", "SI", "SO"), ("弱い業種の中：流入 − 流出", "WI", "WO")):
+            cells = []
+            for _, a, z in PERS:
+                sub = ((yr >= a) & (yr < z)).to_numpy() & np.isin(q, [u, v])
+                r = cdiff(y[sub], pd.Series(q[sub] == u, index=y[sub].index), df["mon"])
+                cells.append("—" if r is None else f"{r['m']:+.1f}±{r['se']:.1f}（{r['n']}）")
+            L.append(f"| {YN[k]} | {nm} | " + " | ".join(cells) + " |")
     return L + [""]
 
 
