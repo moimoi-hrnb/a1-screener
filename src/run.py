@@ -1338,7 +1338,7 @@ def main(mkt: str) -> None:
         ixc = idx["close"]
         m200 = ixc.rolling(200).mean().iloc[-1]
         any_row = rows[0] if rows else {}
-        from fg import last_value
+        from fg import last_value, late_inputs
         fear, fear_d = last_value(fgs, last_day)
         return {
             "index": name,
@@ -1354,6 +1354,7 @@ def main(mkt: str) -> None:
             "mktOK": any_row.get("mkt"),
             "fear": fear,
             "fearD": fear_d,   # 恐怖指数の値の日付（データの日付より古ければ、サイトに注意を出す）
+            "fearLate": late_inputs(fgs, last_day),   # まだ届いていない材料（呼び名・最後の日付・何取引日ぶん古いか）
         }
     mkt_info = market_info(rows, idx, idx_t, "TOPIX" if is_jp else "S&P500")
     mkt_info["series"] = market_series(idx, MSF[0])

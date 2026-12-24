@@ -141,6 +141,7 @@ def _fear(value, last, ok=1):
     def change(m):
         m["fear"], m["mktOK"] = value, ok
         m.pop("fearD", None)   # 日付が無い古いデータでも見分けられること
+        m["fearLate"] = []     # 実物のデータは、早い更新のあと材料が未着のことがある（それで結果を変えない）
         m["series"]["fg"][-1] = last
     return change
 
@@ -205,6 +206,36 @@ def test_fear_index_present_has_no_warning(page, base_url, value, text):
     errors = _open(page, base_url, "us")
     assert page.locator("#fearwarn").is_hidden()
     assert text in page.locator("#status .card", has_text="恐怖指数（再現）").inner_text()
+    assert not errors
+
+
+UD, HL = ["上げ・下げの出来高", "2026-01-06", 1], ["新高値・新安値の数", "2026-01-05", 2]
+NV = ["上げ・下げの出来高", None, 250]
+
+
+@pytest.mark.parametrize("fear,late,ok,shown,held", [
+    (47.1, [UD], 1, False, True),    # 1日の遅れで40から遠い：カードだけ
+    (46.9, [UD], 1, True, True), (33.1, [UD], 1, True, True),   # 40の前後7以内
+    (32.9, [UD], 1, False, True),
+    (70.0, [NV], 1, True, True),     # 値が1つも無い
+    (70.0, [HL], 1, True, True),     # 2日以上古い
+    (41.0, [UD], 0, True, True),     # 地合い①が×
+    (41.0, [], 1, False, False),     # 遅れなし
+])
+def test_late_fear_inputs(page, base_url, fear, late, ok, shown, held):
+    """材料が未着の日：カードに「確定前」。結果が変わりうるときだけ注意を出す"""
+    date = json.loads((DOCS / "data/us.json").read_text(encoding="utf-8"))["date"]
+    _edit_us(page, lambda m: (_fear(fear, fear, ok)(m), m.update(fearD=date, fearLate=late)))
+    errors = _open(page, base_url, "us")
+    warn = page.locator("#fearwarn")
+    assert warn.is_visible() == shown
+    if shown:
+        t = warn.inner_text()
+        assert late[0][0] + (f"は 1/{late[0][1][-1]} まで" if late[0][1] else "は値なし") in t
+        assert ("もともと見送り" in t) == (not ok)
+        assert ("40をまたぐ" in t) == bool(ok and late[0][2] == 1)
+    card = page.locator("#status .card", has_text="恐怖指数（再現）").inner_text()
+    assert ("確定前" in card) == held and ("見送り" if fear < 40 else "買える") in card.split("\n")[1]
     assert not errors
 
 

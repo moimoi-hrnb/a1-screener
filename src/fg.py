@@ -98,7 +98,34 @@ def last_value(fgs: pd.Series | None, day) -> tuple[float | None, str | None]:
     return (round(float(s.iloc[-1]), 1), str(s.index[-1].date())) if len(s) else (None, None)
 
 
+# 材料の画面での呼び名。PREV は、もともと前の取引日の値を使う材料（compute の al(…, True)）
+NAMES = {"hi": "新高値・新安値の数", "lo": "新高値・新安値の数", "uv": "上げ・下げの出来高", "dv": "上げ・下げの出来高",
+         "pc": "プット・コール比率", "agg": "債券ETF（AGG）", "vx": "VIX", "hy": "ハイイールド債の金利差"}
+PREV = ("vx", "hy")
+
+
+def late_inputs(fgs: pd.Series | None, day) -> list[list]:
+    """day の恐怖指数に、まだ届いていない材料：[呼び名, 最後の値の日付（1つも無ければ None）, 何取引日ぶん古いか]。サイトの表示用（計算には使わない）。
+    compute は届いていない材料を前の値で埋めるので、値と日付だけでは見分けられない。
+    冬時間は新高値・新安値が引け+60〜75分、上げ・下げの出来高が引け+105〜120分に届く（research/ready/us の計測）。"""
+    last = fgs.attrs.get("last") if fgs is not None else None
+    ses = fgs.index[fgs.index <= day] if fgs is not None else []
+    if not last or len(ses) < 2:
+        return []
+    out: dict[str, list] = {}
+    for k, nm in NAMES.items():
+        want, d = ses[-2] if k in PREV else ses[-1], last[k]
+        if not pd.isna(d) and d >= want:
+            continue
+        n = len(ses) if pd.isna(d) else int((ses > d).sum())   # day から数える。PREV は遅れた時点で2以上（必ず注意が出る）
+        if n > out.get(nm, [nm, None, 0])[2]:
+            out[nm] = [nm, None if pd.isna(d) else str(d.date()), n]
+    return list(out.values())
+
+
 def load() -> pd.Series:
     import tvhist
     data = {k: tvhist.history(s, 3000) for k, s in SYMS.items()}
-    return compute(data)
+    fgs = compute(data)
+    fgs.attrs["last"] = {k: d["close"].dropna().index.max() for k, d in data.items()}
+    return fgs
