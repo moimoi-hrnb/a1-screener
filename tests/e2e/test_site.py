@@ -101,6 +101,30 @@ def test_map_page(page, base_url, market):
     assert not errors, f"地図でスクリプトのエラー: {errors[:3]}"
 
 
+@pytest.mark.parametrize("width", [1400, 390], ids=["PC", "スマホ"])
+@pytest.mark.parametrize("market", ["jp", "us"])
+def test_map_labels_and_edges(page, base_url, market, width):
+    """地図の丸：どれにも名前が出る。端の丸を選んでも、丸と右上の数字が図の外に切れない"""
+    page.set_viewport_size({"width": width, "height": 900 if width > 500 else 844})
+    _open(page, base_url, market)
+    page.locator("#mpbtn").click()
+    page.wait_for_selector("#mp svg.map text", timeout=30_000)
+    if not page.evaluate("() => !!MP.data"):
+        pytest.skip("地図のデータがまだ無い")
+    # いちばん小さい丸（半径15、文字の入る幅は13.5）でも、すべての銘柄の名前が出る
+    missing = page.evaluate("() => data.rows.map(r => r.name).filter(n => n && !mpTxt(n, 13.5)).slice(0, 5)")
+    assert not missing, f"小さい丸で名前が出ない銘柄: {missing}"
+    for kind in page.evaluate("() => [...document.querySelectorAll('#mp [data-v]')].map(b => b.dataset.v)"):
+        page.locator(f'#mp [data-v="{kind}"]').click()
+        blank = page.evaluate("() => [...document.querySelectorAll('#mp svg.map g.pt')].filter(g => !g.querySelector('text')).length")
+        assert blank == 0, f"地図（{kind}）に名前の無い丸が {blank} 個ある"
+        cut = page.evaluate("""() => { const el = document.querySelector('#mp svg.map'), W = el.clientWidth, H = el.clientHeight, bad = [];
+            for (const id of MP.hits.map(o => o.id)) { MP.sel = id; mpDraw(); const o = MP.hits.find(z => z.id === id), b = o.r * .72 + 8.75;
+              if (o.cx - o.r < 0 || o.cx + Math.max(o.r, b) > W || o.cy - Math.max(o.r, b) < 0 || o.cy + o.r > H) bad.push(o.n); }
+            MP.sel = null; mpDraw(); return bad; }""")
+        assert not cut, f"地図（{kind}）で選ぶと図の外に切れる丸: {cut[:5]}"
+
+
 def test_footer_icon_and_private_data(page, base_url):
     _open(page, base_url, "jp")
     foot = page.locator("footer#foot").inner_text()
