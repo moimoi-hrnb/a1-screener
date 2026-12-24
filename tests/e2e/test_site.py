@@ -70,20 +70,27 @@ def test_theme_panel(page, base_url):
     assert not errors, f"テーマ・業種でスクリプトのエラー: {errors[:3]}"
 
 
-def test_map_page(page, base_url):
+@pytest.mark.parametrize("market", ["jp", "us"])
+def test_map_page(page, base_url, market):
     """地図（v155）：開く・種類を切り替える・丸を押すと中身が出る・閉じる。データがまだ無いときは、その旨が出る"""
-    errors = _open(page, base_url, "jp")
+    errors = _open(page, base_url, market)
     page.locator("#mpbtn").click()
     page.wait_for_selector("#mp svg.map text", timeout=30_000)
     if page.evaluate("() => !!MP.data"):
-        for kind, least in (("テーマ", 10), ("業種", 25)):
+        for kind, least in (("テーマ", 10), ("業種", 15)):
             page.locator(f'#mp [data-v="{kind}"]').click()
             n = page.locator("#mp svg.map g.pt").count()
             assert n >= least, f"地図（{kind}）の丸が {n} 個しか出ていない"
         page.locator("#mp svg.map g.pt").first.click()
         page.wait_for_selector("#mp .sd .kv", timeout=5_000)
-        # 丸の中心は、自分の区画の外に出ない（A1の銘柄：縦の線と横の線で分かれる）
+        # テーマから銘柄の地図へ（v156）
+        page.locator("#mp [data-km]").click()
+        assert page.evaluate("() => MP.hits.length") > 0, "テーマの銘柄の地図に丸が出ていない"
+        # 丸の中心は、自分の区画の外に出ない（銘柄：縦の線と横の線で分かれる）
         page.locator('#mp [data-v="K"]').click()
+        assert page.evaluate("() => MP.hits.length") > 0, "銘柄の地図に丸が出ていない"
+        page.locator('#mp [data-sc="all"]').click()
+        assert page.evaluate("() => MP.hits.length") >= 30, "全銘柄の地図に丸が出ていない"
         bad = page.evaluate("""() => MP.hits.filter(o => { const b = o.bz; return b && o.id !== MP.sel &&
             (o.cx < b[0] - 1 || o.cx > b[1] + 1 || o.cy < b[2] - 1 || o.cy > b[3] + 1); }).length""")
         assert bad == 0, f"区画の外にずれた丸が {bad} 個ある"

@@ -1478,6 +1478,7 @@ def main(mkt: str) -> None:
             for rs in (rows, rows2):
                 for r in rs:
                     r["att"] = att_.get(str(r["code"]))
+            mp_["att"] = att_   # v156：地図のファイルだけで銘柄の地図も描けるようにする
             with open(os.path.join(DOCS, f"{mkt}_map.json"), "w", encoding="utf-8") as f:
                 json.dump(mp_, f, ensure_ascii=False, separators=(",", ":"))
             with open(os.path.join(DOCS, f"{mkt}.json"), "w", encoding="utf-8") as f:   # 銘柄の一覧はこの前に保存しているので、att を入れて保存し直す
