@@ -93,8 +93,8 @@ footer{color:var(--sub);font-size:12px;margin-top:12px;line-height:1.7}
 .empty{padding:30px;text-align:center;color:var(--sub)}
 @media (max-width:600px){.badge{min-width:0;font-size:12px;padding:2px 6px}.status{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:4px}.status>.card{flex:0 0 46%;scroll-snap-align:start}.status>.cp1{order:-2}.status>.cp2{order:-1}.card .v{font-size:15px}th,td{padding:6px 7px}}
 /* v63：コードにマウスを乗せるとチャート */
-#mp{position:fixed;inset:0;z-index:45;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;--mg:#7fe0b0;--my:#f4d060;--mr:#f3a6a4;--mt:.13}
-:root[data-theme=light] #mp{--mg:#6fd3a3;--my:#f2cb55;--mr:#f0a19e;--mt:.2}
+#mp{position:fixed;inset:0;z-index:45;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;--mg:#7fe0b0;--my:#f4d060;--mr:#f3a6a4;--mbl:#8fc4f7;--mt:.13}
+:root[data-theme=light] #mp{--mg:#6fd3a3;--my:#f2cb55;--mr:#f0a19e;--mbl:#7db6f0;--mt:.2}
 #mp .in{max-width:1280px;margin:0 auto;padding:10px 14px 40px}
 #mp .hd{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;padding:4px 0 10px}
 #mp h2{font-size:18px;margin:0}#mp h3{font-size:16px;margin:0}
@@ -623,7 +623,7 @@ const mpSig=()=>(data&&data.rows||[]).filter(r=>r.judge>=1);
 const mpOf=(n,kind)=>mpSig().filter(r=>kind==="業種"?r.sector===n:kind==="新テーマ"?(r.thn||[]).includes(n):(r.themes||[]).includes(n));
 // 見た目：名前を丸の中に入れ、丸どうしは重ならないようにずらし（元の位置へ細い線）、4つの区画を薄く塗る。真ん中付近（全体の±15%）は「どちらでもない」で色なし
 //   A1の銘柄は、検証した線（売買代金 0%・上げ +10%）と区画をぴったり合わせるため、真ん中の帯は置かない
-const mpAX=()=>{const q=mpRule(), g=q&&q.sign>0; return MP.v==="K"?{x0:-55,x1:85,xm:0,bx:0,y0:-13,y1:37,ym:10,by:0,xl:"売買代金の増え方",xa:"← 減った",xb:"増えた →",yl:"20日の上げ（％）",ya:"← 下落",yb:"上昇 →",q:["株価が先","そろって上","静か","注目が先"],c:["my","my",null,g?"mg":"my"],xt:[-50,-25,0,25,50,75],yt:[-10,0,10,20,30]}
+const mpAX=()=>{const q=mpRule(), g=q&&q.sign>0; return MP.v==="K"?{x0:-55,x1:85,xm:0,bx:0,y0:-13,y1:37,ym:10,by:0,xl:"売買代金の増え方",xa:"← 減った",xb:"増えた →",yl:"20日の上げ（％）",ya:"← 下落",yb:"上昇 →",q:["株価が先","そろって上","静か","注目が先"],c:["my","my",null,g?"mg":"mbl"],xt:[-50,-25,0,25,50,75],yt:[-10,0,10,20,30]}
   :{x0:0,x1:100,xm:50,bx:7.5,y0:-40,y1:40,ym:0,by:6,xl:"3か月の強さの順位",xa:"← 弱い",xb:"強い →",yl:"売買代金シェアの増減（％）",ya:"← 資金は減",yb:"資金は増 →",q:["弱い・資金は増","強い・資金も増","弱い・資金も減","強い・資金は減"],c:["my","mg","mr","my"],xt:[0,25,50,75,100],yt:[-40,-20,0,20,40]};};
 const mpQ=(o,a)=>Math.abs(o.x-a.xm)<a.bx||Math.abs(o.y-a.ym)<a.by?-1:(o.y>=a.ym?0:2)+(o.x>a.xm?1:0);
 // 丸の中の文字：いちばん大きく入る分け方（1〜3行）を選ぶ。入らなければ null
@@ -648,8 +648,8 @@ function mpRender(){const K=MP.v==="K", D=MP.data, vs=["テーマ","新テーマ
   const per=v=>(v||[]).map(p=>p?mpS(p.m)+"%":"—").join("／");
   const nt=K?[`丸1つが、いま A1 の合図が出ている1銘柄。色は区画、右上の数字は判定（1 スタンバイ〜5 ★本命）、大きさは売買代金。重なる丸は区画の中で少しずらし、元の位置へ細い線（選ぶと正しい位置に戻る）。端の丸は、図の外の値も含む。15・30 に絞っても、判定2以上は優先して出す`,
       `横＝最近20日の売買代金が、120日の平均よりどれだけ増えたか（市場全体の増減を差し引いたもの）。縦＝20日の騰落率`,
-      mkt!=="jp"?"米国株では検証していないので、色は位置の色分けだけ":!q?"「注目が先」の検証の結果を読み込めないので、色は位置の色分けだけ":q.sign>0?`<b style="color:var(--good)">緑の「注目が先」</b>＝売買代金は増えたが、20日の上げはまだ+10%未満。同じ月のほかの合図より平均 ${mpS(q.all.m)}%（±${q.all.se}、${q.all.n.toLocaleString()}回）。期間ごと（2008–14／2015–19／2020–22／2023–26）は ${per(q.per)}${q.adj?`。25日線に近いなど、ほかのサインの影響を差し引いた上乗せは ${mpS(q.adj.m)}%（±${q.adj.se}）`:""}。差は小さいので、候補を比べるときの材料に`:`「注目が先」は、同じ月のほかの合図より平均 ${q.all?mpS(q.all.m)+"%":"—"}（期間ごと ${per(q.per)}）だが、${q.why}ので緑にはしない`,
-      "黄色と灰色の区画は、期間によって向きが変わる（research/map_summary.md）。良し悪しの色ではない"]
+      mkt!=="jp"?"米国株では検証していないので、色は位置の色分けだけ":!q?"「注目が先」の検証の結果を読み込めないので、色は位置の色分けだけ":q.sign>0?`<b style="color:var(--good)">緑の「注目が先」</b>＝売買代金は増えたが、20日の上げはまだ+10%未満。同じ月のほかの合図より平均 ${mpS(q.all.m)}%（±${q.all.se}、${q.all.n.toLocaleString()}回）。期間ごと（2008–14／2015–19／2020–22／2023–26）は ${per(q.per)}${q.adj?`。25日線に近いなど、ほかのサインの影響を差し引いた上乗せは ${mpS(q.adj.m)}%（±${q.adj.se}）`:""}。差は小さいので、候補を比べるときの材料に`:`青の「注目が先」（売買代金は増えたが、20日の上げは+10%未満）は、単独では同じ月のほかの合図より平均 ${q.all?mpS(q.all.m)+"%":"—"}（2008–14／2015–19／2020–22／2023–26：${per(q.per)}）。${q.adj?`ただし「25日線に近い」など既にあるサインの影響を差し引くと ${mpS(q.adj.m)}%（±${q.adj.se}）で、上乗せははっきりしない。そのため良いサイン（緑）にはしていない`:`${q.why}ため、緑にはしていない`}`,
+      "色は位置の色分けで、買いの良し悪しではない。ほかの区画は、期間によって向きが変わる（research/map_summary.md）。毎月検証し直す"]
     :[`横＝${MPL[MP.v]}どうしで比べた、3か月の騰落率（中央値）の順位。縦＝市場全体の売買代金に占める割合が、120日の平均より最近20日でどれだけ増えたか`,
       `右上の小さな数字＝いま A1 の合図が出ている銘柄の数（最新の日。週を戻しても変わらない）。大きさは売買代金。名前が見えるように、重なる丸は区画の中で少しずらし、元の位置へ細い線を引いている（選ぶと正しい位置に戻る）`,
       `丸を押すと、4週前からの動きと合図の銘柄が出る。「再生」で${D?D.w.length-1:12}週前からの動き`,
