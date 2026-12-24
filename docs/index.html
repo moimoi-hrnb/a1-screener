@@ -415,10 +415,15 @@ function render(){ try{ if(typeof fUpd==="function") setTimeout(fUpd,0);}catch(_
   const fgNo=mkt==="us"&&(m.fear==null||!!(S&&S.fg&&S.fg.length&&S.fg[S.fg.length-1]==null));
   // その日の行ごと無いときは、判定も前の日の値を使う（推移の最後も前の日の値なので、日付 fearD で見分ける）
   const fgOld=mkt==="us"&&!fgNo&&!!m.fearD&&m.fearD<data.date, fgOd=fgOld?`${+m.fearD.slice(5,7)}/${+m.fearD.slice(8,10)}`:"";
-  const fw=document.getElementById("fearwarn"); fw.hidden=!(fgNo||fgOld);
-  const fwT=fgNo||fgOld?`<b>⚠ この日の恐怖指数を取得できていません。</b>${m.mktOK?(fgOld?`取れているのは ${fgOd} の値（${fmt(m.fear,1)}${m.fear<40?"、40未満":""}）までです。この日の値なら、出る合図が変わる可能性があります。`:"40未満なら見送るはずの合図が、そのまま表に出ている可能性があります。")+"買う前に、CNN の Fear &amp; Greed Index が40以上かを確かめてください（このサイトの値は再現なので、少し違うことがあります）。":"地合い①が×なので、新しい買いはもともと見送りです。"}`:"";
+  // 材料の一部がまだ届いていないとき（fearLate）。1取引日の遅れは冬の早い更新で毎日あるので、カードに「確定前」と出すだけにする。
+  // 注意を出すのは、40の前後7以内か、2取引日以上古いとき（VIX と金利差は前日の値を使うので、遅れれば必ずこちら）。
+  // 7の根拠：2020〜26年の1,754日で、当日の値を使う材料4組の遅れ方15通りを試し、ずれは最大6.42。この幅の外で40をまたいだ日は無い
+  const fgL=mkt==="us"&&!fgNo&&!fgOld?(m.fearLate||[]):[], fgLn=fgL.map(x=>x[0]+(x[1]?`は ${+x[1].slice(5,7)}/${+x[1].slice(8,10)} まで`:"は値なし")).join("、");
+  const fgL2=fgL.some(x=>x[2]>1), fgLW=fgL.length>0&&(fgL2||Math.abs(m.fear-40)<7);
+  const fw=document.getElementById("fearwarn"); fw.hidden=!(fgNo||fgOld||fgLW);
+  const fwT=fgNo||fgOld?`<b>⚠ この日の恐怖指数を取得できていません。</b>${m.mktOK?(fgOld?`取れているのは ${fgOd} の値（${fmt(m.fear,1)}${m.fear<40?"、40未満":""}）までです。この日の値なら、出る合図が変わる可能性があります。`:"40未満なら見送るはずの合図が、そのまま表に出ている可能性があります。")+"買う前に、CNN の Fear &amp; Greed Index が40以上かを確かめてください（このサイトの値は再現なので、少し違うことがあります）。":"地合い①が×なので、新しい買いはもともと見送りです。"}`:fgLW?`<b>⚠ 恐怖指数は確定前の値です。</b>材料の一部がまだ届いていません（${fgLn}）。${m.mktOK?`今の値は ${fmt(m.fear,1)} で、${fgL2?"古い材料があるため、ずれている可能性があります":"確定すると40をまたぐ可能性があります"}。買う前に、次の更新を待つか、CNN の Fear &amp; Greed Index が40以上かを確かめてください（このサイトの値は再現なので、少し違うことがあります）。`:"地合い①が×なので、新しい買いはもともと見送りです。"}`:"";
   if(fw.dataset.t!==fwT){fw.dataset.t=fwT; fw.innerHTML=fwT;}  // 検索の1文字ごとに書き直さない（画面の読み上げが繰り返されるため）
-  if(mkt==="us") s.push(`<div class="card cp2 ${fgNo||fgOld?'mid':(m.fear<40?'neg':'pos')}"><div class="k">恐怖指数（再現）</div><div class="v">${fgNo?'<span class="warnt">取得できず</span>':fgOld?`<span class="warnt">${fgOd} の値 ${fmt(m.fear,1)}</span>`:Math.round(m.fear)+(m.fear<40?' 見送り':' 買える')}</div><div class="sub">${fgNo?"この日の判定には、恐怖指数の見送りが効いていません":fgOld?(m.fear<40&&S?"前の日の値で見送り中。":"")+"この日の値は取得できていません":m.fear<40?"40まであと "+fmt(40-m.fear,1)+"。見送り中の合図は表に参考で表示":"40未満の日は新しい買いを見送り"}</div>${SPK_FG}</div>`);
+  if(mkt==="us") s.push(`<div class="card cp2 ${fgNo||fgOld||fgLW?'mid':(m.fear<40?'neg':'pos')}"><div class="k">恐怖指数（再現）</div><div class="v">${fgNo?'<span class="warnt">取得できず</span>':fgOld?`<span class="warnt">${fgOd} の値 ${fmt(m.fear,1)}</span>`:fgLW?`<span class="warnt">${fmt(m.fear,1)} ${m.fear<40?'見送り':'買える'}（確定前）</span>`:Math.round(m.fear)+(m.fear<40?' 見送り':' 買える')}</div><div class="sub">${fgNo?"この日の判定には、恐怖指数の見送りが効いていません":fgOld?(m.fear<40&&S?"前の日の値で見送り中。":"")+"この日の値は取得できていません":fgL.length?`<span title="${fgLn}">確定前（材料の一部が未着）</span>。40未満の日は新しい買いを見送り`:m.fear<40?"40まであと "+fmt(40-m.fear,1)+"。見送り中の合図は表に参考で表示":"40未満の日は新しい買いを見送り"}</div>${SPK_FG}</div>`);
   if(mkt==="jp"){  // v143：TradingView の B20_Growth Value Regime の「かんたん」の表と同じ中身（状態・続いた日数・日付・モメンタム・日本株でどうするか）
     const gd=m.gvD||{}, GVDS={1:"構造の上 + モメンタム上昇。成長株に資金が向かう",2:"構造の上だが、モメンタム低下。一服に注意",3:"構造の下だがモメンタム上昇。試し玉まで",4:"構造割れ + モメンタム低下。現金・守り",5:"構造から大きく上に乖離。強いが過熱に注意",6:"構造から大きく上に乖離。勢いは落ち着いてきた",0:"データ不足"};
     const act=m.gv===5?"新規の買いは見送り":m.gv===4?"底打ちの合図でも買える":m.gv?"ふだんどおり（底打ちは見送り）":"";
