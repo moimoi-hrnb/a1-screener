@@ -8,6 +8,8 @@
 採用（候補が多いので厳しめ）：
   全期間（2008–26）で |差÷標準誤差| ≥ 2.5、かつ 30回以上ある期間の向きが全部同じ（3期間以上）、
   かつどの期間もはっきり逆（差が標準誤差より大きく逆）ではない、かつ合図の5〜60%に当てはまる（多すぎ・少なすぎは目印にならない）
+v155：「注目が先」（売買代金は増えたが株価はまだ）は「25日線に近い」などと重なりうるので、採用済みのほかのサインを同時に入れた回帰
+  （月ごとのかたまりの標準誤差）で上乗せを測り、|上乗せ÷標準誤差| ≥ 2 で、どの期間もはっきり逆でないときだけ採用（条件は結果を見る前に決めた）
 直近（2020–26）だけで一貫するものは「参考」として記録（色なし）。
 出力：research/signs_eval.md、docs/data/sign_rules.json（サイトが読む。毎月作り直し）
 """
@@ -54,12 +56,27 @@ CANDS = [
     ("tmpl", "50日線＞200日線の上", "終値が50日線の上、50日線が200日線の上", lambda d: d["tmpl"] == 1),
     ("u200n", "200日線の下", "終値が200日線の下", lambda d: d["u200"] == 0),
     ("tv10", "売買代金 10億円以上", "売買代金20日平均が10億円以上", lambda d: d["tv"] >= 10),
+    ("attf", "注目が先（売買代金は増、株価はまだ）", "20日平均の売買代金が120日平均より（市場全体の増減を差し引いて）増え、20日の騰落率が+10%未満", lambda d: (d["att"] > 0) & (d["r20"] < 10)),
     ("tv1", "売買代金 1億円未満", "売買代金20日平均が1億円未満", lambda d: d["tv"] < 1),
 ]
 
 
 NEED = {"d25l": "d25", "d25h": "d25", "r20h": "r20", "r20l": "r20", "hi95": "h52", "hi75": "h52", "tmpl": "tmpl", "u200n": "u200",
-        "tv10": "tv", "tv1": "tv"}
+        "tv10": "tv", "tv1": "tv", "attf": "att"}
+GATE = {"attf"}   # 上乗せ（ほかのサインを差し引いた差）も条件にするもの
+
+
+def adj_effect(y, X, col, month):
+    """y を X（0/1 の列）に同時に回帰したときの col の係数と、月ごとのかたまりの標準誤差"""
+    if X[col].sum() < 30 or (1 - X[col]).sum() < 30:
+        return None
+    keep = [col] + [c for c in X.columns if c != col and 0 < X[c].sum() < len(X)]
+    A = np.column_stack([np.ones(len(X)), X[keep].to_numpy(float)])
+    b, *_ = np.linalg.lstsq(A, y.to_numpy(float), rcond=None)
+    u = pd.DataFrame(A * (y.to_numpy(float) - A @ b)[:, None]).groupby(month.to_numpy()).sum().to_numpy()
+    iv = np.linalg.pinv(A.T @ A)
+    V = iv @ (u.T @ u) @ iv
+    return {"m": round(float(b[1]), 2), "se": round(float(np.sqrt(V[1, 1])), 2), "n": int(X[col].sum())}
 
 
 def cdiff(y, m, month):
@@ -77,15 +94,21 @@ def main():
     res = json.load(open(os.path.join(OUT, "rank_trades.json")))
     df = R2.RK.prep(res["jp"])
     df = df[df["date"] >= "2008-01-01"].reset_index(drop=True)
-    prices = dl_all(sorted(set(df["tic"])))
+    uni = pd.read_csv(os.path.join(ROOT, "data", "universe_jp.csv"), dtype=str)
+    mkt = {f"{c}.T" for c in uni["code"]}   # 市場全体の売買代金（注目の増え方から差し引く）
+    prices = dl_all(sorted(set(df["tic"]) | mkt))
     C = pd.DataFrame({t: p["close"] for t, p in prices.items()}).sort_index()
     V = pd.DataFrame({t: p["volume"] for t, p in prices.items()}).reindex(C.index)
     C, V = C.astype("float64"), V.astype("float64")
     ma25, ma50, ma200 = C.rolling(25, min_periods=20).mean(), C.rolling(50, min_periods=40).mean(), C.rolling(200, min_periods=150).mean()
     h252 = C.rolling(252, min_periods=120).max()
     tv = (C * V).rolling(20, min_periods=10).mean() / 1e8
+    TVD = C * V
+    mt = TVD[[c for c in TVD.columns if c in mkt]].sum(axis=1)
+    att = ((TVD.rolling(20, min_periods=14).mean() / TVD.rolling(120, min_periods=84).mean())
+           .div(mt.rolling(20, min_periods=14).mean() / mt.rolling(120, min_periods=84).mean(), axis=0) - 1) * 100
     pos = C.index.searchsorted(pd.to_datetime(df["date"]), side="right") - 1
-    cols = {k: np.full(len(df), np.nan) for k in ("d25", "r20", "h52", "tmpl", "u200", "tv")}
+    cols = {k: np.full(len(df), np.nan) for k in ("d25", "r20", "h52", "tmpl", "u200", "tv", "att")}
     for i, (p, t) in enumerate(zip(pos, df["tic"])):
         if t not in C.columns or p < 200:
             continue
@@ -100,6 +123,7 @@ def main():
         cols["tmpl"][i] = float(c > m50 and m50 > m200) if m200 == m200 else np.nan
         cols["u200"][i] = float(c > m200) if m200 == m200 else np.nan
         cols["tv"][i] = tv.iat[p, j]
+        cols["att"][i] = att.iat[p, j]
     for k, v in cols.items():
         df[k] = v
     print("signals", len(df), "with prices", int(df["d25"].notna().sum()), flush=True)
@@ -145,6 +169,27 @@ def main():
         L.append(f"| {name} | {share * 100:.0f}% | " + " | ".join(f(p) for p in per) + f" | {f(al)} | {why}{'・' + note if note else ''} |")
         out.append({"k": key, "name": name, "rule": rule, "sign": sign, "recent": recent, "why": why, "note": note,
                     "share": round(share, 3), "per": per, "all": al})
+    # 上乗せ：採用済みのサインを同時に入れて、それぞれの差を測り直す
+    base = [o["k"] for o in out if o["sign"]]
+    fns = {k: f_ for k, _, _, f_ in CANDS}
+    X = pd.DataFrame({k: fns[k](df).fillna(False).astype(int) for k in base})
+    okx = df[["d25", "r20", "att"]].notna().all(axis=1) & y.notna()
+    L += ["", "## 上乗せ（採用済みのサインを同時に入れた回帰。ほかのサインで説明できる分を差し引いた差）", "",
+          "| サイン | " + " | ".join(p[0] for p in PERS) + f" | {ALLP[0]} |", "|---|" + "---|" * (len(PERS) + 1)]
+    for o in out:
+        if not o["sign"]:
+            continue
+        ad = []
+        for _, a, z in PERS + [ALLP]:
+            sub = okx & (yr >= a) & (yr < z)
+            ad.append(adj_effect(y[sub], X[sub], o["k"], month[sub]))
+        o["adj"], o["adjp"] = ad[-1], ad[:-1]
+        if o["k"] in GATE:
+            z_, s_ = ad[-1], o["sign"]
+            good = z_ and np.sign(z_["m"]) == s_ and abs(z_["m"]) >= 2 * z_["se"] and not any(p and np.sign(p["m"]) == -s_ and abs(p["m"]) > p["se"] for p in ad[:-1])
+            if not good:
+                o["sign"], o["why"] = 0, "単独では差があるが、ほかのサインで説明できる（上乗せがはっきりしない）"
+        L.append(f"| {o['name']} | " + " | ".join(f(p) for p in ad) + " |" + ("" if o["sign"] else "  ← 採用しない"))
     L += ["", "## 採用したもの", ""] + [f"- {'良い' if o['sign'] > 0 else '悪い'}：{o['name']}（{o['rule']}）全期間 {o['all']['m']:+.1f}±{o['all']['se']:.1f}%{('・' + o['note']) if o['note'] else ''}"
                                          for o in out if o["sign"]] + [""]
     open(os.path.join(OUT, "signs_eval.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")

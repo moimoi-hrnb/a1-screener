@@ -93,6 +93,26 @@ footer{color:var(--sub);font-size:12px;margin-top:12px;line-height:1.7}
 .empty{padding:30px;text-align:center;color:var(--sub)}
 @media (max-width:600px){.badge{min-width:0;font-size:12px;padding:2px 6px}.status{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:4px}.status>.card{flex:0 0 46%;scroll-snap-align:start}.status>.cp1{order:-2}.status>.cp2{order:-1}.card .v{font-size:15px}th,td{padding:6px 7px}}
 /* v63：コードにマウスを乗せるとチャート */
+#mp{position:fixed;inset:0;z-index:45;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;--mg:#7fe0b0;--my:#f4d060;--mr:#f3a6a4;--mbl:#8fc4f7;--mt:.13}
+:root[data-theme=light] #mp{--mg:#6fd3a3;--my:#f2cb55;--mr:#f0a19e;--mbl:#7db6f0;--mt:.2}
+#mp .in{max-width:1280px;margin:0 auto;padding:10px 14px 40px}
+#mp .hd{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;padding:4px 0 10px}
+#mp h2{font-size:18px;margin:0}#mp h3{font-size:16px;margin:0}
+#mp .sg{display:flex;gap:4px;flex-wrap:wrap}
+#mp button{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);background:var(--panel);color:var(--sub);border-radius:8px;padding:6px 11px;cursor:pointer}
+#mp button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+#mp .chp i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+#mp .wr{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px}
+#mp .bx{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px;min-width:0}
+#mp svg.map{display:block;width:100%;height:max(420px,calc(100vh - 215px));max-height:760px}
+#mp svg.map g.pt{cursor:pointer}
+#mp .tm{display:flex;gap:10px;align-items:center;margin-top:6px}#mp .tm input{flex:1;min-width:0;accent-color:var(--text);height:30px}
+#mp .sd{display:flex;flex-direction:column}#mp .ls{overflow-y:auto;flex:1 1 0;min-height:200px;margin-top:6px}
+#mp .mr{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:8px;padding:6px 4px;border-top:1px solid var(--line);font-size:13px;align-items:baseline}
+#mp .mr.pcur{background:rgba(250,204,21,.16)}#mp .mr[data-s]{cursor:pointer}#mp .mr a{color:var(--text);font-weight:700}
+#mp .kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0;font-size:12px;color:var(--sub)}#mp .kv b{display:block;font-size:18px;color:var(--text)}
+#mp .nt{font-size:12.5px;color:var(--sub);line-height:1.75;margin-top:12px}#mp .nt ul{margin:4px 0 0;padding-left:18px}
+@media (max-width:860px){#mp .wr{grid-template-columns:minmax(0,1fr)}#mp svg.map{height:min(68vh,520px)}#mp .ls{max-height:none;flex:none}}
 #gp{position:fixed;inset:0;z-index:45;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
 #gp .gin{max-width:980px;margin:0 auto;padding:12px 14px 60px}
 #gp .ghd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
@@ -141,9 +161,9 @@ a.kb{color:inherit;text-decoration:none}a.kb:hover{text-decoration:underline;col
 <body>
 <header>
   <h1>A1 判定ボード</h1>
-  <div class="tabs"><button class="tab" data-m="jp">日本株</button><button class="tab" data-m="us">米国株</button><button id="gpbtn" class="tab" title="テーマ・業種ごとの値動き（期間ごとの騰落率・1年の推移・構成銘柄）">テーマ・業種</button><button id="theme" class="themeb" title="背景の色を切り替え（ブラウザが覚えます）"></button></div>
+  <div class="tabs"><button class="tab" data-m="jp">日本株</button><button class="tab" data-m="us">米国株</button><button id="gpbtn" class="tab" title="テーマ・業種ごとの値動き（期間ごとの騰落率・1年の推移・構成銘柄）">テーマ・業種</button><button id="mpbtn" class="tab" title="業種・テーマの強さとお金の向き、A1の銘柄の注目度を1枚の図で見る">地図</button><button id="theme" class="themeb" title="背景の色を切り替え（ブラウザが覚えます）"></button></div>
 </header>
-<div id="gp" hidden></div>
+<div id="mp" hidden></div><div id="gp" hidden></div>
 <div class="wrap">
   <div class="status" id="status"></div>
   <div id="secbox"></div>
@@ -314,11 +334,11 @@ const nn=v=>v!=null&&v===v;
 const SGF={rs95:r=>nn(r.rs)&&r.rs>=95, rs80:r=>nn(r.rs)&&r.rs<80, vol2:r=>nn(r.vol)&&r.vol>=2, vol12:r=>nn(r.vol)&&r.vol<1.2, up8:r=>nn(r.up)&&r.up>=8, up2:r=>nn(r.up)&&r.up<2,
   adrm:r=>nn(r.adr)&&r.adr>=2&&r.adr<=3.5, adrh:r=>nn(r.adr)&&r.adr>=6, atrh:r=>nn(r.atrx)&&r.atrx>=8, wst2:r=>r.wStage===2, mpa0:r=>r.mpA===0, mpa13:r=>nn(r.mpA)&&r.mpA>=13, star:r=>r.star===1,
   d25l:r=>nn(r.d25)&&r.d25<=8, d25h:r=>nn(r.d25)&&r.d25>=20, r20h:r=>nn(r.r20)&&r.r20>=30, r20l:r=>nn(r.r20)&&r.r20<=5, hi95:r=>nn(r.h52)&&r.h52>=0.95, hi75:r=>nn(r.h52)&&r.h52<0.75,
-  tmpl:r=>r.tmpl===1, u200n:r=>r.u200===0, tv10:r=>nn(r.tv)&&r.tv>=10, tv1:r=>nn(r.tv)&&r.tv<1};
+  tmpl:r=>r.tmpl===1, u200n:r=>r.u200===0, tv10:r=>nn(r.tv)&&r.tv>=10, tv1:r=>nn(r.tv)&&r.tv<1, attf:r=>nn(r.att)&&r.att>0&&nn(r.r20)&&r.r20<10};
 const SGS={rs95:"RS 95以上",rs80:"RS控えめ（80未満）",vol2:"出来高2倍以上",vol12:"出来高少なめ",up8:"上げ8%以上",up2:"上げ2%未満",adrm:"値幅ほどよい",adrh:"値幅大",atrh:"ATR倍8以上",wst2:"週足Stage2",
-  mpa0:"月足パラ下向き",mpa13:"月足パラ13か月以上",star:"★あり",d25l:"25日線に近い",d25h:"25日線+20%超",r20h:"20日+30%超",r20l:"20日+5%以下",hi95:"52週高値の近く",hi75:"52週高値から遠い",tmpl:"上昇の並び",u200n:"200日線の下",tv10:"売買代金10億超",tv1:"売買代金1億未満"};
+  mpa0:"月足パラ下向き",mpa13:"月足パラ13か月以上",star:"★あり",d25l:"25日線に近い",d25h:"25日線+20%超",r20h:"20日+30%超",r20l:"20日+5%以下",hi95:"52週高値の近く",hi75:"52週高値から遠い",tmpl:"上昇の並び",u200n:"200日線の下",tv10:"売買代金10億超",tv1:"売買代金1億未満",attf:"注目が先"};
 const SGD=new Set(["vol2","vol12","up8","up2"]);   // 合図の日の値なので、合図の日（since=0）だけに出す
-const sgTip=q=>`${q.sign<0?"悪いサイン":"良いサイン"}：${q.rule}。検証（research/signs_eval.md、A1 の合図 2008–26・${SGR.n.toLocaleString()}回）：同じ月の合図の平均より ${(q.all.m>=0?"+":"")+q.all.m.toFixed(1)}%（±${q.all.se.toFixed(1)}）。期間ごと（2008–14／2015–19／2020–22／2023–26）：${(q.per||[]).map(v=>v?(v.m>=0?"+":"")+v.m.toFixed(1)+"%":"—").join("／")}。${q.note?q.note+"。":""}合図の${Math.round(q.share*100)}%に当てはまる（${SGR.asof} 時点・毎月見直し）`;
+const sgTip=q=>`${q.sign<0?"悪いサイン":"良いサイン"}：${q.rule}。検証（research/signs_eval.md、A1 の合図 2008–26・${SGR.n.toLocaleString()}回）：同じ月の合図の平均より ${(q.all.m>=0?"+":"")+q.all.m.toFixed(1)}%（±${q.all.se.toFixed(1)}）。期間ごと（2008–14／2015–19／2020–22／2023–26）：${(q.per||[]).map(v=>v?(v.m>=0?"+":"")+v.m.toFixed(1)+"%":"—").join("／")}。${q.adj?`ほかのサインの影響を差し引いた上乗せは ${(q.adj.m>=0?"+":"")+q.adj.m.toFixed(1)}%（±${q.adj.se.toFixed(1)}）。`:""}${q.note?q.note+"。":""}合図の${Math.round(q.share*100)}%に当てはまる（${SGR.asof} 時点・毎月見直し）`;
 const supWarn=r=>mkt==="jp"&&((MGR&&MGR.rules?mgSigns(mgX(r)).some(([k,q])=>q.sign<0):(shD(r)||0)>=1)||r.mdu!=null);
 // v145：信用残の良いサイン・悪いサイン（research/margin4_eval.md：10年・J-Quants。全銘柄で3期間とも同じ向き・|t|≥2、かつ A1 の合図でも3期間同じ向きのものだけ色。毎月 docs/data/margin_rules.json で決め直す）
 let MGR=null; const mgrLoad=()=>{if(MGR!==null) return; MGR={}; fetch(`data/margin_rules.json?t=${Date.now()}`).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.rules){MGR=j; try{render();}catch(_){}}}).catch(()=>{});};
@@ -592,6 +612,98 @@ document.getElementById("gpbtn").addEventListener("click",gpOpen);
 gpEl.addEventListener("click",e=>{const b=e.target.closest("button"); if(b){ if(b.dataset.k){GP.kind=b.dataset.k; GP.sel=null; gpRender(); return;} if(b.dataset.top!=null){GP.top=+b.dataset.top; gpRender(); return;} if(b.dataset.lv){GP.lv=GP.lv==="f"?"t":"f"; GP.sel=null; gpRender(); return;} if(b.dataset.fix){GP.fix=!GP.fix; gpRender(); return;} if(b.dataset.p){GP.per=+b.dataset.p; gpRender(); return;} if(b.dataset.back){GP.sel=null; gpRender(); gpEl.scrollTop=0; return;} if(b.classList.contains("gx")){gpClose(); return;} }
   const r=e.target.closest(".gr[data-g]"); if(r){ if(GP.kind==="新テーマ"&&GP.lv==="f"){GP.lv="t"; GP.q=r.dataset.g; gpRender(); gpEl.scrollTop=0; return;} GP.sel=r.dataset.g; gpRender(); gpEl.scrollTop=0;}});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!gpEl.hidden){ if(GP.sel){GP.sel=null; gpRender();} else gpClose(); }});
+// v155：「地図」のページ。(1) 業種・テーマ：横＝3か月の強さの順位、縦＝売買代金の市場シェアの増減（{mkt}_map.json、13週分）。(2) A1の銘柄：横＝売買代金の増え方（att）、縦＝20日の上げ
+//   根拠：research/map_summary.md（業種の4区画は期間で向きが変わる→色で良し悪しを付けない）、signs_eval.md（銘柄の「注目が先」は毎月の検証で採用されている間だけ緑）
+const mpEl=document.getElementById("mp"), MP={v:"テーマ",sig:false,top:30,q:null,wk:null,sel:null,data:null,mkt:null,tm:null,hits:[]};
+const MPL={"テーマ":"テーマ","新テーマ":"分野・テーマ(新)","業種":"業種","K":"A1の銘柄"};
+const MPJA={"Non-Energy Minerals":"金属・鉱業","Producer Manufacturing":"産業機械","Technology Services":"ソフト・IT","Health Technology":"医薬・医療機器","Consumer Services":"消費者サービス","Consumer Non-Durables":"生活必需品","Finance":"金融","Transportation":"運輸","Utilities":"公益","Retail Trade":"小売","Energy Minerals":"石油・ガス","Consumer Durables":"耐久消費財","Industrial Services":"産業サービス","Communications":"通信","Electronic Technology":"半導体・電子機器","Commercial Services":"商業サービス","Process Industries":"素材・化学","Health Services":"医療サービス","Distribution Services":"卸・流通","Miscellaneous":"その他"};
+const mpE=t=>String(t).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";"), mpS=v=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(1);
+const mpRule=()=>mkt==="jp"&&SGR&&SGR.rules?SGR.rules.find(q=>q.k==="attf"):null;
+const mpSig=()=>(data&&data.rows||[]).filter(r=>r.judge>=1);
+const mpOf=(n,kind)=>mpSig().filter(r=>kind==="業種"?r.sector===n:kind==="新テーマ"?(r.thn||[]).includes(n):(r.themes||[]).includes(n));
+// 見た目：名前を丸の中に入れ、丸どうしは重ならないようにずらし（元の位置へ細い線）、4つの区画を薄く塗る。真ん中付近（全体の±15%）は「どちらでもない」で色なし
+//   A1の銘柄は、検証した線（売買代金 0%・上げ +10%）と区画をぴったり合わせるため、真ん中の帯は置かない
+const mpAX=()=>{const q=mpRule(), g=q&&q.sign>0; return MP.v==="K"?{x0:-55,x1:85,xm:0,bx:0,y0:-13,y1:37,ym:10,by:0,xl:"売買代金の増え方",xa:"← 減った",xb:"増えた →",yl:"20日の上げ（％）",ya:"← 下落",yb:"上昇 →",q:["株価が先","そろって上","静か","注目が先"],c:["my","my",null,g?"mg":"mbl"],xt:[-50,-25,0,25,50,75],yt:[-10,0,10,20,30]}
+  :{x0:0,x1:100,xm:50,bx:7.5,y0:-40,y1:40,ym:0,by:6,xl:"3か月の強さの順位",xa:"← 弱い",xb:"強い →",yl:"売買代金シェアの増減（％）",ya:"← 資金は減",yb:"資金は増 →",q:["弱い・資金は増","強い・資金も増","弱い・資金も減","強い・資金は減"],c:["my","mg","mr","my"],xt:[0,25,50,75,100],yt:[-40,-20,0,20,40]};};
+const mpQ=(o,a)=>Math.abs(o.x-a.xm)<a.bx||Math.abs(o.y-a.ym)<a.by?-1:(o.y>=a.ym?0:2)+(o.x>a.xm?1:0);
+// 丸の中の文字：いちばん大きく入る分け方（1〜3行）を選ぶ。入らなければ null
+const mpTxt=(name,r)=>{const t=(name.normalize("NFKC").replace(/\(.*?\)/g,"").replace("ホールディングス","HD").replace("フィナンシャルグループ","FG").replace("フィナンシャル・グループ","FG").trim())||name, wd=z=>[...z].reduce((p,c)=>p+(c.charCodeAt(0)>255?1:.6),0), C=[[t]], ch=[...t];
+  const pt=t.split("・"); if(pt.length===2||pt.length===3) C.push(pt); for(const n of [2,3]) if(ch.length>=n*2){const k=Math.ceil(ch.length/n); C.push(Array.from({length:n},(_,i)=>ch.slice(i*k,(i+1)*k).join("")).filter(Boolean));}
+  let b=null; for(const L of C){const pen=(L.slice(1).some(z=>/^[・ーッャュョァィゥェォン]/.test(z))?2:0)+(L.length>1&&L[L.length-1].length<2?2:0)-(L===pt?1.5:0); for(let f=13.5;f>=8.5;f-=.5){if(b&&f-pen<=b.s) break; const h=L.length*f*1.12/2; if(h<r&&L.every((z,i)=>{const y=Math.max(Math.abs((i-L.length/2)*f*1.12),Math.abs((i+1-L.length/2)*f*1.12)); return y<r&&wd(z)*f<=2*Math.sqrt(r*r-y*y)*.98;})) {b={L,f,s:f-pen}; break;}}}
+  if(!b&&r>=13) for(let k=5;k>=2;k--){const z=ch.slice(0,k).join("")+(ch.length>k?"…":""); if(wd(z)*8.5<=2*r*.93) return {L:[z],f:8.5};} return b;};
+const mpRelax=(O,x0,x1,y0,y1)=>{for(let k=0;k<140;k++){let mv=0; for(let i=0;i<O.length;i++) for(let j=i+1;j<O.length;j++){const a=O[i],b=O[j]; let dx=b.cx-a.cx, dy=b.cy-a.cy, d=Math.hypot(dx,dy), m=a.r+b.r+1.5; if(d>=m) continue; if(d<.01){dx=Math.cos(i*2.4+j);dy=Math.sin(i*2.4+j);d=1;} const p=(m-d)/2*.9, u=dx/d*p, v=dy/d*p; a.cx-=u;a.cy-=v;b.cx+=u;b.cy+=v;mv+=p;}
+    O.forEach(o=>{const g=k<100?.04:0; o.cx+=(o.px-o.cx)*g; o.cy+=(o.py-o.cy)*g; o.cx=Math.max(x0+o.r,Math.min(x1-o.r,o.cx)); o.cy=Math.max(y0+o.r,Math.min(y1-o.r,o.cy));
+      if(o.bz){o.cx=Math.max(o.bz[0],Math.min(o.bz[1],o.cx)); o.cy=Math.max(o.bz[2],Math.min(o.bz[3],o.cy));}   // 中心は自分の区画から出さない
+      if((o.cx-o.r<x0+112||o.cx+o.r>x1-112)&&o.cy-o.r<y0+24) o.cy=y0+24+o.r; else if((o.cx-o.r<x0+112||o.cx+o.r>x1-112)&&o.cy+o.r>y1-24) o.cy=y1-24-o.r;}); if(k>100&&mv<.5) break;}};
+const mpItems=()=>{if(MP.v==="K") return mpSig().filter(r=>nn(r.att)&&nn(r.r20)).map(r=>({id:String(r.code),n:r.name,x:r.att,y:r.r20,tv:r.tv||0,j:r.judge,sg:1,row:r}));
+  const L=MP.data&&MP.data.kinds&&MP.data.kinds[MP.v]||[], k=MP.wk;
+  return L.map(g=>({id:g.n,n:MPJA[g.n]||g.n,x:g.x[k],y:g.y[k],tv:g.tv,m:g.m,g,sg:mpOf(g.n,MP.v).length})).filter(o=>o.x!=null&&o.y!=null&&(!MP.sig||o.sg||o.id===MP.sel));};
+const mpCut=O=>{const K=MP.v==="K"; if(!(K||MP.v==="新テーマ")||!MP.top||O.length<=MP.top) return O; const s=[...O].sort((p,z)=>(z.id===MP.sel)-(p.id===MP.sel)||(K?(z.j>1)-(p.j>1)||z.tv-p.tv:z.sg-p.sg||z.tv-p.tv)); return s.slice(0,MP.top);};
+async function mpOpen(){mpEl.hidden=false; document.body.style.overflow="hidden"; if(MP.mkt!==mkt||!MP.data){MP.mkt=mkt; MP.sel=null; mpEl.innerHTML='<div class="in"><p class="note">読み込み中…</p></div>';
+    try{const r=await fetch(`data/${mkt}_map.json?`+Date.now()); MP.data=r.ok?await r.json():null;}catch(_){MP.data=null;}}
+  MP.wk=MP.data?MP.data.w.length-1:0; if(MP.v!=="K"&&!(MP.data&&MP.data.kinds[MP.v])) MP.v=MP.data&&MP.data.kinds["業種"]?"業種":"K"; mpRender();}
+function mpClose(){mpStop(); mpEl.hidden=true; document.body.style.overflow=""; if(pop.dataset.box==="mp") popClose();}
+const mpStop=()=>{clearInterval(MP.tm); MP.tm=null; const b=mpEl.querySelector("[data-play]"); if(b) b.textContent="▶ 再生";};
+function mpRender(){const K=MP.v==="K", D=MP.data, vs=["テーマ","新テーマ","業種"].filter(k=>D&&D.kinds[k]).concat("K"), q=mpRule();
+  const per=v=>(v||[]).map(p=>p?mpS(p.m)+"%":"—").join("／");
+  const nt=K?[`丸1つが、いま A1 の合図が出ている1銘柄。色は区画、右上の数字は判定（1 スタンバイ〜5 ★本命）、大きさは売買代金。重なる丸は区画の中で少しずらし、元の位置へ細い線（選ぶと正しい位置に戻る）。端の丸は、図の外の値も含む。15・30 に絞っても、判定2以上は優先して出す`,
+      `横＝最近20日の売買代金が、120日の平均よりどれだけ増えたか（市場全体の増減を差し引いたもの）。縦＝20日の騰落率`,
+      mkt!=="jp"?"米国株では検証していないので、色は位置の色分けだけ":!q?"「注目が先」の検証の結果を読み込めないので、色は位置の色分けだけ":q.sign>0?`<b style="color:var(--good)">緑の「注目が先」</b>＝売買代金は増えたが、20日の上げはまだ+10%未満。同じ月のほかの合図より平均 ${mpS(q.all.m)}%（±${q.all.se}、${q.all.n.toLocaleString()}回）。期間ごと（2008–14／2015–19／2020–22／2023–26）は ${per(q.per)}${q.adj?`。25日線に近いなど、ほかのサインの影響を差し引いた上乗せは ${mpS(q.adj.m)}%（±${q.adj.se}）`:""}。差は小さいので、候補を比べるときの材料に`:`青の「注目が先」（売買代金は増えたが、20日の上げは+10%未満）は、単独では同じ月のほかの合図より平均 ${q.all?mpS(q.all.m)+"%":"—"}（2008–14／2015–19／2020–22／2023–26：${per(q.per)}）。${q.adj?`ただし「25日線に近い」など既にあるサインの影響を差し引くと ${mpS(q.adj.m)}%（±${q.adj.se}）で、上乗せははっきりしない。そのため良いサイン（緑）にはしていない`:`${q.why}ため、緑にはしていない`}`,
+      "色は位置の色分けで、買いの良し悪しではない。ほかの区画は、期間によって向きが変わる（research/map_summary.md）。毎月検証し直す"]
+    :[`横＝${MPL[MP.v]}どうしで比べた、3か月の騰落率（中央値）の順位。縦＝市場全体の売買代金に占める割合が、120日の平均より最近20日でどれだけ増えたか`,
+      `右上の小さな数字＝いま A1 の合図が出ている銘柄の数（最新の日。週を戻しても変わらない）。大きさは売買代金。名前が見えるように、重なる丸は区画の中で少しずらし、元の位置へ細い線を引いている（選ぶと正しい位置に戻る）`,
+      `丸を押すと、4週前からの動きと合図の銘柄が出る。「再生」で${D?D.w.length-1:12}週前からの動き`,
+      `色は区画（位置）の色分けで、買いの良し悪しではない。灰色は真ん中付近で、どちらとも言えないもの。日本株の検証（2008–26）では、「強い・資金も増」の業種の合図は2020年以降は良い（2023–26 は平均 +1.8%）が、2015–19 は逆（−0.5%）で、一貫しない。業種そのもののその後の値動きも、日米とも区画による一貫した差は無かった`,
+      ...(MP.v==="業種"?[]:["市場の売買代金の半分を超えるテーマ（国策など）は、シェアの増減に意味が無いので載せていない"])];
+  mpEl.innerHTML=`<div class="in"><div class="hd"><h2>${mkt==="jp"?"日本株":"米国株"}の地図</h2><div class="sg">${vs.map(k=>`<button data-v="${k}" class="${MP.v===k?"on":""}">${MPL[k]}</button>`).join("")}</div>${K?"":`<div class="sg"><button data-t="sig" class="${MP.sig?"on":""}">合図ありだけ</button></div>`}${K||MP.v==="新テーマ"?`<div class="sg"><span class="sub" style="font-size:12px;align-self:center">${K?"売買代金の多い順":"合図の多い順"}</span>${[15,30,0].map(n=>`<button data-n="${n}" class="${MP.top===n?"on":""}">${n||"すべて"}</button>`).join("")}</div>`:""}<span class="sub" style="font-size:12px">${K?data&&data.date||"":D?D.date:""} の終値まで</span><button data-x style="margin-left:auto">✕ 閉じる</button></div>
+    <div class="sg chp" style="margin-bottom:10px"><button data-q="" class="${MP.q==null?"on":""}">すべて</button>${mpAX().q.map((t,i)=>`<button data-q="${i}" class="${MP.q===i?"on":""}"><i style="background:${mpAX().c[i]?`var(--${mpAX().c[i]})`:"var(--sub)"}"></i>${t}</button>`).join("")}</div>
+    <div class="wr"><div class="bx"><svg class="map" role="img" aria-label="${K?"売買代金の増え方と20日の上げの地図":"強さと資金の向きの地図"}"></svg>${K||!D?"":`<div class="tm"><button data-play>▶ 再生</button><input type="range" min="0" max="${D.w.length-1}" value="${MP.wk}" aria-label="週"><span class="sub" data-wl style="width:48px;font-size:12px"></span></div>`}</div>
+    <div class="bx sd"></div></div><div class="bx nt"><b style="color:var(--text)">図の読み方</b><ul>${nt.map(t=>`<li>${t}</li>`).join("")}</ul></div></div>`;
+  mpDraw();}
+function mpDraw(){const el=mpEl.querySelector("svg.map"); if(!el) return; const W=el.clientWidth, H=el.clientHeight; if(!W) return; const a=mpAX(), K=MP.v==="K", L=46,R=10,T=10,B=40, nar=W<560;
+  const cl=(v,p,z)=>Math.max(p,Math.min(z,v)), X=v=>L+(cl(v,a.x0,a.x1)-a.x0)/(a.x1-a.x0)*(W-L-R), Y=v=>T+(a.y1-cl(v,a.y0,a.y1))/(a.y1-a.y0)*(H-T-B), col=q=>q>=0&&a.c[q]?`var(--${a.c[q]})`:null;
+  let g=`<rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="var(--sub)" fill-opacity=".04" stroke="var(--line)"/>`;
+  const xl=X(a.xm-a.bx), xr=X(a.xm+a.bx), yt=Y(a.ym+a.by), yb=Y(a.ym-a.by);
+  [[L,T,xl-L,yt-T],[xr,T,W-R-xr,yt-T],[L,yb,xl-L,H-B-yb],[xr,yb,W-R-xr,H-B-yb]].forEach((q,i)=>{const c=col(i); if(c) g+=`<rect x="${q[0]}" y="${q[1]}" width="${q[2]}" height="${q[3]}" fill="${c}" fill-opacity="var(--mt)"/>`;});
+  g+=`<line x1="${X(a.xm)}" x2="${X(a.xm)}" y1="${T}" y2="${H-B}" stroke="var(--sub)" stroke-opacity=".45"/><line x1="${L}" x2="${W-R}" y1="${Y(a.ym)}" y2="${Y(a.ym)}" stroke="var(--sub)" stroke-opacity=".45"/>`;
+  a.xt.forEach(v=>{g+=`<text x="${X(v)}" y="${H-B+14}" font-size="11" text-anchor="${v===a.x1?"end":v===a.x0?"start":"middle"}" fill="var(--sub)">${K&&v>0?"+":""}${v}${K?"%":""}</text>`;});
+  a.yt.forEach(v=>{g+=`<text x="${L-5}" y="${Y(v)+(v===a.y1?9:4)}" font-size="11" text-anchor="end" fill="var(--sub)">${v>0?"+":""}${v}</text>`;});
+  g+=`<text x="${L}" y="${H-5}" font-size="12" fill="var(--sub)">${a.xa}</text><text x="${(L+W-R)/2}" y="${H-5}" font-size="12" font-weight="700" text-anchor="middle" fill="var(--text)">${a.xl}</text><text x="${W-R}" y="${H-5}" font-size="12" text-anchor="end" fill="var(--sub)">${a.xb}</text>`;
+  const vt=(x,t,an,b)=>`<text transform="translate(12 ${x}) rotate(-90)" font-size="12" text-anchor="${an}" ${b?'font-weight="700" fill="var(--text)"':'fill="var(--sub)"'}>${t}</text>`; g+=vt(H-B,a.ya,"start")+vt((T+H-B)/2,a.yl,"middle",1)+vt(T,a.yb,"end");
+  const A=mpItems(), O=mpCut(A).filter(o=>{o.q=mpQ(o,a); return MP.q==null||o.q===MP.q||o.id===MP.sel;}); O.forEach(o=>{o.px=X(o.x); o.py=Y(o.y); o.cx=o.px; o.cy=o.py;});
+  const mx=Math.max(1e-9,...O.map(o=>Math.sqrt(o.tv||0))), n=Math.max(12,O.length), av=Math.sqrt((W-L-R)*(H-T-B)*(nar?.26:.2)/(n*Math.PI));
+  O.forEach(o=>{o.r=cl(av*(.74+.7*Math.sqrt(o.tv||0)/mx),nar?15:16,nar?30:38);}); O.sort((p,z)=>z.r-p.r); O.forEach(o=>{const x=X(a.xm-a.bx), x2=X(a.xm+a.bx), y=Y(a.ym+a.by), y2=Y(a.ym-a.by), q=o.q, e=2; if(q>=0) o.bz=[q%2?x2+e:L,q%2?W-R:x-e,q<2?T:y2+e,q<2?y-e:H-B]; else if(Math.abs(o.x-a.xm)<a.bx) o.bz=[x+e,x2-e,T,H-B]; else o.bz=[L,W-R,y+e,y2-e];}); mpRelax(O,L,W-R,T,H-B); MP.hits=O; const so=O.find(o=>o.id===MP.sel), has=!!so; if(so){so.cx=so.px; so.cy=so.py;}   // 選んだものは正しい位置に置く（軌跡とつながるように）
+  O.forEach(o=>{if(Math.hypot(o.cx-o.px,o.cy-o.py)>o.r*.55) g+=`<line x1="${o.cx.toFixed(1)}" y1="${o.cy.toFixed(1)}" x2="${o.px.toFixed(1)}" y2="${o.py.toFixed(1)}" stroke="var(--sub)" stroke-opacity=".5"/><circle cx="${o.px.toFixed(1)}" cy="${o.py.toFixed(1)}" r="2" fill="var(--sub)"/>`;});
+  const lb=[[L+9,T+19,"start"],[W-R-9,T+19,"end"],[L+9,H-B-10,"start"],[W-R-9,H-B-10,"end"]]; let top="", bdg="";
+  for(const o of [...O].sort((p,z)=>(p.id===MP.sel)-(z.id===MP.sel))){const on=MP.sel===o.id, dim=has&&!on, c=col(o.q), ink=c?"#10151f":"var(--text)";
+    if(on&&o.g){const P=[]; for(let i=Math.max(0,MP.wk-4);i<=MP.wk;i++) if(o.g.x[i]!=null&&o.g.y[i]!=null) P.push([X(o.g.x[i]),Y(o.g.y[i])]); g+=`<polyline points="${P.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")}" fill="none" stroke="var(--text)" stroke-width="2" stroke-dasharray="4 3"/>`; P.slice(0,-1).forEach((p,i)=>{g+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i?3:4.5}" fill="var(--text)"/>`;});}
+    const t=mpTxt(o.n,o.r-1.5), x=o.cx, y=o.cy;
+    g+=`<g class="pt" opacity="${dim?.3:1}"><title>${mpE(o.n)}　${K?`20日 ${mpS(o.y)}%・売買代金 ${mpS(o.x)}%`:`強さ ${Math.round(o.x)}・シェア ${mpS(o.y)}%・合図 ${o.sg}`}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${o.r.toFixed(1)}" fill="${c||"var(--panel)"}" stroke="${on?"var(--text)":c?"rgba(0,0,0,.35)":"var(--sub)"}" stroke-width="${on?3:1.2}"/>${t?t.L.map((z,i)=>`<text x="${x.toFixed(1)}" y="${(y+(i-(t.L.length-1)/2)*t.f*1.12+t.f*.36).toFixed(1)}" text-anchor="middle" font-size="${t.f}" font-weight="700" fill="${ink}">${mpE(z)}</text>`).join(""):""}</g>`;
+    bdg+=`<g pointer-events="none" opacity="${dim?.3:1}">${(K?o.j>1:o.sg)?`<circle cx="${(x+o.r*.72).toFixed(1)}" cy="${(y-o.r*.72).toFixed(1)}" r="8" fill="${K?`var(--j${o.j})`:"var(--text)"}" stroke="var(--panel)" stroke-width="1.5"/><text x="${(x+o.r*.72).toFixed(1)}" y="${(y-o.r*.72+3.6).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="${K?"#fff":"var(--bg)"}">${K?o.j:o.sg}</text>`:""}</g>`;}
+  lb.forEach((p,i)=>{top+=`<text x="${p[0]}" y="${p[1]}" text-anchor="${p[2]}" font-size="13" font-weight="700" fill="var(--text)" stroke="var(--panel)" stroke-width="3" paint-order="stroke" pointer-events="none">${a.q[i]}</text>`;});
+  el.innerHTML=g+bdg+top; const wl=mpEl.querySelector("[data-wl]"); if(wl&&MP.data){const w=MP.data.w[MP.wk]; wl.textContent=`${+w.slice(2,4)}/${+w.slice(4,6)}`; mpEl.querySelector(".tm input").value=MP.wk;}
+  A.forEach(o=>{o.q=mpQ(o,a);}); mpSide(A,a,K);}
+const mpRow=r=>`<div class="mr"><a href="https://jp.tradingview.com/chart/?symbol=${encodeURIComponent(r.sym||r.tvs||(mkt==="jp"?"TSE:"+r.code:r.code))}" target="_blank" rel="noopener" data-code="${r.code}">${r.code}</a><span>${mpE(r.name)}</span><span style="color:var(--j${r.judge});font-weight:700;white-space:nowrap">${(J[r.judge]||"").replace(/^\d /,"")}</span></div>`;
+function mpSide(O,a,K){const el=mpEl.querySelector(".sd"), o=O.find(x=>x.id===MP.sel), qn=q=>q<0?"真ん中付近（どちらとも言えない）":a.q[q]; let h="";
+  if(o) h=(K?`<h3>${mpE(o.n)}</h3><div class="sub">${qn(o.q)}</div><div class="kv"><div>20日の上げ<b>${mpS(o.y)}%</b></div><div>売買代金<b>${mpS(o.x)}%</b></div><div>RS<b>${o.row.rs!=null?Math.round(o.row.rs):"—"}</b></div></div>`
+      :`<h3>${mpE(o.n)}</h3><div class="sub">${qn(o.q)}・${o.m}銘柄${o.n!==o.id?"・"+mpE(o.id):""}</div><div class="kv"><div>3か月の強さ<b>${Math.round(o.x)}</b></div><div>売買代金シェア<b>${mpS(o.y)}%</b></div><div>売買代金/日<b>${mkt==="jp"?(o.tv>=1e4?(o.tv/1e4).toFixed(1)+"兆":Math.round(o.tv).toLocaleString()+"億"):Math.round(o.tv).toLocaleString()+"億$"}</b></div></div><div class="sg"><button class="gnm" data-g="${mpE(o.id)}">📈 チャート</button><button data-f="${mpE(o.id)}">表をこの${MP.v==="業種"?"業種":"テーマ"}で絞る</button></div>`)
+    +(()=>{const rs=K?[o.row]:mpOf(o.id,MP.v).sort((p,z)=>z.judge-p.judge||(z.tv||0)-(p.tv||0)); return `<div class="ls">${rs.length?`<div class="sub" style="font-size:12px;margin:4px 0">${K?"":`A1 の合図が出ている ${rs.length} 銘柄。`}コードを${TOUCH||pinOn()?"押す":"マウスで指す"}とチャート</div>`+rs.map(mpRow).join(""):'<div class="sub" style="font-size:13px">いま A1 の合図が出ている銘柄はありません</div>'}</div>`;})();
+  else {const q=MP.q!=null?MP.q:K?3:1, L=O.filter(x=>x.q===q).sort((p,z)=>K?z.j-p.j||z.x-p.x:z.sg-p.sg||z.x-p.x);
+    h=`<h3>${a.c[q]?`<i style="display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--${a.c[q]});margin-right:7px"></i>`:""}${a.q[q]}</h3><div class="sub" style="font-size:12px">${O.length?`${L.length} 件${K?`（A1 の合図 ${O.length} 銘柄のうち）`:"。押すと中身が出ます"}`:K&&!mpSig().length?"いま A1 の合図が出ている銘柄はありません":"データがまだありません（次の更新で作られます）"}</div><div class="ls">${K?L.map(x=>mpRow(x.row)).join(""):L.map(x=>`<div class="mr" data-s="${mpE(x.id)}"><b>${Math.round(x.x)}</b><span>${mpE(x.n)}</span><span class="sub">合図 ${x.sg}</span></div>`).join("")}</div>`;}
+  el.innerHTML=h;}
+document.getElementById("mpbtn").addEventListener("click",mpOpen);
+mpEl.addEventListener("click",e=>{const b=e.target.closest("button"), s=e.target.closest("[data-s]"), gn=e.target.closest(".gnm");
+  if(b){ if(b.dataset.x!=null) mpClose(); else if(b.dataset.v){mpStop(); MP.v=b.dataset.v; MP.sel=null; MP.q=null; if(MP.data) MP.wk=MP.data.w.length-1; mpRender();} else if(b.dataset.q!=null){MP.q=b.dataset.q===""?null:+b.dataset.q; MP.sel=null; mpEl.querySelectorAll("[data-q]").forEach(z=>z.classList.toggle("on",z===b)); mpDraw();} else if(b.dataset.n!=null){MP.top=+b.dataset.n; mpEl.querySelectorAll("[data-n]").forEach(z=>z.classList.toggle("on",z===b)); mpDraw();} else if(b.dataset.t){MP[b.dataset.t]=!MP[b.dataset.t]; MP.sel=null; b.classList.toggle("on",MP[b.dataset.t]); mpDraw();}
+    else if(b.dataset.play!=null){ if(MP.tm){mpStop(); return;} const n=MP.data.w.length-1; if(MP.wk>=n) MP.wk=0; b.textContent="■ 止める"; mpDraw(); MP.tm=setInterval(()=>{if(MP.wk>=n){mpStop(); return;} MP.wk++; mpDraw();},700);}
+    else if(gn){if(TOUCH||pinOn()){e.stopPropagation(); showGPop(gn,e); pop.dataset.box="mp";}}
+    else if(b.dataset.f){const n=b.dataset.f, v=MP.v; mpClose(); secPick=v==="業種"?n:""; thPick=v==="テーマ"?n:""; tnPick=v==="新テーマ"?n:""; render();} return;}
+  if(s){MP.sel=s.dataset.s; mpDraw(); return;}
+  const m=e.target.closest("svg.map"); if(m){const r=m.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top; let h=null, d0=1e9; MP.hits.forEach(o=>{const d=Math.hypot(o.cx-x,o.cy-y)-o.r; if(d<5&&d<d0){d0=d; h=o;}}); MP.sel=h&&h.id!==MP.sel?h.id:null; mpDraw();}});
+mpEl.addEventListener("mouseover",e=>{if(TOUCH||pinOn()) return; const g=e.target.closest(".gnm"); if(g){showGPop(g,e); pop.dataset.box="mp";}});
+mpEl.addEventListener("mouseout",e=>{if(TOUCH||pinOn()) return; const g=e.target.closest(".gnm"); if(g&&!g.contains(e.relatedTarget)){popCode=null; pop.style.display="none"; pop.style.width="";}});
+mpEl.addEventListener("input",e=>{if(e.target.type==="range"){mpStop(); MP.wk=+e.target.value; mpDraw();}});
+addEventListener("resize",()=>{if(!mpEl.hidden) mpDraw();});
+addEventListener("keydown",e=>{if(e.key!=="Escape"||mpEl.hidden||pop.style.display==="block") return; if(MP.sel){MP.sel=null; mpDraw();} else mpClose();},true);
 // v126：信用残（JPX の銘柄別信用取引残高。2026年12月から毎営業日ためている）。買残（緑）・売残（赤）と信用倍率
 const kfmt=v=>v>=1e6?(v/1e6).toFixed(v>=1e7?0:1)+"百万":v>=1e4?(v/1e4).toFixed(v>=1e5?0:1)+"万":String(v);
 // v129：移動平均乖離率（daisuke_gewinn「Moving average deviation rate」。TradingView のスイングのレイアウトと同じ 21日・2σ）。
@@ -881,7 +993,7 @@ let TOUCH=matchMedia("(hover: none), (pointer: coarse)").matches; if(TOUCH) docu
 document.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"||e.pointerType==="pen"){if(!TOUCH){TOUCH=true; document.documentElement.classList.add("touchdev");}} else if(e.pointerType==="mouse"&&TOUCH&&!matchMedia("(hover: none)").matches){TOUCH=false; document.documentElement.classList.remove("touchdev");}},true);
 document.addEventListener("touchstart",()=>{if(!TOUCH){TOUCH=true; document.documentElement.classList.add("touchdev");}},{capture:true,passive:true});
 const showPop=async(a,e)=>{const code=a.dataset.code, m=mkt; popCode=code; pop.classList.toggle("touch",TOUCH);
-  pop.dataset.code=code; pop.dataset.g=""; pop.dataset.box=a.closest("#secbox")?"secbox":"body";
+  pop.dataset.code=code; pop.dataset.g=""; pop.dataset.box=a.closest("#mp")?"mp":a.closest("#secbox")?"secbox":"body";
   const tb=()=>pinOn()?`<div class="pbar"><button type="button" class="pnv" data-d="-1" aria-label="前の銘柄">‹ 前</button><button type="button" class="pnv" data-d="1" aria-label="次の銘柄">次 ›</button><a href="${a.href}" target="_blank" rel="noopener" title="TradingView で開く">TV ↗</a><button type="button" class="pcx" aria-label="閉じる">✕ 閉じる</button><span class="sub" style="font-size:11px">← → キーでも移動・Esc で閉じる（📌 チャート固定 を押すと元に戻る）</span></div>`:TOUCH?`<div class="tbar"><a href="${a.href}" target="_blank" rel="noopener" title="TradingView で開く">TV ↗</a><button type="button" class="pcx" aria-label="閉じる">✕</button><button type="button" class="lay" title="チャートの並べ方を切り替え（縦向き・横向きそれぞれで覚えます）">${layNow()==="h"?"⇅ 縦":"⇄ 横"}</button><button type="button" class="pnv" data-d="-1" aria-label="前の銘柄">‹ 前</button><button type="button" class="pnv nx" data-d="1" aria-label="次の銘柄">次 ›</button></div>`:"";
   const r=ROWS.get(code)||ALLR.get(code); if(!r) return; pop.innerHTML=tb()+`<div class="ct"><b>${r.code} <span class="sub">${r.name}</span></b><span class="sub">読み込み中…</span></div>`; pop.style.display="block"; placePop(e);
   const cs=await loadCharts(m); if(popCode!==code) return; let d=cs[code];
@@ -931,8 +1043,8 @@ const drawPop=(r,d,e,tb,o={})=>{
     if(!land&&ns!==sh){cw.children[1].outerHTML=sideF(ns); sh=ns;}};
   popFit();
   placePop(e);};
-["body","secbox"].forEach(id=>document.getElementById(id).addEventListener("mouseover",e=>{if(TOUCH||pinOn()) return; const a=e.target.closest("a[data-code]"); if(a) showPop(a,e);}));
-["body","secbox"].forEach(id=>document.getElementById(id).addEventListener("click",e=>{if(!TOUCH&&!pinOn()) return; const a=e.target.closest("a[data-code]"); if(!a) return; e.preventDefault(); showPop(a,e);}));
+["body","secbox","mp"].forEach(id=>document.getElementById(id).addEventListener("mouseover",e=>{if(TOUCH||pinOn()) return; const a=e.target.closest("a[data-code]"); if(a) showPop(a,e);}));
+["body","secbox","mp"].forEach(id=>document.getElementById(id).addEventListener("click",e=>{if(!TOUCH&&!pinOn()) return; const a=e.target.closest("a[data-code]"); if(!a) return; e.preventDefault(); showPop(a,e);}));
 // v129：テーマ・業種ランキングの名前にマウスを乗せると（スマホは 📈 を押すと）、そのテーマ・業種の指数のチャート
 //   指数＝構成銘柄の日々の騰落率の平均をつないだもの（業種は売買代金の上位60銘柄）。点線＝市場の指数（TOPIX・S&P500）を1年前の日にそろえて重ねたもの
 const GCI=n=>`<span class="gci" data-g="${n}" title="チャート">📈</span>`;
@@ -969,7 +1081,7 @@ document.getElementById("secbox").addEventListener("mousemove",e=>{if(TOUCH||pin
 // v113：スマホは「‹ 前」「次 ›」か左右のスワイプで、表の並び順に前後の銘柄へ（閉じずに次を見られる）
 const layOri=()=>innerWidth>innerHeight?"L":"P";
 const layNow=()=>{let v=null; try{v=localStorage.getItem("a1lay"+layOri());}catch(e){} return v||(layOri()==="L"&&innerWidth>=560?"h":"v");};
-const popMark=()=>{document.querySelectorAll("tr.pcur").forEach(x=>x.classList.remove("pcur")); if(!pinOn()||pop.style.display!=="block"||!pop.dataset.code) return; const a=document.querySelector(`#${pop.dataset.box||"body"} a[data-code="${pop.dataset.code}"]`); const tr=a&&a.closest("tr"); if(tr){tr.classList.add("pcur"); tr.scrollIntoView({block:"nearest"});}};
+const popMark=()=>{document.querySelectorAll("tr.pcur").forEach(x=>x.classList.remove("pcur")); if(!pinOn()||pop.style.display!=="block"||!pop.dataset.code) return; const a=document.querySelector(`#${pop.dataset.box||"body"} a[data-code="${pop.dataset.code}"]`); const tr=a&&a.closest("tr,.mr"); if(tr){tr.classList.add("pcur"); tr.scrollIntoView({block:"nearest"});}};
 const popClose=()=>{popCode=null; pop.style.display="none"; pop.style.width=""; popMark();};
 document.addEventListener("keydown",e=>{if(!pinOn()||pop.style.display!=="block") return; if(e.target.closest&&e.target.closest("input,select,textarea")) return;
   if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault(); popStep(1);} else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault(); popStep(-1);} else if(e.key==="Escape") popClose();});
@@ -984,8 +1096,8 @@ pop.addEventListener("click",e=>{if(pinOn()&&e.target.closest(".pcx")){e.stopPro
 {let sx=null,sy=null; pop.addEventListener("touchstart",e=>{const p=e.touches[0]; sx=p.clientX; sy=p.clientY;},{passive:true});
   pop.addEventListener("touchend",e=>{if(sx==null) return; const p=e.changedTouches[0], dx=p.clientX-sx, dy=p.clientY-sy; sx=null; if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5) popStep(dx<0?1:-1);},{passive:true});}
 document.addEventListener("click",e=>{if(!TOUCH||pop.style.display!=="block") return; if(e.target.closest(".pcx")||(!e.target.closest("#chartpop")&&!e.target.closest("a[data-code]"))){popCode=null; pop.style.display="none";}});
-["body","secbox"].forEach(id=>document.getElementById(id).addEventListener("mousemove",e=>{if(TOUCH||pinOn()) return; if(pop.style.display==="block"&&e.target.closest("a[data-code]")) placePop(e);}));
-["body","secbox"].forEach(id=>document.getElementById(id).addEventListener("mouseout",e=>{if(TOUCH||pinOn()) return; const a=e.target.closest("a[data-code]"); if(a&&!a.contains(e.relatedTarget)){popCode=null; pop.style.display="none";}}));
+["body","secbox","mp"].forEach(id=>document.getElementById(id).addEventListener("mousemove",e=>{if(TOUCH||pinOn()) return; if(pop.style.display==="block"&&e.target.closest("a[data-code]")) placePop(e);}));
+["body","secbox","mp"].forEach(id=>document.getElementById(id).addEventListener("mouseout",e=>{if(TOUCH||pinOn()) return; const a=e.target.closest("a[data-code]"); if(a&&!a.contains(e.relatedTarget)){popCode=null; pop.style.display="none";}}));
 // v136：日証金の貸借残はサイトから外した（データの取得・暗号化した控え（tsk-jp ブランチ）・検証は続けている。戻すときはこのあたりの v132 のコードを復活）
 try{localStorage.removeItem("a1tsk");}catch(_){}
 load();
