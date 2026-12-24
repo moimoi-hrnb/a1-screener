@@ -39,7 +39,7 @@
 | us | AI・ロボット | Global X AIQ | 取れた | 67 |
 | us | AI・ロボット | ARK ARKQ | 取れた | 36 |
 | us | データセンター・AIインフラ | Global X DTCR | 取れた | 19 |
-| us | 量子コンピュータ | Defiance QTUM | 取れた | 73 |
+| us | 量子コンピュータ | Defiance QTUM | 取れず（前回 2026-12-24 を使用）：`Import html5lib` failed.  Use pip, conda, or your preferred package management  | 73 |
 | us | 宇宙 | ARK ARKX | 取れた | 30 |
 | us | 防衛・航空宇宙 | SPDR XAR | 取れた | 48 |
 | us | 防衛・航空宇宙 | Global X SHLD | 取れた | 25 |
