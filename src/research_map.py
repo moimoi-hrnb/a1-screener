@@ -125,6 +125,34 @@ def signal_test(A, df, sec):
     return L + [""]
 
 
+def stock_test(C, TV, df):
+    """銘柄の地図の案：横＝その銘柄の売買代金の増え方（市場との差）、縦＝20日の上げ。A1 の合図を4つに分ける（線は 0% と +10%、検証の前に決めた）"""
+    r21 = (C / C.shift(20) - 1) * 100
+    mt = TV.sum(axis=1)
+
+    def roll(x, n):
+        return x.rolling(n, min_periods=int(n * 0.7)).mean()
+    att = (roll(TV, 20) / roll(TV, 120)).div(roll(mt, 20) / roll(mt, 120), axis=0) * 100 - 100
+    pos = C.index.searchsorted(pd.to_datetime(df["date"]), side="right") - 1
+    ci = {c: i for i, c in enumerate(C.columns)}
+    Ra, At = r21.to_numpy(), att.to_numpy()
+    v = np.array([(Ra[p, ci[t]], At[p, ci[t]]) if p >= 0 and t in ci else (np.nan, np.nan) for p, t in zip(pos, df["tic"])])
+    ok = np.isfinite(v).all(axis=1)
+    y, yr = df["yd"].astype(float) * 100, df["date"].str[:4].astype(int)
+    L = ["### 日本株：銘柄の地図（横＝売買代金の増え方、縦＝20日の上げ、その区分の合図 − それ以外、％±標準誤差（回数））", "",
+         "| 区分 | " + " | ".join(p[0] for p in PERS) + " |", "|---|" + "---|" * len(PERS)]
+    up, at = v[:, 0] >= 10, v[:, 1] > 0
+    for nm, m in (("そろって上（売買代金が増え、+10%以上）", up & at), ("注目が先（売買代金が増え、+10%未満）", ~up & at),
+                  ("株価が先（売買代金は増えず、+10%以上）", up & ~at), ("静か（売買代金は増えず、+10%未満）", ~up & ~at)):
+        cells = []
+        for _, a, z in PERS:
+            sub = ((yr >= a) & (yr < z)).to_numpy() & ok
+            r = cdiff(y[sub], pd.Series(m[sub], index=y[sub].index), df["mon"])
+            cells.append("—" if r is None else f"{r['m']:+.1f}±{r['se']:.1f}（{r['n']}）")
+        L.append(f"| {nm} | " + " | ".join(cells) + " |")
+    return L + [""]
+
+
 def proto(A, kinds):
     wk = A["rs"].index[::-1][::5][:13][::-1]
     out = []
@@ -152,7 +180,7 @@ def main():
             G.setdefault(s, []).append(t)
     G = {k: v for k, v in G.items() if len(v) >= 5}
     A = axes(C, TV, G)
-    L += sector_test(A, "日本株（東証33業種）") + signal_test(A, df, sec)
+    L += sector_test(A, "日本株（東証33業種）") + signal_test(A, df, sec) + stock_test(C, TV, df)
     P = {"date": str(C.index[-1].date()), "jp": proto(A, "業種")}
     T = {k: [t for t in v if t in C.columns] for k, v in th.items()}
     C2, TV2 = C[C.index >= "2025-01-01"], TV[TV.index >= "2025-01-01"]
