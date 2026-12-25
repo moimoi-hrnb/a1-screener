@@ -482,7 +482,8 @@ def test_chart_volume_is_b24(page, base_url):
     assert pop.locator("rect.vb").nth(249).get_attribute("fill") == "var(--vp)"
     assert pop.locator("rect.vb").nth(248).get_attribute("fill") == "var(--vy)"
     assert pop.locator("rect.vthin").count() == 1
-    assert sorted(pop.locator("text.vmk").all_text_contents()) == sorted(["▼", "▼▼E"])
+    assert sorted(m.get_attribute("data-k") for m in pop.locator(".vmk").all()) == ["3", "4"]
+    assert pop.locator("rect.vtk").count() == 2
     line = "() => [...document.querySelector('#chartpop .vtx').childNodes].filter(n => n.nodeName !== 'title').map(n => n.textContent).join('')"
     txt = page.evaluate(line)
     assert txt.startswith("売買代金 ") and "平均の4.1倍" in txt and "▼▼ 飛びつき注意" in txt, txt
@@ -717,3 +718,36 @@ def test_margin_verdict_is_the_same_in_table_and_chart(page, base_url):
         if (!v || !h) continue; n++; if (g('buy') !== v.k || g('hold') !== v.hk) bad.push([r.code, v.k + '/' + v.hk, g('buy') + '/' + g('hold')]); }
       return [n, bad]; }""")
     assert n > 50 and not bad, bad
+
+
+def test_volume_marks_do_not_overlap(page, base_url):
+    """印が続いても重ならない。印のある日は細い線で全部残り、いちばん新しい足の印は必ず出る"""
+    one = {"k": "n" * 250, "a": " " * 50 + "K" * 200, "m": [[200, "Y"], [231, "E"]], "r": 3.2}
+    days = [[100, 3], [101, 4], [102, 3], [104, 3], [200, 1], [230, 4], [231, 4], [247, 4], [249, 3]]
+    _open_chart(page, base_url, {"v": one, "t": one, "w": days, "h": [], "s": 3})
+    got = page.evaluate("""() => { const b = [...document.querySelectorAll('#chartpop .dayw .vmk')].map(e => [e.dataset.k, e.querySelector('title').textContent, e.getBoundingClientRect()]).sort((x, y) => x[2].left - y[2].left);
+      return [b.map(x => x[0]), b.every((x, i) => !i || b[i - 1][2].right <= x[2].left + .5)]; }""")
+    assert got == [["4", "1", "4", "3"], True]
+    assert page.locator("#chartpop .dayw rect.vtk").count() == 8
+
+
+@pytest.mark.parametrize("width", [360, 390])
+def test_phone_header_and_chart_title_are_one_line(page, base_url, width):
+    page.set_viewport_size({"width": width, "height": 844})
+    page.goto(base_url + "#jp")
+    page.wait_for_selector("#body a[data-code]")
+    tabs = page.evaluate("() => [...document.querySelectorAll('.tab,.themeb')].map(e => { const r = e.getBoundingClientRect(); return [r.height, r.right]; })")
+    assert all(h < 40 and right <= width - 8 for h, right in tabs), tabs
+    assert page.evaluate("() => document.documentElement.scrollWidth") <= width
+
+
+def test_table_fits_a_laptop_screen(page, base_url):
+    """1440px の画面で、合図の日や ADR が右の固定の列に隠れない"""
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.route("**/*_live.json*", lambda r: r.abort())   # 場中は「今」の列が増えるので、出ていないときで確かめる
+    for market in ("jp", "us"):
+        page.goto(base_url + "#" + market)
+        page.reload()
+        page.wait_for_selector("#body a[data-code]")
+        page.wait_for_timeout(500)
+        assert page.evaluate("() => { const t = document.querySelector('.tablewrap'); return t.scrollWidth - t.clientWidth; }") <= 2

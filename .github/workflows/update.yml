@@ -36,7 +36,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60   # v164：両市場の更新は33〜35分かかる日があるので余裕を持たせる
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
