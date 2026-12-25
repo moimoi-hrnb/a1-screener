@@ -1,10 +1,9 @@
 name: edinet
-# v133：EDINET の大量保有報告書・変更報告書（Secret：EDINET_API_KEY）。毎日、新しい分と、過去（2021年7月〜）へ少しずつさかのぼる
+# v133：EDINET の大量保有報告書・変更報告書（Secret：EDINET_API_KEY）。毎日、新しい分を取る（過去は2021年7月まで取り込み済み）
 on:
   workflow_dispatch:
   schedule:
     - cron: "23 9 * * *"   # 毎日 18:23 JST（EDINET は夕方まで提出が続く）
-    - cron: "53 */3 * * *"   # v139：2021年7月までの取り込みを早めるため3時間ごと（そろったら外す）
   push:
     paths: ["src/edinet_fetch.py", ".github/workflows/edinet.yml"]
 permissions:
