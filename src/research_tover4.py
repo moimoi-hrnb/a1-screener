@@ -1,6 +1,7 @@
 """research_tover3 の続き：米国株で「弱い」と出た B2 のサインは、銘柄の大きさや値動きの大きさの違いのせいではないか。
 
-比べる相手：同じ月に、売買代金（5区分）・ふだんの値動き（5区分）・直前60日の騰落（3区分）が同じで、サインの無い銘柄・日。翌日の寄りで買い、同じ日の平均との差どうしを比べる
+比べる相手：同じ日に、売買代金（3区分）・ふだんの値動き（5区分）・直前60日の騰落（3区分）が同じで、サインの無い銘柄。翌日の寄りで買う
+  （同じ月で比べると、同じ銘柄の月内の前後の日が混ざり、でたらめな株価でも新高値が「弱い」と出たので、同じ日にした）
 残す基準（先に決めた）：60営業日後の差が誤差の3倍以上で、4期間とも同じ向き。勝率も同じ向き
 出力：research/tover4_summary.md
 """
@@ -24,7 +25,7 @@ def market(nm, px, floor, cut):
     ok = np.array((tv >= floor) & V.notna() & C.rolling(200, min_periods=150).mean().notna() & sd.notna() & r60.notna() & (C.index.year >= 2008)[:, None])
     t = T1.Test(C, O, ok)
     q = lambda x, n: np.minimum((x.where(ok).rank(axis=1, pct=True) * n).fillna(0).to_numpy(), n - .001).astype("int64")[ok]  # noqa: E731
-    cell = ((t.mm * 5 + q(tv, 5)) * 5 + q(sd, 5)) * 3 + q(r60, 3)
+    cell = ((t.di * 3 + q(tv, 3)) * 5 + q(sd, 5)) * 3 + q(r60, 3)
     n = int(cell.max()) + 1
     S = T3.b2(C, H, L, V, cut)
     A = T1.marks(C, O, H, L, V)
@@ -37,7 +38,7 @@ def market(nm, px, floor, cut):
             g = m.to_numpy()[ok] & v
             o = v & ~g
             N = np.bincount(cell[o], minlength=n)
-            s = g & (N[cell] >= 5)
+            s = g & (N[cell] >= 3)
             ex = lambda z: z - (np.bincount(cell[o], weights=z[o], minlength=n) / np.maximum(N, 1))[cell]  # noqa: B023,E731
             d, e = ex(y), ex(w)
             st = lambda z, a, b: RV.stat(z[c], t.mm[c]) if (c := s & (t.yy >= a) & (t.yy < b)).any() else None  # noqa: B023,E731
