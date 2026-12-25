@@ -157,7 +157,7 @@ a.kb{color:inherit;text-decoration:none}a.kb:hover{text-decoration:underline;col
 #chartpop .mgv,#chartpop .lg1,#chartpop .lgf,#chartpop .cwrap .cld{width:0;min-width:100%}#chartpop .cwrap .cl.cld{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;margin:0;gap:0 9px}#chartpop .cld>*{flex:none}#chartpop .cldn{gap:0 6px!important}#chartpop .cldn .tl{display:none}#chartpop .cldn i{width:9px!important}.dayw{position:relative}.dayl{position:absolute;left:0;right:0}#chartpop .cl.lg1{flex-wrap:nowrap!important;white-space:nowrap!important;gap:8px;overflow:hidden}#chartpop.touch .cl.lg1{font-size:10px;gap:4px}#chartpop.touch .lg1 .lgq{padding:0 2px}#chartpop.touch .lg1 i{width:9px;margin-right:2px}#chartpop .lg1>*{flex:none}
 #chartpop .cl.lgf{display:none;flex-wrap:wrap!important;white-space:normal!important;gap:0 9px}#chartpop.lgo .cl.lgf{display:flex}#chartpop.lgo .cl.lg1{display:none}#chartpop .lgq{display:none;border:0;background:none;color:var(--sub);font:inherit;padding:0 4px;cursor:pointer;text-decoration:underline}#chartpop.touch .lgq,#chartpop.pinned .lgq{display:inline}
 #foot details{margin-top:8px}#foot summary{cursor:pointer}#foot .lgr{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:4px}#foot .lgr i{display:inline-block;width:14px;height:0;border-top:2px solid;vertical-align:middle;margin-right:3px}
-#chartpop .mgs{margin-top:4px}#chartpop .mgv{font-size:12px;line-height:18px;margin:2px 0 4px}#chartpop .mgv>div{display:flex;gap:8px;white-space:nowrap;height:18px;overflow:hidden}#chartpop .mgv .sub{flex:none;width:7em;font-size:11px}#chartpop .mgv .mgk{flex:none;min-width:6em}#chartpop .mgv span:last-child{overflow:hidden;text-overflow:ellipsis}
+#chartpop .mgs{margin-top:4px}#chartpop .mgv{display:flex;gap:14px;font-size:12px;line-height:18px;height:18px;margin:2px 0 4px;white-space:nowrap;overflow:hidden}#chartpop .mgv>*{flex:none}#chartpop .mgv .sub{font-size:11px}#chartpop .mgv>.mgw{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}#chartpop.touch .mgv{gap:8px}
 #chartpop svg{display:block}#chartpop .cl i{display:inline-block;width:14px;height:0;border-top:2px solid;vertical-align:middle;margin-right:3px}#chartpop .cl i.dash{border-top-style:dashed}
 /* v148：判定のメモ（いちばん右の列）は、幅が足りない画面でも右に固定して見えるように */
 @media (min-width:900px){table:has(#body) tr>:last-child{position:sticky;right:0;background:var(--panel);z-index:1;box-shadow:-8px 0 8px -8px rgba(0,0,0,.25)}table:has(#body) thead tr>:last-child{z-index:3}}
@@ -410,19 +410,22 @@ const mgHits=x=>{const o=[]; if(!x||!(x.av>0)||x.s==null||x.b==null) return o; c
   return o;};
 const mgRule=k=>MGR&&MGR.rules?MGR.rules.find(q=>q.k===k):null;
 const mgSigns=x=>mgHits(x).map(k=>[k,mgRule(k)]).filter(([k,q])=>q&&q.sign);
-const mgX=r=>{const g=r&&r.mg; if(!g||!r.tv||!r.close) return null; return {s:g.s,b:g.b,s4:g.s4??null,b4:g.b4??null,av:r.tv*1e8/r.close,px:r.close,up:r.u50==null?null:!!r.u50,r20:r.r20==null?null:r.r20/100};};
+// v163：平均の出来高は実際の値（v20）。データにまだ無いときだけ「売買代金÷終値」で代える
+const av20=r=>r.v20>0?r.v20:r.tv*1e8/r.close;
+const mgX=r=>{const g=r&&r.mg; if(!g||!r.tv||!r.close) return null; return {s:g.s,b:g.b,s4:g.s4??null,b4:g.b4??null,av:av20(r),tv:r.tv*1e8,up:r.u50==null?null:!!r.u50,r20:r.r20==null?null:r.r20/100};};
 // v159：信用の判定（買うとき・持っているとき）。定義は src/research_margin6.py と同じ（片方だけ変えない）。数字は毎月 docs/data/margin_verdict.json で作り直す
 //   買うとき   避ける＝売残1日分以上か買残5日分以上／追い風＝売残0.1日分未満（0は除く）で買残1日分未満／注意＝売残0.3〜1日分で4週に1.5倍以上（margin_rules の su）／やや弱い＝売残0.3〜1日分か売残0（2020年以降だけ弱いので色なし）
 //   持っているとき 手放しを検討＝買残5日分以上で50日線の下（しこり）／手放しも候補＝避ける の状態
 let MGV=null; const mgvLoad=()=>{if(MGV!==null) return; MGV={}; fetch(`data/margin_verdict.json?t=${Date.now()}`).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.h){MGV=j; try{render();}catch(_){}}}).catch(()=>{});};
-const mgV=x=>{ if(!MGV||!MGV.v||!x||!(x.av>0)||x.s==null||x.b==null||x.s+x.b<=0) return null; if(!(x.av*x.px>=1e8)) return {k:"lo",hk:"lo",why:"売買代金が1日1億円未満は、検証していないので判定しない",hw:""}; const sd=x.s/x.av, bd=x.b/x.av, V=MGV.v, H=MGV.h, dy=v=>v>=10?v.toFixed(0):v.toFixed(1);
-  const hs=sd>=1, hb=bd>=5, su=sd>=0.3&&sd<1&&x.s4>0&&x.s>=1.5*x.s4&&(mgRule("su")||{}).sign<0; let k="nm", why="売残・買残とも、かたよりは小さい";
-  if(hs||hb){k=V.ng.pass?"ng":"wk"; why=[hs?`売残が重い（出来高の${dy(sd)}日分）`:"",hb?`買残が重い（出来高の${dy(bd)}日分）`:""].filter(Boolean).join("・");}
-  else if(su){k="su"; why=`売残が4週で${(x.s/x.s4).toFixed(1)}倍に増えた`;}
-  else if(sd>0&&sd<0.1&&bd<1){k=V.ok.pass?"ok":"nm"; why="売残も買残も軽い（合図に有利）";}
-  else if(sd>=0.3||x.s===0){k="wk"; why=x.s===0?"売残が0":`売残がやや多い（出来高の${dy(sd)}日分）`;}
+const mgV=x=>{ if(!MGV||!MGV.v||!x||!(x.av>0)||x.s==null||x.b==null||x.s+x.b<=0) return null; if(!(x.tv>=1e8)) return {k:"lo",hk:"lo",why:"売買代金が1日1億円未満（未検証）"}; const sd=x.s/x.av, bd=x.b/x.av, V=MGV.v, H=MGV.h, dy=v=>v>=10?v.toFixed(0):v.toFixed(1);
+  const hs=sd>=1, hb=bd>=5, su=sd>=0.3&&sd<1&&x.s4>0&&x.s>=1.5*x.s4&&(mgRule("su")||{}).sign<0; let k="nm", why="売残・買残ともふつう";
+  if(hs||hb){k=V.ng.pass?"ng":"wk"; why=hs&&hb?`売残${dy(sd)}・買残${dy(bd)}日分`:hs?`売残${dy(sd)}日分`:`買残${dy(bd)}日分`;}
+  else if(su){k="su"; why=`売残が4週で${(x.s/x.s4).toFixed(1)}倍`;}
+  else if(sd>0&&sd<0.1&&bd<1){k=V.ok.pass?"ok":"nm"; why="売残・買残とも軽い";}
+  else if(sd>=0.3||x.s===0){k="wk"; why=x.s===0?"売残が0":`売残${dy(sd)}日分`;}
   const st=hb&&x.up===false&&H.stuck.pass, hk=st?"st":(hs||hb)&&H.ng.pass?"ng":"";
-  return {k,why,hs,hb,hk,hw:st?"買残が重く、50日線の下":hk?"この状態のあとは、平均でプラスになっていない":"信用残からは、手放す理由なし"};};
+  if(st&&!TOUCH) why+="・50日線の下";
+  return {k,why,hs,hb,hk};};
 const MGVL={lo:["対象外",""],ok:["追い風","--good"],nm:["ふつう",""],wk:["やや弱い",""],su:["注意","--warn"],ng:["避ける","--neg"]}, MGVH={lo:["対象外",""],st:["手放しを検討","--neg"],ng:["手放しも候補","--neg"],"":["そのまま",""]};
 const sg1=v=>(v>=0?"+":"−")+Math.abs(v).toFixed(1)+"%";
 const mgvTip=()=>{ if(!MGV||!MGV.v) return ""; const V=MGV.v, H=MGV.h, a=(n,q,c)=>q?`${n}（${c}）：60日後は似た銘柄より ${sg1(q.e60.m)}（2023年以降 ${sg1(q.r60.m)}）、A1 の合図では同じ月の合図より ${sg1(q.a1.m)}（2023年以降 ${sg1(q.a1r.m)}）、勝率 ${q.a1w[0]}%（ほかの合図 ${q.a1w[1]}%）。`:"";
@@ -432,7 +435,7 @@ const mgFmt=(u,f)=>(u||[]).map(v=>v==null||v.m==null?"—":f(v)).join("／");
 const mgTip=(q,x)=>`${q.sign<0?"悪いサイン":"良いサイン"}：${q.name}（${q.rule}${x&&x.av>0?`。今：売残は出来高の${(x.s/x.av).toFixed(1)}日分・買残は${(x.b/x.av).toFixed(1)}日分`:""}）。10年の検証（J-Quants ${MGR.data}、2016–19／2020–22／2023–26）：全銘柄の60日後は同じ日・同じ規模の銘柄より ${mgFmt(q.u60,v=>(v.m>=0?"+":"")+v.m.toFixed(1)+"%")}、A1 の合図では同じ月の合図より ${mgFmt(q.a1,v=>(v.m>=0?"+":"")+v.m.toFixed(1)+"%")}。${q.note?q.note+"。":""}見送りにはせず表示だけ（${MGR.asof} 時点の判定・毎月見直し）`;
 const mgSum=()=>{if(!MGR||!MGR.rules) return ""; const ng=MGR.rules.filter(q=>q.sign<0).map(q=>q.name), ps=MGR.rules.filter(q=>q.sign>0).map(q=>q.name), nz=MGR.rules.filter(q=>!q.sign).map(q=>q.name);
   return `背景の赤＝悪いサイン（${ng.join("・")||"なし"}）、緑＝良いサイン（${ps.join("・")||"なし"}）。${MGR.rules.filter(q=>q.sign>0&&(q.share??0)>0.5).map(q=>`「${q.name}」は A1 の合図の${Math.round(q.share*100)}%に当てはまる（売残が多くない、がふつう）ので、表の判定のメモには出さず、ここでも薄い緑。`).join("")}${MGR.rules.filter(q=>q.sign&&q.note).map(q=>q.name+"："+q.note+"。").join("")}10年の検証（J-Quants ${MGR.data}）で、全銘柄でも A1 の合図でも3つの期間（2016–19／2020–22／2023–26）とも同じ向きだったものだけ。${MGR.rules.some(q=>!q.sign&&q.recent)?`参考（色なし）：2020年以降だけ一貫して${MGR.rules.filter(q=>!q.sign&&q.recent).map(q=>q.name+"＝"+(q.recent>0?"良い":"悪い")).join("・")}（2016–19 は違うので色は付けない）。`:""}色なし（向きが一定でない）：${MGR.rules.filter(q=>!q.sign&&!q.recent).map(q=>q.name).join("・")}。詳しくは research/margin4_eval.md（${MGR.asof} 時点・毎月見直し）`;};
-const shD=r=>{const g=r&&r.mg; if(!g||!g.s||!r.tv||!r.close) return null; return g.s/(r.tv*1e8/r.close);};
+const shD=r=>{const g=r&&r.mg; if(!g||!g.s||!r.tv||!r.close) return null; return g.s/av20(r);};
 // v142：先導株（業種・テーマ・分野テーマ(新) のリーダー＝売買代金が中央値以上で3か月の上げが大きい上位）。検証（research/leader_summary.md）では
 //   業種の中で一番強い銘柄の合図は成績が良いわけではない（2000–26 で同じ月の平均より −0.7%）ので、色は付けず目印だけ
 let _ldK=null,_ld=null; const LEAD=()=>{if(_ldK===data&&_ld) return _ld; const o={}; const add=(arr,kind)=>{const A=(arr||[]).filter(g=>g.r3!=null), rk={}; [...A].sort((x,y)=>y.r3-x.r3).forEach((g,i)=>rk[g.name]=i/Math.max(1,A.length)); (arr||[]).forEach(g=>{const st=rk[g.name]!=null&&rk[g.name]<0.3; (g.lead||[]).forEach((l,i)=>{const e=o[l.code]||(o[l.code]={t:[],s:false}); e.t.push(`${kind}「${g.name}」${i+1}位${st?"（強い"+kind+"）":""}`); if(st) e.s=true;});});}; /*v148：強い（3か月の上げが上位30%の）業種・テーマのリーダーだけ濃い「先」、ほかは薄い「先」（全業種・テーマで数えると合図の半分が先導株になり目印にならないため）*/  if(data){add(data.sectors,"業種"); add(data.themes,"テーマ"); add(data.themesN,"分野・テーマ(新)");} _ld=o; _ldK=data; return o;};
@@ -922,14 +925,14 @@ function mgUSVG(d,W,fs,z){if(d&&!d.mg&&d.si) return siSVG(d,W,fs); const m=d&&d.
   //   売残が20日平均出来高の1日分以上＝その後が弱い（20日後の市場との差 −1.0%、60日後 −1.2〜−2.0%。2024・2025・2026 のどの年もほぼマイナス）→ 赤
   //   買残が20日平均出来高の1日分未満（買残が軽い）＝20日後 +1.0%（どの年もプラス）→ 緑
   //   v144：10年（J-Quants）でも、A1 の合図では信用倍率の向きは期間で逆 → 色は付けない。売残の重さだけが3期間とも悪い
-  const V=d.mv||d.v||[], AV=T.map((_,i)=>{let a=0,c=0; for(let j=Math.max(0,i-19);j<=i;j++){ if(V[j]>0){a+=V[j];c++;} } return c>=10?a/c:null;});
+  const V=d.mv||d.v||[], m20=f=>T.map((_,i)=>{let a=0,c=0; for(let j=Math.max(0,i-19);j<=i;j++){const q=f(j); if(q!=null){a+=q;c++;}} return c>=15&&a>0?a/c:null;}), AV=m20(j=>V[j]), TV_=m20(j=>V[j]!=null&&d.c&&d.c[j]?V[j]*d.c[j]:null);
   const dd_=(x,i)=>x!=null&&AV[i]?x/AV[i]:null, iN=AV[n-1]?n-1:last, bd=dd_(B[last],iN), sd=dd_(S[last],iN), f1=v=>v==null?"":v>=10?v.toFixed(0):v.toFixed(1);
   // v145：良いサイン・悪いサイン（margin_rules.json）を、その日の数字で判定して行ごとに背景（赤＝悪い・緑＝良い）
   const C_=d.c||[], xAt=i=>{ if(B[i]==null||S[i]==null||!AV[i]) return null; let j=null; for(const k of real){ if(k<=i-18) j=k; else break; }
     let m50=null; if(i>=49&&C_[i]){let a=0,c=0; for(let q=i-49;q<=i;q++) if(C_[q]){a+=C_[q];c++;} if(c>=40) m50=a/c;}
-    return {s:S[i],b:B[i],s4:j!=null?S[j]:null,b4:j!=null?B[j]:null,av:AV[i],px:C_[i],up:m50==null?null:C_[i]>m50,r20:i>=20&&C_[i-20]?C_[i]/C_[i-20]-1:null};};
+    return {s:S[i],b:B[i],s4:j!=null?S[j]:null,b4:j!=null?B[j]:null,av:AV[i],tv:TV_[i],up:m50==null?null:C_[i]>m50,r20:i>=20&&C_[i-20]?C_[i]/C_[i-20]-1:null};};
   // v159：信用の判定。いまの判定は、最新の信用残 × きょうの出来高の平均・50日線（検証と同じ）。過去の背景はその日の値
-  const VD=!d.ix&&!!(MGV&&MGV.v), m50N=(()=>{let a=0,c=0; for(let q=Math.max(0,n-50);q<n;q++) if(C_[q]){a+=C_[q];c++;} return c>=40?a/c:null;})(), xL=xAt(last), xN=xL&&{...xL,av:AV[iN],px:C_[n-1]||C_[iN],up:m50N==null||!C_[n-1]?null:C_[n-1]>m50N};
+  const VD=!d.ix&&!!(MGV&&MGV.v), m50N=(()=>{let a=0,c=0; for(let q=Math.max(0,n-50);q<n;q++) if(C_[q]){a+=C_[q];c++;} return c>=40?a/c:null;})(), xL=xAt(last), xN=xL&&{...xL,av:AV[iN],tv:TV_[iN],up:m50N==null||!C_[n-1]?null:C_[n-1]>m50N};
   const vN=VD?mgV(xN):null, vA=VD?T.map((_,i)=>B[i]==null?null:mgV(xAt(i))):null;
   const vSt=row=>i=>{const v=vA[i]; if(!v) return null; if(row==="b"?v.hb:v.hs) return v.k==="ng"?["--neg",.2]:null; if(v.k==="ok") return ["--good",.14]; return row==="s"&&v.k==="su"?["--warn",.2]:null;};
   const HAS=!!(MGR&&MGR.rules)&&!d.ix, rowSt=row=>i=>{ if(!HAS) return !d.ix&&row==="s"&&(dd_(S[i],i)||0)>=1?-1:0; let v=0, rare=false; for(const [k,q] of mgSigns(xAt(i))) if(q.row===row){ v+=q.sign; if(!(q.sign>0&&(q.share??0)>0.5)) rare=true; } return v>0&&!rare?0.5:Math.sign(v);};   // v147：ほとんどの銘柄に当てはまる良いサイン（売残がとても軽い）は薄い緑
@@ -956,10 +959,11 @@ function mgUSVG(d,W,fs,z){if(d&&!d.mg&&d.si) return siSVG(d,W,fs); const m=d&&d.
     if(VD&&k===0){let was=false; for(const i of real){const on=!!(vA[i]&&vA[i].hk==="st"); if(on&&!was&&i>=i0) s+=`<path class="mgst" d="M${(X(i)-4).toFixed(1)} ${y0+RH-8}h8l-4 7z" fill="var(--neg)"/>`; was=on;}}
     if(!lg) s+=`<text x="${W-PR+4}" y="${y0+20}" font-size="${fs-1}" fill="var(--sub)">${kfmt(Math.round(hi))}</text><text x="${W-PR+4}" y="${y0+RH-2}" font-size="${fs-1}" fill="var(--sub)">${kfmt(Math.round(lo))}</text>`;});
   const nr=real.length, est=!!EB;
-  const tip=`JPX の銘柄別信用取引残高（株探の「信用残」と同じ数字：制度信用＋一般信用の合計、株数）。実線・点＝実際の数字（${nr}日分：毎営業日ためている分と、インターネットアーカイブに残っている JPX の過去のファイル）。${est?"点線＝実際の数字が無い日を、日証金の融資残・貸株残の動きで埋めた推定（前後の実際の数字の日とは必ず一致させています）。"+MEST.txt:"実際の数字が無い期間は空けています（日証金の動きで埋める推定は、検証で誤差が大きかったため使っていません）。"}前週比＝5営業日前の実際の数字との差。${d.ix?"指数の信用残＝"+d.ixn+"（JPX の銘柄別の数字を足したもの。過去10年分は今の構成銘柄で足している）。出来高の何日分＝構成銘柄の出来高の合計との比。良い・悪いの色は個別株で検証したものなので、指数には付けない。":VD?"背景の色の意味は、「信用・買うとき」「信用・保有中」にマウスを乗せると出る。":HAS?mgSum():"背景の赤＝売残が20日平均出来高の1日分以上（重い）：10年の検証でその後が弱い。"+MRT}`;
+  const tip=`JPX の銘柄別信用取引残高（株探の「信用残」と同じ数字：制度信用＋一般信用の合計、株数）。実線・点＝実際の数字（${nr}日分：毎営業日ためている分と、インターネットアーカイブに残っている JPX の過去のファイル）。${est?"点線＝実際の数字が無い日を、日証金の融資残・貸株残の動きで埋めた推定（前後の実際の数字の日とは必ず一致させています）。"+MEST.txt:"実際の数字が無い期間は空けています（日証金の動きで埋める推定は、検証で誤差が大きかったため使っていません）。"}前週比＝5営業日前の実際の数字との差。${d.ix?"指数の信用残＝"+d.ixn+"（JPX の銘柄別の数字を足したもの。過去10年分は今の構成銘柄で足している）。出来高の何日分＝構成銘柄の出来高の合計との比。良い・悪いの色は個別株で検証したものなので、指数には付けない。":VD?"背景の色の意味は、「信用」の行にマウスを乗せると出る。":HAS?mgSum():"背景の赤＝売残が20日平均出来高の1日分以上（重い）：10年の検証でその後が弱い。"+MRT}`;
   // v159：題と判定は必ず1行ずつ（銘柄を送っても、過去10年分に差し替わっても、段の高さが変わらないように）。合言葉の案内はここには出さない（🔒 は表の上のボタン）
   const chip=([t,c])=>`<b class="mgk"${c?` style="color:var(${c})"`:""}>${t}</b>`, vt=VD?mgvTip():"";
-  const vh=d.ix||!VD?"":`<div class="mgv" title="${vt}"><div data-k="${vN?vN.k:""}"><span class="sub">信用・買うとき</span>${vN?chip(MGVL[vN.k])+`<span>${vN.why}</span>`:"<span>判定に必要な数字が足りません</span>"}</div><div data-k="${vN?vN.hk:""}"><span class="sub">信用・保有中</span>${vN?chip(MGVH[vN.hk])+`<span>${vN.hw}</span>`:""}</div></div>`;
+  // v163：判定は1行。理由は最後に置き、幅が足りないときはそこだけ省略する。スマホ・狭い画面では見出しを短く
+  const sm=TOUCH||W<560, vh=d.ix||!VD?"":`<div class="mgv" title="${vt}"><span class="sub">信用</span>${!vN?`<span class="mgw">判定に必要な数字が足りません</span>`:vN.k==="lo"?`<b class="mgk" data-buy="lo" data-hold="lo">対象外</b><span class="mgw">${vN.why}</span>`:`<span data-buy="${vN.k}"><span class="sub">${sm?"買い":"買うとき"}</span> ${chip(MGVL[vN.k])}</span><span data-hold="${vN.hk}"><span class="sub">${sm?"保有":"保有中"}</span> ${chip(MGVH[vN.hk])}</span><span class="mgw">${vN.why}</span>`}</div>`;
   const lg_=d.ix||!VD?"":lg1("mgl","m",`<span>${sw("--good",.45)}追い風（軽い）</span><span>${sw("--neg",.45)}避ける（重い）</span><span>${sw("--warn",.45)}注意（急増）</span><span style="color:var(--neg)">▼手放し検討</span>`,vt);
   // v161：題の行（申込日・日数・出典）はやめ、図にマウスを乗せたときの説明だけに入れる
   return `<div class="mgs" title="申込日 ${+dt.slice(2,4)}/${+dt.slice(4,6)}（${nr}日分）。${d._jq?"2026年9月までは週末の残高（J-Quants）。":""}点線は数字の無い間。${tip}">`+vh+s+`</svg></div>`+lg_;}

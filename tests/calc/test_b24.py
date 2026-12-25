@@ -77,3 +77,10 @@ def test_text_is_safe_for_json():
     for sd in range(5):
         for q in ("v", "t"):
             assert not set(b24.vol_plus(frame(sd))[q]["a"]) & set('"\\')
+
+
+def test_vol20_is_the_plain_average_of_volume():
+    """信用残が何日分かの分母。売買代金÷終値ではなく、出来高そのものの20日平均"""
+    df = pd.DataFrame({"close": np.linspace(100, 200, 40), "volume": np.r_[np.full(20, 9e9), np.arange(1, 21) * 1000.0]})
+    assert b24.vol20(df) == 10500
+    assert b24.vol20(df.iloc[-10:]) is None and b24.vol20(df.assign(volume=0.0)) is None
