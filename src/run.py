@@ -1220,6 +1220,9 @@ def main(mkt: str) -> None:
             c_ = df["close"].astype(float)
             rec["d25"] = round(float(c_.iloc[-1] / c_.iloc[-25:].mean() - 1) * 100, 1) if len(c_) >= 25 else None
             rec["u50"] = int(c_.iloc[-1] > c_.iloc[-50:].mean()) if len(c_) >= 50 else None   # v145：50日線の上か（信用残のサイン）
+            v20 = B24.vol20(df)
+            if v20:   # v163：平均の出来高（信用残が何日分か）。以前は「売買代金÷終値」で代えていて、値動きの大きい銘柄でチャート・検証とずれた
+                rec["v20"] = v20
             # v150：判定のメモのサイン（research_signs と同じ定義）
             rec["h52"] = round(float(c_.iloc[-1] / c_.iloc[-252:].max()), 3) if len(c_) >= 120 else None
             if len(c_) >= 150:
@@ -1278,7 +1281,7 @@ def main(mkt: str) -> None:
                 rec2["av"] = av
         rows.append(rec)
         if rec2 is not None:
-            for k in ("mpA", "mpB", "mpC", "mpAd", "mpBd", "mcN", "d25", "mdu", "vcs", "vcs10", "ht", "tvr", "r20", "jf"):
+            for k in ("mpA", "mpB", "mpC", "mpAd", "mpBd", "mcN", "d25", "mdu", "vcs", "vcs10", "ht", "tvr", "r20", "jf", "u50", "h52", "tmpl", "u200", "v20"):   # v163：u50 などが日経225基準のデータに無く、信用の「手放しを検討」や一部のサインが出なかった
                 rec2[k] = rec.get(k)
             rows2.append(rec2)
         # v128：見送りの銘柄もチャートを作る。見送り以外はこれまでどおり {mkt}_charts.json に、見送りは銘柄ごとのファイル（charts-{mkt} ブランチ）に

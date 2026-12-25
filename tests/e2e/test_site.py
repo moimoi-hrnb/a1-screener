@@ -522,8 +522,8 @@ def _open_margin(page, base_url, s, b, last=100, s4=None, vol=1_000_000):
     a.scroll_into_view_if_needed()
     a.hover()
     page.wait_for_selector("#chartpop .mgv")
-    rows = page.locator("#chartpop .mgv > div")
-    return rows.nth(0).get_attribute("data-k"), rows.nth(1).get_attribute("data-k"), page.locator("#chartpop .mgph")
+    row = page.locator("#chartpop .mgv")
+    return row.locator("[data-buy]").get_attribute("data-buy"), row.locator("[data-hold]").get_attribute("data-hold"), page.locator("#chartpop .mgph")
 
 
 @pytest.mark.parametrize("s,b,last,s4,vol,want", [
@@ -582,6 +582,13 @@ def test_chart_legends_are_one_line(page, base_url, width, touch):
       return [e.scrollWidth <= e.clientWidth, b.top >= r[0].bottom - 2, b.bottom <= r[1].top + 2]; }""")
     assert day == [True, True, True]
     assert "申込分" not in page.locator("#chartpop").inner_text()
+    # 信用の判定は1行。どの組み合わせでも、判定も理由も切れない
+    cut = page.evaluate("""async () => { const cs = await loadCharts('jp'), bad = [], seen = new Set();
+      for (const r of data.rows) { const d = cs[r.code]; if (!d || !d.mg || !r.mg) continue; const v = mgV(mgX(r)); const k = v && v.k + v.hk + v.hs; if (!v || seen.has(k)) continue; seen.add(k);
+        await showPop({dataset: {code: r.code}, href: '#', closest: () => null}, {clientX: 300, clientY: 100});
+        const e = pop.querySelector('.mgv'), w = e.querySelector('.mgw'); if (e.offsetHeight > 20 || e.scrollWidth > e.clientWidth || w.scrollWidth > w.clientWidth) bad.push(e.innerText); }
+      return [seen.size > 3, bad]; }""")
+    assert cut == [True, []]
     if touch:
         page.locator("#chartpop .mgl .lgq").tap()
         assert page.locator("#chartpop .lgf:visible").count() == 2 and page.locator("#chartpop .lg1:visible").count() == 0
@@ -690,3 +697,23 @@ def test_favorites_survive_broken_storage(page, base_url, raw):
     page.wait_for_selector("#body a[data-code]")
     page.locator("#favchip").click()
     assert not err and set(_codes(page)) <= {"7203", "8035"}
+
+
+def test_margin_verdict_is_the_same_in_table_and_chart(page, base_url):
+    """表（お気に入りの変化のもと）とチャートで、信用の判定が食い違わない。平均の出来高（v20）が入ったデータで確かめる"""
+    def rows(r):
+        res = r.fetch()
+        data = res.json()
+        cs = r.request.frame.page.context.request.get(base_url + "data/jp_charts.json").json()["charts"]
+        for x in data["rows"]:
+            d = cs.get(x["code"])
+            if d:
+                x["v20"] = round(sum(d["v"][-20:]) / 20)
+        r.fulfill(response=res, json=data)
+    page.route(re.compile(r"/data/jp\.json"), rows)
+    _board(page, base_url)
+    n, bad = page.evaluate("""async () => { const cs = await loadCharts('jp'), bad = []; let n = 0;
+      for (const r of data.rows) { const d = cs[r.code]; if (!d || !d.mg || !r.mg || !r.v20) continue; const v = mgV(mgX(r)), h = mgUSVG(d, 600, 10, null), g = k => (h.match(new RegExp('data-' + k + '="(\\\\w*)"')) || [])[1];
+        if (!v || !h) continue; n++; if (g('buy') !== v.k || g('hold') !== v.hk) bad.push([r.code, v.k + '/' + v.hk, g('buy') + '/' + g('hold')]); }
+      return [n, bad]; }""")
+    assert n > 50 and not bad, bad

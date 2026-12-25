@@ -97,3 +97,9 @@ def vol_plus(df: pd.DataFrame, tf: str = "d", jp_stock: bool = False, money: boo
         if thin[-1]:
             out["q"] = [round(float(th.iloc[-1]), 2), round(float(pos.iloc[-1]), 2)]
     return out
+
+
+def vol20(df) -> int | None:
+    """20日平均の出来高（検証 research_margin5・6 と同じ：直近20日のうち15日以上あれば平均）"""
+    v = df["volume"].astype(float).iloc[-20:].dropna()
+    return int(round(v.mean())) if len(v) >= 15 and v.mean() > 0 else None
