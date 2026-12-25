@@ -563,3 +563,24 @@ def test_margin_height_stays_the_same(page, base_url):
         const p = show(r.code); await new Promise(ok => setTimeout(ok, 550)); h(); await p; h(); }
       return [...o]; }""")
     assert len(hs) == 1 and hs[0] > 100, hs
+
+
+@pytest.mark.parametrize("width,touch", [(1440, False), (920, False), (390, True), (360, True)])
+def test_chart_legends_are_one_line(page, base_url, width, touch):
+    """出来高と信用残の凡例は1行で、はみ出さない。「？」で説明が開き、もう一度押すと閉じる"""
+    ctx = page.context.browser.new_context(viewport={"width": width, "height": 844}, has_touch=touch, is_mobile=touch)
+    page = ctx.new_page()
+    page.goto(base_url + "#jp")
+    page.wait_for_selector("#body a[data-code]")
+    page.wait_for_function("() => MGV && MGV.v && MGR && MGR.rules")
+    page.evaluate("""async () => { const cs = await loadCharts('jp'), r = data.rows.find(r => r.mg && cs[r.code] && cs[r.code].vb && cs[r.code].vb.s != null && (cs[r.code].mg || []).length > 1);
+      await showPop({dataset: {code: r.code}, href: '#', closest: () => null}, {clientX: 300, clientY: 100}); }""")
+    got = page.evaluate("() => [...document.querySelectorAll('#chartpop .lg1')].map(e => [e.offsetHeight < 22, e.scrollWidth <= e.clientWidth])")
+    assert got == [[True, True], [True, True]]
+    if touch:
+        page.locator("#chartpop .mgl .lgq").tap()
+        assert page.locator("#chartpop .lgf:visible").count() == 2 and page.locator("#chartpop .lg1:visible").count() == 0
+        page.locator("#chartpop .lgf .lgq").last.tap()
+        assert page.locator("#chartpop .lgf:visible").count() == 0
+    assert page.locator("#foot details .lgr").count() == 2
+    ctx.close()
