@@ -589,3 +589,104 @@ def test_chart_legends_are_one_line(page, base_url, width, touch):
         assert page.locator("#chartpop .lgf:visible").count() == 0
     assert page.locator("#foot details .lgr").count() == 2
     ctx.close()
+
+
+def _codes(page):
+    return page.evaluate("() => [...document.querySelectorAll('#body a[data-code]')].map(a => a.dataset.code)")
+
+
+def _board(page, base_url, market="jp"):
+    page.goto(base_url + "#" + market)
+    page.wait_for_selector("#body a[data-code]")
+    if market == "jp":
+        page.wait_for_function("() => MGV && MGV.v && MGR && MGR.rules")
+
+
+def test_favorites_are_kept_and_listed(page, base_url):
+    _board(page, base_url)
+    code = _codes(page)[1]
+    page.locator(f'#body .fv[data-f="{code}"]').click()
+    assert page.locator("#favchip").inner_text() == "♥ お気に入り 1"
+    # 見送りの銘柄も登録できて、絞り込み条件に関係なく出る
+    skip = page.evaluate("() => FAVR.find(r => r.judge === 0 && !r.fj).code")
+    page.evaluate("c => favToggle(c)", skip)
+    page.reload()
+    page.wait_for_selector("#body a[data-code]")
+    page.locator("#favchip").click()
+    assert set(_codes(page)) == {code, skip}
+    # 外してもその場では行が残り、もう一度押すと戻る。画面を切り替えると消える
+    page.locator(f'#body .fv[data-f="{skip}"]').click()
+    assert page.locator("#favchip").inner_text() == "♥ お気に入り 1" and len(_codes(page)) == 2
+    page.locator('.chip[data-j="all"]').click()
+    page.locator("#favchip").click()
+    assert _codes(page) == [code]
+
+
+def test_favorites_show_what_changed(page, base_url):
+    """データの日付が進んだときに、前に見た日からの変化を出す。同じ日に開き直しても消えない"""
+    now = {"date": None, "judge": {}}
+
+    def route(r):
+        res = r.fetch()
+        data = res.json()
+        data["date"] = now["date"] or data["date"]
+        for x in data["rows"]:
+            if x["code"] in now["judge"]:
+                x["judge"], x["star"], x["mcap"] = now["judge"][x["code"]], 0, 99999
+        r.fulfill(response=res, json=data)
+    page.route(re.compile(r"/data/jp\.json"), route)
+    now.update(date="2030-01-07", judge={"7203": 2, "6758": 1})
+    _board(page, base_url)
+    page.evaluate("() => { favToggle('7203'); favToggle('6758'); }")
+    page.reload()
+    page.wait_for_selector("#body a[data-code]")
+    assert "変化" not in page.locator("#favchip").inner_text()
+    now.update(date="2030-01-08", judge={"7203": 4, "6758": 1})
+    for _ in range(2):
+        _board(page, base_url)
+        page.reload()
+        page.wait_for_selector("#body a[data-code]")
+        assert page.locator("#favchip").inner_text() == "♥ お気に入り 2（変化 1）"
+    page.locator("#favchip").click()
+    assert page.locator(".fch").all_inner_texts() == ["判定 2→4（1/7から）"]
+    assert _codes(page)[0] == "7203"
+    # 次の日に変わっていなければ消える
+    now.update(date="2030-01-09")
+    page.reload()
+    page.wait_for_selector("#body a[data-code]")
+    assert page.locator("#favchip").inner_text() == "♥ お気に入り 2"
+
+
+def test_favorites_credit_change(page, base_url):
+    _board(page, base_url)
+    got = page.evaluate("""() => { FAV.jp['7203'] = {y: '', s: {topix: {p: {d: '2000-01-01', j: 1, f: 0, m: ''}, c: {d: data.date, j: 1, f: 0, m: ''}}}}; const t = FAV.jp['7203'].s.topix;
+      return [['ok|', 'ng|ng'], ['nm|', 'wk|'], ['ng|ng', 'ng|st'], ['ng|st', 'nm|'], ['nm|', 'ok|']].map(([a, b]) => { t.p.m = a; t.c.m = b; const q = favDiff('7203'); return q && q.t; }); }""")
+    assert got == ["信用 追い風→避ける", None, "信用 手放しを検討", "信用 避ける→ふつう", "信用 ふつう→追い風"]
+
+
+def test_favorites_import_and_copy(page, base_url):
+    _board(page, base_url)
+    page.locator("#favchip").click()
+    page.locator("#favio").click()
+    page.locator("#favtx").fill("###半導体,TSE:7203,8035.T\nＡＡＰＬ BRK-B 7203 9999 <b>x</b>")
+    page.locator("#favadd").click()
+    page.wait_for_function("() => document.querySelector('#favbar .fbm').textContent.includes('登録しました')")
+    msg = page.locator("#favbar .fbm").inner_text()
+    assert "日本株 2・米国株 2" in msg and "9999" in msg and "<B>X</B>" in msg
+    assert set(page.evaluate("() => favText().split(',')")) == {"TSE:7203", "TSE:8035", "NASDAQ:AAPL", "NYSE:BRK.B"}
+    assert set(_codes(page)) == {"7203", "8035"}
+    page.locator('.tab[data-m="us"]').click()
+    page.wait_for_function("() => data && data.market === 'us' && document.querySelector('#body a[data-code]')")
+    assert set(_codes(page)) == {"AAPL", "BRK.B"}
+
+
+@pytest.mark.parametrize("raw", ["{", "[]", '{"jp":5}', '{"jp":{"<img>":{},"7203":null,"8035":{"s":{"topix":1}}}}'])
+def test_favorites_survive_broken_storage(page, base_url, raw):
+    err = []
+    page.on("pageerror", lambda e: err.append(str(e)))
+    page.goto(base_url + "#jp")
+    page.evaluate("t => localStorage.setItem('a1fav', t)", raw)
+    page.reload()
+    page.wait_for_selector("#body a[data-code]")
+    page.locator("#favchip").click()
+    assert not err and set(_codes(page)) <= {"7203", "8035"}
