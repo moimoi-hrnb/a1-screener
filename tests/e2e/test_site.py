@@ -577,6 +577,11 @@ def test_chart_legends_are_one_line(page, base_url, width, touch):
       await showPop({dataset: {code: r.code}, href: '#', closest: () => null}, {clientX: 300, clientY: 100}); }""")
     got = page.evaluate("() => [...document.querySelectorAll('#chartpop .lg1')].map(e => [e.offsetHeight < 22, e.scrollWidth <= e.clientWidth])")
     assert got == [[True, True], [True, True]]
+    # 日足の凡例も1行で、値段の段と出来高の段のあいだにある。信用残の題の行（申込日・日数・出典）は出さない
+    day = page.evaluate("""() => { const e = document.querySelector('#chartpop .dayw .cld'), b = e.getBoundingClientRect(), r = [...document.querySelectorAll('#chartpop .dayw svg > rect')].slice(0, 2).map(x => x.getBoundingClientRect());
+      return [e.scrollWidth <= e.clientWidth, b.top >= r[0].bottom - 2, b.bottom <= r[1].top + 2]; }""")
+    assert day == [True, True, True]
+    assert "申込分" not in page.locator("#chartpop").inner_text()
     if touch:
         page.locator("#chartpop .mgl .lgq").tap()
         assert page.locator("#chartpop .lgf:visible").count() == 2 and page.locator("#chartpop .lg1:visible").count() == 0
