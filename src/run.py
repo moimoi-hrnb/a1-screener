@@ -21,6 +21,7 @@ import yfinance as yf
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import a1calc as A  # noqa: E402
+import b24 as B24  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "docs", "data")
@@ -441,11 +442,12 @@ def swing_points(df: pd.DataFrame, L: int = 5) -> list:
     return out
 
 
-def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 250, nw: int = 104, nm: int = 72, sig=None) -> dict:   # v129：日足は1年（250本）
+def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 250, nw: int = 104, nm: int = 72, sig=None, stock: bool = True) -> dict:   # v129：日足は1年（250本）
     """サイトのチャート（コードにマウスを乗せると出る）。
     日足：直近 n 本と50日線・200日線。w 週足：直近 nw 本と10週線・30週線（週足Stageと同じ線）。
     m 月足：直近 nm 本と月足雲（高値・安値の6か月平均）・月足パラボリック。週足・月足は作りかけの足も含む（TradingView と同じ）。
-    v92：週足にも MAクラウド（高値・安値の6週平均）。sg＝過去6年の合図の日（判定4になった最初の日、YYMMDD）"""
+    v92：週足にも MAクラウド（高値・安値の6週平均）。sg＝過去6年の合図の日（判定4になった最初の日、YYMMDD）
+    vb＝出来高の段（TradingView の自作インジケータ B24 と同じ。src/b24.py）。stock＝個別株（指数・業種の指数は売買代金の計算と注意を出さない）"""
     nd = 1 if is_jp else 2
     rr = lambda s: [None if not (x == x) else round(float(x), nd) for x in s]  # noqa: E731
     vv = lambda s: [int(x) if x == x else 0 for x in s]  # noqa: E731
@@ -456,6 +458,14 @@ def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 250, nw: int = 104, nm: i
     d = df.iloc[-n:]
     out = {"t": [int(x.strftime("%y%m%d")) for x in d.index], "o": rr(d["open"]), "h": rr(d["high"]), "l": rr(d["low"]),
            "c": rr(d["close"]), "v": vv(d["volume"]), "eu": rr(eu), "el": rr(el), "b": rr(m200)}
+
+    def b24(x, tf, k, closed=True):
+        try:
+            return {"vb": B24.vol_plus(x, tf, jp_stock=is_jp and stock, money=stock, n=k, closed=closed)}
+        except Exception as e:  # noqa: BLE001
+            print("b24 chart failed", tf, e, file=sys.stderr)
+            return {}
+    out.update(b24(df, "d", n))
     try:   # v128：VCS（日足の上に小さく。B17 Decision Panel・O9 と同じ式）
         out["vc"] = [int(round(float(x))) for x in vcs_series(df)[-n:]]
     except Exception as e:  # noqa: BLE001
@@ -488,10 +498,11 @@ def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 250, nw: int = 104, nm: i
         wu = w["high"].rolling(10, min_periods=10).mean()   # v119：週足のMAクラウドは10週（TradingView の Trend + Darvas + Cloud + Structure の週足 SMA 10 に合わせた）
         wd = w["low"].rolling(10, min_periods=10).mean()
         wsar = pd.Series(A.pine_sar(w["high"].to_numpy(float), w["low"].to_numpy(float), w["close"].to_numpy(float)), index=w.index)   # v129：週足のパラボリック（月足と同じ 0.02・0.02・0.2）
+        wb = b24(w, "w", nw, closed=w["day"].iloc[-1].weekday() == 4)
         w, a10, a30, wu, wd, wsar = w.iloc[-nw:], a10.iloc[-nw:], a30.iloc[-nw:], wu.iloc[-nw:], wd.iloc[-nw:], wsar.iloc[-nw:]
         out["w"] = {"t": [int(x.strftime("%y%m%d")) for x in w["day"]], "o": rr(w["open"]), "h": rr(w["high"]),
                     "l": rr(w["low"]), "c": rr(w["close"]), "v": vv(w["volume"]), "a": rr(a10), "b": rr(a30),
-                    "u": rr(wu), "d": rr(wd), "p": rr(wsar)}
+                    "u": rr(wu), "d": rr(wd), "p": rr(wsar), **wb}
     except Exception as e:  # noqa: BLE001
         print("weekly chart failed", e, file=sys.stderr)
     try:
@@ -500,9 +511,10 @@ def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 250, nw: int = 104, nm: i
         cL = m["low"].rolling(6, min_periods=6).mean()
         m10 = m["close"].rolling(10, min_periods=10).mean()   # v100：月足の長期線（10か月≒200日。月足Stageの基準）
         sar = pd.Series(A.pine_sar(m["high"].to_numpy(float), m["low"].to_numpy(float), m["close"].to_numpy(float)), index=m.index)
+        mb = b24(m, "m", nm, closed=False)
         m, cH, cL, sar, m10 = m.iloc[-nm:], cH.iloc[-nm:], cL.iloc[-nm:], sar.iloc[-nm:], m10.iloc[-nm:]
         out["m"] = {"t": [int(x.strftime("%y%m")) for x in m.index], "o": rr(m["open"]), "h": rr(m["high"]),
-                    "l": rr(m["low"]), "c": rr(m["close"]), "v": vv(m["volume"]), "u": rr(cH), "d": rr(cL), "p": rr(sar), "b": rr(m10)}
+                    "l": rr(m["low"]), "c": rr(m["close"]), "v": vv(m["volume"]), "u": rr(cH), "d": rr(cL), "p": rr(sar), "b": rr(m10), **mb}
     except Exception as e:  # noqa: BLE001
         print("monthly chart failed", e, file=sys.stderr)
     if sig is not None:
@@ -951,7 +963,7 @@ def group_pages(groups: list, getp, names: dict, last_day) -> dict:
             gdf = pd.DataFrame({"open": o_, "high": h_, "low": l_, "close": ix,
                                 "volume": TV[cs].sum(axis=1, min_count=1).fillna(0.0) / 1e6}).iloc[1:]
             gdf = gdf[gdf.index >= C.index[0]]
-            GCH[name] = chart_data(gdf, False)
+            GCH[name] = chart_data(gdf, False, stock=False)
         except Exception as e:  # noqa: BLE001
             print("group chart failed", name, e, file=sys.stderr)
         rr = [round((float(ix.iloc[-1]) / float(ix.iloc[-1 - k]) - 1) * 100, 1) if len(ix) > k else None for _, k in PERS]
@@ -1504,7 +1516,7 @@ def main(mkt: str) -> None:
             for nm_, df_ in ((("TOPIX" if is_jp else "S&P500"), idx), ("日経225", idx2 if is_jp else None)):
                 if df_ is not None:
                     try:
-                        IXC[nm_] = chart_data(df_[df_.index <= last_day], False)
+                        IXC[nm_] = chart_data(df_[df_.index <= last_day], False, stock=False)
                         if (not is_jp) and IXM.get(nm_):   # v151：S&P500 の空売り残高＝構成銘柄の合計（FINRA、月2回。data/si_us.json）
                             try:
                                 si_ = json.load(open(os.path.join(CACHE, "si_us.json"), encoding="utf-8"))

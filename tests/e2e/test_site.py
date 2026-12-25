@@ -445,3 +445,58 @@ def test_mobile_width_renders(page, base_url):
     assert _total(page) >= 1000
     assert page.locator("#counts").is_visible()
     assert not errors
+
+
+# ───── チャートの出来高の段（v158：TradingView の B24 と同じ）─────
+def _chart(n, start=260101):
+    c = [100 + (i % 7) for i in range(n)]
+    return {"t": [start] * n, "o": c, "h": [x + 1 for x in c], "l": [x - 1 for x in c], "c": c, "v": [1000 + i for i in range(n)],
+            "b": [None] * n}
+
+
+def _open_chart(page, base_url, vb):
+    """先頭の銘柄のチャートだけを作り物に差し替えて開く"""
+    def route(r):
+        d = _chart(250)
+        if vb:
+            d["vb"] = vb
+        j = r.fetch().json()
+        for k in j["charts"]:
+            j["charts"][k] = d
+        r.fulfill(json=j)
+    page.route("**/data/jp_charts.json*", route)
+    page.goto(base_url + "#jp")
+    page.wait_for_selector("#body a[data-code]")
+    a = page.locator("#body a[data-code]").first
+    a.scroll_into_view_if_needed()
+    a.hover()
+    page.wait_for_selector("#chartpop svg")
+    page.wait_for_timeout(300)
+
+
+def test_chart_volume_is_b24(page, base_url):
+    one = {"k": "n" * 248 + "yp", "a": " " * 50 + "K" * 200, "m": [[249, "E"]], "r": 3.2}
+    _open_chart(page, base_url, {"v": one, "t": {**one, "r": 4.1}, "w": [[200, 3], [249, 4]], "h": [[100, 120]], "s": 4})
+    pop = page.locator("#chartpop")
+    assert pop.locator("rect.vb").count() == 250
+    assert pop.locator("rect.vb").nth(249).get_attribute("fill") == "var(--vp)"
+    assert pop.locator("rect.vb").nth(248).get_attribute("fill") == "var(--vy)"
+    assert pop.locator("rect.vthin").count() == 1
+    assert sorted(pop.locator("text.vmk").all_text_contents()) == sorted(["▼", "▼▼E"])
+    line = "() => [...document.querySelector('#chartpop .vtx').childNodes].filter(n => n.nodeName !== 'title').map(n => n.textContent).join('')"
+    txt = page.evaluate(line)
+    assert txt.startswith("売買代金 ") and "平均の4.1倍" in txt and "▼▼ 飛びつき注意" in txt, txt
+    page.mouse.move(5, 5)
+    page.evaluate("document.getElementById('volbtn').click()")
+    assert "出来高" in page.locator("#volbtn").text_content()
+    page.locator("#body a[data-code]").first.hover()
+    page.wait_for_selector("#chartpop .vtx")
+    txt = page.evaluate(line)
+    assert txt.startswith("出来高 平均の3.2倍") and "▼▼ 飛びつき注意" in txt, txt
+
+
+def test_chart_volume_before_the_first_update(page, base_url):
+    """データに出来高の段がまだ無いとき（公開した直後）は、これまでの棒で出す"""
+    _open_chart(page, base_url, None)
+    assert page.locator("#chartpop rect.vb").count() == 0
+    assert page.locator("#chartpop svg").count() >= 1 and page.locator("#chartpop .vlg").count() == 0
