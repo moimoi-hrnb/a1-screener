@@ -424,7 +424,7 @@ const mgV=x=>{ if(!MGV||!MGV.v||!x||!(x.av>0)||x.s==null||x.b==null||x.s+x.b<=0)
   else if(sd>0&&sd<0.1&&bd<1){k=V.ok.pass?"ok":"nm"; why="売残・買残とも軽い";}
   else if(sd>=0.3||x.s===0){k="wk"; why=x.s===0?"売残が0":`売残${dy(sd)}日分`;}
   const st=hb&&x.up===false&&H.stuck.pass, hk=st?"st":(hs||hb)&&H.ng.pass?"ng":"";
-  if(st&&!(TOUCH&&hs)) why+="・50日線の下";
+  if(st&&!TOUCH) why+="・50日線の下";
   return {k,why,hs,hb,hk};};
 const MGVL={lo:["対象外",""],ok:["追い風","--good"],nm:["ふつう",""],wk:["やや弱い",""],su:["注意","--warn"],ng:["避ける","--neg"]}, MGVH={lo:["対象外",""],st:["手放しを検討","--neg"],ng:["手放しも候補","--neg"],"":["そのまま",""]};
 const sg1=v=>(v>=0?"+":"−")+Math.abs(v).toFixed(1)+"%";
