@@ -62,8 +62,6 @@ def events_for(day: dt.date):
         at(22, 41, "research_signs.yml")
         at(23, 41, "research_map.yml")
     at(2, 7, "research_lvh.yml", None, (6,))   # 日曜 11:07 JST
-    for h in range(0, 24, 3):   # 大量保有の過去分の取り込み（edinet.yml の3時間ごとと同じ。そろったら外す）
-        at(h, 53, "edinet.yml")
     return ev
 
 
