@@ -31,12 +31,21 @@ from research_margin4 import dl_all  # noqa: E402
 from research_signs import cdiff  # noqa: E402
 
 P3, f, fc = M5.P3, M5.f, M5.fc
-NAME = {"ng": "避ける", "ok": "買い向き", "wk": "弱め（直近）", "nm": "ふつう", "heavy": "売残が最近重くなった", "stuck": "しこり（買残5日分以上 × 50日線の下）"}
+NAME = {"ng": "避ける", "ok": "買い向き", "wk": "弱め（直近）", "nm": "ふつう", "heavy": "売残が最近重くなった", "stuck": "しこり（買残5日分以上 × 50日線の下）",
+        "ng_s3": "├ 避ける：売残3日分以上", "ng_s1": "├ 避ける：売残1〜3日分", "ng_b5": "├ 避ける：買残5〜10日分（売残は1日分未満）", "ng_b10": "├ 避ける：買残10日分以上（売残は1日分未満）", "ng_b": "└ 避ける：買残5日分以上（売残は1日分未満）",
+        "wk_su": "├ 弱め：売残0.3〜1日分で4週に1.5倍以上", "wk_s": "├ 弱め：売残0.3〜1日分", "wk_0": "└ 弱め：売残0", "ur": "参考：信用倍率1倍未満（売残は1日分未満）", "r10": "参考：信用倍率10倍以上"}
 
 
 def verdict(X):
     sd, bd = X["sd"], X["bd"]
     return pd.Series(np.select([(sd >= 1) | (bd >= 5), (sd > 0) & (sd < .1) & (bd < 1), (sd >= .3) | (sd == 0)], ["ng", "ok", "wk"], "nm"), index=X.index)
+
+
+def parts(X):
+    """避ける・弱めの内訳（どの理由にも根拠があるかを別々に見る。判定は変えない）"""
+    sd, bd = X["sd"], X["bd"]
+    return {"ng_s3": sd >= 3, "ng_s1": (sd >= 1) & (sd < 3), "ng_b5": (bd >= 5) & (bd < 10) & (sd < 1), "ng_b10": (bd >= 10) & (sd < 1), "ng_b": (bd >= 5) & (sd < 1),
+            "wk_su": (sd >= .3) & (sd < 1) & (X["s"] >= 1.5 * X["s4"]) & (X["s4"] > 0), "wk_s": (sd >= .3) & (sd < 1), "wk_0": sd == 0, "ur": (X["s"] > 0) & (X["b"] < X["s"]) & (sd < 1), "r10": (X["s"] > 0) & (X["b"] >= 10 * X["s"])}
 
 
 def holds(X):
@@ -80,8 +89,12 @@ def run(S, B, C, O, V, sg, save=True):
     have = X["sd"].notna() & (X["s"] + X["b"] > 0)
     vx, yr, ret, y = verdict(X).where(have, ""), sg["date"].str[:4].astype(int), sg["ret"] * 100, sg["yd"] * 100
     R += ["## 買うとき", "", "| 判定 | 全銘柄の割合 | 全銘柄 60日後（似た銘柄との差）" + "／".join(p[0] for p in P3[:3]) + " | 全期間 | 似た銘柄に勝った割合 全期間・2023–26 | A1 の合図 " + "／".join(p[0] for p in P3[:3]) + " | 全期間 | 勝率 あり／なし | 平均 あり／なし（2023–26） | 合格 |", "|---|---|---|---|---|---|---|---|---|---|"]
-    for k in ("ok", "nm", "wk", "ng"):
-        m, mx = A["v"] == k, have & (vx == k)
+    pa, px = parts(A), parts(X)
+    for k in ("ok", "nm", "wk", "wk_su", "wk_s", "wk_0", "ng", "ng_s3", "ng_s1", "ng_b5", "ng_b10", "ng_b", "ur", "r10"):
+        m, mx = (pa[k], have & px[k]) if k in pa else (A["v"] == k, have & (vx == k))
+        if m.sum() < 100 or mx.sum() < 30:
+            R.append(f"| {NAME[k]} | {m.mean() * 100:.1f}% | " + "／".join(f(M5.st(A, m, "e60", a, z, 12)) for _, a, z in P3[:3]) + f" | {f(M5.st(A, m, 'e60', *P3[3][1:], 12))} | | | A1 の合図は{int(mx.sum())}回（少ないので計算しない） | | | — |")
+            continue
         e = [M5.st(A, m, "e60", a, z, 12) for _, a, z in P3]
         e20 = [M5.st(A, m, "e20", a, z, 4) for _, a, z in P3]
         c = [cdiff(y[have & (yr >= a) & (yr < z)], mx[have & (yr >= a) & (yr < z)], sg["mon"]) for _, a, z in P3]
