@@ -343,6 +343,50 @@ def test_sign_color_only_on_the_signal_day(page, base_url):
     assert not errors
 
 
+def test_sector_and_deviation_color_only_on_the_signal_day(page, base_url):
+    """強い業種・弱い業種・乖離+2σ の色も、検証した場面（合図の日の判定4・5）だけ。ほかの行も文字は消さず、色なしで出す"""
+    # 強い業種の行と弱い業種の行を、SIGN_ROWS の場面ごとに1つずつ
+    cases = [(f"{name}・{text}", change, colored, text, sec, mdu, when) for name, change, colored in SIGN_ROWS
+             for text, sec, mdu, when in (("強い業種", 0.9, 0, "今日"), ("弱い業種", 0.1, 2, "2日前"))]
+    codes = []
+
+    def rows(route):
+        res = route.fetch()
+        data = res.json()
+        codes.clear()
+        for r, (_, change, _, _, sec, mdu, _) in zip(data["rows"], cases):
+            r.update({"fj": None, "fjR": None, "mcap": 5000, "mpA": 5, "secR3": sec, "mdu": mdu, **change})
+            if r["since"] == "無し":
+                del r["since"]
+            codes.append(r["code"])
+        route.fulfill(response=res, json=data)
+
+    page.route(re.compile(r"/data/jp\.json"), rows)
+    errors = _open(page, base_url, "jp")
+    page.wait_for_selector("td.miss span:text-is('弱い業種')")
+    red, green, plain = _color(page, "--neg"), _color(page, "--good"), _color(page, "--sub")
+    assert len({red, green, plain}) == 3 and len(codes) == len(cases)
+    wrong = []   # 全部の行を見てから、まとめて落とす
+    for code, (name, change, colored, text, _, _, when) in zip(codes, cases):
+        memo = page.locator("tr", has=page.get_by_text(code, exact=True)).locator("td.miss")
+        assert memo.count() == 1, name
+        for label, want in ((text, green if text == "強い業種" else red), (f"乖離+2σ {when}", red)):
+            el = memo.get_by_text(label, exact=True)
+            assert el.count() == 1, f"{name}：「{label}」の文字が出ていない"
+            tip = el.get_attribute("title")
+            color, weight = el.evaluate("e => [getComputedStyle(e).color, getComputedStyle(e).fontWeight]")
+            if colored:
+                ok = color == want and "検証" in tip and "確かめていない" not in tip
+            else:
+                ok = (color == plain and weight == "400" and "合図の日以外では確かめていないので、色は付けない" in tip
+                      and "research/" not in tip and "undefined" not in tip)
+            # 判定4・5が続く行は「合図の日」の列に「当日」と出るので、何日たったかも説明に出す
+            if not ok or ("最初に出てから1営業日" in tip) != name.startswith("翌日も判定4"):
+                wrong.append(f"{name}：{label} {color} {tip[:40]}")
+    assert not wrong, f"{len(wrong)}件：" + " / ".join(wrong)
+    assert not errors
+
+
 def test_removed_candidates_in_old_rules_are_ignored(page, base_url):
     """候補から外した売買代金の2つが古い sign_rules.json に残っていても、画面は壊れず、メモにも出ない"""
     def rules(route):
