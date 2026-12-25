@@ -10,6 +10,7 @@ TradingView の Pine「A1」と同じ判定を Python で再現し、日本株�
 - `src/research_margin6.py` … 信用の判定（追い風・避ける・手放し）の検証。毎月動き、`docs/data/margin_verdict.json` を書く。定義は `docs/index.html` の `mgV` と同じにする（片方だけ変えない）
 - `src/need_update.py` … 定期実行のとき、更新が必要な市場だけを選ぶ
 - `docs/index.html` … サイト本体（1ファイル）。`docs/data/` はサイトが読むデータ
+- お気に入り（`index.html` の `FAV`）は、見ている人のブラウザ（localStorage `a1fav`）だけに保存する。リポジトリや `docs/` に銘柄の一覧を置かない
 - `src/themes_*.py`・`margin_*.py`・`edinet_*.py`・`live.py` … テーマ、信用残、大量保有報告書、場中の値段の取り込み
 - `src/research_*.py` と `research/` … 検証のスクリプトと結果。結論は `research/*.md` を読む
 - `tests/calc/` … 判定の式のテスト（作り物の相場。約3秒）。`tests/e2e/` … サイトの画面テスト
