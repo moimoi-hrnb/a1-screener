@@ -500,3 +500,66 @@ def test_chart_volume_before_the_first_update(page, base_url):
     _open_chart(page, base_url, None)
     assert page.locator("#chartpop rect.vb").count() == 0
     assert page.locator("#chartpop svg").count() >= 1 and page.locator("#chartpop .vlg").count() == 0
+
+
+def _open_margin(page, base_url, s, b, last=100, s4=None, vol=1_000_000):
+    """先頭の銘柄を、売残 s・買残 b（1日の出来高は vol 株）の作り物にして開く。戻り値は（買うとき、持っているとき、チャートの段）"""
+    days = [260101 + i for i in range(250)]
+
+    def charts(r):
+        d = _chart(250)
+        d["t"], d["v"], d["c"] = days, [vol] * 250, [1000 + i * (1 if last > 100 else -1) for i in range(250)]
+        d["mg"] = [[days[200], s if s4 is None else s4, b], [days[225], s if s4 is None else s4, b], [days[249], s, b]]
+        j = r.fetch().json()
+        for k in j["charts"]:
+            j["charts"][k] = d
+        r.fulfill(json=j)
+    page.route("**/data/jp_charts.json*", charts)
+    page.goto(base_url + "#jp")
+    page.wait_for_selector("#body a[data-code]")
+    page.wait_for_function("() => MGV && MGV.v && MGR && MGR.rules")
+    a = page.locator("#body a[data-code]").first
+    a.scroll_into_view_if_needed()
+    a.hover()
+    page.wait_for_selector("#chartpop .mgv")
+    rows = page.locator("#chartpop .mgv > div")
+    return rows.nth(0).get_attribute("data-k"), rows.nth(1).get_attribute("data-k"), page.locator("#chartpop .mgph")
+
+
+@pytest.mark.parametrize("s,b,last,s4,vol,want", [
+    (50_000, 500_000, 110, None, 1_000_000, ("ok", "")),       # 売残も買残も軽い
+    (1_000_000, 500_000, 110, None, 1_000_000, ("ng", "ng")),  # 売残がちょうど1日分
+    (0, 5_000_000, 110, None, 1_000_000, ("ng", "ng")),        # 買残5日分・50日線の上
+    (0, 5_000_000, 90, None, 1_000_000, ("ng", "st")),         # 買残5日分・50日線の下
+    (400_000, 500_000, 110, 200_000, 1_000_000, ("su", "")),   # 売残の急増
+    (400_000, 500_000, 110, None, 1_000_000, ("wk", "")),
+    (0, 500_000, 110, None, 1_000_000, ("wk", "")),            # 売残0
+    (200_000, 500_000, 110, None, 1_000_000, ("nm", "")),
+    (50_000, 60_000, 110, None, 50_000, ("lo", "lo")),         # 売買代金1億円未満は検証の対象外
+])
+def test_margin_verdict(page, base_url, s, b, last, s4, vol, want):
+    buy, hold, box = _open_margin(page, base_url, s, b, last, s4, vol)
+    assert (buy, hold) == want
+    fills = {box.locator("rect.mgbg").nth(i).get_attribute("fill") for i in range(box.locator("rect.mgbg").count())}
+    color = {"ok": {"var(--good)"}, "ng": {"var(--neg)"}, "su": {"var(--warn)"}}.get(buy, set())
+    assert fills == color
+    assert box.locator("path.mgst").count() == (1 if hold == "st" else 0)
+    assert "合言葉" not in box.inner_text()
+
+
+def test_margin_height_stays_the_same(page, base_url):
+    """銘柄を送っても、過去10年分に差し替わっても、信用残の段の高さは同じ"""
+    page.goto(base_url + "#jp")
+    page.wait_for_selector("#body a[data-code]")
+    page.wait_for_function("() => MGV && MGV.v && MGR && MGR.rules")
+    hs = page.evaluate("""async () => {
+      const cs = await loadCharts('jp'), L = data.rows.filter(r => r.mg && cs[r.code] && (cs[r.code].mg || []).length > 1).slice(0, 12), o = new Set();
+      const show = c => showPop({dataset: {code: c}, href: '#', closest: () => null}, {clientX: 300, clientY: 100});
+      const h = () => o.add(document.querySelector('#chartpop .mgph').getBoundingClientRect().height);
+      for (const r of L) { await show(r.code); h(); }
+      JQ.key = 1;
+      for (const [i, r] of L.slice(0, 4).entries()) { const t = cs[r.code].t;
+        JQ.cache[r.code] = new Promise(ok => setTimeout(() => ok(t.filter((_, j) => j % 5 === 0).map(x => [x, r.mg.s, r.mg.b])), i % 2 ? 700 : 0));
+        const p = show(r.code); await new Promise(ok => setTimeout(ok, 550)); h(); await p; h(); }
+      return [...o]; }""")
+    assert len(hs) == 1 and hs[0] > 100, hs

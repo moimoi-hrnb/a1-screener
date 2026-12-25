@@ -7,6 +7,7 @@ TradingView の Pine「A1」と同じ判定を Python で再現し、日本株�
 - `src/run.py` … 計算の入口。`docs/data/<市場>.json` を書く。判定の式は `src/a1calc.py`
 - `docs/data/<市場>_map.json` … 「地図」のデータ（業種・テーマの強さ×資金の向き、13週分）。`run.py` の `map_data` が書く。根拠は `research/map_summary.md`
 - `src/b24.py` … チャートの出来高の段。TradingView の Pine「B24」と同じ式（片方だけ変えない）。`run.py` の `chart_data` が使う
+- `src/research_margin6.py` … 信用の判定（追い風・避ける・手放し）の検証。毎月動き、`docs/data/margin_verdict.json` を書く。定義は `docs/index.html` の `mgV` と同じにする（片方だけ変えない）
 - `src/need_update.py` … 定期実行のとき、更新が必要な市場だけを選ぶ
 - `docs/index.html` … サイト本体（1ファイル）。`docs/data/` はサイトが読むデータ
 - `src/themes_*.py`・`margin_*.py`・`edinet_*.py`・`live.py` … テーマ、信用残、大量保有報告書、場中の値段の取り込み
