@@ -384,6 +384,9 @@ def test_sector_and_deviation_color_only_on_the_signal_day(page, base_url):
             if not ok or ("最初に出てから1営業日" in tip) != name.startswith("翌日も判定4"):
                 wrong.append(f"{name}：{label} {color} {tip[:40]}")
     assert not wrong, f"{len(wrong)}件：" + " / ".join(wrong)
+    # 判定の赤い点線は合図の日以外にも出るので、乖離率を確かめた範囲を説明に出す
+    tips = page.locator(".badge.jw").evaluate_all("es => es.map(e => e.title)")
+    assert tips and all("乖離率を確かめたのは合図の日だけ" in t for t in tips)
     assert not errors
 
 
