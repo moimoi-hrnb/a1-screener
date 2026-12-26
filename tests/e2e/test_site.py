@@ -751,3 +751,61 @@ def test_table_fits_a_laptop_screen(page, base_url):
         page.wait_for_selector("#body a[data-code]")
         page.wait_for_timeout(500)
         assert page.evaluate("() => { const t = document.querySelector('.tablewrap'); return t.scrollWidth - t.clientWidth; }") <= 2
+
+
+@pytest.mark.parametrize("market", ["jp", "us"])
+def test_chart_shows_the_same_verdict_and_numbers_as_the_table(page, base_url, market):
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(base_url + "#" + market)
+    page.wait_for_selector("#body a[data-code]")
+    if market == "jp":
+        page.wait_for_function("() => MGV && MGV.v && MGR && MGR.rules")
+    got = page.evaluate("""async m => { const cs = await loadCharts(m), C = {}, txt = h => { const e = document.createElement('div'); e.innerHTML = h; return e.innerText; }, bad = [], top = new Set(); let n = 0;
+      cols().forEach(c => C[c.k] = c);
+      for (const r of FAVR.filter(r => cs[r.code]).slice(0, 40)) { n++;
+        await showPop({dataset: {code: r.code}, href: '#', closest: () => null}, {clientX: 300, clientY: 100});
+        const q = s => pop.querySelector(s), j = q('.stj'), last = q('.stm').lastElementChild;
+        if (q('.stj .badge').textContent !== txt(C.judge.f(r)) || q('.stm').textContent !== txt(C.missCode.f(r))) bad.push([r.code, 'verdict']);
+        const v = [...pop.querySelectorAll('.stv')].map(e => e.textContent); if (v[0] !== txt(C.wStage.f(r)) || v[5] !== txt(C.rs.f(r))) bad.push([r.code, 'numbers']);
+        if (last && last.getBoundingClientRect().right > j.getBoundingClientRect().right + 1) bad.push([r.code, 'memo cut']);
+        if (q('.stg').scrollWidth > q('.stg').clientWidth + 1) bad.push([r.code, 'numbers cut']);
+        top.add(Math.round(q('.cwrap').getBoundingClientRect().top - pop.getBoundingClientRect().top)); }
+      return [n > 5, bad, top.size]; }""", market)
+    assert got == [True, [], 1]
+
+
+@pytest.mark.parametrize("w,h", [(360, 740), (390, 844), (844, 390)])
+def test_chart_status_on_phone(page, base_url, w, h):
+    ctx = page.context.browser.new_context(viewport={"width": w, "height": h}, has_touch=True, is_mobile=True)
+    pg = ctx.new_page()
+    pg.goto(base_url + "#jp")
+    pg.wait_for_selector("#body a[data-code]")
+    got = pg.evaluate("""async () => { const cs = await loadCharts('jp'), top = new Set(), bad = [];
+      for (const r of [...ALLR.values()].filter(r => cs[r.code]).slice(0, 25)) { await showPop({dataset: {code: r.code}, href: '#', closest: () => null}, {clientX: 100, clientY: 100}); pop.scrollTop = 0;
+        top.add(Math.round(pop.querySelector('.cwrap').getBoundingClientRect().top - pop.getBoundingClientRect().top));
+        if (!pop.classList.contains('land')) for (const e of pop.querySelectorAll('.sti:not(.stn)')) if (e.scrollWidth > e.clientWidth + 1) bad.push([r.code, e.innerText]);
+        if (pop.classList.contains('land') && pop.scrollHeight > pop.clientHeight + 1) bad.push([r.code, 'scroll']); }
+      return [top.size, bad]; }""")
+    ctx.close()
+    assert got == [1, []]
+
+
+def test_ranking_and_map_use_the_adjusted_verdict(page, base_url):
+    """小型★なしで見送りに直した銘柄は、表に出ていなくても（ランキング・地図から開いても）「見送り（参考）」で出る"""
+    code = page.request.get(base_url + "data/jp_charts.json").json()["charts"].keys().__iter__().__next__()
+
+    def small(r):
+        res = r.fetch()
+        data = res.json()
+        for x in data["rows"]:
+            if x["code"] == code:
+                x.update(judge=4, star=0, mcap=300, since=0, mpA=0, starB=0, starC=0)
+        r.fulfill(response=res, json=data)
+    page.route(re.compile(r"/data/jp\.json"), small)
+    page.goto(base_url + "#jp")
+    page.wait_for_selector("#body a[data-code]")
+    page.locator('.chip[data-j="1"]').click()   # 表に出ていない状態にする
+    assert page.evaluate("c => !ROWS.has(c) && ALLR.get(c).judge === 4", code)
+    page.evaluate("async c => { await showPop({dataset: {code: c}, href: '#', closest: () => null}, {clientX: 300, clientY: 100}); }", code)
+    assert page.locator("#chartpop .stj .badge.jh").count() == 1
+    assert page.evaluate("c => (r => r.judge === 0 && r.fj === 4)(mpSig().find(r => r.code === c))", code)
