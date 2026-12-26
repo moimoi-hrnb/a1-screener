@@ -809,3 +809,44 @@ def test_ranking_and_map_use_the_adjusted_verdict(page, base_url):
     page.evaluate("async c => { await showPop({dataset: {code: c}, href: '#', closest: () => null}, {clientX: 300, clientY: 100}); }", code)
     assert page.locator("#chartpop .stj .badge.jh").count() == 1
     assert page.evaluate("c => (r => r.judge === 0 && r.fj === 4)(mpSig().find(r => r.code === c))", code)
+
+
+def _pinned(page, base_url, w=1440, h=790):
+    page.set_viewport_size({"width": w, "height": h})
+    page.add_init_script("localStorage.setItem('a1pin', '1')")
+    page.goto(base_url + "#jp")
+    page.wait_for_selector("#body a[data-code]")
+    page.evaluate("""async () => { const cs = await loadCharts('jp'), r = data.rows.find(r => cs[r.code] && (cs[r.code].mg || []).length > 5 && cs[r.code].w && cs[r.code].m && cs[r.code].t.length === 250);
+      await showPop({dataset: {code: r.code}, href: '#', closest: () => null}, {clientX: 300, clientY: 100}); }""")
+
+
+def test_crosshair_points_to_the_same_day_everywhere(page, base_url):
+    """日足のどの日に乗せても、ほかの段は同じ日、週足・月足はその日を含む足に縦線が出る。週足・月足に乗せると、日足はその期間の帯になる"""
+    _pinned(page, base_url)
+    bad = page.evaluate("""() => { const bad = [], S = [...pop.querySelectorAll('svg[data-x]')], q = s => JSON.parse(s.dataset.x), D = XD.t, W = XD.w.t, M = XD.m.t, day = pop.querySelector('.dayw svg');
+      const at = (s, i) => { const o = q(s), R = s.getBoundingClientRect(), k = R.width / s.viewBox.baseVal.width; return [R.left + (o.a + (i - o.f) * o.s) * k, R.top + 20]; };
+      const bar = s => { const o = q(s), l = s.querySelector('g.xh line'); return l ? Math.round((+l.getAttribute('x1') - o.a) / o.s) + o.f : null; };
+      for (const i of [0, 1, 60, 123, 200, 240, 249]) { xhDraw(day, ...at(day, i)); const t = D[i];
+        for (const s of S) { const o = q(s), b = bar(s); if (o.k === 'd') { if (b !== (i < o.f ? null : i)) bad.push(['d', i, b]); }
+          else if (o.k === 'w') { if (!(W[b] >= t && (b === 0 || W[b - 1] < t))) bad.push(['w', t, W[b]]); } else if (M[b] !== Math.floor(t / 100)) bad.push(['m', t, M[b]]); } }
+      const wk = S.find(s => q(s).k === 'w'), n = W.length - 5; xhDraw(wk, ...at(wk, n)); const o = q(day), x = day.querySelector('g.xh .xb'), a = Math.round((+x.getAttribute('x') + o.s / 2 - o.a) / o.s), c = Math.round(+x.getAttribute('width') / o.s);
+      if (!(D[a] > W[n - 1] && D[a - 1] <= W[n - 1] && D[a + c - 1] <= W[n] && D[a + c] > W[n])) bad.push(['band', D[a], c]);
+      return bad; }""")
+    assert bad == []
+
+
+def test_crosshair_follows_the_mouse_and_clears(page, base_url):
+    _pinned(page, base_url)
+    box = page.locator("#chartpop .dayw svg").bounding_box()
+    page.mouse.move(box["x"] + box["width"] * .5, box["y"] + 60)
+    page.wait_for_function("() => pop.querySelectorAll('.dayw g.xh line').length === 2")
+    assert page.locator("#chartpop .cside g.xh").count() == 2
+    page.mouse.move(5, 5)
+    page.wait_for_function("() => !pop.querySelector('g.xh')")
+
+
+@pytest.mark.parametrize("w,h", [(1440, 790), (1470, 836), (1440, 900)])
+def test_pinned_chart_fits_the_screen(page, base_url, w, h):
+    """チャート固定のとき、信用残・月足まで縦に動かさずに見える"""
+    _pinned(page, base_url, w, h)
+    assert page.evaluate("() => pop.scrollHeight - pop.clientHeight") <= 1
