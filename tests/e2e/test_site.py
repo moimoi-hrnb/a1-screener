@@ -470,7 +470,7 @@ def _open_chart(page, base_url, vb):
     a = page.locator("#body a[data-code]").first
     a.scroll_into_view_if_needed()
     a.hover()
-    page.wait_for_selector("#chartpop svg")
+    page.wait_for_selector("#chartpop .cwrap svg")
     page.wait_for_timeout(300)
 
 
@@ -500,7 +500,7 @@ def test_chart_volume_before_the_first_update(page, base_url):
     """データに出来高の段がまだ無いとき（公開した直後）は、これまでの棒で出す"""
     _open_chart(page, base_url, None)
     assert page.locator("#chartpop rect.vb").count() == 0
-    assert page.locator("#chartpop svg").count() >= 1 and page.locator("#chartpop .vlg").count() == 0
+    assert page.locator("#chartpop .cwrap svg").count() >= 1 and page.locator("#chartpop .vlg").count() == 0
 
 
 def _open_margin(page, base_url, s, b, last=100, s4=None, vol=1_000_000):
@@ -614,7 +614,7 @@ def test_favorites_are_kept_and_listed(page, base_url):
     _board(page, base_url)
     code = _codes(page)[1]
     page.locator(f'#body .fv[data-f="{code}"]').click()
-    assert page.locator("#favchip").inner_text() == "♥ お気に入り 1"
+    assert page.locator("#favchip").inner_text().strip() == "お気に入り 1"
     # 見送りの銘柄も登録できて、絞り込み条件に関係なく出る
     skip = page.evaluate("() => FAVR.find(r => r.judge === 0 && !r.fj).code")
     page.evaluate("c => favToggle(c)", skip)
@@ -624,7 +624,7 @@ def test_favorites_are_kept_and_listed(page, base_url):
     assert set(_codes(page)) == {code, skip}
     # 外してもその場では行が残り、もう一度押すと戻る。画面を切り替えると消える
     page.locator(f'#body .fv[data-f="{skip}"]').click()
-    assert page.locator("#favchip").inner_text() == "♥ お気に入り 1" and len(_codes(page)) == 2
+    assert page.locator("#favchip").inner_text().strip() == "お気に入り 1" and len(_codes(page)) == 2
     page.locator('.chip[data-j="all"]').click()
     page.locator("#favchip").click()
     assert _codes(page) == [code]
@@ -648,13 +648,13 @@ def test_favorites_show_what_changed(page, base_url):
     page.evaluate("() => { favToggle('7203'); favToggle('6758'); }")
     page.reload()
     page.wait_for_selector("#body a[data-code]")
-    assert "変化" not in page.locator("#favchip").inner_text()
+    assert "変化" not in page.locator("#favchip").inner_text().strip()
     now.update(date="2030-01-08", judge={"7203": 4, "6758": 1})
     for _ in range(2):
         _board(page, base_url)
         page.reload()
         page.wait_for_selector("#body a[data-code]")
-        assert page.locator("#favchip").inner_text() == "♥ お気に入り 2（変化 1）"
+        assert page.locator("#favchip").inner_text().strip() == "お気に入り 2（変化 1）"
     page.locator("#favchip").click()
     assert page.locator(".fch").all_inner_texts() == ["判定 2→4（1/7から）"]
     assert _codes(page)[0] == "7203"
@@ -662,7 +662,7 @@ def test_favorites_show_what_changed(page, base_url):
     now.update(date="2030-01-09")
     page.reload()
     page.wait_for_selector("#body a[data-code]")
-    assert page.locator("#favchip").inner_text() == "♥ お気に入り 2"
+    assert page.locator("#favchip").inner_text().strip() == "お気に入り 2"
 
 
 def test_favorites_credit_change(page, base_url):
@@ -900,3 +900,29 @@ def test_favorite_button_on_phone_chart(page, base_url, width):
     box = [b.bounding_box() for b in pg.locator("#chartpop .tbar > *").all()]
     assert all(a["x"] + a["width"] <= b["x"] + 1 for a, b in zip(box, box[1:])) and box[-1]["x"] + box[-1]["width"] <= width - 6
     ctx.close()
+
+
+def test_favorite_heart_is_red_and_position_is_shown(page, base_url):
+    page.add_init_script("localStorage.setItem('a1pin', '1')")
+    page.goto(base_url + "#jp")
+    page.wait_for_selector("#body a[data-code]")
+    color = lambda sel: page.evaluate("s => getComputedStyle(document.querySelector(s)).color", sel)
+    codes = _codes(page)
+    page.locator("#body a[data-code]").first.click()
+    page.wait_for_selector("#chartpop .cwrap")
+    assert page.locator("#chartpop .ppos").inner_text() == f"1 / {len(codes)}"
+    for theme, red in (("dark", "rgb(255, 77, 94)"), ("light", "rgb(225, 29, 72)")):
+        page.evaluate("t => { document.documentElement.dataset.theme = t; }", theme)
+        assert color("#chartpop .fvb .fvh") != red and color(f'#body .fv[data-f="{codes[0]}"]') != red
+        page.keyboard.press("Enter")
+        assert color("#chartpop .fvb .fvh") == red and color(f'#body .fv[data-f="{codes[0]}"]') == red and color("#favchip .fvc") == red
+        page.keyboard.press("Enter")
+    page.keyboard.press("ArrowLeft")
+    assert "最初の銘柄" in page.locator("#chartpop .pmsg").inner_text()
+
+
+def test_favorite_change_is_shown_on_chart(page, base_url):
+    _board(page, base_url)
+    page.evaluate("""async () => { const cs = await loadCharts('jp'), c = FAVR.find(r => cs[r.code]).code; favToggle(c); const t = FAV.jp[c].s.topix; t.p = {...t.c, d: '2000-01-04', j: 9, f: 0};
+      await showPop({dataset: {code: c}, href: '#', closest: () => null}, {clientX: 300, clientY: 100}); }""")
+    assert page.locator("#chartpop .stf").inner_text().startswith("判定 9→") and "1/4から" in page.locator("#chartpop .stf").inner_text()
