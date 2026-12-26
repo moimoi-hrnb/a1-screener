@@ -850,3 +850,53 @@ def test_pinned_chart_fits_the_screen(page, base_url, w, h):
     """チャート固定のとき、信用残・月足まで縦に動かさずに見える"""
     _pinned(page, base_url, w, h)
     assert page.evaluate("() => pop.scrollHeight - pop.clientHeight") <= 1
+
+
+def test_favorite_by_key_while_flipping_charts(page, base_url):
+    """固定中：→ で送りながら F・Enter で登録と解除。入力欄・Cmd+F・押しっぱなしでは動かない"""
+    page.add_init_script("localStorage.setItem('a1pin', '1')")
+    page.goto(base_url + "#jp")
+    page.wait_for_selector("#body a[data-code]")
+    codes = _codes(page)
+    page.locator("#body a[data-code]").first.click()   # 押したリンクに残っていても、Enter はお気に入りになる
+    page.wait_for_selector("#chartpop .fvb")
+    fav = lambda: set(page.evaluate("() => Object.keys(FAV.jp)"))
+    page.keyboard.press("Enter")
+    assert fav() == {codes[0]} and "入れました（1銘柄）" in page.locator("#chartpop .pmsg").inner_text()
+    page.keyboard.press("ArrowRight")
+    page.wait_for_function("c => pop.dataset.code === c && pop.querySelector('.cwrap')", arg=codes[1])
+    assert page.locator("#chartpop .fvb").get_attribute("aria-pressed") == "false"
+    page.keyboard.press("f")
+    assert fav() == set(codes[:2]) and page.locator("#chartpop .fvb").get_attribute("aria-pressed") == "true"
+    page.evaluate("() => document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Process', code: 'KeyF', bubbles: true, cancelable: true}))")   # 日本語入力のまま
+    assert fav() == {codes[0]}
+    page.evaluate("""() => { for (const o of [{metaKey: true}, {ctrlKey: true}, {repeat: true}]) document.dispatchEvent(new KeyboardEvent('keydown', {key: 'f', code: 'KeyF', bubbles: true, cancelable: true, ...o})); }""")
+    assert fav() == {codes[0]}
+    page.locator("#q").focus()
+    page.keyboard.type("f")
+    assert fav() == {codes[0]}
+    # お気に入りの一覧の中で外しても、次の銘柄へ送れる
+    page.evaluate("cs => { cs.forEach(c => isFav(c) || favToggle(c)); }", codes[:3])
+    page.locator("#q").fill("")
+    page.locator("#favchip").click()
+    page.locator("#body a[data-code]").first.click()
+    first = _codes(page)
+    page.keyboard.press("f")
+    page.keyboard.press("ArrowRight")
+    page.wait_for_function("c => pop.dataset.code === c", arg=first[1])
+    assert len(fav()) == 2
+
+
+@pytest.mark.parametrize("width", [360, 390])
+def test_favorite_button_on_phone_chart(page, base_url, width):
+    ctx = page.context.browser.new_context(viewport={"width": width, "height": 800}, has_touch=True, is_mobile=True)
+    pg = ctx.new_page()
+    pg.goto(base_url + "#jp")
+    pg.wait_for_selector("#body a[data-code]")
+    pg.locator("#body a[data-code]").first.tap()
+    pg.wait_for_selector("#chartpop .cwrap")
+    pg.locator("#chartpop .tbar .fvb").tap()
+    assert pg.evaluate("() => Object.keys(FAV.jp).length") == 1 and pg.locator("#chartpop .tbar .fvb").get_attribute("aria-pressed") == "true"
+    box = [b.bounding_box() for b in pg.locator("#chartpop .tbar > *").all()]
+    assert all(a["x"] + a["width"] <= b["x"] + 1 for a, b in zip(box, box[1:])) and box[-1]["x"] + box[-1]["width"] <= width - 6
+    ctx.close()
