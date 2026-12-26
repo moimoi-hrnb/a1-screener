@@ -175,6 +175,8 @@ html.touchdev .fv{font-size:18px;padding:10px 9px 10px 2px;margin:-10px 0}#chart
 #chartpop.stnw .stg{flex-wrap:wrap;justify-content:flex-start;height:40px}#chartpop.land .stg{overflow-x:auto;scrollbar-width:none;height:19px;font-size:11px;margin-bottom:3px}
 #chartpop.touch:not(.land) .stj{flex-wrap:wrap;height:44px;row-gap:2px;align-content:flex-start}#chartpop.touch:not(.land) .stm{flex:0 0 100%;height:20px;align-items:center}#chartpop.touch .stm>span{line-height:15px}#chartpop.land .stkp{display:none}#chartpop.touch .stw small[style]{display:none}
 #chartpop.touch:not(.land) .stg{display:grid;grid-template-columns:repeat(20,1fr);gap:3px 4px;height:auto;line-height:15px;margin-bottom:6px}#chartpop.touch:not(.land) .sti{grid-column:span 4;flex-direction:column;gap:0;align-items:flex-start;min-width:0;height:28px;overflow:hidden}#chartpop.touch:not(.land) .sti:nth-child(1),#chartpop.touch:not(.land) .sti:nth-child(5){grid-column:span 3}#chartpop.touch:not(.land) .stw{grid-column:span 6}#chartpop.touch:not(.land) .sti>.sub{font-size:9.5px;line-height:12px}#chartpop.touch:not(.land) .stn{grid-column:span 10;flex-direction:row;gap:5px;height:16px;align-items:baseline}
+/* v166：十字の点線。目立たない太さと色 */
+.xh{pointer-events:none}.xh line{stroke:var(--text);stroke-width:.8;stroke-dasharray:2 3;opacity:.5}.xh .xb{fill:var(--text);opacity:.09}.xh .xt{fill:var(--panel);stroke:var(--sub);stroke-width:.5}.xh text{fill:var(--text);font-weight:600}#chartpop.pinned svg[data-x]{cursor:crosshair}
 </style>
 </head>
 <body>
@@ -822,7 +824,7 @@ function mdSVG(d,W,fs){const m=d&&d.md; if(!m||!m.r) return ""; const PR=46, n=m
   //   +2σを上に超えた範囲は赤、−2σを下に超えた範囲は緑で塗り、さらに斜線（ハッチング）。線と帯が交わる所で正確に切る
   let lo=Infinity,hi=-Infinity; for(const a of [m.r,m.u,m.d]) for(const v of a) if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v);} if(!isFinite(lo)) return ""; lo=Math.min(lo,0); hi=Math.max(hi,0); const pd=(hi-lo)*0.06||1; lo-=pd; hi+=pd;
   const Y=v=>17+(hi-v)/(hi-lo)*(H-21), P=(a,i)=>`${X(i).toFixed(1)},${Y(a[i]).toFixed(1)}`, id="h"+(++mdSVG.k);
-  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><pattern id="${id}u" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#f23645" fill-opacity=".38"/><line x1="0" y1="0" x2="0" y2="5" stroke="#f23645" stroke-width="2.2"/></pattern><pattern id="${id}d" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="5" height="5" fill="#22c55e" fill-opacity=".38"/><line x1="0" y1="0" x2="0" y2="5" stroke="#16a34a" stroke-width="2.2"/></pattern></defs><rect width="${W-PR}" height="${H}" rx="4" fill="var(--cbg)"/>`;
+  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"${xhA("d",cw/2,cw,0,n,W-PR,[0,H])}><defs><pattern id="${id}u" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#f23645" fill-opacity=".38"/><line x1="0" y1="0" x2="0" y2="5" stroke="#f23645" stroke-width="2.2"/></pattern><pattern id="${id}d" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="5" height="5" fill="#22c55e" fill-opacity=".38"/><line x1="0" y1="0" x2="0" y2="5" stroke="#16a34a" stroke-width="2.2"/></pattern></defs><rect width="${W-PR}" height="${H}" rx="4" fill="var(--cbg)"/>`;
   const ok=i=>m.u[i]!=null&&m.d[i]!=null&&m.r[i]!=null; let seg=[];
   const band=()=>{if(seg.length>1) s+=`<polygon points="${seg.map(i=>P(m.u,i)).join(" ")} ${seg.slice().reverse().map(i=>P(m.d,i)).join(" ")}" fill="var(--sub)" fill-opacity=".14"/>`; seg=[];};
   // v134：±2σを超えた日は、乖離率の段の背景も塗る（上に超えた日＝赤、下に超えた日＝緑。続いた日はまとめて1つの帯）
@@ -887,7 +889,7 @@ function tskSVG(d,z,W,fs){if(!z||!z.d||!d.t) return ""; const PR=46, T=d.t, n=T.
   return `<div class="cl" style="margin-top:4px" title="日本証券金融（日証金）の貸借取引残高：制度信用のうち証券金融会社を通る分（融資残＝買い方、貸株残＝売り方）。毎営業日の確報。一般信用や証券会社が自前で融資した分は入らないので、株探の信用残（上の段、JPX）より小さい別の数字です。日証金のご利用条件（私的利用）に合わせ、合言葉で暗号化してご本人だけが見られるようにしています。${MRT}"><b>日証金の貸借残</b>（${+last.slice(2,4)}/${+last.slice(4,6)}）<span>　制度信用のうち日証金を通した分だけ。株探の信用残とは別の数字</span></div>`+s+`</svg>`;}
 // v128：VCS（日足の上）。日足と同じ横位置の棒。70以上＝収縮が強い（緑。式の中でも70以上が続いた日数を足す）、40以上＝収縮（黄。日本株の検証で有利だった境目）
 function vcsSVG(d,W,PR,fs){const a=d&&d.vc; if(!a||!a.length) return ""; const n=a.length, H=34, cw=(W-PR)/n, Y=v=>3+(1-Math.max(0,Math.min(100,v))/100)*(H-6), bw=Math.max(1,cw*0.72);
-  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W-PR}" height="${H}" rx="4" fill="var(--cbg)"/>`;
+  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"${xhA("d",cw/2,cw,0,n,W-PR,[0,H])}><rect width="${W-PR}" height="${H}" rx="4" fill="var(--cbg)"/>`;
   for(const [v,dash] of [[70,"none"],[40,"2 3"]]) s+=`<line x1="0" x2="${W-PR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--sub)" stroke-width=".7" stroke-dasharray="${dash}" opacity=".55"/><text x="${W-PR+4}" y="${(Y(v)+3).toFixed(1)}" font-size="${fs-1}" fill="var(--sub)">${v}</text>`;
   for(let i=0;i<n;i++){const v=a[i]; if(v==null||v<=0) continue; const x=i*cw+cw/2, c=v>=70?"var(--good)":v>=40?"#e0a03a":"var(--sub)";
     s+=`<rect x="${(x-bw/2).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H-3-Y(v)).toFixed(1)}" fill="${c}" opacity="${v>=40?.85:.35}"/>`;}
@@ -905,7 +907,7 @@ function siSVG(d,W,fs){const T=d.t, P=(d.si||[]).map(q=>{const t=+q[0]; let k=-1
   if(P.length<2) return ""; const PR=46, n=T.length, i0=Math.max(0,P[0].i-2), span=Math.max(1,n-1-i0), X=i=>6+(i-i0)/span*(W-PR-12);
   const L=P[P.length-1], Pv=P[P.length-2], dc=p=>p.a>0?p.s/p.a:null, fk=v=>v>=1e8?(v/1e8).toFixed(2)+"億株":kfmt(Math.round(v))+"株";
   const rows=[["空売り残高",P.map(p=>p.s),"var(--neg)",`${fk(L.s)}　前回比 ${L.s>=Pv.s?"+":"−"}${fk(Math.abs(L.s-Pv.s))}`],["日数（÷1日の出来高）",P.map(dc),"var(--text)",`${dc(L)!=null?dc(L).toFixed(2)+"日":"—"}　前回 ${dc(Pv)!=null?dc(Pv).toFixed(2)+"日":"—"}`]];
-  const RH=36, GAP=4, H=RH*2+GAP+13; let g=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+  const RH=36, GAP=4, H=RH*2+GAP+13; let g=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"${xhA("d",6,(W-PR-12)/span,i0,n,W-PR,[0,H-13])}>`;
   rows.forEach(([nm,vals,col,txt],r)=>{const y0=r*(RH+GAP), vs=vals.filter(v=>v!=null), lo=Math.min(...vs), hi=Math.max(...vs), Y=v=>y0+RH-4-(hi>lo?(v-lo)/(hi-lo):0.5)*(RH-16);
     g+=`<rect x="0" y="${y0}" width="${W-PR}" height="${RH}" fill="var(--panel2,rgba(127,127,127,.05))"/>`;
     g+=`<polyline fill="none" stroke="${col}" stroke-width="1.6" points="${P.map((p,j)=>vals[j]==null?"":`${X(p.i).toFixed(1)},${Y(vals[j]).toFixed(1)}`).join(" ")}"/>`;
@@ -951,7 +953,7 @@ function mgUSVG(d,W,fs,z){if(d&&!d.mg&&d.si) return siSVG(d,W,fs); const m=d&&d.
   const rowTxt=row=>{ if(!HAS||VD) return ""; const sg=mgSigns(xAt(last)).filter(([k,q])=>q.row===row); return sg.length?"　"+sg.map(([k,q])=>(q.sign<0?"悪い：":"良い：")+(MGS_SHORT[k]||q.name)).join("・"):"";};
   const bState=rowSt("b"), sState=rowSt("s"), rState=rowSt("r");
   const rows=[["買残",B,EB,"var(--good)",0,`${fk(B[last])}${ch(B,last,pw)}${bd!=null?`　出来高の${f1(bd)}日分`:""}${rowTxt("b")}`,bState],["売残",S,ES,"var(--neg)",0,`${fk(S[last])}${ch(S,last,pw)}${sd!=null?`　出来高の${f1(sd)}日分${!HAS&&!d.ix&&sd>=1?"・重い（悪い）":""}`:""}${rowTxt("s")}`,sState],["信用倍率",RTr,null,"var(--text)",1,`${fr(RTr[last])}${pw!=null&&RTr[pw]!=null?`　前週 ${fr(RTr[pw])}`:""}${HAS?rowTxt("r"):RTr[last]!=null&&RTr[last]<1?"　売り長":""}`,rState]];
-  const RH=36, GAP=4, H0=RH*3+GAP*2, H=H0+13; let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+  const RH=36, GAP=4, H0=RH*3+GAP*2, H=H0+13; let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"${xhA("d",6,(W-PR-12)/span,i0,n,W-PR,[0,H-13])}>`;
   {let pm=null, lx=-99; for(let i=i0;i<n;i++){const t=String(T[i]), mo=t.slice(2,4); if(mo!==pm){ if((pm!=null||i===i0)&&X(i)-lx>=(i===i0?0:58)){const x=X(i); lx=x+(i===i0?18:0); s+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="0" y2="${H0}" stroke="var(--sub)" stroke-width=".5" opacity=".35"/><text x="${(x+2).toFixed(1)}" y="${H-2}" font-size="${fs-1}" fill="var(--sub)">${+mo}月${i===i0?+t.slice(4,6)+"日":""}</text>`;} pm=mo;} }}
   rows.forEach(([lab,R,E,col,lg,txt,stf],k)=>{const y0=k*(RH+GAP); s+=`<rect y="${y0}" width="${W-PR}" height="${RH}" rx="4" fill="var(--cbg)"/>`;
     const vf=VD&&k<2?vSt(k?"s":"b"):null; if(vf||(stf&&!VD)){ const w_=Math.max(2,(W-PR-12)/span); for(let q=0;q<real.length;q++){ const i=real[q]; if(i<i0) continue; const vq_=vf&&vf(i), st=vf?(vq_?1:0):stf(i); if(!st) continue; const x1=X(i)-w_/2; if(vq_) while(q+1<real.length&&String(vf(real[q+1]))===String(vq_)) q++; const x2=q+1<real.length?X(real[q+1])-w_/2:X(real[q])+w_/2; s+=`<rect x="${x1.toFixed(1)}" y="${y0}" width="${Math.max(1,x2-x1).toFixed(1)}" height="${RH}" ${vq_?`class="mgbg" shape-rendering="crispEdges" fill="var(${vq_[0]})" fill-opacity="${vq_[1]}"`:`fill="${st>0?"#22c55e":"#f23645"}" fill-opacity="${st>0&&st<1?".07":".2"}"`}/>`; } }
@@ -1045,7 +1047,7 @@ const chartSVG=(r,d,o={})=>{
   [lim,brk,stop].forEach(v=>{if(v){lo=Math.min(lo,v);hi=Math.max(hi,v);}});
   if(o.bm) for(const v of o.bm) if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v);} const pd=(hi-lo)*0.04||1; lo-=pd; hi+=pd;
   const y=v=>G+(hi-v)/(hi-lo)*(H1-G), x=i=>i*cw+cw/2, vmax=Math.max(...d.v,1), fs=o.fs||10;
-  const up="var(--good)",dn="var(--neg)", XL=(o.dates&&d.t)?13:0; let s=`<svg width="${W}" height="${HB+XL}" viewBox="0 0 ${W} ${HB+XL}">${o.gap?`<rect width="${W-PR}" height="${H1+2}" rx="4" fill="var(--cbg)"/><rect y="${H1+GP_}" width="${W-PR}" height="${H2}" rx="4" fill="var(--cbg)"/>`:`<rect width="${W-PR}" height="${HB}" rx="4" fill="var(--cbg)"/>`}`;
+  const up="var(--good)",dn="var(--neg)", XL=(o.dates&&d.t)?13:0; let s=`<svg width="${W}" height="${HB+XL}" viewBox="0 0 ${W} ${HB+XL}"${o.dates&&d.t?xhA(o.dates,cw/2,cw,0,n,W-PR,[2,HB],[G,H1,lo,hi]):""}>${o.gap?`<rect width="${W-PR}" height="${H1+2}" rx="4" fill="var(--cbg)"/><rect y="${H1+GP_}" width="${W-PR}" height="${H2}" rx="4" fill="var(--cbg)"/>`:`<rect width="${W-PR}" height="${HB}" rx="4" fill="var(--cbg)"/>`}`;
   // v130：下に日付（日足＝月の初め、週足＝四半期の初め、月足＝年の初め）。重なるほど狭いときは間引く。縦の薄い線も
   if(XL){const T=d.t, mon=T[0]<100000, ym=v=>mon?[Math.floor(v/100),v%100]:[Math.floor(v/10000),Math.floor(v/100)%100], ticks=[];
     for(let i=1;i<n;i++){const [y0,m0]=ym(T[i-1]), [y1,m1]=ym(T[i]); if(y1===y0&&m1===m0) continue;
@@ -1178,6 +1180,7 @@ const stOf=r=>{const C={}; cols().forEach(c=>{C[c.k]=c;}); const f=k=>{const c=C
   const mk=f("htk")==="—"?"":`<span class="stk">${f("htk")}</span>`;
   return {j:`<span class="stj">${j}${sn}${TOUCH?`<span class="stkp">${mk}</span>`:""}<span class="stm">${f("missCode")}</span></span>`,i:`<div class="stg">${I.join("")}</div>`,mk};};
 const drawPop=(r,d,e,tb,o={})=>{
+  XD=d; XT=null;
   const j=r.fj||r.judge, wide=(TOUCH||innerWidth>=900)&&(d.w||d.m);
   // v104：画面に余裕があれば大きく（横1120px・縦760px以上）。日足 580×372、週足・月足 410×182
   const big=!TOUCH&&innerWidth>=(wide?1040:660)&&innerHeight>=760;
@@ -1211,13 +1214,13 @@ const drawPop=(r,d,e,tb,o={})=>{
   //   信用残を過去10年分に差し替えたあと（段の高さが変わる）も popFit() で合わせ直す
   let dh=DH, sh=SH;
   popFit=()=>{const cw=pop.querySelector(".cwrap"); if(!cw||!cw.children[1]||getComputedStyle(cw).flexDirection!=="row") return;
-    const L=cw.children[0], h=x=>x.getBoundingClientRect().height, L0=h(L)-dh+DH, S0=h(cw.children[1])-2*(sh-SH)*(d.w&&d.m?1:0.5), head=pop.offsetHeight-h(cw);
-    const T=land?S0:Math.min(Math.max(L0,S0),innerHeight-16-head);
+    const L=cw.children[0], h=x=>x.getBoundingClientRect().height, L0=h(L)-dh+DH, S0=h(cw.children[1])-2*(sh-SH)*(d.w&&d.m?1:0.5), head=cw.getBoundingClientRect().top-pop.getBoundingClientRect().top+pop.scrollTop+8;   // v166：固定中は高さの上限（max-height）で offsetHeight が切られ、下がはみ出していたので、上の余白から数える
+    const T=land?S0:Math.min(Math.max(L0,S0),innerHeight-(pinOn()?22:16)-head);
     const nd=Math.max(land?120:200,Math.round(DH+T-L0)), k=d.w&&d.m?2:1, ns=Math.max(110,Math.round(SH+(T-S0)/k));
     if(nd!==dh){const sv=L.querySelector(".dayw"); if(sv){sv.outerHTML=dayS(nd); dh=nd;}}
     if(!land&&ns!==sh){cw.children[1].outerHTML=sideF(ns); sh=ns;}};
   popFit();
-  placePop(e);};
+  placePop(e); if(XE&&!XR) XR=requestAnimationFrame(xhMove);};   // v166：次の銘柄に送っても、同じ所に十字を出し直す
 ["body","secbox","mp"].forEach(id=>document.getElementById(id).addEventListener("mouseover",e=>{if(TOUCH||pinOn()) return; const a=e.target.closest("a[data-code]"); if(a) showPop(a,e);}));
 ["body","secbox","mp"].forEach(id=>document.getElementById(id).addEventListener("click",e=>{if(!TOUCH&&!pinOn()) return; const a=e.target.closest("a[data-code]"); if(!a) return; e.preventDefault(); showPop(a,e);}));
 // v129：テーマ・業種ランキングの名前にマウスを乗せると（スマホは 📈 を押すと）、そのテーマ・業種の指数のチャート
@@ -1253,6 +1256,35 @@ document.getElementById("status").addEventListener("click",e=>{if(!TOUCH&&!pinOn
 ["mouseover"].forEach(ev=>document.getElementById("secbox").addEventListener(ev,e=>{if(TOUCH||pinOn()) return; const g=e.target.closest(".gnm"); if(g) showGPop(g,e);}));
 document.getElementById("secbox").addEventListener("mouseout",e=>{if(TOUCH||pinOn()) return; const g=e.target.closest(".gnm"); if(g&&!g.contains(e.relatedTarget)&&popCode&&String(popCode).startsWith("g:")){popCode=null; pop.style.display="none"; pop.style.width="";}});
 document.getElementById("secbox").addEventListener("mousemove",e=>{if(TOUCH||pinOn()) return; if(pop.style.display==="block"&&e.target.closest(".gnm")) placePop(e);});
+// v166：十字の点線。どの段にマウスを乗せても（スマホは押すと）、日足・出来高・VCS・乖離率・信用残・週足・月足の同じ日の位置に縦の点線を出す
+//   図ごとの横の位置の決まりは svg の data-x（k＝d日・w週・m月、a＝先頭の足の中心、s＝足の間隔、f＝最初に描く足、n＝本数、r＝右端、b＝縦線の範囲、p＝値段の段 [上,下,安,高]）。日付は d.t・d.w.t・d.m.t で合わせる
+//   週足・月足に乗せたときは、その週・月にあたる日足の範囲を薄い帯で示す
+let XD=null, XE=null, XR=0;
+const xhA=(k,a,s,f,n,r,b,p)=>` data-x='${JSON.stringify({k,a:+a.toFixed(3),s:+s.toFixed(4),f,n,r,b,p})}'`;
+const xhClear=()=>{pop.querySelectorAll("g.xh").forEach(g=>g.remove());};
+const xhRange=(k,i)=>{ // 乗せた足 → 日・週・月それぞれの [最初, 最後] の足（無ければ null）
+  const D=XD.t||[], W=XD.w&&XD.w.t||[], M=XD.m&&XD.m.t||[], rng=(T,f)=>{let a=-1,b=-1; for(let q=0;q<T.length;q++) if(f(T[q],q)){if(a<0)a=q; b=q;} return a<0?null:[a,b];}, wk=t=>{const q=W.findIndex(v=>v>=t); return q<0?null:[q,q];}, mo=t=>rng(M,v=>v===Math.floor(t/100));
+  if(k==="d"){const t=D[i]; return {d:[i,i],w:wk(t),m:mo(t),t};}
+  if(k==="w"){const t=W[i], p=i?W[i-1]:0; return {d:i||D[0]>p?rng(D,v=>v>p&&v<=t):null,w:[i,i],m:mo(t),t};}
+  const t=M[i]; return {d:rng(D,v=>Math.floor(v/100)===t),w:rng(W,v=>Math.floor(v/100)===t),m:[i,i],t};};
+const xhLab=(k,t)=>{const y=2000+Math.floor(t/(k==="m"?100:10000)), m=k==="m"?t%100:Math.floor(t/100)%100, d=t%100; return k==="m"?`${y}/${m}`:k==="w"?`${y%100}/${m}/${d}の週`:`${m}/${d}（${"日月火水木金土"[new Date(y,m-1,d).getDay()]}）`;};
+const xhDraw=(el,cx,cy)=>{const sv=el&&el.closest&&(el.closest("svg[data-x]")||(el.closest(".dayw")&&el.closest(".dayw").querySelector("svg[data-x]"))); if(!sv||!XD) return false;
+  const o=JSON.parse(sv.dataset.x), R=sv.getBoundingClientRect(), vb=sv.viewBox.baseVal, mx=(cx-R.left)*vb.width/R.width, my=(cy-R.top)*vb.height/R.height;
+  xhClear(); if(mx<0||mx>o.r) return true; const i=Math.max(o.f,Math.min(o.n-1,Math.round((mx-o.a)/o.s)+o.f)), G=xhRange(o.k,i);
+  const ln=(x1,x2,y1,y2)=>`<line x1="${x1.toFixed(1)}" x2="${x2.toFixed(1)}" y1="${y1.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
+  const tag=(x,y,t,fs,an)=>{const w=[...t].reduce((q,c)=>q+(c.charCodeAt(0)>255?fs:fs*.6),0)+6, l=an==="m"?x-w/2:x; return `<rect class="xt" x="${l.toFixed(1)}" y="${(y-fs+.5).toFixed(1)}" width="${w.toFixed(1)}" height="${fs+3}" rx="2"/><text x="${(l+3).toFixed(1)}" y="${y.toFixed(1)}" font-size="${fs}">${t}</text>`;};
+  for(const v of pop.querySelectorAll("svg[data-x]")){const q=JSON.parse(v.dataset.x), g=G[q.k]; let h=""; const T=q.k==="w"?XD.w&&XD.w.t:q.k==="m"?XD.m&&XD.m.t:XD.t, X=j=>q.a+(j-q.f)*q.s;
+    if(g&&T&&T.length===q.n&&g[1]>=q.f){const a=Math.max(g[0],q.f), b=g[1];
+      if(a===b||q.k===o.k) h+=ln(X(b),X(b),q.b[0],q.b[1]); else h+=`<rect class="xb" x="${Math.max(0,X(a)-q.s/2).toFixed(1)}" y="${q.b[0]}" width="${(Math.min(q.r,X(b)+q.s/2)-Math.max(0,X(a)-q.s/2)).toFixed(1)}" height="${q.b[1]-q.b[0]}"/>`;
+      if((q.p||q.b[1]<v.viewBox.baseVal.height)&&a===b){const lb=xhLab(q.k,T[b]), w=lb.length*8+6; h+=tag(Math.max(w/2,Math.min(q.r-w/2,X(b))),v.viewBox.baseVal.height-2.5,lb,9,"m");}}
+    if(v===sv&&my>=q.b[0]&&my<=q.b[1]){h+=ln(0,q.r,my,my); if(q.p&&my>=q.p[0]&&my<=q.p[1]) h+=tag(q.r+1,my+3.5,px(q.p[3]-(my-q.p[0])/(q.p[1]-q.p[0])*(q.p[3]-q.p[2])),9,"l");}
+    if(h){const e=document.createElementNS("http://www.w3.org/2000/svg","g"); e.setAttribute("class","xh"); e.innerHTML=h; v.appendChild(e);}}
+  return true;};
+const xhMove=()=>{XR=0; if(!XE||!pinOn()||pop.style.display!=="block") return; const el=document.elementFromPoint(XE[0],XE[1]); if(!el||!pop.contains(el)){xhClear(); return;} if(!xhDraw(el,XE[0],XE[1])&&!el.closest(".cwrap")) xhClear();};
+pop.addEventListener("mousemove",e=>{if(TOUCH||!pinOn()) return; XE=[e.clientX,e.clientY]; if(!XR) XR=requestAnimationFrame(xhMove);});
+pop.addEventListener("mouseleave",()=>{XE=null; if(!TOUCH) xhClear();});
+// スマホ：チャートを押すと出る。同じ所をもう一度押すか、チャート以外を押すと消える
+let XT=null; pop.addEventListener("click",e=>{if(!TOUCH||e.target.closest("button,a")) return; if(XT&&pop.querySelector("g.xh")&&Math.hypot(e.clientX-XT[0],e.clientY-XT[1])<14){XT=null; xhClear(); return;} XT=[e.clientX,e.clientY]; if(!xhDraw(e.target,e.clientX,e.clientY)) xhClear();});
 // v113：スマホは「‹ 前」「次 ›」か左右のスワイプで、表の並び順に前後の銘柄へ（閉じずに次を見られる）
 const layOri=()=>innerWidth>innerHeight?"L":"P";
 const layNow=()=>{let v=null; try{v=localStorage.getItem("a1lay"+layOri());}catch(e){} return v||(layOri()==="L"&&innerWidth>=560?"h":"v");};
