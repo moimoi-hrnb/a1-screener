@@ -496,6 +496,20 @@ def test_chart_volume_is_b24(page, base_url):
     assert txt.startswith("出来高 平均の3.2倍") and "▼▼ 飛びつき注意" in txt, txt
 
 
+def test_small_cap_signals_are_gray(page, base_url):
+    """小型・★なしで見送った合図は灰色の ▲。同じ日に合図があれば合図だけ。週足・月足も同じ（v169）"""
+    _pinned(page, base_url)
+    r = page.evaluate("""() => { const t = XD.t, days = [t[120], t[180], t[240]]; XD.sg = [days[0]]; XD.sf = []; XD.sx = [days[0], days[1], days[2]];
+      const s = chartSVG({judge: 0, close: 100}, XD, {levels: 1, dates: 'd', W: 580, H1: 300, H2: 60, gap: 18, fs: 10, sg: XD.sg, sf: XD.sf, sx: XD.sx});
+      const e = document.createElement('div'); e.innerHTML = s; const tri = [...e.querySelectorAll('text')].filter(x => x.textContent.startsWith('▲'));
+      const m = XD.m ? chartSVG({judge: 0, close: 100}, XD.m, {dates: 'm', W: 300, H1: 180, H2: 28, fs: 9, sg: [], sf: [], sx: XD.sx}) : null;
+      return {gray: tri.filter(x => x.classList.contains('sgx')).map(x => [x.getAttribute('fill'), x.querySelector('title').textContent]), sig: tri.filter(x => !x.classList.contains('sgx')).length,
+              month: m == null ? null : (m.match(/class="sgx"/g) || []).length}; }""")
+    assert r["sig"] == 1
+    assert len(r["gray"]) == 2 and all(f == "var(--sub)" and "★なし" in t for f, t in r["gray"]), r
+    assert r["month"] in (2, 3), r
+
+
 def test_chart_volume_before_the_first_update(page, base_url):
     """データに出来高の段がまだ無いとき（公開した直後）は、これまでの棒で出す"""
     _open_chart(page, base_url, None)

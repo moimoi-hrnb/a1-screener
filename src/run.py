@@ -22,6 +22,7 @@ import yfinance as yf
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import a1calc as A  # noqa: E402
 import b24 as B24  # noqa: E402
+from signals import shares_jp, signal_days, small_days, small_flags  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "docs", "data")
@@ -100,7 +101,7 @@ def fill_today(df: pd.DataFrame, day: pd.Timestamp, bar) -> pd.DataFrame:
 
 def scanner_jp_all() -> list[dict]:
     """東証の普通株すべて（TradingView の公開スクリーナー）。指数の採用（TOPIX・日経225）も一緒に取る。"""
-    body = {"columns": ["name", "description", "sector", "indexes", "market_cap_basic"],
+    body = {"columns": ["name", "description", "sector", "indexes", "market_cap_basic", "total_shares_outstanding"],
             "filter": [{"left": "exchange", "operation": "equal", "right": "TSE"},
                        {"left": "type", "operation": "equal", "right": "stock"},
                        {"left": "typespecs", "operation": "has", "right": ["common"]}],
@@ -113,7 +114,7 @@ def scanner_jp_all() -> list[dict]:
         ix = {i.get("proname") for i in (x["d"][3] or [])}
         tags = [n for p, n in (("TSE:TOPIX", "TOPIX"), ("TVC:NI225", "日経225")) if p in ix]
         out.append({"tv": x["s"], "code": x["d"][0], "name": x["d"][1], "sector": x["d"][2] or "",
-                    "idx": "・".join(tags), "mcap": x["d"][4]})
+                    "idx": "・".join(tags), "mcap": x["d"][4], "shares": x["d"][5]})
     return out
 
 
@@ -557,21 +558,6 @@ def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 250, nw: int = 104, nm: i
     except Exception as e:  # noqa: BLE001
         print("avwap failed", e, file=sys.stderr)
     return out
-
-
-def signal_days(res: pd.DataFrame, years: int = 6) -> list:
-    """過去の合図の日（判定4になった最初の日）。サイトのチャートに ▲ で出す。"""
-    # v97b：TradingView の Decision Panel の既定（「条件がそろった日すべて（10営業日あける）」）と同じく、前の印から10営業日は出さない
-    j = res["judge"].to_numpy()
-    new = np.where((j == 4) & (np.r_[0, j[:-1]] != 4))[0]
-    keep, last = [], None
-    for i in new:
-        if last is None or i - last >= 10:
-            keep.append(i)
-            last = i
-    d = res.index[keep]
-    d = d[d >= res.index[-1] - pd.Timedelta(days=365 * years)]
-    return [int(x.strftime("%y%m%d")) for x in d]
 
 
 def first_days(df: pd.DataFrame, res: pd.DataFrame, years: int = 6, info: dict | None = None) -> list:
@@ -1192,12 +1178,14 @@ def main(mkt: str) -> None:
             except Exception as e:  # noqa: BLE001
                 print("compute (nikkei) failed", t, e, file=sys.stderr)
         u = uni.iloc[i]
+        cl_ = float(df["close"].iloc[-1])
+        shr = shares_jp(u, cl_) if is_jp else None
         _s = lambda k: u.get(k) if isinstance(u.get(k), str) else ""  # noqa: E731
 
         def to_rec(rr):
             rec = {"code": str(u["code"]), "name": _s("name"), "sector": _s("sector"), "idx": _s("idx"),
                    "sym": u["tv"], "seg": _s("seg"),
-                   "mcap": _mcap(u.get("mcap"), is_jp), "bars": int((df.index <= last_day).sum())}
+                   "mcap": _mcap(shr * cl_ if shr else u.get("mcap"), is_jp), "bars": int((df.index <= last_day).sum())}
             for k, v in rr.items():
                 if isinstance(v, (float, np.floating)):
                     rec[k] = None if np.isnan(v) else round(float(v), 4)
@@ -1288,7 +1276,10 @@ def main(mkt: str) -> None:
         if True:
             dst = charts if any((x.get("judge") or 0) >= 1 or (x.get("fj") or 0) >= 1 for x in (rec, rec2) if x) else charts_x
             try:
-                dst[rec["code"]] = chart_data(df, is_jp, sig=signal_days(full))
+                sm = small_flags(df, shr, nxt)
+                dst[rec["code"]] = chart_data(df, is_jp, sig=signal_days(full, small=sm))
+                if sm is not None and (sx := small_days(full, sm)):
+                    dst[rec["code"]]["sx"] = sx
                 try:
                     inf: dict = {}
                     dst[rec["code"]]["sf"] = first_days(df, full, info=inf)
@@ -1584,12 +1575,17 @@ def main(mkt: str) -> None:
             pp = p[p.index <= last_day]
             try:
                 fr = A.compute(pp, is_jp, idx, vixc, spy, gv, nxt, fgs)
-                sg, sf = signal_days(fr), first_days(pp, fr)
+                sm = small_flags(pp, shares_jp(uni.iloc[tick[yahoo_ticker(mkt, code)]], float(pp["close"].iloc[-1])), nxt) \
+                    if is_jp and yahoo_ticker(mkt, code) in tick else None
+                sg, sf = signal_days(fr, small=sm), first_days(pp, fr)
+                sx = small_days(fr, sm) if sm is not None else []
             except Exception:  # noqa: BLE001
-                sg, sf = None, None
+                sg, sf, sx = None, None, []
             charts[code] = chart_data(pp, is_jp, sig=sg)
             if sf is not None:
                 charts[code]["sf"] = sf
+            if sx:
+                charts[code]["sx"] = sx
         except Exception as e:  # noqa: BLE001
             print("rank chart failed", code, e, file=sys.stderr)
     for code_, ch_ in list(charts.items()) + list(charts_x.items()):   # v126：信用残の推移（チャートの下に小さく）
