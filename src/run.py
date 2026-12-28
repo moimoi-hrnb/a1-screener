@@ -1118,6 +1118,12 @@ def main(mkt: str) -> None:
             except Exception:  # noqa: BLE001
                 pass
             MG = {k: mj[k] for k in sorted(mj)}
+            import splits   # v173：信用残は申込日の株数。分割後の出来高と比べるので、今の株数に直す（分割の一覧は src/splits.py）
+            for c_, ev_ in splits.read().items():
+                for d_, r_ in ev_:
+                    for k in MG:
+                        if k < d_ and c_ in MG[k]:
+                            MG[k][c_] = [None if x is None else round(x * r_) for x in MG[k][c_]]
         except Exception as e:  # noqa: BLE001
             print("margin data missing", e, file=sys.stderr)
     MGD = list(MG)

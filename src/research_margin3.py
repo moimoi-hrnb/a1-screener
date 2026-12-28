@@ -60,8 +60,20 @@ def load():
     return S[keep], B[keep]
 
 
-def main():
+def load_adj():
+    """信用残を今の株数に直したもの（Yahoo の分割後の出来高と比べるときはこちら。src/splits.py）"""
+    import splits
     S, B = load()
+    sp = splits.read()
+    if not sp:
+        raise SystemExit("docs/data/jp_splits.json がない（python src/splits.py --full）")
+    F = splits.factor(S.index, S.columns, sp)
+    print("splits", len(sp), "adjusted cells", float((F != 1).to_numpy().mean()), flush=True)
+    return S.astype(float) * F, B.astype(float) * F
+
+
+def main():
+    S, B = load_adj()
     print("weeks", len(S), S.index[0].date(), S.index[-1].date(), "codes", S.shape[1], flush=True)
     codes = [c for c in S.columns]
     prices = RC.dl([f"{c}.T" for c in codes])
