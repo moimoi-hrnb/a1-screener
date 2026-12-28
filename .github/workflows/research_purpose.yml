@@ -29,7 +29,7 @@ jobs:
         with: {path: build/purpose, key: "purpose1-${{ github.run_id }}", restore-keys: "purpose1-"}
       - uses: actions/cache/restore@v4
         with: {path: build/pxcache, key: "px-${{ github.run_id }}", restore-keys: "px-"}
-      - run: python src/research_presets.py && python src/research_pick.py
+      - run: python src/research_presets.py
       - uses: actions/cache/save@v4
         if: always()
         with: {path: build/purpose, key: "purpose1-${{ github.run_id }}"}

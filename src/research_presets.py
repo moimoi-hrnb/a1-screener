@@ -29,16 +29,20 @@ C = {
         "day": {"A 高値から40%以上下・ADR3以上・過熱でない": f"h52 < 0.6 and adr >= 3 and not {HOT}", "B Aの30%以上下": f"h52 < 0.7 and adr >= 3 and not {HOT}", "C ADR4以上・過熱でない": f"adr >= 4 and not {HOT}",
                 "D Aで50日線の下": f"h52 < 0.6 and adr >= 3 and atrx < 0 and not {HOT}", "E 過熱の銘柄（避ける側）": HOT},
         "mid": {"A 低ADR・スタンバイか合図・避けるを除く": f"adr < 3 and judge >= 1 and {OK}", "B 低ADR・高値の近く・週足2・月足上向き・強い業種・避けるを除く": f"adr < 3 and h52 >= 0.95 and wStage == 2 and mup == 1 and secR3 >= 0.6 and {OK}",
-                "C 低ADR・スタンバイか合図・高値の近く・避けるを除く": f"adr < 3 and judge >= 1 and h52 >= 0.95 and {OK}", "D 低ADR・スタンバイか合図・月足上向き・週足2・避けるを除く": f"adr < 3 and judge >= 1 and mup == 1 and wStage == 2 and {OK}"},
+                "C 低ADR・スタンバイか合図・高値の近く・避けるを除く": f"adr < 3 and judge >= 1 and h52 >= 0.95 and {OK}", "D 低ADR・スタンバイか合図・月足上向き・週足2・避けるを除く": f"adr < 3 and judge >= 1 and mup == 1 and wStage == 2 and {OK}",
+                "F CでATR倍10未満": f"adr < 3 and judge >= 1 and h52 >= 0.95 and atrx < 10 and {OK}"},
         "long": {"A 低ADR・高値の近く・週足2・月足上向き・避けるを除く": f"adr < 3 and h52 >= 0.95 and wStage == 2 and mup == 1 and {OK}", "B 低ADR・月足雲の上・200日線の上・安値帯の上・避けるを除く": f"adr < 3 and mCloud == 2 and u200 == 1 and lp == 2 and {OK}",
-                 "C Aで月足雲の上": f"adr < 3 and h52 >= 0.95 and wStage == 2 and mup == 1 and mCloud == 2 and {OK}", "D Aで売買代金5億円以上": f"adr < 3 and h52 >= 0.95 and wStage == 2 and mup == 1 and tv >= 5 and {OK}"},
+                 "C Aで月足雲の上": f"adr < 3 and h52 >= 0.95 and wStage == 2 and mup == 1 and mCloud == 2 and {OK}", "D Aで売買代金5億円以上": f"adr < 3 and h52 >= 0.95 and wStage == 2 and mup == 1 and tv >= 5 and {OK}",
+                 "F CでATR倍10未満": f"adr < 3 and h52 >= 0.95 and wStage == 2 and mup == 1 and mCloud == 2 and atrx < 10 and {OK}", "G CでATR倍7未満": f"adr < 3 and h52 >= 0.95 and wStage == 2 and mup == 1 and mCloud == 2 and atrx < 7 and {OK}"},
     },
     "us": {
         "day": {"A 高値から40%以上下・ADR3以上・過熱でない": f"h52 < 0.6 and adr >= 3 and not {HOT}", "B Aの30%以上下": f"h52 < 0.7 and adr >= 3 and not {HOT}", "C ADR4以上・過熱でない": f"adr >= 4 and not {HOT}", "D Aで50日線の下": f"h52 < 0.6 and adr >= 3 and atrx < 0 and not {HOT}", "E A1の合図（避ける側）": "judge == 4"},
-        "mid": {"A 月足上向き・高値の近く・強い業種": "mup == 1 and h52 >= 0.95 and secR3 >= 0.6", "B Aで週足2": "mup == 1 and wStage == 2 and h52 >= 0.95 and secR3 >= 0.6", "C スタンバイか合図": "judge >= 1", "D スタンバイか合図・ADR5未満": "judge >= 1 and adr < 5"},
-        "long": {"A 月足上向き・週足2・高値の近く・強い業種": "mup == 1 and wStage == 2 and h52 >= 0.95 and secR3 >= 0.6", "B 月足上向き・週足2": "mup == 1 and wStage == 2", "C スタンバイか合図・月足上向き・週足2": "judge >= 1 and mup == 1 and wStage == 2", "D Aで月足雲の上": "mup == 1 and wStage == 2 and h52 >= 0.95 and secR3 >= 0.6 and mCloud == 2"},
+        "mid": {"A 月足上向き・高値の近く・強い業種": "mup == 1 and h52 >= 0.95 and secR3 >= 0.6", "B Aで週足2": "mup == 1 and wStage == 2 and h52 >= 0.95 and secR3 >= 0.6", "C スタンバイか合図": "judge >= 1", "D スタンバイか合図・ADR5未満": "judge >= 1 and adr < 5", "F BでATR倍10未満": "mup == 1 and wStage == 2 and h52 >= 0.95 and secR3 >= 0.6 and atrx < 10"},
+        "long": {"A 月足上向き・週足2・高値の近く・強い業種": "mup == 1 and wStage == 2 and h52 >= 0.95 and secR3 >= 0.6", "B 月足上向き・週足2": "mup == 1 and wStage == 2", "C スタンバイか合図・月足上向き・週足2": "judge >= 1 and mup == 1 and wStage == 2", "D Aで月足雲の上": "mup == 1 and wStage == 2 and h52 >= 0.95 and secR3 >= 0.6 and mCloud == 2", "F CでATR倍10未満": "judge >= 1 and mup == 1 and wStage == 2 and atrx < 10"},
     },
 }
+# サイトの並び順（条件の記号 → 項目と向き。1＝小さい順、-1＝大きい順）
+SITE = {"デイ": {"A": ("tv", -1)}, "中期": {"C": ("vol", 1), "F": ("vol", 1), "B": ("r20", -1)}, "長期": {"C": ("d25", -1), "F": ("d25", -1), "G": ("d25", -1)}}
 ORD = ["adr", "atrx", "tv", "rs", "h52", "d25", "r20", "secR3", "vcs10", "mc", "vol", "tvr", "up"]
 
 
@@ -71,7 +75,8 @@ def test(d, y, lag, R, top, L, title):
                 if s:
                     sc.append((s[0], f, sg, w))
         sc.sort(key=lambda t: -t[0])
-        for s_, f, sg, w in sc[:3]:
+        site = SITE.get(title[:2], {}).get(n[0])   # サイトの並び順は、上位3つに入らなくても必ず出す
+        for s_, f, sg, w in sc[:3] + [z for z in sc[3:] if (z[1], z[2]) == site]:
             row(f"　{n[0]} の中で {f} が{'小さい' if sg == 1 else '大きい'}順の上位{top}（差は同じ条件の平均と）", w, "z")
     L.append("")
 
