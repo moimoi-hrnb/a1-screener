@@ -1163,3 +1163,63 @@ def test_purpose_preset_as_base_of_my_condition(page, base_url):
     assert page.locator("#myb").input_value() == "r-lg" and _codes(page) == codes
     page.locator("#mysv").click()
     assert page.locator('.chip[data-j="my0"]').inner_text() == f"自分の条件1 {len(codes)}"
+
+
+# ───────────── v174：信用の平均建値と含み損益 ─────────────
+def _with_cost(page, pb, ps, sell=100_000, buy=500_000):
+    """最後の値段 1,249円・1日の出来高 100万株の銘柄に、信用の平均建値を入れる"""
+    days = [int(f"25{m:02d}{d:02d}") for m in range(1, 13) for d in range(1, 29)][-250:]
+
+    def charts(r):
+        d = _chart(250)
+        d["t"], d["v"], d["c"] = days, [1_000_000] * 250, [1000 + i for i in range(250)]
+        d["mg"] = [[days[200], sell, buy], [days[215], sell, buy, ps, pb], [days[248], sell, buy, ps, pb], [days[249], sell, buy, ps, pb]]
+        j = r.fetch().json()
+        for k in j["charts"]:
+            j["charts"][k] = d
+        r.fulfill(json=j)
+
+    def rows(r):
+        j = r.fetch().json()
+        for x in j["rows"]:
+            if x.get("mg"):
+                x["mg"].update(s=sell, b=buy, pb=pb, ps=ps)
+                x.update(close=1249, v20=1_000_000, tv=12.5)
+        r.fulfill(json=j)
+    page.route("**/data/jp_charts.json*", charts)
+    page.route(re.compile(r"/data/jp\.json"), rows)
+
+
+@pytest.mark.parametrize("pb,sell,red", [(1561.25, 100_000, False), (1561.25, 1_000_000, True), (1300, 1_000_000, False)])
+def test_margin_cost_in_chart_and_table(page, base_url, pb, sell, red):
+    """含み損20%（避けるでなければ色なし、避けるなら赤）、含み損4%は避けるでも色なし。表とチャートで同じ"""
+    _margin_pass(page, False)
+    _with_cost(page, pb, 1135.45, sell)
+    _board(page, base_url)
+    want = "−20%" if pb > 1500 else "−4%"
+    page.evaluate("""async () => { const r = data.rows.find(r => r.mg && r.mg.pb); await showPop({dataset: {code: r.code}, href: '#', closest: () => null}, {clientX: 300, clientY: 100}); }""")
+    box = page.locator("#chartpop .mgph").inner_text() + "".join(page.locator("#chartpop .mgph svg text").all_text_contents())
+    assert f"平均 {pb:,.0f}円（{want}）" in box and "平均 1,135円（−10%）" in box
+    assert ("買い方の含み損 20%" in box) == red
+    cell = page.evaluate("() => { allCols = true; const r = data.rows.find(r => r.mg && r.mg.pb); return cols().find(c => c.k === 'mgpl').f(r); }")
+    assert want in cell and ("--neg" in cell) == red
+
+
+def test_margin_cost_filter(page, base_url):
+    _margin_pass(page, False)
+    _with_cost(page, 1561.25, 1135.45, 1_000_000)
+    _board(page, base_url)
+    page.locator('.chip[data-j="all"]').click()
+    page.locator("#fbtn").click()
+    n = {}
+    for v in ("", "x10", "l10", "ng10", "p"):
+        page.locator("#plf").select_option(v)
+        n[v] = len(_codes(page))
+    assert n["l10"] == n["ng10"] > 100 and n["x10"] + n["l10"] == n[""] and n["p"] == 0
+
+
+def test_margin_without_cost_still_works(page, base_url):
+    """平均建値がまだ無いデータ（金額の公表前・計算し直す前）でも、今までどおり出る"""
+    _margin_pass(page, False)
+    buy, hold, box = _open_margin(page, base_url, 1_000_000, 500_000, 110)
+    assert buy == "ng" and "平均" not in "".join(box.locator("svg text").all_text_contents()) and page.locator("#chartpop .mgavg").count() == 0

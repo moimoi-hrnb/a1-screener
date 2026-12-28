@@ -1123,7 +1123,7 @@ def main(mkt: str) -> None:
                 for d_, r_ in ev_:
                     for k in MG:
                         if k < d_ and c_ in MG[k]:
-                            MG[k][c_] = [None if x is None else round(x * r_) for x in MG[k][c_]]
+                            MG[k][c_] = [None if x is None else round(x * r_) if i_ < 4 else float(f"{x / r_:.5g}") for i_, x in enumerate(MG[k][c_])]   # 4・5番目は平均建値（株数と逆に割る）
         except Exception as e:  # noqa: BLE001
             print("margin data missing", e, file=sys.stderr)
     MGD = list(MG)
@@ -1137,14 +1137,17 @@ def main(mkt: str) -> None:
         d, v_ = ser[-1]
         s, b = v_[0], v_[1]
         ss, bs = (v_[2], v_[3]) if len(v_) >= 4 else (None, None)
+        pq = next((v[4:6] for dd, v in reversed(ser) if len(v) >= 6 and (v[4] or v[5]) and (pd.Timestamp(d) - pd.Timestamp(dd)).days <= 6), None)   # v174：平均建値（売り・買い）
         prev = next((v for dd, v in reversed(ser[:-1]) if (pd.Timestamp(d) - pd.Timestamp(dd)).days >= 7), None)
         rec_ = {"d": d, "s": s, "b": b, "r": round(b / s, 2) if s > 0 else None, "bs": bs, "ss": ss,
                 "bw": (b - prev[1]) if prev else None, "sw": (s - prev[0]) if prev else None}
+        if pq:
+            rec_["ps"], rec_["pb"] = pq
         p4 = next((v for dd, v in reversed(ser[:-1]) if (pd.Timestamp(d) - pd.Timestamp(dd)).days >= 26), None)   # v145：4週前（信用残のサイン）
         if p4:
             rec_["b4"], rec_["s4"] = p4[1], p4[0]
         lim = str((pd.Timestamp(d) - pd.Timedelta(days=400)).date())   # v134：日足（1年）に重ねるので1年余り
-        return rec_, [[dd[2:].replace("-", ""), v[0], v[1]] for dd, v in ser if dd >= lim]
+        return rec_, [[dd[2:].replace("-", ""), v[0], v[1]] + (v[4:6] if len(v) >= 6 and (v[4] or v[5]) else []) for dd, v in ser if dd >= lim]
 
     IXV, IXM = {}, {}   # v151：指数（TOPIX・日経225）の信用残＝構成銘柄の合計。出来高も構成銘柄の合計（出来高の何日分かに使う）
     rows = []

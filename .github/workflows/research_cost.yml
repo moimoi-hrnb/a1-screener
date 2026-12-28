@@ -2,9 +2,8 @@ name: research_cost
 # 信用の平均建値と含み損益の検証（src/research_cost.py）。出すのは集計した数字だけ
 on:
   workflow_dispatch:
-  push:
-    branches: [margin-cost]
-    paths: ["src/research_cost.py", ".github/workflows/research_cost.yml"]
+  schedule:
+    - cron: "43 0 2 * *"   # 毎月2日 9:43 JST（margin6 のあと）。実際の平均建値がたまるほど、推定の精度の確かめが良くなる
 permissions:
   contents: write
 concurrency: {group: jquants, cancel-in-progress: false}
