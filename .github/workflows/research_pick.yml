@@ -2,8 +2,6 @@ name: research_pick
 # サイトの「おすすめ」ボタンの条件と順番を確かめる（src/research_pick.py）。出すのは集計した数字だけ
 on:
   workflow_dispatch:
-  push:
-    paths: ["src/research_pick.py", ".github/workflows/research_pick.yml"]
 permissions:
   contents: write
 concurrency: {group: jquants, cancel-in-progress: false}

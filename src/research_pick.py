@@ -1,4 +1,4 @@
-"""サイトの「おすすめ」ボタンの条件と順番の確かめ（docs/index.html の recOf と同じ。片方だけ変えない）。
+"""サイトの「おすすめ」ボタンの条件と順番の確かめ（docs/index.html の recNo・recCmp と同じ。片方だけ変えない）。
 
 GitHub Actions（research_pick.yml）から実行。結果は research/pick_summary.md（集計した数字だけ）。
 - 合図は research/rank_trades.json（A1 の買う候補の最初の日、翌朝の寄りで買う。売り方・費用は今の A1 と同じ）。
