@@ -987,3 +987,62 @@ def test_recommend_ignores_filters_and_says_when_empty(page, base_url):
     assert page.evaluate("() => document.documentElement.scrollWidth <= innerWidth")
     page.locator('.chip[data-j="pos"]').click()
     assert page.locator("#recbar").is_hidden()
+
+
+# ───────────── v171：「自分の条件」 ─────────────
+def test_my_conditions_save_recall_and_delete(page, base_url):
+    _recommend(page, base_url, "jp", [{"adr": 3, "rs": 95}, {"adr": 3, "rs": 40}, {"adr": 9, "rs": 95}, {"judge": 1, "rs": 95}])
+    page.locator('.chip[data-j="pos"]').click()
+    before = _codes(page)
+    page.locator("#myadd").click()
+    assert page.locator("#fbox").is_visible() and page.locator("#myb").input_value() == "rec"
+    page.locator("#rsf").select_option("g90") if page.locator('#rsf option[value="g90"]').count() else page.locator("#rsf").select_option("90")
+    assert _codes(page) == ["T0"]                       # おすすめの条件＋RS
+    page.locator("#myn").fill("<b>強い</b>")
+    page.locator("#mysv").click()
+    chip = page.locator('.chip[data-j="my0"]')
+    assert chip.inner_text() == "<b>強い</b> 1" and page.locator("#myf").is_hidden()
+    page.locator('.chip[data-j="pos"]').click()          # 出ると、元の絞り込みに戻る
+    assert _codes(page) == before and page.locator("#rsf").input_value() == "" and page.locator("#mybar").is_hidden()
+    chip.click()                                          # 1回押すだけで呼び出せる
+    assert _codes(page) == ["T0"] and page.locator("#tvc").inner_text() == "TradingViewへ（1）"
+    page.locator("#myed").click()
+    page.locator("#myb").select_option("all")
+    assert _codes(page) != ["T0"] and "まだ保存していません" in page.locator("#myt").inner_text()
+    page.locator("#mycx").click()                         # やめると保存した形に戻る
+    assert _codes(page) == ["T0"]
+    page.locator("#recchip").click()                      # おすすめは影響を受けない
+    assert _codes(page) == ["T0", "T1"]
+    chip.click(); page.locator("#myed").click(); page.locator("#mydl").click()
+    assert page.locator("#mydl").inner_text() == "もう一度押すと削除"
+    page.locator("#mydl").click()
+    assert page.locator('.chip[data-j="my0"]').inner_text() == "＋ 自分の条件" and _codes(page) == before
+
+
+def test_my_conditions_three_per_market_and_survive_reload(page, base_url):
+    page.set_viewport_size({"width": 390, "height": 844})
+    _board(page, base_url, "jp")
+    for i in range(3):
+        page.locator("#myadd").click()
+        page.locator("#myb").select_option("pos")
+        page.locator("#adf").select_option(index=i + 1)
+        page.locator('#head th[data-k="up"]').click()
+        page.locator("#myn").fill(f"条件{i + 1}")
+        page.locator("#mysv").click()
+    assert page.locator("#myadd").count() == 0
+    assert page.evaluate("() => document.documentElement.scrollWidth <= innerWidth")
+    want = _codes(page)
+    page.reload()
+    page.wait_for_selector("#body a[data-code]")
+    page.locator('.chip[data-j="my2"]').click()
+    assert _codes(page) == want and page.evaluate("() => [sortKey, adf.selectedIndex]") == ["up", 3]
+    page.locator('.tab[data-m="us"]').click()             # 市場ごとに別。移ると絞り込みは残さない
+    page.wait_for_function("() => data && mkt === 'us' && document.querySelector('#body a[data-code]')")
+    assert page.locator("#myadd").count() == 1 and page.locator("#adf").input_value() == "" and page.evaluate("() => sel") == "pos"
+
+
+def test_my_conditions_broken_storage_is_ignored(page, base_url):
+    page.add_init_script("""localStorage.setItem('a1my', '{"jp":[null,5,{"n":"x","b":"??","v":{"adf":"zzz","rsf":9},"p":"q"}],"us":3}')""")
+    _board(page, base_url, "jp")
+    page.locator('.chip[data-j="my0"]').click()
+    assert page.locator("#mybar").is_visible()
