@@ -941,10 +941,14 @@ const jqBtn=()=>{const b=document.getElementById("jqbtn"); if(!b) return; b.styl
 const jqOpen=async(pw,quiet)=>{const msg=document.getElementById("jqmsg"); try{const k=await tskKey(pw); const r=await fetch(JQURL("7203.txt")); if(!r.ok){JQ.state="nofile"; if(msg&&!quiet) msg.textContent="データがまだありません"; return false;}
     TSK.key=k; await tskDec(await r.text()); JQ.key=k; JQ.state="ok"; try{localStorage.setItem("a1jq",pw);}catch(_){} if(msg) msg.textContent="開きました"; jqBtn(); return true;}
   catch(e){JQ.key=null; JQ.state="bad"; if(msg&&!quiet) msg.textContent="合言葉が違います"; jqBtn(); return false;}};
-// v173：株式分割の一覧（src/splits.py）。信用残は当時の株数なので、分割後の出来高と比べる前に今の株数へ直す。q＝[年月日6桁, 売残, 買残]
+// v173：株式分割の一覧（src/splits.py）。信用残は当時の株数なので、分割後の出来高と比べる前に今の株数へ直す。q＝[年月日6桁, 売残, 買残(, 平均建値：売・買の実際, 売・買の推定)]。値段は比率で割る
 let SPL=null; const spLoad=()=>SPL||(SPL=fetch(`data/jp_splits.json?t=${Date.now()}`).then(r=>r.ok?r.json():null).then(j=>(j&&j.s)||{}).catch(()=>({})));
-const spAdj=(z,L)=>!L||!L.length?z:z.map(q=>{const d="20"+String(q[0]).padStart(6,"0"); let f=1; for(const [t,k] of L) if(d<t.replace(/-/g,"")) f*=k; return f===1?q:[q[0],q[1]==null?q[1]:Math.round(q[1]*f),q[2]==null?q[2]:Math.round(q[2]*f),...q.slice(3)];});
-const jqOne=code=>{if(!JQ.key) return Promise.resolve(null); if(!JQ.cache[code]) JQ.cache[code]=fetch(JQURL(code+".txt")).then(r=>r.ok?r.text():null).then(t=>{if(!t) return null; TSK.key=JQ.key; return tskDec(t);}).then(async z=>z&&z.length&&Array.isArray(z[0])?spAdj(z,(await spLoad())[code]):z).catch(()=>null); return JQ.cache[code];};
+const spAdj=(z,L)=>!L||!L.length?z:z.map(q=>{const d="20"+String(q[0]).padStart(6,"0"); let f=1; for(const [t,k] of L) if(d<t.replace(/-/g,"")) f*=k; return f===1?q:[q[0],q[1]==null?q[1]:Math.round(q[1]*f),q[2]==null?q[2]:Math.round(q[2]*f),...q.slice(3).map(v=>v==null?v:v/f)];});
+// v177：平均建値（a_コード.txt。r＝J-Quants の実際の金額から、e＝その前の期間の推定 research/cost3_eval.md）を、同じ日の残高の行に足す
+const jqDec=f=>fetch(JQURL(f)).then(r=>r.ok?r.text():null).then(t=>{if(!t) return null; TSK.key=JQ.key; return tskDec(t);});
+const jqGet=code=>Promise.all([jqDec(code+".txt"),jqDec("a_"+code+".txt").catch(()=>null)]).then(([z,a])=>{if(!Array.isArray(z)||!a) return z; const R=new Map((a.r||[]).map(q=>[q[0],q])), E=new Map((a.e||[]).map(q=>[q[0],q]));
+  return z.map(q=>{const r=R.get(q[0]), e=E.get(q[0]); return r||e?[q[0],q[1],q[2],r?r[1]:null,r?r[2]:null,e?e[1]:null,e?e[2]:null]:q;});});
+const jqOne=code=>{if(!JQ.key) return Promise.resolve(null); if(!JQ.cache[code]) JQ.cache[code]=jqGet(code).then(async z=>z&&z.length&&Array.isArray(z[0])?spAdj(z,(await spLoad())[code]):z).catch(()=>null); return JQ.cache[code];};
 // 貸借（日証金）の3段：融資残・貸株残はそれぞれ自分の目盛り、貸借倍率は対数。日足と同じ日付の位置に並べる
 function tskSVG(d,z,W,fs){if(!z||!z.d||!d.t) return ""; const PR=46, T=d.t, n=T.length, cw=(W-PR)/n, X=i=>i*cw+cw/2, zi=new Map(z.d.map((t,i)=>[t,i]));
   const pick=a=>T.map(t=>{const k=zi.get(t); return k==null?null:a[k];}), Lr=pick(z.L), Sr=pick(z.S), Rr=Lr.map((v,i)=>v!=null&&Sr[i]>0?v/Sr[i]:null);
@@ -1176,13 +1180,17 @@ const chartSVG=(r,d,o={})=>{
       const upc=(eu[i]+el[i])>=(eu[i-1]+el[i-1]);
       s+=`<polygon points="${x(i-1).toFixed(1)},${y(eu[i-1]).toFixed(1)} ${x(i).toFixed(1)},${y(eu[i]).toFixed(1)} ${x(i).toFixed(1)},${y(el[i]).toFixed(1)} ${x(i-1).toFixed(1)},${y(el[i-1]).toFixed(1)}" fill="${upc?'var(--ecu)':'var(--ecd)'}" stroke="none"/>`;}}
   // v174・v176：信用の平均建値の線（買い方・売り方）。JPX が金額を公表した 2026-09-28 からの、実際の数字がある日だけをつなぐ。買＝オレンジ・売＝紫（緑と赤は上向き・下向きに使っているので避ける）
-  if(o.ema&&d.mg&&d.t&&!d.ix){const ti=new Map(d.t.map((t,i)=>[+t,i])); let hd="";
+  if(o.ema&&d.mg&&d.t&&!d.ix){const ti=new Map(d.t.map((t,i)=>[+t,i])); let hd="", est_=0;
     for(const [c_,j,col,w_,nm] of [["mgavs",3,"var(--vs)",1.3,"売"],["mgavg",4,"var(--warn)",1.6,"買"]]){
       const P=d.mg.filter(q=>q[j]>0&&ti.has(+q[0])).map(q=>[ti.get(+q[0]),q[j]]); if(!P.length) continue;
-      const lv_=P[P.length-1][1]; P.push([n-1,lv_]); if(y(lv_)<G||y(lv_)>H1) continue;
+      const lv_=P[P.length-1][1], f0=P[0][0], Q_=d.mg.filter(q=>q[j+2]>0&&ti.has(+q[0])&&ti.get(+q[0])<f0).map(q=>[ti.get(+q[0]),q[j+2]]); P.push([n-1,lv_]);
+      const ok_=v=>y(v)>=G&&y(v)<=H1; if(!ok_(lv_)&&!Q_.some(q=>ok_(q[1]))) continue;
+      // v177：公表が始まる前は推定（合言葉で開いたときだけ。細い点線）。枠の外に出る所は描かない
+      if(Q_.length){Q_.push(P[0]); let p_=""; for(let k=1;k<Q_.length;k++){const [i0,v0]=Q_[k-1], [i1,v1]=Q_[k]; if(ok_(v0)&&ok_(v1)&&i1-i0<=12) p_+=`M${x(i0).toFixed(1)} ${y(v0).toFixed(1)}L${x(i1).toFixed(1)} ${y(v1).toFixed(1)}`;} if(p_){s+=`<path class="${c_}e" d="${p_}" fill="none" stroke="${col}" stroke-width="1.2" stroke-dasharray="1.5 2.5" opacity=".85"/>`; est_=1;}}
+      if(!ok_(lv_)) continue;
       for(let k=1;k<P.length;k++){const [i0,v0]=P[k-1], [i1,v1]=P[k], gap=i1-i0>7; s+=`<line class="${c_}" x1="${x(i0).toFixed(1)}" y1="${yc(v0).toFixed(1)}" x2="${x(i1).toFixed(1)}" y2="${yc(v1).toFixed(1)}" stroke="${col}" stroke-width="${gap?1:w_}"${gap?' stroke-dasharray="2 5" opacity=".55"':""}/>`;}
       hd=`<tspan class="${c_}" fill="${col}">― ${nm} ${px(lv_)}</tspan> `+hd;}
-    if(hd) s+=`<text x="${(fs*7.2).toFixed(0)}" y="${G+fs}" font-size="${fs}" font-weight="700" fill="var(--sub)" stroke="var(--cbg)" stroke-width="3" paint-order="stroke">信用の平均 ${hd}</text>`;}
+    if(hd) s+=`<text x="${(fs*7.2).toFixed(0)}" y="${G+fs}" font-size="${fs}" font-weight="700" fill="var(--sub)" stroke="var(--cbg)" stroke-width="3" paint-order="stroke">信用の平均 ${hd}${est_?'<tspan class="mgest" font-weight="400">（点線＝推定）</tspan>':""}</text>`;}
   // v93・v94：ローソク足はモノトーン（線や印を目立たせる）。陽線と陰線は明るさで分ける
   //   ダーク：陽線＝明るい白・陰線＝暗い灰色の塗りに明るい枠　ライト：陽線＝白抜き（細いときは薄い灰色）・陰線＝黒
   for(let i=0;i<n;i++){ if(d.c[i]==null) continue; const op=d.o[i]??d.c[i], c=d.c[i], isUp=c>=op, bw=Math.max(1.2,cw*0.72), wide=bw>=3;
@@ -1254,7 +1262,7 @@ let TOUCH=matchMedia("(hover: none), (pointer: coarse)").matches; if(TOUCH) docu
 // v112b：画面の種類の判定に頼らず、実際に指で触れたら（pointerType が touch・pen）スマホの動きにする
 document.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"||e.pointerType==="pen"){if(!TOUCH){TOUCH=true; document.documentElement.classList.add("touchdev");}} else if(e.pointerType==="mouse"&&TOUCH&&!matchMedia("(hover: none)").matches){TOUCH=false; document.documentElement.classList.remove("touchdev");}},true);
 document.addEventListener("touchstart",()=>{if(!TOUCH){TOUCH=true; document.documentElement.classList.add("touchdev");}},{capture:true,passive:true});
-const mgJoin=(d,z)=>{const M=new Map(z.map(q=>[String(q[0]),q])); for(const q of (d.mg||[])) M.set(String(q[0]),q); return {...d,_jq:1,mg:[...M.values()].sort((a,b)=>String(a[0]).localeCompare(String(b[0])))};};
+const mgJoin=(d,z)=>{const M=new Map(z.map(q=>[String(q[0]),q])); for(const q of (d.mg||[])){const o=M.get(String(q[0])); M.set(String(q[0]),o&&!(q[3]>0||q[4]>0)?[q[0],q[1],q[2],...o.slice(3)]:q);} return {...d,_jq:1,mg:[...M.values()].sort((a,b)=>String(a[0]).localeCompare(String(b[0])))};};
 // v168：いま見ている一覧の何番目か
 const popPos=a=>{const L=[...document.querySelectorAll(`#${pop.dataset.box||"body"} a[data-code]`)], i=L.findIndex(x=>x.dataset.code===pop.dataset.code); return i<0?"":`${i+1} / ${L.length}`;};
 const PMSG="キー：← → 銘柄の移動・F か Enter でお気に入り・Esc で閉じる";

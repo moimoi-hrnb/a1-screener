@@ -3,7 +3,7 @@
 ① 銘柄別：J-Quants の実際の金額（2026-09-25〜12-25、毎営業日）で答え合わせ。9〜10月で決め方を合わせ、11〜12月で確かめる
 ② さかのぼり：最後に分かっている実際の値で、過去の推定のずれを直す（ずれ×ρ^週）。ρ は10月末を起点に決め、12月末を起点に確かめる
 ③ 市場全体：毎週公表されている金額の合計（過去推移表、一般・制度別）と、推定の合計を10年分比べる
-出力：research/cost3_eval.md（集計した数字だけ）、build/jq/cost_prm.json
+出力：research/cost3_eval.md（集計した数字だけ）、build/jq/est.json（サイト用。公開しない）
 """
 from __future__ import annotations
 
@@ -47,6 +47,24 @@ def raw():
     return Q, {t: v / F.loc[v.index] for t, v in V.items()}
 
 
+PF = os.path.join(K.ROOT, "research", "cost_prm.json")
+
+
+def estimate(idx, cols, vol, p):
+    """決めた決め方で、買い・売りの平均建値の推定（idx の日×cols）。ほかの検証（research_cost2）から使う"""
+    PRM = json.load(open(PF, encoding="utf-8"))
+    Q, _ = raw()
+    Q = {t: q.reindex(index=idx, columns=cols).ffill().fillna(0) for t, q in Q.items()}
+    E = {t: CE.cohort(Q[t], vol, p, idx, *PRM[t], std=t[1] == "S") for t in TY}
+    out = []
+    for s in "bs":
+        n, m = Q[s + "N"].to_numpy(), Q[s + "S"].to_numpy()
+        z = np.where(n + m > 0, (np.nan_to_num(E[s + "N"]) * n + np.nan_to_num(E[s + "S"]) * m) / np.maximum(n + m, 1e-9), np.nan)
+        z[z <= 0] = np.nan
+        out.append(z)
+    return out
+
+
 def fit1(a):
     t, prm = a
     E = CE.cohort(G["B"][t], G["vol"], G["p"], G["dates"], *prm, std=t[1] == "S")
@@ -81,8 +99,12 @@ def main():
     N = int(os.environ.get("NTRY", "160"))
     jobs = [(t, (float(10 ** rng.uniform(-2.2, .3)), float(rng.choice([.3, .5, .7, .85, 1.])), float(10 ** rng.uniform(.5, 2.7)), float(rng.choice([0, 0, 1, 2, 4, -1, -2])), float(rng.choice([0, 0, -.01, .01, -.02])))) for t in TY for _ in range(N)]
     best = {}
+    keep = os.path.exists(PF) and "--fit" not in sys.argv   # 決め方は決めたものを使う（選び直すのは --fit のときだけ）
+    if keep:
+        PR0 = json.load(open(PF, encoding="utf-8"))
+        jobs = [(t, tuple(PR0[t])) for t in TY]
     with Pool(os.cpu_count()) as pool:
-        for rnd in range(3):
+        for rnd in range(1 if keep else 3):
             for t, prm, e1, e2, l in pool.imap_unordered(fit1, jobs):
                 best.setdefault(t, []).append((l, prm, e1, e2))
             jobs = []
@@ -92,7 +114,8 @@ def main():
                     for _ in range(N // 16):
                         jobs.append((t, (prm[0] * float(np.exp(rng.normal(0, .3))), float(np.clip(prm[1] + rng.normal(0, .1), .1, 1.2)), prm[2] * float(np.exp(rng.normal(0, .4))), prm[3] + float(rng.normal(0, .7)), float(np.clip(prm[4] + rng.normal(0, .005), -.04, .04)))))
     PRM = {t: best[t][0][1] for t in TY}
-    json.dump(PRM, open(os.path.join(os.path.dirname(DIR), "cost_prm.json"), "w"))
+    if not keep:
+        json.dump(PRM, open(PF, "w"))
     R += ["## 選んだ決め方", "", "| 種類 | k・g・tau・w・b | ずれの中央値 合わせた9〜10月 | 確かめた11〜12月 |", "|---|---|---|---|"]
     for t in TY:
         l, prm, e1, e2 = best[t][0]
@@ -158,6 +181,20 @@ def main():
         for nm, rho in (("直さない", 0.), ("直す", RHO[s])):
             if far:
                 R.append(f"| {n}・{nm} | " + score(np.array([back(s, aD, rho, w) for w in far]), s, far))
+    # サイト用：公表が始まる前の2年分（当時の株数での値段。最初の実際の値で直す）。jquants_margin.publish が暗号化して置く
+    FF = splits.factor(D, cols, splits.read()).to_numpy()
+    k0, k1 = D.searchsorted(ti[0] - pd.Timedelta(days=760)), D.searchsorted(ti[0])
+    wt = np.array([(ti[0] - d).days / 7 for d in D[k0:k1]])[:, None]
+    P = {s: ER[s][k0:k1] * np.exp(np.nan_to_num(LG[s][0]) * RHO[s] ** wt) * FF[k0:k1] for s in "bs"}
+    ds, est = [d.strftime("%y%m%d") for d in D[k0:k1]], {}
+    r5 = lambda v: float(f"{v:.4g}") if np.isfinite(v) and v > 0 else None  # noqa: E731
+    for j, cd in enumerate(cols):
+        z = [[ds[i], r5(P["s"][i, j]), r5(P["b"][i, j])] for i in range(k1 - k0)]
+        z = [q for q in z if q[1] or q[2]]
+        if z:
+            est[cd] = z
+    json.dump(est, open(os.path.join(os.path.dirname(DIR), "est.json"), "w"), separators=(",", ":"))
+    print("est codes", len(est), "days", k1 - k0, flush=True)
     # ③ 市場全体
     tot = pd.read_csv(glob.glob(os.path.join(K.ROOT, "research", "margin", "total_20260925_mtgk_*.csv"))[0], header=None, skiprows=1)
     tot[0] = pd.to_datetime(tot[0], errors="coerce", format="mixed")

@@ -23,7 +23,7 @@ jobs:
           TAISYAKU_PASS: ${{ secrets.TAISYAKU_PASS }}
         run: |
           n=$(ls build/jq/margin 2>/dev/null | wc -l)
-          if [ "$n" -lt 100 ]; then git fetch -q origin jqm-jp && git show origin/jqm-jp:_raw.txt > /tmp/_raw.txt && python src/jquants_margin.py --restore /tmp/_raw.txt || true; fi
+          if [ "$n" -lt 100 ]; then git fetch -q origin jqm-jp && git show origin/jqm-jp:_raw.txt > /tmp/_raw.txt && (git show origin/jqm-jp:_est.txt > /tmp/_est.txt || rm -f /tmp/_est.txt) && python src/jquants_margin.py --restore /tmp/_raw.txt || true; fi
       - run: python src/research_margin3.py
       - name: commit
         if: always()

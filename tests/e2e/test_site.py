@@ -1293,3 +1293,41 @@ def test_margin_numbers_in_one_line(page, base_url, w):
     assert q["t"][0].startswith("買残") and q["t"][1].startswith("売残") and all("日分" in t for t in q["t"]), q
     if w == 1440:
         assert all("平均" in t for t in q["t"]), q
+
+
+def test_estimated_cost_before_disclosure(page, base_url):
+    """公表前（2026-09-25 より前）の平均建値は、推定として点線で出す。実際の数字がある日は推定を使わず、分割があれば値段を割って今の株数にそろえる"""
+    _margin_pass(page, False)
+    days = [int(f"26{m:02d}{d:02d}") for m in range(1, 13) for d in range(1, 29)][-250:]
+
+    def charts(r):
+        j = r.fetch().json()
+        d = _chart(250)
+        d.update(t=days, v=[9_000_000] * 250, o=[1000] * 250, h=[1100] * 250, l=[900] * 250, c=[1000] * 250, mg=[[days[k], 100_000, 200_000, 0, 0] for k in (243, 246)] + [[days[249], 100_000, 200_000, 990, 1010]])
+        for k in j["charts"]:
+            j["charts"][k] = d
+        r.fulfill(json=j)
+    page.route("**/data/jp_charts.json*", charts)
+    page.route("**/data/jp_splits.json*", lambda r: r.fulfill(json={"s": {}}))
+    _board(page, base_url)
+    q = page.evaluate("""async (days) => {
+        const z = days.filter((_, i) => i % 5 === 0 || i > 240).map(t => [t, 50000, 100000]), real = new Set([days[243], days[246]]);
+        const a = {r: [[days[243], 1960, 2040], [days[246], 1960, 2040]], e: z.filter(q => q[0] < days[240]).map(q => [q[0], 1920, 2080])};
+        jqDec = f => Promise.resolve(f.startsWith('a_') ? a : z); spLoad = () => Promise.resolve(new Proxy({}, {get: () => [['2026-12-28', 2]]})); JQ.key = {}; JQ.state = 'ok';
+        const code = data.rows[0].code; await loadCharts('jp'); await showPop({dataset: {code}, href: '#', closest: () => null}, {clientX: 300, clientY: 100});
+        const svg = document.querySelector('#chartpop path.mgavge').ownerSVGElement, nums = c => (svg.querySelector('path.' + c).getAttribute('d').match(/[\\d.]+ [\\d.]+/g) || []).map(p => p.split(' ').map(Number));
+        return {b: nums('mgavge'), s: nums('mgavse'), real: [...svg.querySelectorAll('line.mgavg')].map(e => [+e.getAttribute('x1'), +e.getAttribute('y1')]), txt: [...svg.querySelectorAll('text')].map(e => e.textContent).join('|')}; }""", days)
+    assert len(q["b"]) > 40 and len(q["s"]) > 40
+    assert max(p[0] for p in q["b"]) <= q["real"][0][0] + .2, "推定は最初の実際の日まで"
+    assert "― 買 1,010" in q["txt"] and "点線＝推定" in q["txt"]
+    yb, ys, yr = q["b"][0][1], q["s"][0][1], q["real"][0][1]
+    assert yb < yr < ys, "2080÷2=1040 > 1020 > 960（値段が高いほど上）"
+
+
+def test_no_estimate_without_password(page, base_url):
+    """合言葉なしでは、推定は出ない"""
+    _margin_pass(page, False)
+    _with_cost(page, 1561.25, 1135.45, 100_000)
+    _board(page, base_url)
+    page.evaluate("""async () => { const r = data.rows.find(r => r.mg && r.mg.pb); await showPop({dataset: {code: r.code}, href: '#', closest: () => null}, {clientX: 300, clientY: 100}); }""")
+    assert page.locator("#chartpop .mgavge, #chartpop .mgest").count() == 0
