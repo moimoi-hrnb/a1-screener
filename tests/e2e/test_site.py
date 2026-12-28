@@ -940,3 +940,50 @@ def test_favorite_change_is_shown_on_chart(page, base_url):
     page.evaluate("""async () => { const cs = await loadCharts('jp'), c = FAVR.find(r => cs[r.code]).code; favToggle(c); const t = FAV.jp[c].s.topix; t.p = {...t.c, d: '2000-01-04', j: 9, f: 0};
       await showPop({dataset: {code: c}, href: '#', closest: () => null}, {clientX: 300, clientY: 100}); }""")
     assert page.locator("#chartpop .stf").inner_text().startswith("判定 9→") and "1/4から" in page.locator("#chartpop .stf").inner_text()
+
+
+# ───────────── v170：「おすすめ」 ─────────────
+def _recommend(page, base_url, market, rows):
+    """本物の行を元に、値だけ替えた銘柄を並べて「おすすめ」を押す"""
+    _board(page, base_url, market)
+    page.evaluate("""([rows, jp]) => { const b = data.rows.find(r => r.mg && r.tv > 5) || data.rows[0];
+      data.rows = rows.map((x, i) => { const r = {...b, code: 'T' + i, judge: 4, fj: null, star: 0, mcap: 5000, mpA: 5, mpB: 5, wStage: 2, adr: 3, atrx: 4, up: 3, vol: 2, close: 100, tv: 100, v20: 1e6, ...x};
+        if (jp) { const a = av20(r); r.mg = {...b.mg, s: a * (x.sd ?? 0.2), b: a * (x.bd ?? 2), s4: null}; } return r; }); render(); }""", [rows, market == "jp"])
+    page.locator("#recchip").click()
+    return _codes(page)
+
+
+def test_recommend_jp(page, base_url):
+    rows = [{"adr": 4}, {"adr": 2.6}, {"star": 1, "adr": 5}, {"sd": 0.05, "bd": 0.5, "adr": 6},           # 0〜3 残る
+            {"mpA": 0, "mpB": 0}, {"adr": 8}, {"atrx": 10}, {"up": 10}, {"vol": 5}, {"sd": 1.1}, {"bd": 5.5},  # 4〜10 外す
+            {"mpA": 0, "mpB": 2, "adr": 7.9}, {"judge": 3}, {"mcap": 500}]                                    # 11 残る（雲だけ上向き）、12・13 は候補でない
+    assert _recommend(page, base_url, "jp", rows) == ["T3", "T2", "T1", "T0", "T11"]   # 追い風 → ★ → ADR が 2.5 に近い
+    assert page.locator("#recchip").inner_text() == "おすすめ 5"
+    bar = page.locator("#recbar").inner_text()
+    assert "買う候補 12 のうち、おすすめ 5" in bar and "外した候補 7" in bar
+    page.locator("#recbar summary").click()
+    assert "2023年からは" in page.locator("#recbar details").inner_text()
+    li = page.locator("#recbar li").all_inner_texts()
+    assert len(li) == 7 and "月足が上向きでない" in li[0] and "信用が重い" in li[5] and "信用が重い" in li[6]
+    assert page.locator("#tvc").inner_text() == "TradingViewへ（5）"
+
+
+def test_recommend_us(page, base_url):
+    rows = [{"atrx": 3}, {"atrx": 9}, {"atrx": 12, "up": 15, "vol": 9}, {"adr": 9}, {"wStage": 3}, {"mpA": 0, "mpB": 0}]
+    assert _recommend(page, base_url, "us", rows) == ["T2", "T1", "T0"]
+    assert "ATR倍が高い順" in page.locator("#recbar").inner_text()
+
+
+def test_recommend_ignores_filters_and_says_when_empty(page, base_url):
+    page.set_viewport_size({"width": 390, "height": 844})
+    codes = _recommend(page, base_url, "jp", [{"adr": 9}, {"adr": 3}])
+    assert codes == ["T1"]
+    page.locator("#fbtn").click()
+    page.locator("#adf").select_option("g5")
+    assert _codes(page) == ["T1"]
+    page.evaluate("() => { data.rows[1].adr = 9; render(); }")
+    assert _codes(page) == [] and "おすすめに合う銘柄はありません" in page.locator("#body").inner_text()
+    assert page.locator("#recbar details").get_attribute("open") is not None and page.locator("#recbar li").count() == 2
+    assert page.evaluate("() => document.documentElement.scrollWidth <= innerWidth")
+    page.locator('.chip[data-j="pos"]').click()
+    assert page.locator("#recbar").is_hidden()
