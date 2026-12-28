@@ -1223,3 +1223,30 @@ def test_margin_without_cost_still_works(page, base_url):
     _margin_pass(page, False)
     buy, hold, box = _open_margin(page, base_url, 1_000_000, 500_000, 110)
     assert buy == "ng" and "平均" not in "".join(box.locator("svg text").all_text_contents()) and page.locator("#chartpop .mgavg").count() == 0
+
+
+# ───────────── v175：買残と売残を同じ目盛りで重ねる ─────────────
+@pytest.mark.parametrize("sell,buy", [([100_000, 300_000, 900_000], [300_000, 300_000, 300_000]), ([0, 0, 5_000], [90_000_000, 80_000_000, 70_000_000])])
+def test_margin_lines_share_one_scale(page, base_url, sell, buy):
+    """同じ株数は同じ高さ。多いほうが上に来る。売残0や桁違いでも枠からはみ出さない"""
+    _margin_pass(page, False)
+    days = [int(f"25{m:02d}{d:02d}") for m in range(1, 13) for d in range(1, 29)][-250:]
+
+    def charts(r):
+        d = _chart(250)
+        d["t"], d["v"], d["c"] = days, [9_000_000] * 250, [1000] * 250
+        d["mg"] = [[days[k], a, b] for k, a, b in zip((243, 246, 249), sell, buy)]
+        j = r.fetch().json()
+        for k in j["charts"]:
+            j["charts"][k] = d
+        r.fulfill(json=j)
+    page.route("**/data/jp_charts.json*", charts)
+    _board(page, base_url)
+    a = page.locator("#body a[data-code]").first
+    a.scroll_into_view_if_needed()
+    a.hover()
+    page.wait_for_selector("#chartpop .mgv")
+    y = page.evaluate("() => ['mglb', 'mgls'].map(c => [...document.querySelectorAll('#chartpop .mgph line.' + c)].flatMap((e, i) => i ? [+e.getAttribute('y2')] : [+e.getAttribute('y1'), +e.getAttribute('y2')]))")
+    assert [len(v) for v in y] == [3, 3] and all(20 < q < 76 for v in y for q in v)
+    for b, s_, yb, ys in zip(buy, sell, *y):
+        assert abs(yb - ys) < .2 if b == s_ else (yb < ys) == (b > s_)
