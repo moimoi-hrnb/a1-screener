@@ -1,0 +1,40 @@
+name: research_cross
+# 買残と売残の交差の検証（src/research_cross.py）
+on:
+  workflow_dispatch:
+  push:
+    branches: [margin-cost]
+    paths: ["src/research_cross.py", ".github/workflows/research_cross.yml"]
+permissions:
+  contents: write
+concurrency: {group: jquants, cancel-in-progress: false}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt scikit-learn cryptography pdfplumber
+      - uses: actions/cache/restore@v4
+        with: {path: build/jq, key: "jq-${{ github.run_id }}", restore-keys: "jq-"}
+      - name: restore from the encrypted copy if the cache is gone
+        env:
+          TAISYAKU_PASS: ${{ secrets.TAISYAKU_PASS }}
+        run: |
+          n=$(ls build/jq/margin 2>/dev/null | wc -l)
+          if [ "$n" -lt 100 ]; then git fetch -q origin jqm-jp && git show origin/jqm-jp:_raw.txt > /tmp/_raw.txt && python src/jquants_margin.py --restore /tmp/_raw.txt || true; fi
+      - uses: actions/cache/restore@v4
+        with: {path: build/pxcache, key: "px-${{ github.run_id }}", restore-keys: "px-"}
+      - run: python src/research_cross.py
+      - uses: actions/cache/save@v4
+        if: always()
+        with: {path: build/pxcache, key: "px-${{ github.run_id }}"}
+      - name: commit
+        if: always()
+        run: |
+          git config user.name "a1-bot"; git config user.email "a1-bot@users.noreply.github.com"
+          git add research/cross_eval.md || true
+          git diff --cached --quiet || git commit -m "research: 買残と売残の交差の検証 $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done
