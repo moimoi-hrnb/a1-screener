@@ -1336,3 +1336,19 @@ def test_no_estimate_without_password(page, base_url):
     _board(page, base_url)
     page.evaluate("""async () => { const r = data.rows.find(r => r.mg && r.mg.pb); await showPop({dataset: {code: r.code}, href: '#', closest: () => null}, {clientX: 300, clientY: 100}); }""")
     assert page.locator("#chartpop .mgavge, #chartpop .mgest").count() == 0
+
+
+@pytest.mark.parametrize("theme", ["dark", "light"])
+def test_margin_sides_have_one_color(page, base_url, theme):
+    """買い方・売り方の色は、日足の平均建値の線・見出し・信用の段の線・数字で同じ（v178）。良い・悪いの緑と赤は使わない"""
+    _margin_pass(page, False)
+    _with_cost(page, 1020, 980, 100_000)
+    _board(page, base_url)
+    q = page.evaluate("""async th => { document.documentElement.dataset.theme = th; const cs = await loadCharts('jp'), code = data.rows.find(r => cs[r.code] && r.mg && r.mg.pb).code, d = cs[code], n = d.c.length;
+        d.c = d.c.map(() => 1000); d.o = d.c; d.h = d.c.map(() => 1100); d.l = d.c.map(() => 900); d.mg = [n - 6, n - 3, n - 1].map(i => [d.t[i], 100000, 300000, 980, 1020]);
+        await showPop({dataset: {code}, href: '#', closest: () => null}, {clientX: 300, clientY: 100});
+        const col = (s, p) => [...new Set([...document.querySelectorAll('#chartpop ' + s)].map(e => getComputedStyle(e)[p]))], v = k => { const e = document.createElement('i'); e.style.color = `var(${k})`; document.body.append(e); return getComputedStyle(e).color; };
+        const t = [...document.querySelectorAll('#chartpop .mgt')].map(e => getComputedStyle(e).fill);
+        return {b: [...col('line.mgavg', 'stroke'), ...col('tspan.mgavg', 'fill'), ...col('line.mglb', 'stroke'), t[0]], s: [...col('line.mgavs', 'stroke'), ...col('tspan.mgavs', 'fill'), ...col('line.mgls', 'stroke'), t[1]], mb: v('--mb'), ms: v('--ms'), gr: [v('--good'), v('--neg')]}; }""", theme)
+    assert q["b"] == [q["mb"]] * 4 and q["s"] == [q["ms"]] * 4 and q["mb"] != q["ms"]
+    assert not {q["mb"], q["ms"]} & set(q["gr"])
