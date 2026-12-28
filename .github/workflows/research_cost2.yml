@@ -1,9 +1,6 @@
 name: research_cost2
 # 平均建値とAVWAPの検証（src/research_cost2.py）
 on:
-  push:
-    branches: [margin-cost]
-    paths: [src/research_cost2.py]
   workflow_dispatch:
 permissions:
   contents: write
