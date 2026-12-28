@@ -1250,3 +1250,46 @@ def test_margin_lines_share_one_scale(page, base_url, sell, buy):
     assert [len(v) for v in y] == [3, 3] and all(20 < q < 76 for v in y for q in v)
     for b, s_, yb, ys in zip(buy, sell, *y):
         assert abs(yb - ys) < .2 if b == s_ else (yb < ys) == (b > s_)
+
+
+@pytest.mark.parametrize("pb,ps", [(1020, 980), (0, 980), (1020, 0), (1020, 99_999)])
+def test_both_margin_cost_lines_on_day_chart(page, base_url, pb, ps):
+    """日足に買・売の平均建値の線。無い側・株価の枠から外れる側は、線も見出しも出さない"""
+    _margin_pass(page, False)
+    days = [int(f"25{m:02d}{d:02d}") for m in range(1, 13) for d in range(1, 29)][-250:]
+
+    def charts(r):
+        j = r.fetch().json()
+        d = _chart(250)
+        d.update(t=days, v=[9_000_000] * 250, o=[1000] * 250, h=[1100] * 250, l=[900] * 250, c=[1000] * 250, mg=[[days[k], 100_000, 200_000, ps, pb] for k in (243, 246, 249)])
+        for k in j["charts"]:
+            j["charts"][k] = d
+        r.fulfill(json=j)
+    page.route("**/data/jp_charts.json*", charts)
+    _board(page, base_url)
+    a = page.locator("#body a[data-code]").first
+    a.scroll_into_view_if_needed()
+    a.hover()
+    page.wait_for_selector("#chartpop .mgv")
+    y = page.evaluate("() => ['mgavg', 'mgavs'].map(c => [...document.querySelectorAll('#chartpop line.' + c)].map(e => +e.getAttribute('y2')))")
+    txt = "".join(page.locator("#chartpop svg text").all_text_contents())
+    assert (len(y[0]) > 0) == ("― 買 1,020" in txt) == (pb > 0)
+    assert (len(y[1]) > 0) == ("― 売 980" in txt) == (ps == 980)
+    if y[0] and y[1]:
+        assert y[0][-1] < y[1][-1]   # 高い値段ほど上
+
+
+@pytest.mark.parametrize("w", [1440, 820, 390])
+def test_margin_numbers_in_one_line(page, base_url, w):
+    """買残と売残の数字は同じ行。重ならず、段からはみ出さない。何日分は必ず残る"""
+    page.set_viewport_size({"width": w, "height": 900})
+    _margin_pass(page, False)
+    _with_cost(page, 1561.25, 1135.45, 12_345_600)
+    _board(page, base_url)
+    page.evaluate("""async () => { const r = data.rows.find(r => r.mg && r.mg.pb); await showPop({dataset: {code: r.code}, href: '#', closest: () => null}, {clientX: 100, clientY: 100}); }""")
+    q = page.evaluate("""() => { const t = [...document.querySelectorAll('#chartpop .mgt')], b = t.map(e => e.getBBox()), v = t[0].ownerSVGElement.querySelector('rect').getBBox();
+        return {y: t.map(e => e.getAttribute('y')), gap: b[1].x - b[0].x - b[0].width, over: b[1].x + b[1].width - v.x - v.width, t: t.map(e => e.textContent)}; }""")
+    assert len(q["y"]) == 2 and q["y"][0] == q["y"][1] and q["gap"] > 6 and q["over"] < 1, q
+    assert q["t"][0].startswith("買残") and q["t"][1].startswith("売残") and all("日分" in t for t in q["t"]), q
+    if w == 1440:
+        assert all("平均" in t for t in q["t"]), q
