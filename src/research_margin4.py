@@ -23,7 +23,7 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import research_cloud as RC  # noqa: E402
 import research_rank2 as R2  # noqa: E402
-from research_margin3 import load  # noqa: E402
+from research_margin3 import load_adj  # noqa: E402
 from research_signs import cdiff  # noqa: E402
 
 ROOT = R2.ROOT
@@ -134,7 +134,7 @@ def dl_all(tickers):
 
 
 def main():
-    S, B = load()
+    S, B = load_adj()
     print("weeks", len(S), S.index[0].date(), S.index[-1].date(), "codes", S.shape[1], flush=True)
     codes = list(S.columns)
     prices = dl_all([f"{c}.T" for c in codes])

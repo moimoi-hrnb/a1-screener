@@ -23,7 +23,7 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import research_rank2 as R2  # noqa: E402
-from research_margin3 import load  # noqa: E402
+from research_margin3 import load_adj  # noqa: E402
 from research_margin4 import dl_all, nw_t  # noqa: E402
 from research_signs import cdiff  # noqa: E402
 
@@ -177,7 +177,7 @@ def fc(c):
 
 
 def main():
-    S, B = load()
+    S, B = load_adj()
     pr = dl_all([f"{c}.T" for c in S.columns])
     C, O, V = (pd.DataFrame({t[:-2]: p[k] for t, p in pr.items() if p is not None and len(p)}).sort_index().astype("float64") for k in ("close", "open", "volume"))
     k = C.index >= "2015-06-01"
