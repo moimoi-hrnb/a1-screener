@@ -4,7 +4,7 @@
 ・J-Quants のデータは個人の利用に限るので、生データは Actions のキャッシュ（build/jq/）にだけ置き、リポジトリには置かない。
   サイト用は合言葉（Secret「TAISYAKU_PASS」、日証金と同じ）で暗号化して orphan ブランチ jqm-jp に置く（--publish）
 ・--probe：1日分だけ取って、返ってくる項目名を出す（中身の数字は出さない）
-出力：build/jq/margin/{YYYY-MM-DD}.json（{コード: [売残, 買残, 売残一般, 売残制度, 買残一般, 買残制度(, 売残の金額, 買残の金額)]}）。金額は 2026-09-25 申込分から（J-Quants の仕様。それより前はどこにも無い）
+出力：build/jq/margin/{YYYY-MM-DD}.json（{コード: [売残, 買残, 売残一般, 売残制度, 買残一般, 買残制度(, 金額：売残, 買残, 売残一般, 売残制度, 買残一般, 買残制度)]}）。金額は 2026-09-25 申込分から（J-Quants の仕様。それより前はどこにも無い）
 ・--values：金額がまだ入っていない日（2026-09-25 以降）だけ取り直して、控えを暗号化して置く"""
 from __future__ import annotations
 
@@ -73,7 +73,7 @@ def pickcols(rec):
     return [f("ShrtVol", "ShortMarginTradeVolume"), f("LongVol", "LongMarginTradeVolume"),
             f("ShrtNegVol", "ShortNegotiableMarginTradeVolume"), f("ShrtStdVol", "ShortStandardizedMarginTradeVolume"),
             f("LongNegVol", "LongNegotiableMarginTradeVolume"), f("LongStdVol", "LongStandardizedMarginTradeVolume")] + (
-        [f("ShrtVal"), f("LongVal")] if f("LongVal") is not None or f("ShrtVal") is not None else [])   # v177：金額（約定代金、2026-09-25 申込分から）
+        [f(x) for x in ("ShrtVal", "LongVal", "ShrtNegVal", "ShrtStdVal", "LongNegVal", "LongStdVal")] if f("LongVal") is not None or f("ShrtVal") is not None else [])   # v177：金額（約定代金、2026-09-25 申込分から）
 
 
 def dates():
@@ -142,7 +142,7 @@ def main():
     if "--values" in sys.argv:
         def noval(d):
             try:
-                return not any(len(v) >= 8 for v in json.load(open(os.path.join(DIR, f"{d}.json"))).values())
+                return not any(len(v) >= 12 for v in json.load(open(os.path.join(DIR, f"{d}.json"))).values())
             except (OSError, ValueError):
                 return True
         todo = [d for d in dates() if d >= dt.date(2026, 9, 25) and noval(d)]
@@ -172,7 +172,7 @@ def main():
         time.sleep(0.4)
     days = sorted(f[:10] for f in os.listdir(DIR) if os.path.getsize(os.path.join(DIR, f)) > 5)
     print("margin days", len(days), days[:1], days[-1:], "new", n)
-    vd = [d for d in days if d >= "2026-09-25" and any(len(v) >= 8 for v in json.load(open(os.path.join(DIR, f"{d}.json"))).values())]
+    vd = [d for d in days if d >= "2026-09-25" and any(len(v) >= 12 for v in json.load(open(os.path.join(DIR, f"{d}.json"))).values())]
     print("days with value", len(vd), vd[:1], vd[-1:])
     if "--publish" in sys.argv:
         publish(days)

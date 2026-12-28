@@ -1,9 +1,6 @@
 name: jquants_margin
 # v141：J-Quants（ご本人の契約）から JPX の信用残の過去分を取る（src/jquants_margin.py）。生データは Actions のキャッシュだけ、サイト用は暗号化して jqm-jp ブランチ
 on:
-  push:
-    branches: [margin-val]
-    paths: [src/jquants_margin.py]
   workflow_dispatch:
     inputs:
       args: {description: "--probe / --publish", required: false, default: "--publish"}
@@ -31,7 +28,7 @@ jobs:
         env:
           JQUANTS_API_KEY: ${{ secrets.JQUANTS_API_KEY }}
           TAISYAKU_PASS: ${{ secrets.TAISYAKU_PASS }}
-        run: python src/jquants_margin.py ${{ inputs.args || '--values --publish' }}
+        run: python src/jquants_margin.py ${{ inputs.args }}
       - uses: actions/cache/save@v4
         if: always()
         with: {path: build/jq, key: "jq-${{ github.run_id }}"}
