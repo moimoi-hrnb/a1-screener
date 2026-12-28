@@ -1313,7 +1313,12 @@ def test_estimated_cost_before_disclosure(page, base_url):
     q = page.evaluate("""async (days) => {
         const z = days.filter((_, i) => i % 5 === 0 || i > 240).map(t => [t, 50000, 100000]), real = new Set([days[243], days[246]]);
         const a = {r: [[days[243], 1960, 2040], [days[246], 1960, 2040]], e: z.filter(q => q[0] < days[240]).map(q => [q[0], 1920, 2080])};
-        jqDec = f => Promise.resolve(f.startsWith('a_') ? a : z); spLoad = () => Promise.resolve(new Proxy({}, {get: () => [['2026-12-28', 2]]})); JQ.key = {}; JQ.state = 'ok';
+        const K = await crypto.subtle.generateKey({name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
+        const enc = async o => { const g = await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer(), iv = crypto.getRandomValues(new Uint8Array(12));
+            const c = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, K, g)); return btoa([...iv, ...c].map(x => String.fromCharCode(x)).join('')); };
+        const f0 = window.fetch, tz = await enc(z), ta = await enc(a);
+        window.fetch = (u, o) => String(u).includes('/jqm-jp/') ? Promise.resolve(new Response(String(u).includes('/a_') ? ta : tz)) : f0(u, o);
+        SPL = Promise.resolve(new Proxy({}, {get: () => [['2026-12-28', 2]]})); JQ.key = K; JQ.state = 'ok';
         const code = data.rows[0].code; await loadCharts('jp'); await showPop({dataset: {code}, href: '#', closest: () => null}, {clientX: 300, clientY: 100});
         const svg = document.querySelector('#chartpop path.mgavge').ownerSVGElement, nums = c => (svg.querySelector('path.' + c).getAttribute('d').match(/[\\d.]+ [\\d.]+/g) || []).map(p => p.split(' ').map(Number));
         return {b: nums('mgavge'), s: nums('mgavse'), real: [...svg.querySelectorAll('line.mgavg')].map(e => [+e.getAttribute('x1'), +e.getAttribute('y1')]), txt: [...svg.querySelectorAll('text')].map(e => e.textContent).join('|')}; }""", days)
