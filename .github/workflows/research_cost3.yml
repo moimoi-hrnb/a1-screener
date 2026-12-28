@@ -1,9 +1,6 @@
 name: research_cost3
 # 平均建値を過去へさかのぼる推定の検証（src/research_cost3.py）
 on:
-  push:
-    branches: [margin-val]
-    paths: [src/research_cost3.py]
   workflow_dispatch:
 permissions:
   contents: write
