@@ -538,28 +538,93 @@ def _open_margin(page, base_url, s, b, last=100, s4=None, vol=1_000_000):
     a.hover()
     page.wait_for_selector("#chartpop .mgv")
     row = page.locator("#chartpop .mgv")
-    return row.locator("[data-buy]").get_attribute("data-buy"), row.locator("[data-hold]").get_attribute("data-hold"), page.locator("#chartpop .mgph")
+    hold = row.locator("[data-hold]")
+    return row.locator("[data-buy]").get_attribute("data-buy"), hold.get_attribute("data-hold") if hold.count() else None, page.locator("#chartpop .mgph")
 
 
-@pytest.mark.parametrize("s,b,last,s4,vol,want", [
-    (50_000, 500_000, 110, None, 1_000_000, ("ok", "")),       # 売残も買残も軽い
-    (1_000_000, 500_000, 110, None, 1_000_000, ("ng", "ng")),  # 売残がちょうど1日分
-    (0, 5_000_000, 110, None, 1_000_000, ("ng", "ng")),        # 買残5日分・50日線の上
-    (0, 5_000_000, 90, None, 1_000_000, ("ng", "st")),         # 買残5日分・50日線の下
-    (400_000, 500_000, 110, 200_000, 1_000_000, ("su", "")),   # 売残の急増
-    (400_000, 500_000, 110, None, 1_000_000, ("wk", "")),
-    (0, 500_000, 110, None, 1_000_000, ("wk", "")),            # 売残0
-    (200_000, 500_000, 110, None, 1_000_000, ("nm", "")),
-    (50_000, 60_000, 110, None, 50_000, ("lo", "lo")),         # 売買代金1億円未満は検証の対象外
-])
-def test_margin_verdict(page, base_url, s, b, last, s4, vol, want):
+MARGIN = [   # 売残・買残・最後の値段・4週前の売残・出来高、合格が「避ける」だけのとき、ぜんぶ合格のとき
+    (50_000, 500_000, 110, None, 1_000_000, ("nm", None), ("ok", "")),       # 売残も買残も軽い
+    (1_000_000, 500_000, 110, None, 1_000_000, ("ng", None), ("ng", "ng")),  # 売残がちょうど1日分
+    (0, 5_000_000, 110, None, 1_000_000, ("ng", None), ("ng", "ng")),        # 買残5日分・50日線の上
+    (0, 5_000_000, 90, None, 1_000_000, ("ng", None), ("ng", "st")),         # 買残5日分・50日線の下
+    (400_000, 500_000, 110, 200_000, 1_000_000, ("nm", None), ("su", "")),   # 売残の急増
+    (400_000, 500_000, 110, None, 1_000_000, ("nm", None), ("nm", "")),
+    (0, 500_000, 110, None, 1_000_000, ("nm", None), ("nm", "")),            # 売残0
+    (50_000, 60_000, 110, None, 50_000, ("lo", None), ("lo", None)),         # 売買代金1億円未満は検証の対象外
+]
+
+
+def _margin_pass(page, on):
+    """検証の合格・不合格を決めて返す（毎月の見直しで変わるので、テストでは固定する）"""
+    def verdict(r):
+        j = r.fetch().json()
+        j["v"]["ng"]["pass"], j["v"]["ok"]["pass"] = True, on
+        for k in ("stuck", "ng"):
+            j["h"][k]["pass"] = on
+        r.fulfill(json=j)
+
+    def rules(r):
+        j = r.fetch().json()
+        for q in j["rules"]:
+            if q["k"] == "su":
+                q["sign"] = -1 if on else 0
+        r.fulfill(json=j)
+    page.route("**/data/margin_verdict.json*", verdict)
+    page.route("**/data/margin_rules.json*", rules)
+
+
+@pytest.mark.parametrize("on", [False, True])
+@pytest.mark.parametrize("s,b,last,s4,vol,only,full", MARGIN)
+def test_margin_verdict(page, base_url, s, b, last, s4, vol, only, full, on):
+    _margin_pass(page, on)
     buy, hold, box = _open_margin(page, base_url, s, b, last, s4, vol)
-    assert (buy, hold) == want
+    assert (buy, hold) == (full if on else only)
     fills = {box.locator("rect.mgbg").nth(i).get_attribute("fill") for i in range(box.locator("rect.mgbg").count())}
-    color = {"ok": {"var(--good)"}, "ng": {"var(--neg)"}, "su": {"var(--warn)"}}.get(buy, set())
-    assert fills == color
+    assert fills == {"ok": {"var(--good)"}, "ng": {"var(--neg)"}, "su": {"var(--warn)"}}.get(buy, set())
     assert box.locator("path.mgst").count() == (1 if hold == "st" else 0)
     assert "合言葉" not in box.inner_text()
+
+
+@pytest.mark.parametrize("on", [False, True])
+def test_credit_words_are_the_same_everywhere(page, base_url, on):
+    """チャートの判定・絞り込み・判定のメモ・列・おすすめが、同じ判定と同じ言葉。使わない判定は設定にも出ない"""
+    _margin_pass(page, on)
+    _board(page, base_url)
+    page.locator('.chip[data-j="all"]').click()
+    page.locator("#fbtn").click()
+    opts = page.evaluate("() => [...mvf.options].map(o => o.value)")
+    assert opts == ["", "xng", "nm", *(["ok", "su"] if on else []), "ng"]
+    n = {}
+    for v in opts:
+        page.locator("#mvf").select_option(v)
+        n[v] = len(_codes(page))
+        if v and v != "xng":
+            assert page.evaluate("v => [...ROWS.values()].every(r => mgV(mgX(r)).k === v)", v)
+    assert n["xng"] + n["ng"] == n[""] and n["ng"] > 5 and n["nm"] > 5
+    page.locator("#mvf").select_option("ng")
+    assert page.evaluate("() => { const C = Object.fromEntries(cols().map(c => [c.k, c])); return [...ROWS.values()].every(r => C.missCode.f(r).includes('信用 避ける')); }")
+    page.locator("#allc").click()
+    assert page.evaluate("() => { const c = cols().find(c => c.k === 'mgv'); return [...ROWS.values()].every(r => c.f(r).includes('>避ける<')); }")
+    page.locator("#mvf").select_option("xng")
+    assert page.evaluate("() => { const C = Object.fromEntries(cols().map(c => [c.k, c])); return ![...ROWS.values()].some(r => C.missCode.f(r).includes('信用 避ける')); }")
+    assert not page.evaluate("() => /需給|売重|売残重/.test(document.getElementById('body').innerHTML)")
+
+
+def test_old_margin_choice_moves_to_the_new_one(page, base_url):
+    page.add_init_script("""localStorage.setItem('a1my', JSON.stringify({jp: [{n: '前の', b: 'pos', v: {mgf: 'nsh'}, p: ['', '', ''], k: 'judge', d: -1}], us: []}))""")
+    _board(page, base_url)
+    page.locator('.chip[data-j="my0"]').click()
+    assert page.evaluate("() => [mvf.value, mgf.value]") == ["xng", ""]
+    page.locator('.tab[data-m="us"]').click()
+    page.wait_for_function("() => data && mkt === 'us' && document.querySelector('#body a[data-code]')")
+    assert page.evaluate("() => mvf.value") == ""
+
+
+def test_margin_history_is_adjusted_for_splits(page, base_url):
+    """過去の信用残は当時の株数。分割の前の分だけ、今の株数に直す（1:2 と 1:3 が重なる）"""
+    _board(page, base_url)
+    got = page.evaluate("""() => spAdj([['210331', 10, 100], ['210401', 10, 100], ['230928', 10, null], ['231002', 10, 100]], [['2021-04-01', 2], ['2023-09-28', 3]])""")
+    assert got == [["210331", 60, 600], ["210401", 30, 300], ["230928", 10, None], ["231002", 10, 100]]
 
 
 def test_margin_height_stays_the_same(page, base_url):
@@ -602,7 +667,7 @@ def test_chart_legends_are_one_line(page, base_url, width, touch):
       for (const r of data.rows) { const d = cs[r.code]; if (!d || !d.mg || !r.mg) continue; const v = mgV(mgX(r)); const k = v && v.k + v.hk + v.hs; if (!v || seen.has(k)) continue; seen.add(k);
         await showPop({dataset: {code: r.code}, href: '#', closest: () => null}, {clientX: 300, clientY: 100});
         const e = pop.querySelector('.mgv'), w = e.querySelector('.mgw'); if (e.offsetHeight > 20 || e.scrollWidth > e.clientWidth || w.scrollWidth > w.clientWidth) bad.push(e.innerText); }
-      return [seen.size > 3, bad]; }""")
+      return [seen.size >= 3, bad]; }""")
     assert cut == [True, []]
     if touch:
         page.locator("#chartpop .mgl .lgq").tap()
@@ -679,11 +744,15 @@ def test_favorites_show_what_changed(page, base_url):
     assert page.locator("#favchip").inner_text().strip() == "お気に入り 2"
 
 
-def test_favorites_credit_change(page, base_url):
+@pytest.mark.parametrize("on,want", [(True, ["信用 追い風→避ける", None, "信用 手放しを検討", "信用 避ける→ふつう", "信用 ふつう→追い風"]),
+                                     (False, ["信用 ふつう→避ける", None, None, "信用 避ける→ふつう", None])])
+def test_favorites_credit_change(page, base_url, on, want):
+    """使わなくなった判定（追い風・手放し）で覚えていた分は「ふつう」とみなし、偽の知らせを出さない"""
+    _margin_pass(page, on)
     _board(page, base_url)
     got = page.evaluate("""() => { FAV.jp['7203'] = {y: '', s: {topix: {p: {d: '2000-01-01', j: 1, f: 0, m: ''}, c: {d: data.date, j: 1, f: 0, m: ''}}}}; const t = FAV.jp['7203'].s.topix;
       return [['ok|', 'ng|ng'], ['nm|', 'wk|'], ['ng|ng', 'ng|st'], ['ng|st', 'nm|'], ['nm|', 'ok|']].map(([a, b]) => { t.p.m = a; t.c.m = b; const q = favDiff('7203'); return q && q.t; }); }""")
-    assert got == ["信用 追い風→避ける", None, "信用 手放しを検討", "信用 避ける→ふつう", "信用 ふつう→追い風"]
+    assert got == want
 
 
 def test_favorites_import_and_copy(page, base_url):
@@ -729,7 +798,7 @@ def test_margin_verdict_is_the_same_in_table_and_chart(page, base_url):
     _board(page, base_url)
     n, bad = page.evaluate("""async () => { const cs = await loadCharts('jp'), bad = []; let n = 0;
       for (const r of data.rows) { const d = cs[r.code]; if (!d || !d.mg || !r.mg || !r.v20) continue; const v = mgV(mgX(r)), h = mgUSVG(d, 600, 10, null), g = k => (h.match(new RegExp('data-' + k + '="(\\\\w*)"')) || [])[1];
-        if (!v || !h) continue; n++; if (g('buy') !== v.k || g('hold') !== v.hk) bad.push([r.code, v.k + '/' + v.hk, g('buy') + '/' + g('hold')]); }
+        if (!v || !h) continue; n++; if (g('buy') !== v.k || (mgHo() ? g('hold') : v.hk) !== v.hk) bad.push([r.code, v.k + '/' + v.hk, g('buy') + '/' + g('hold')]); }
       return [n, bad]; }""")
     assert n > 50 and not bad, bad
 
@@ -964,7 +1033,7 @@ def test_recommend_jp(page, base_url):
     page.locator("#recbar summary").click()
     assert "2023年からは" in page.locator("#recbar details").inner_text()
     li = page.locator("#recbar li").all_inner_texts()
-    assert len(li) == 7 and "月足が上向きでない" in li[0] and "信用が重い" in li[5] and "信用が重い" in li[6]
+    assert len(li) == 7 and "月足が上向きでない" in li[0] and "信用 避ける" in li[5] and "信用 避ける" in li[6]
     assert page.locator("#tvc").inner_text() == "TradingViewへ（5）"
 
 

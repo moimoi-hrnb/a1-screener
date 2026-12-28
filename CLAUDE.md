@@ -8,9 +8,11 @@ TradingView の Pine「A1」と同じ判定を Python で再現し、日本株�
 - `docs/data/<市場>_map.json` … 「地図」のデータ（業種・テーマの強さ×資金の向き、13週分）。`run.py` の `map_data` が書く。根拠は `research/map_summary.md`
 - `src/b24.py` … チャートの出来高の段。TradingView の Pine「B24」と同じ式（片方だけ変えない）。`run.py` の `chart_data` が使う
 - `src/research_margin6.py` … 信用の判定（追い風・避ける・手放し）の検証。毎月動き、`docs/data/margin_verdict.json` を書く。定義は `docs/index.html` の `mgV` と同じにする（片方だけ変えない）
+- 信用の判定は、検証で合格（pass）したものだけを使う（いまは「避ける」だけ）。チャート・判定のメモ・列・絞り込み（`mvf`）・おすすめ・お気に入りの知らせは、すべて `mgV` と `mgOn` を使い、言葉は `MGVL` の1つにそろえる。別の言い方を足さない
+- `src/splits.py` … 日本株の株式分割の一覧（`docs/data/jp_splits.json`）。信用残は申込日の株数なので、分割後の出来高と比べる前に今の株数へ直す（検証は `research_margin3.load_adj`、サイトのデータは `run.py`、過去10年分は `index.html` の `spAdj`）
 - `src/research_pick.py` … 「おすすめ」ボタンの条件と順番の検証。結果は `research/pick_summary.md`。条件と順番は `docs/index.html` の `recNo`・`recCmp` と同じにする（片方だけ変えない）
 - `src/research_presets.py` … 目的別のおすすめ（スキャルピング・デイトレ・中期・長期）の検証。結果は `research/presets_summary.md`。条件と順番は `docs/index.html` の `PS` と同じにする（片方だけ変えない）
-- 検証では、Yahoo の過去の出来高・株価が分割後の値に直されている点に注意する。信用残（当時の株数）と比べるときは戻す（`src/research_splitcheck.py`）。過去の株価の高い・安いは条件に使わない
+- 検証では、Yahoo の過去の出来高・株価が分割後の値に直されている点に注意する。信用残（当時の株数）と比べるときは戻す（`src/splits.py`）。過去の株価の高い・安いは条件に使わない
 - `src/need_update.py` … 定期実行のとき、更新が必要な市場だけを選ぶ
 - `docs/index.html` … サイト本体（1ファイル）。`docs/data/` はサイトが読むデータ
 - お気に入り（`index.html` の `FAV`）は、見ている人のブラウザ（localStorage `a1fav`）だけに保存する。リポジトリや `docs/` に銘柄の一覧を置かない

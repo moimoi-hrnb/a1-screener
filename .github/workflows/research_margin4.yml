@@ -26,6 +26,8 @@ jobs:
           if [ "$n" -lt 100 ]; then git fetch -q origin jqm-jp && git show origin/jqm-jp:_raw.txt > /tmp/_raw.txt && python src/jquants_margin.py --restore /tmp/_raw.txt || true; fi
       - uses: actions/cache/restore@v4
         with: {path: build/pxcache, key: "px-${{ github.run_id }}", restore-keys: "px-"}
+      - run: python src/splits.py --full   # v173：株式分割の一覧を取り直す（margin5・6 もこれを使う）
+        continue-on-error: true
       - run: python src/research_margin4.py
       - uses: actions/cache/save@v4
         if: always()
@@ -34,6 +36,6 @@ jobs:
         if: always()
         run: |
           git config user.name "a1-bot"; git config user.email "a1-bot@users.noreply.github.com"
-          git add research/margin4_eval.md docs/data/margin_rules.json || true
+          git add research/margin4_eval.md docs/data/margin_rules.json docs/data/jp_splits.json || true
           git diff --cached --quiet || git commit -m "research: 信用残10年 $(date -u +%F)"
           for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done

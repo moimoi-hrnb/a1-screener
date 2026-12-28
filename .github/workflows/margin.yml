@@ -25,13 +25,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install requests pdfplumber
+      - run: pip install requests pdfplumber "yfinance>=0.2.50" "pandas>=2.1" "numpy>=1.26"
       - run: python src/margin_fetch.py ${{ inputs.dump && '--dump' || '' }}
+      - run: python src/splits.py   # v173：株式分割の一覧（直近1か月の分を足す）
+        continue-on-error: true
+        timeout-minutes: 12
       - name: commit
         id: commit
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A data/margin_jp.json data/margin_weekly_jp.json research/margin 2>/dev/null || true
+          git add -A data/margin_jp.json data/margin_weekly_jp.json docs/data/jp_splits.json research/margin 2>/dev/null || true
           if git diff --cached --quiet; then echo "new=0" >> $GITHUB_OUTPUT; else git commit -m "margin: 銘柄別信用取引残高 $(date -u +%F)" && for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done; echo "new=1" >> $GITHUB_OUTPUT; fi
       # v138：新しい信用残が入ったら、すぐ日本株のサイトを計算し直す（16:07 の回は前の日の分のままなので、1日遅れを無くす）
       - name: rebuild site
