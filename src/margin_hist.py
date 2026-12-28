@@ -185,11 +185,11 @@ def diffs(lines):
 
 def parse_any(lines):
     """2026年9月からの日々の形式（margin_fetch.parse）か、それまでの週末の形式
-    （「B 銘柄名 普通株式 13010 JP… 売残 前週比 買残 前週比 …」）を読む。返り値：{コード4桁: [売残, 買残]}"""
+    （「B 銘柄名 普通株式 13010 JP… 売残 前週比 買残 前週比 …」）を読む。返り値：{コード4桁: [売残, 買残]}。日々の形式は [売残, 買残, 売残（制度）, 買残（制度）, 売りの平均建値, 買いの平均建値]"""
     from margin_fetch import parse, TOK
     r = parse(lines)
     if len(r) >= 500:
-        return {k: v[:2] for k, v in r.items()}
+        return r
     out = {}
     num = lambda s: int(s.replace("▲", "-").replace(" ", "").replace(",", ""))  # noqa: E731
     for ln in lines:
