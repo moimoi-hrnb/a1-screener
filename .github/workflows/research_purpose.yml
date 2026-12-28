@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [purpose-presets]
-    paths: ["src/research_purpose*.py", ".github/workflows/research_purpose.yml"]
+    paths: ["src/research_purpose*.py", "src/research_splitcheck.py", ".github/workflows/research_purpose.yml"]
 permissions:
   contents: write
 concurrency: {group: research-purpose, cancel-in-progress: true}
@@ -27,7 +27,9 @@ jobs:
           if [ "$n" -lt 100 ]; then git fetch -q origin jqm-jp && git show origin/jqm-jp:_raw.txt > /tmp/_raw.txt && python src/jquants_margin.py --restore /tmp/_raw.txt || true; fi
       - uses: actions/cache/restore@v4
         with: {path: build/purpose, key: "purpose1-${{ github.run_id }}", restore-keys: "purpose1-"}
-      - run: python src/research_purpose2.py
+      - uses: actions/cache/restore@v4
+        with: {path: build/pxcache, key: "px-${{ github.run_id }}", restore-keys: "px-"}
+      - run: python src/research_splitcheck.py
       - uses: actions/cache/save@v4
         if: always()
         with: {path: build/purpose, key: "purpose1-${{ github.run_id }}"}
