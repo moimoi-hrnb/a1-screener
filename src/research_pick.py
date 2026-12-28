@@ -9,7 +9,7 @@ GitHub Actions（research_pick.yml）から実行。結果は research/pick_summ
   米国株  月足パラボリックも月足の雲も上向きでない／週足が Stage 2 でない／ADR 8%以上
 （米国株の「AVWAP の安値の帯の上だけ」は、ほかの条件のあとでは約27,000回のうち16回しか変わらないので入れない）
 順番
-  日本株  信用の判定が追い風 → ★ → ADR が 2.5% に近い
+  日本株  ★ → ADR が 2.5% に近い（v172：信用の追い風を先にするのはやめた。効果は株式分割による見かけのものだった：research/purpose_split.md）
   米国株  ATR倍が高い
 信用残は2016年12月から。それより前は信用の条件なしで見る。差の±は月ごとに束ねた標準誤差。
 """
@@ -59,6 +59,12 @@ def credit(d):
     cols = [c for c in S.columns if c in C.columns]
     S, B = S[cols].astype(float), B[cols].astype(float)
     g = d[d["date"] >= "2017-01-20"].reset_index(drop=True)
+    # 信用残は当時の株数のまま、Yahoo の過去の出来高は分割後の株数。出来高を当時の株数に戻す（research_splitcheck.py。戻さないと、あとで分割した銘柄が「追い風」に見える）
+    import research_splitcheck as SC
+    SP, _ = SC.splits([f"{c}.T" for c in cols])
+    for c in cols:
+        for d_, r_ in SP.get(f"{c}.T", pd.Series(dtype=float)).items():
+            V.loc[V.index < d_, c] /= float(r_)
     X = M5.state_at(S, B, V.rolling(20, min_periods=15).mean(), C.rolling(50, min_periods=40).mean(), C, g["date"], [t[:-2] for t in g["tic"]])
     g["cr"] = M6.verdict(X).where(X["sd"].notna() & (X["s"] + X["b"] > 0), "").to_numpy()
     print("信用あり", (g["cr"] != "").mean(), g["cr"].value_counts().to_dict())
@@ -111,8 +117,8 @@ def main():
         g = credit(jp)
         ng, up = (lambda d: d["cr"] == "ng"), (lambda d: d["cr"] == "ok")
         table(g, PM, {"信用なし": (ok, lambda d: (~d["star"]) * 100 + adr(d)),
-                      "避けるを外す": (lambda d: ok(d) & ~ng(d), lambda d: (~d["star"]) * 100 + adr(d)),
-                      "サイトの形（避けるを外す・追い風→★→ADR）": (lambda d: ok(d) & ~ng(d), lambda d: (~up(d)) * 1e4 + (~d["star"]) * 100 + adr(d)),
+                      "サイトの形（避けるを外す・★→ADR）": (lambda d: ok(d) & ~ng(d), lambda d: (~d["star"]) * 100 + adr(d)),
+                      "追い風を先に（避けるを外す・追い風→★→ADR）": (lambda d: ok(d) & ~ng(d), lambda d: (~up(d)) * 1e4 + (~d["star"]) * 100 + adr(d)),
                       "★→追い風→ADR": (lambda d: ok(d) & ~ng(d), lambda d: (~d["star"]) * 1e4 + (~up(d)) * 100 + adr(d)),
                       "追い風だけ": (lambda d: ok(d) & up(d), lambda d: (~d["star"]) * 100 + adr(d))}, L, "2017年から（信用の条件あり）")
     L.append("## 米国株")
