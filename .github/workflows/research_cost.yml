@@ -27,12 +27,6 @@ jobs:
           if [ "$n" -lt 100 ]; then git fetch -q origin jqm-jp && git show origin/jqm-jp:_raw.txt > /tmp/_raw.txt && python src/jquants_margin.py --restore /tmp/_raw.txt || true; fi
       - uses: actions/cache/restore@v4
         with: {path: build/pxcache, key: "px-${{ github.run_id }}", restore-keys: "px-"}
-      - uses: actions/cache/restore@v4
-        with: {path: build/mhist, key: "mhist-${{ github.run_id }}", restore-keys: "mhist-"}
-      - run: python src/margin_fetch.py
-      - run: python src/margin_hist.py && python src/margin_hist.py --parse
-        continue-on-error: true
-        timeout-minutes: 40
       - run: python src/research_cost.py
       - uses: actions/cache/save@v4
         if: always()

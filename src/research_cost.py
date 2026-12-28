@@ -130,7 +130,7 @@ def main():
     R += ["## ① 推定の精度", "", "| 残高 | k | 含み益の抜けやすさ | 合わせた日：評価損益率のずれの中央値・相関 | 確かめた日：ずれの中央値・相関・向き（含み益か損か）の一致 |", "|---|---|---|---|---|"]
     for side, Q in (("pb", B), ("ps", S)):
         res = []
-        for k in (.005, .01, .02, .03, .05, .08, .12, .2, .3):
+        for k in (.0003, .0006, .001, .0015, .002, .003, .005, .01, .02, .05):
             for w in (0., .3, .6):
                 e = cost(Q.to_numpy(), vol, p, k, w)
                 z = err(e, side, fitd)
@@ -211,6 +211,38 @@ def main():
             v = b[(b.index.year >= a) & (b.index.year < z)]
             c.append(f"{v.mean():+.2f}（t{M5.nw_t(v.to_numpy(), 12):+.1f}）")
         R.append(f"| {name} | " + " | ".join(c) + " |")
+    R.append("")
+
+    # ③-2 見方を1つずつ。er＝勢い（③の5つ）を毎週の回帰で差し引いた残り
+    er = pd.Series(np.nan, index=A.index)
+    for d, q in Z.groupby("d"):
+        if len(q) >= 200:
+            M = np.column_stack([np.ones(len(q))] + [q["z_" + c] for c in F] + [q["z_" + c] ** 2 for c in F])
+            y_ = q["e60"].to_numpy()
+            er.loc[q.index] = y_ - M @ np.linalg.lstsq(M, y_, rcond=None)[0]
+    A["er"] = er
+    Eb, Es, Bn, Sn = E["pb"], E["ps"], B.to_numpy(), S.to_numpy()
+    k4 = np.maximum(kk - 4, 0)
+    with np.errstate(all="ignore"):
+        dc, db, ds = Eb[kk, jj] / Eb[k4, jj] - 1, Bn[kk, jj] / Bn[k4, jj] - 1, Sn[kk, jj] / Sn[k4, jj] - 1
+        PL = (Cn[ip] / Eb - 1) * 100
+    worst = pd.DataFrame(PL).rolling(13, min_periods=6).min().shift(1).to_numpy()[kk, jj]
+    prev = PL[k4, jj]
+    ng = (A["sd"] >= 1) | (A["bd"] >= 5)
+    T = {"買い方の含み損 10%以上": A["pl"] <= -10, "買い方の含み損 20%以上": A["pl"] <= -20,
+         "含み損10%以上 × 買残1日分以上": (A["pl"] <= -10) & (A["bd"] >= 1), "含み損10%以上 × 買残2日分以上": (A["pl"] <= -10) & (A["bd"] >= 2), "含み損10%以上 × 買残3日分以上": (A["pl"] <= -10) & (A["bd"] >= 3),
+         "含み損10%以上 × 買残1日分未満": (A["pl"] <= -10) & (A["bd"] < 1),
+         "「避ける」以外で、含み損10%以上": ~ng & (A["pl"] <= -10), "「避ける」以外で、含み損10%以上 × 買残2〜5日分": ~ng & (A["pl"] <= -10) & (A["bd"] >= 2), "「避ける」以外で、含み損20%以上": ~ng & (A["pl"] <= -20),
+         "「避ける」で、含み損10%以上": ng & (A["pl"] <= -10), "「避ける」で、含み損10%未満か含み益": ng & (A["pl"] > -10), "「避ける」で、買残5日分以上 × 含み益": (A["bd"] >= 5) & (A["pl"] > 0),
+         "買い下がり（4週で平均建値3%以上低下 × 買残が増）": pd.Series((dc <= -.03) & (db > 0), index=A.index), "損切りが進む（4週で平均建値3%以上低下 × 買残が10%以上減）": pd.Series((dc <= -.03) & (db <= -.1), index=A.index),
+         "含み損が消えた（13週のうちに10%以上の含み損 → いま0%以上、4週前はマイナス）": pd.Series((worst <= -10) & (A["pl"].to_numpy() >= 0) & (prev < 0), index=A.index),
+         "同・買残1日分以上": pd.Series((worst <= -10) & (A["pl"].to_numpy() >= 0) & (prev < 0), index=A.index) & (A["bd"] >= 1),
+         "売り方の含み損10%以上": A["ps"] <= -10, "売り方の含み損10%以上 × 売残1日分以上": (A["ps"] <= -10) & (A["sd"] >= 1), "売り方の含み損10%以上 × 売残が4週で増": (A["ps"] <= -10) & pd.Series(ds > .1, index=A.index) & (A["sd"] >= .1),
+         "売り長 × 売り方の含み損10%以上": (A["ps"] <= -10) & (A["b"] < A["s"])}
+    R += ["## ③-2 見方を1つずつ（全銘柄）", "", "| 見方 | 割合 | 20日後 全期間 | 60日後 " + "／".join(q[0] for q in P3[:3]) + " | 全期間 | 勝った割合 | 勢いを差し引いた60日後 " + "／".join(q[0] for q in P3[:3]) + " | 全期間 |", "|---|---|---|---|---|---|---|---|"]
+    for n_, m in T.items():
+        m = m.fillna(False).astype(bool)
+        R.append(f"| {n_} | {m.mean() * 100:.1f}% | {f(M5.st(A, m, 'e20', *P3[3][1:], 4))} | " + "／".join(f(M5.st(A, m, "e60", a, z, 12)) for _, a, z in P3[:3]) + f" | {f(M5.st(A, m, 'e60', *P3[3][1:], 12))} | {A.loc[m & A['e60'].notna(), 'w60'].mean():.0f}% | " + "／".join(f(M5.st(A, m, "er", a, z, 12)) for _, a, z in P3[:3]) + f" | {f(M5.st(A, m, 'er', *P3[3][1:], 12))} |")
     R.append("")
 
     # ④ A1
