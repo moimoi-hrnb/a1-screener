@@ -2,9 +2,6 @@ name: research_purpose
 # 目的別おすすめ（スキャルピング・デイトレ・スイング・中期・長期）の検証。出すのは集計した数字だけ
 on:
   workflow_dispatch:
-  push:
-    branches: [purpose-presets]
-    paths: ["src/research_purpose*.py", "src/research_splitcheck.py", ".github/workflows/research_purpose.yml"]
 permissions:
   contents: write
 concurrency: {group: research-purpose, cancel-in-progress: true}

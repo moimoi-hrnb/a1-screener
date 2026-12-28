@@ -957,7 +957,7 @@ def test_recommend_jp(page, base_url):
     rows = [{"adr": 4}, {"adr": 2.6}, {"star": 1, "adr": 5}, {"sd": 0.05, "bd": 0.5, "adr": 6},           # 0〜3 残る
             {"mpA": 0, "mpB": 0}, {"adr": 8}, {"atrx": 10}, {"up": 10}, {"vol": 5}, {"sd": 1.1}, {"bd": 5.5},  # 4〜10 外す
             {"mpA": 0, "mpB": 2, "adr": 7.9}, {"judge": 3}, {"mcap": 500}]                                    # 11 残る（雲だけ上向き）、12・13 は候補でない
-    assert _recommend(page, base_url, "jp", rows) == ["T3", "T2", "T1", "T0", "T11"]   # 追い風 → ★ → ADR が 2.5 に近い
+    assert _recommend(page, base_url, "jp", rows) == ["T2", "T1", "T0", "T3", "T11"]   # ★ → ADR が 2.5 に近い（信用の追い風は順番に使わない）
     assert page.locator("#recchip").inner_text() == "おすすめ 5"
     bar = page.locator("#recbar").inner_text()
     assert "買う候補 12 のうち、おすすめ 5" in bar and "外した候補 7" in bar
@@ -1046,3 +1046,51 @@ def test_my_conditions_broken_storage_is_ignored(page, base_url):
     _board(page, base_url, "jp")
     page.locator('.chip[data-j="my0"]').click()
     assert page.locator("#mybar").is_visible()
+
+
+# ───────────── v172：目的別の「おすすめ」 ─────────────
+def _purpose(page, k):
+    page.locator(f'#recbar [data-rp="{k}"]').click()
+    return _codes(page)
+
+
+def test_purpose_presets_jp(page, base_url):
+    base = {"judge": 0, "h52": 0.8, "d25": 2, "tvr": 1, "r20": 5, "secR3": 0.5, "mCloud": 2, "up": 1}
+    rows = [{**base, "tv": 100, "adr": 5}, {**base, "tv": 900, "adr": 7}, {**base, "tv": 99, "adr": 9}, {**base, "tv": 500, "adr": 3.9},         # 0〜3 スキャ：0・1
+            {**base, "h52": 0.5, "tv": 5}, {**base, "h52": 0.5, "tv": 9}, {**base, "h52": 0.5, "up": 3}, {**base, "h52": 0.5, "adr": 2.9},   # 4〜7 デイトレ：4・5
+            {**base, "judge": 1, "h52": 0.96, "adr": 2, "vol": 1.2, "d25": 3}, {**base, "judge": 1, "h52": 0.96, "adr": 2, "vol": 0.6, "d25": 1},   # 8・9 中期・長期
+            {**base, "judge": 1, "h52": 0.96, "adr": 2, "bd": 6}, {**base, "judge": 1, "h52": 0.96, "adr": 2, "mcap": 299},   # 10・11 信用が重い・小さい
+            {**base, "h52": 0.96, "adr": 2, "d25": 9}, {**base, "h52": 0.96, "adr": 2, "mCloud": 1}, {**base, "judge": 1, "h52": 0.96, "adr": 2, "atrx": 10}]   # 12 長期だけ・13 雲の中・14 伸びすぎ
+    assert _recommend(page, base_url, "jp", rows) == []
+    got = _purpose(page, "sc")
+    assert got[0] == "T1" and "T0" in got and "T2" not in got and "T3" not in got
+    assert _purpose(page, "dy") == ["T5", "T4"]
+    assert "前日の高値を超えたら" in page.locator("#recbar").inner_text()
+    assert _purpose(page, "md") == ["T9", "T8"]
+    assert _purpose(page, "lg") == ["T12", "T8", "T9"]
+    assert page.locator("#recchip").inner_text() == "おすすめ（長期） 3" and page.locator("#tvc").inner_text() == "TradingViewへ（3）"
+    page.reload()                                          # 選んだ目的は覚えている
+    page.wait_for_selector("#body a[data-code]")
+    assert "おすすめ（長期）" in page.locator("#recchip").inner_text()
+
+
+def test_purpose_presets_us(page, base_url):
+    base = {"judge": 0, "h52": 0.8, "d25": 2, "tvr": 1, "r20": 5, "secR3": 0.9, "mCloud": 2, "mcap": 50, "fjR": None}
+    rows = [{**base, "h52": 0.96, "r20": 3}, {**base, "h52": 0.96, "r20": 9}, {**base, "h52": 0.96, "secR3": 0.59}, {**base, "h52": 0.96, "mcap": 9},
+            {**base, "judge": 1, "atrx": 2}, {**base, "judge": 1, "atrx": 6}, {**base, "judge": 0, "fj": 4, "fjR": 1, "atrx": 1}, {**base, "judge": 0, "fj": 4, "fjR": 2}]
+    _recommend(page, base_url, "us", rows)
+    assert _purpose(page, "md") == ["T1", "T0"]
+    assert _purpose(page, "lg") == ["T5", "T4", "T6"]      # 恐怖指数だけの見送りは入れる。地合いの見送りは入れない
+
+
+def test_purpose_preset_as_base_of_my_condition(page, base_url):
+    """長期を見ているときに「＋ 自分の条件」→ 範囲は長期。390px でも横にはみ出さない"""
+    page.set_viewport_size({"width": 390, "height": 844})
+    _board(page, base_url, "jp")
+    page.locator("#recchip").click()
+    codes = _purpose(page, "lg")
+    assert page.evaluate("() => document.documentElement.scrollWidth <= innerWidth")
+    page.locator("#myadd").click()
+    assert page.locator("#myb").input_value() == "r-lg" and _codes(page) == codes
+    page.locator("#mysv").click()
+    assert page.locator('.chip[data-j="my0"]').inner_text() == f"自分の条件1 {len(codes)}"
