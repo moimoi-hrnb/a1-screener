@@ -167,7 +167,9 @@ def main():
     hi = C.rolling(252, min_periods=120).max().to_numpy()
     m50 = C.rolling(50, min_periods=40).mean().to_numpy()
     A["h52"], A["d50"] = c0 / hi[i0, jj], c0 / m50[i0, jj] - 1
+    A["_j"], A["_k"] = jj, kk
     A = A[A["d"] >= "2017-06-01"].reset_index(drop=True)
+    jj, kk = A["_j"].to_numpy(), A["_k"].to_numpy()
 
     def tab(col, title, base=None):
         R.extend([f"### {title}", "", "| 区分 | 割合 | 20日後 全期間 | 60日後 " + "／".join(q[0] for q in P3[:3]) + " | 60日後 全期間 | 似た銘柄に勝った割合 |", "|---|---|---|---|---|---|"])
