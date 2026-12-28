@@ -1,6 +1,6 @@
 """信用の平均建値（買・売）は支持・抵抗として効くか。AVWAP との比べ。
 
-平均建値は research_cost.py の推定（10年分の残高と出来高から。実際の数字とのずれは中央値で約3.5%）。AVWAP はサイトと同じ自動の起点（前回高値・前回安値）の帯。
+平均建値は cost_est.py の推定（10年分の残高と出来高から。実際の数字とのずれは中央値で買い2.7%・売り2.1%。research/cost3_eval.md）。AVWAP はサイトと同じ自動の起点（前回高値・前回安値）の帯。
 値の作り方は margin5・research_cost と同じ：同じ日・同じ売買代金の大きさの銘柄との差。「勢いを差し引いた」も research_cost の③と同じ。
 上抜け・下抜け＝4週前と今で、株価と線の上下が入れ替わった。
 出力：research/cost2_eval.md（集計した数字だけ）
@@ -17,10 +17,10 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import research_cost as K  # noqa: E402
+import research_cost3 as K3  # noqa: E402
 from research_avwap import avwap_feats  # noqa: E402
 
 M5, P3, f, fc = K.M5, K.P3, K.f, K.fc
-KB, KS = .005, .002   # research_cost の①で選ばれた値
 G: dict = {}
 
 
@@ -41,7 +41,7 @@ def conds(Q):
     p, b, s, h, l = (Q[k] for k in ("c", "pb", "ps", "ah", "al"))
     p4, b4, s4, h4, l4 = (Q[k + "4"] for k in ("c", "pb", "ps", "ah", "al"))
     ab, as_, ah, al = p >= b, p >= s, p >= h, p >= l
-    T = {"株価が 平均建値（買）より上": ab, "株価が 平均建値（買）より下": p < b, "平均建値（買）を上抜け": ab & (p4 < b4), "平均建値（買）を下抜け": (p < b) & (p4 >= b4), "平均建値（買）のすぐ上（0〜3%）": ab & (p < b * 1.03), "平均建値（買）のすぐ下（0〜3%）": (p < b) & (p >= b * .97),
+    T = {"株価が 平均建値（買）より上": ab, "株価が 平均建値（買）より下": p < b, "買い方の含み損10%以上": p <= b * .9, "買い方の含み損20%以上": p <= b * .8, "買い方の含み益10%以上": p >= b * 1.1, "売り方の含み損10%以上": p >= s * 1.1, "平均建値（買）を上抜け": ab & (p4 < b4), "平均建値（買）を下抜け": (p < b) & (p4 >= b4), "平均建値（買）のすぐ上（0〜3%）": ab & (p < b * 1.03), "平均建値（買）のすぐ下（0〜3%）": (p < b) & (p >= b * .97),
          "株価が 平均建値（売）より上": as_, "株価が 平均建値（売）より下": p < s, "平均建値（売）を上抜け": as_ & (p4 < s4), "平均建値（売）を下抜け": (p < s) & (p4 >= s4),
          "買・売の両方より上": ab & as_, "買・売の両方より下": (p < b) & (p < s),
          "株価が AVWAP（高値起点）より上": ah, "株価が AVWAP（高値起点）より下": p < h, "AVWAP（高値起点）を上抜け": ah & (p4 < h4), "株価が AVWAP（安値起点）より上": al, "株価が AVWAP（安値起点）より下": p < l, "AVWAP（安値起点）を下抜け": (p < l) & (p4 >= l4),
@@ -54,7 +54,7 @@ def main():
     S, B, X = K.load_px()
     C, V = X["close"], X["volume"]
     vol, pw, _ = K.weekly(S, C, X["high"], X["low"], V)
-    Eb, Es = K.cost(B.to_numpy(), vol, pw, KB), K.cost(S.to_numpy(), vol, pw, KS)
+    Eb, Es = K3.estimate(S.index, list(C.columns), vol, pw)
     G["X"] = X
     with Pool(os.cpu_count()) as pool:
         R_ = dict(pool.map(av, list(C.columns), chunksize=16))

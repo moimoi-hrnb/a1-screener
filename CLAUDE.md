@@ -12,6 +12,7 @@ TradingView の Pine「A1」と同じ判定を Python で再現し、日本株�
 - `src/splits.py` … 日本株の株式分割の一覧（`docs/data/jp_splits.json`）。信用残は申込日の株数なので、分割後の出来高と比べる前に今の株数へ直す（検証は `research_margin3.load_adj`、サイトのデータは `run.py`、過去10年分は `index.html` の `spAdj`）
 - 信用の平均建値（v174）… JPX の信用残の「金額」÷株数。`margin_fetch.parse` が読み、`data/margin_*_jp.json` の5・6番目（売り・買い）に入る。検証は `src/research_cost.py`（`research/cost_eval.md`、毎月）。含み損は株価が弱いことでほとんど説明できるので、判定・おすすめには使わず、数字を見せるだけ（「避ける」×含み損10%以上だけ赤）
 - 平均建値の線（買・売、v176）と買残・売残の重ね（v175）は見せるだけ。平均建値の上下・上抜け、買残と売残の交差は、10年の検証で買い・売りの合図にならなかった（`research/cost2_eval.md`・`research/cross_eval.md`）。判定・おすすめに足さない
+- 平均建値の過去分（v177）… 銘柄別の「金額」は 2026-09-25 申込分より前はどこにも無い（JPX・J-Quants・有料データとも。`research/margin/cost_probe.md`）。9/25〜12/25 は J-Quants の実際の数字、その前は推定（`src/cost_est.py`、決め方は `research/cost_prm.json`、精度は `research/cost3_eval.md`）。どちらも暗号化して jqm-jp の `a_コード.txt` に置き、合言葉で開いたときだけ線を出す。推定は点線にし、実際の数字と混ぜない
 - `src/research_pick.py` … 「おすすめ」ボタンの条件と順番の検証。結果は `research/pick_summary.md`。条件と順番は `docs/index.html` の `recNo`・`recCmp` と同じにする（片方だけ変えない）
 - `src/research_presets.py` … 目的別のおすすめ（スキャルピング・デイトレ・中期・長期）の検証。結果は `research/presets_summary.md`。条件と順番は `docs/index.html` の `PS` と同じにする（片方だけ変えない）
 - 検証では、Yahoo の過去の出来高・株価が分割後の値に直されている点に注意する。信用残（当時の株数）と比べるときは戻す（`src/splits.py`）。過去の株価の高い・安いは条件に使わない

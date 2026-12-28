@@ -1,0 +1,58 @@
+name: research_cost3
+# 平均建値を過去へさかのぼる推定の検証（src/research_cost3.py）
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: {group: jquants, cancel-in-progress: false}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt scikit-learn cryptography pdfplumber
+      - uses: actions/cache/restore@v4
+        with: {path: build/jq, key: "jq-${{ github.run_id }}", restore-keys: "jq-"}
+      - name: restore from the encrypted copy if the cache is gone
+        env:
+          TAISYAKU_PASS: ${{ secrets.TAISYAKU_PASS }}
+        run: |
+          n=$(ls build/jq/margin 2>/dev/null | wc -l)
+          if [ "$n" -lt 100 ]; then git fetch -q origin jqm-jp && git show origin/jqm-jp:_raw.txt > /tmp/_raw.txt && (git show origin/jqm-jp:_est.txt > /tmp/_est.txt || rm -f /tmp/_est.txt) && python src/jquants_margin.py --restore /tmp/_raw.txt || true; fi
+      - uses: actions/cache/restore@v4
+        with: {path: build/pxcache, key: "px-${{ github.run_id }}", restore-keys: "px-"}
+      - name: J-Quants の金額（一般・制度別）
+        continue-on-error: true
+        env:
+          JQUANTS_API_KEY: ${{ secrets.JQUANTS_API_KEY }}
+          TAISYAKU_PASS: ${{ secrets.TAISYAKU_PASS }}
+        run: python src/jquants_margin.py --values
+      - run: python src/research_cost3.py
+      - name: 暗号化（実際の平均建値と推定）
+        env:
+          TAISYAKU_PASS: ${{ secrets.TAISYAKU_PASS }}
+        run: python src/jquants_margin.py --publish-only
+      - uses: actions/cache/save@v4
+        with: {path: build/jq, key: "jq-${{ github.run_id }}"}
+      - name: push encrypted
+        run: |
+          if [ -d build/jqm_pub ]; then
+            cd build/jqm_pub && git init -q && git checkout -q -b jqm-jp && git add -A
+            git -c user.name=a1-bot -c user.email=a1-bot@users.noreply.github.com commit -qm "信用残（J-Quants、暗号化） $(date -u +%F)"
+            git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" jqm-jp
+            cd ../.. && rm -rf build/jqm_pub
+          fi
+      - run: python src/research_cost2.py
+      - uses: actions/cache/save@v4
+        if: always()
+        with: {path: build/pxcache, key: "px-${{ github.run_id }}"}
+      - name: commit
+        if: always()
+        run: |
+          git config user.name "a1-bot"; git config user.email "a1-bot@users.noreply.github.com"
+          git add research/cost3_eval.md research/cost2_eval.md || true
+          git diff --cached --quiet || git commit -m "research: 平均建値を過去へさかのぼる推定の検証 $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done

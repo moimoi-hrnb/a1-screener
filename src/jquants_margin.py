@@ -4,7 +4,8 @@
 ・J-Quants のデータは個人の利用に限るので、生データは Actions のキャッシュ（build/jq/）にだけ置き、リポジトリには置かない。
   サイト用は合言葉（Secret「TAISYAKU_PASS」、日証金と同じ）で暗号化して orphan ブランチ jqm-jp に置く（--publish）
 ・--probe：1日分だけ取って、返ってくる項目名を出す（中身の数字は出さない）
-出力：build/jq/margin/{YYYY-MM-DD}.json（{コード: [売残, 買残, 売残一般, 売残制度, 買残一般, 買残制度]}）"""
+出力：build/jq/margin/{YYYY-MM-DD}.json（{コード: [売残, 買残, 売残一般, 売残制度, 買残一般, 買残制度(, 金額：売残, 買残, 売残一般, 売残制度, 買残一般, 買残制度)]}）。金額は 2026-09-25 申込分から（J-Quants の仕様。それより前はどこにも無い）
+・--values：金額がまだ入っていない日（2026-09-25 以降）だけ取り直して、控えを暗号化して置く"""
 from __future__ import annotations
 
 import base64
@@ -71,7 +72,8 @@ def pickcols(rec):
         return None
     return [f("ShrtVol", "ShortMarginTradeVolume"), f("LongVol", "LongMarginTradeVolume"),
             f("ShrtNegVol", "ShortNegotiableMarginTradeVolume"), f("ShrtStdVol", "ShortStandardizedMarginTradeVolume"),
-            f("LongNegVol", "LongNegotiableMarginTradeVolume"), f("LongStdVol", "LongStandardizedMarginTradeVolume")]
+            f("LongNegVol", "LongNegotiableMarginTradeVolume"), f("LongStdVol", "LongStandardizedMarginTradeVolume")] + (
+        [f(x) for x in ("ShrtVal", "LongVal", "ShrtNegVal", "ShrtStdVal", "LongNegVal", "LongStdVal")] if f("LongVal") is not None or f("ShrtVal") is not None else [])   # v177：金額（約定代金、2026-09-25 申込分から）
 
 
 def dates():
@@ -110,6 +112,10 @@ def restore(path):
     for d, rec in js.items():
         json.dump(rec, open(os.path.join(DIR, f"{d}.json"), "w"), separators=(",", ":"))
     print("restored days", len(js))
+    e = os.path.join(os.path.dirname(path), "_est.txt")   # v177：平均建値の推定
+    if os.path.exists(e):
+        b = base64.b64decode(open(e).read())
+        json.dump(json.loads(gzip.decompress(A.decrypt(b[:12], b[12:], None))), open(os.path.join(ROOT, "build", "jq", "est.json"), "w"), separators=(",", ":"))
 
 
 def main():
@@ -137,6 +143,13 @@ def main():
         return
     have = {f[:10] for f in os.listdir(DIR)}
     todo = [d for d in dates() if str(d) not in have or d >= dt.date.today() - dt.timedelta(days=10)]
+    if "--values" in sys.argv:
+        def noval(d):
+            try:
+                return not any(len(v) >= 12 for v in json.load(open(os.path.join(DIR, f"{d}.json"))).values())
+            except (OSError, ValueError):
+                return True
+        todo = [d for d in dates() if d >= dt.date(2026, 9, 25) and noval(d)]
     print("dates to fetch", len(todo), flush=True)
     n = 0
     for d in todo:
@@ -163,6 +176,8 @@ def main():
         time.sleep(0.4)
     days = sorted(f[:10] for f in os.listdir(DIR) if os.path.getsize(os.path.join(DIR, f)) > 5)
     print("margin days", len(days), days[:1], days[-1:], "new", n)
+    vd = [d for d in days if d >= "2026-09-25" and any(len(v) >= 12 for v in json.load(open(os.path.join(DIR, f"{d}.json"))).values())]
+    print("days with value", len(vd), vd[:1], vd[-1:])
     if "--publish" in sys.argv:
         publish(days)
 
@@ -188,6 +203,25 @@ def publish(days):
         raw = gzip.compress(json.dumps(rows, separators=(",", ":")).encode())
         iv = os.urandom(12)
         open(os.path.join(out, f"{c}.txt"), "w").write(base64.b64encode(iv + A.encrypt(iv, raw, None)).decode())
+    # v177：平均建値。a_{コード}.txt＝{"r": 実際 [[日付, 売り, 買い]], "e": 推定 [[日付, 売り, 買い]]}（当時の株数での値段。推定は research_cost3.py が build/jq/est.json に書く）
+    av = {}
+    for d in days:
+        if d < "2026-09-25":
+            continue
+        for c, v in json.load(open(os.path.join(DIR, f"{d}.json"))).items():
+            if len(v) >= 8:
+                q = [float(f"{x / n:.5g}") if x and n else None for x, n in ((v[6], v[0]), (v[7], v[1]))]
+                if any(q):
+                    av.setdefault(c, {"r": [], "e": []})["r"].append([d.replace("-", "")[2:], *q])
+    ef = os.path.join(ROOT, "build", "jq", "est.json")
+    est = json.load(open(ef)) if os.path.exists(ef) else {}
+    for c, e in est.items():
+        av.setdefault(c, {"r": [], "e": []})["e"] = e
+    for c, o in list(av.items()) + ([("_est", est)] if est else []):
+        raw = gzip.compress(json.dumps(o, separators=(",", ":")).encode())
+        iv = os.urandom(12)
+        open(os.path.join(out, f"a_{c}.txt" if c != "_est" else "_est.txt"), "w").write(base64.b64encode(iv + A.encrypt(iv, raw, None)).decode())
+    print("avg cost files", len(av), "with estimate", len(est))
     # v151：指数（TOPIX・日経225）の信用残＝今の構成銘柄の合計（data/universe_jp.csv の idx）。9割以上の銘柄に数字がある日だけ
     try:
         import csv
