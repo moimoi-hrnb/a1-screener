@@ -1,8 +1,6 @@
 name: margin_hist
 # JPX の信用残の過去ファイル（インターネットアーカイブ）を取り込む（src/margin_hist.py）
 on:
-  push:
-    paths: ["src/margin_hist.py", ".github/workflows/margin_hist.yml"]
   workflow_dispatch:
     inputs:
       args: {description: "--dump など", required: false, default: ""}

@@ -33,22 +33,31 @@ TOK = re.compile(r"▲\s?[\d,]+|[\d,]+\.\d+%|\*|-|[\d,]+")
 def parse(lines: list[str]) -> dict:
     """株数の行（「コード ISIN株数 Shs. …」）を読む。並び（research/margin/sample.txt で確かめた形）：
     売残 合計・前日比・上場株数比、買残 合計・前日比・上場株数比、売残 一般・前日比、売残 制度・前日比、買残 一般・前日比、買残 制度・前日比。
-    返り値：{コード4桁: [売残, 買残, 売残（制度）, 買残（制度）]}"""
+    v174：次の金額の行（「…金額 Val. …」）は建てたときの値段の合計（円）。株数で割ると、いま残っている建玉の平均建値になる。
+    返り値：{コード4桁: [売残, 買残, 売残（制度）, 買残（制度）, 売りの平均建値, 買いの平均建値]}（金額が無い・残高0は None）"""
     out = {}
+    num = lambda s: int(s.replace("▲", "-").replace(" ", "").replace(",", ""))  # noqa: E731
     for ln in lines:
-        m = re.search(r"(\d{3}[0-9A-Z]0)\s*[A-Z]{2}[0-9A-Z]{10}\s*株数\s*Shs\.\s*(.*)$", ln)
+        m = re.search(r"(\d{3}[0-9A-Z]0)\s*[A-Z]{2}[0-9A-Z]{10}\s*(株数\s*Shs|金額\s*Val)\.\s*(.*)$", ln)
         if not m:
             continue
-        tk = TOK.findall(m.group(2))
+        tk = TOK.findall(m.group(3))
         if len(tk) < 14:
             continue
-        num = lambda s: int(s.replace("▲", "-").replace(" ", "").replace(",", ""))  # noqa: E731
+        if m.group(2).startswith("金額"):
+            q = out.get(m.group(1)[:4])
+            try:
+                if q:
+                    q[4], q[5] = (float(f"{num(tk[k]) / n:.5g}") if n > 0 and num(tk[k]) > 0 else None for k, n in ((0, q[0]), (3, q[1])))
+            except ValueError:
+                pass
+            continue
         try:
             sell, buy = num(tk[0]), num(tk[3])
             s_std, b_std = num(tk[8]), num(tk[12])
         except ValueError:
             continue
-        out[m.group(1)[:4]] = [sell, buy, s_std, b_std]
+        out[m.group(1)[:4]] = [sell, buy, s_std, b_std, None, None]
     return out
 
 
@@ -68,7 +77,7 @@ def main():
     got = 0
     for d in latest_dates():
         key = str(d)
-        if key in js["days"] and not dump:
+        if key in js["days"] and not dump and any(len(v) >= 6 for v in js["days"][key].values()):
             continue
         r = requests.get(B + f"{d:%Y%m%d}_mtall.pdf", headers=H, timeout=60)
         if r.status_code != 200 or not r.content.startswith(b"%PDF"):
@@ -105,7 +114,7 @@ def weekly_archive(days):
     except (OSError, ValueError):
         wk = {}
     allr = dict(wk)
-    allr.update({k: {c: v[:2] for c, v in recs.items()} for k, recs in days.items()})
+    allr.update({k: {c: v[:2] + v[4:6] for c, v in recs.items()} for k, recs in days.items()})   # v174：平均建値も残す
     fri = lambda k: dt.date.fromisoformat(k) + dt.timedelta(days=(4 - dt.date.fromisoformat(k).weekday()) % 7)  # noqa: E731
     best = {}
     for k in sorted(allr):
