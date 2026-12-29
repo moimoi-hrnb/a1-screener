@@ -1288,6 +1288,26 @@ def test_filter_active_row(page, base_url):
     assert page.evaluate("() => secPick") == "" and len(_codes(page)) == 3
 
 
+# ───────────── v185：VCS 80以上・縮みのあとの上抜け ─────────────
+def test_vcs_filter_and_breakout_tag(page, base_url):
+    _recommend(page, base_url, "jp", [{"vcs10": 85, "vcs": 80, "vb": None}, {"vcs10": 75, "vcs": 40, "vb": [0, 75]}, {"vcs10": 90, "vcs": 30, "vb": [3, 90]}, {"vcs10": 45, "vcs": 40, "vb": None}])
+    page.locator('.chip[data-j="pos"]').click()
+    page.locator("#fbtn").click()
+    for v, want in (("g70", ["T0", "T1", "T2"]), ("g80", ["T0", "T2"]), ("br0", ["T1"]), ("br5", ["T1", "T2"])):
+        page.locator("#vcf").select_option(v)
+        assert sorted(_codes(page)) == want
+    t = page.locator("#vcf option").all_inner_texts()
+    assert [x for x in t if "有利" in x] == ["縮んだあと今日上に抜けた・上昇中（検証で有利）"]
+    tag = page.locator("#body .ipt")
+    assert sorted(tag.all_inner_texts()) == ["縮み→上抜け 3日前", "縮み→上抜け 今日"]
+    page.locator("#vcf").select_option("br0")
+    assert "good" in page.locator("#body .ipt").get_attribute("style")
+    page.goto("about:blank")
+    _board(page, base_url, "us")
+    v = page.evaluate("() => [...vcf.options].map(o => o.value)")
+    assert "g80" in v and "br0" not in v and not [x for x in page.evaluate("() => [...vcf.options].map(o => o.text)") if "有利" in x]
+
+
 # ───────────── v183：IPO と IPO base ─────────────
 IPO_ROWS = [{"ld": "2026-11-02", "ipo": {"s": "base", "n": 30, "pv": 110, "k": "h", "len": 20, "d": 0.3, "gap": 0.1, "lo": 77}},
             {"ld": "2026-11-02", "ipo": {"s": "out", "n": 30, "ago": 2, "dt": "2026-12-24", "pv": 98, "k": "k", "len": 15, "d": 0.2, "x0": 0.01, "x": 0.02, "lo": 80}},

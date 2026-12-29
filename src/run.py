@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import a1calc as A  # noqa: E402
 import b24 as B24  # noqa: E402
 import ipo as IPO  # noqa: E402
+import vcsb as VCSB  # noqa: E402
 from signals import shares_jp, signal_days, small_days, small_flags  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1263,6 +1264,10 @@ def main(mkt: str) -> None:
             rec["mdu"] = int(4 - max(i for i, x in enumerate(ex_) if x)) if ex_.any() else None   # 何日前か（0＝今日）
             vs = vcs_series(df)
             rec["vcs"], rec["vcs10"] = round(float(vs[-1])), round(float(vs[-10:].max()))
+            if is_jp:   # v185：縮みのあとの上抜け（[何日前, その前の VCS の最大]。検証は日本株だけ合格。src/vcsb.py）
+                vb_ = VCSB.ago(df, vcs_series, 1e8)
+                if vb_:
+                    rec["vb"] = list(vb_)
             # v131：SNS などでの過熱の代わりの印（research/heat_eval.md）：売買代金の急増（5日平均÷その前60日の中央値）×20日の騰落率。
             #   強＝3倍以上かつ+30%以上、弱＝2倍以上かつ+15%以上、-1＝勢いだけ（+30%以上だが売買代金は1.5倍未満）。直近10日でいちばん強いもの
             tv_ = c_ * df["volume"].astype(float)
@@ -1317,7 +1322,7 @@ def main(mkt: str) -> None:
                 rec2["av"] = av
         rows.append(rec)
         if rec2 is not None:
-            for k in ("mpA", "mpB", "mpC", "mpAd", "mpBd", "mcN", "d25", "mdu", "vcs", "vcs10", "ht", "tvr", "r20", "jf", "u50", "h52", "tmpl", "u200", "v20", "ld", "ipo"):   # v163：u50 などが日経225基準のデータに無く、信用の「手放しを検討」や一部のサインが出なかった
+            for k in ("mpA", "mpB", "mpC", "mpAd", "mpBd", "mcN", "d25", "mdu", "vcs", "vcs10", "ht", "tvr", "r20", "jf", "u50", "h52", "tmpl", "u200", "v20", "ld", "ipo", "vb"):   # v163：u50 などが日経225基準のデータに無く、信用の「手放しを検討」や一部のサインが出なかった
                 rec2[k] = rec.get(k)
             rows2.append(rec2)
         # v128：見送りの銘柄もチャートを作る。見送り以外はこれまでどおり {mkt}_charts.json に、見送りは銘柄ごとのファイル（charts-{mkt} ブランチ）に

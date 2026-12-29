@@ -19,6 +19,7 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import run as RUN  # noqa: E402
+import vcsb as VB  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HZ = (5, 20, 60)
@@ -37,15 +38,13 @@ def feats(d, is_jp):
     dn = (mx - vc) >= 20
     H, L = h.shift(1).rolling(10).max(), lo.shift(1).rolling(10).min()
     f = pd.DataFrame(index=d.index)
-    tv = (c * v).rolling(20).mean()
+    bo, up, tv = VB.parts(d)
     f["el"] = (tv >= (1e8 if is_jp else 1e7)) & (np.arange(len(d)) >= 250) & ((c / c.shift(1) - 1).abs() < .6)
     f["vc"], f["mx"], f["mx0"] = vc, mx, mx0
     f["rel"] = dn & ~dn.shift(1, fill_value=False)
     f["dir"] = np.where(c > H, 1, np.where(c < L, -1, 0))
-    f["bo"] = (c > H) & ~(c.shift(1) > H.shift(1))
+    f["bo"], f["up"] = bo, up
     f["vr"] = v / v.shift(1).rolling(20).mean()
-    m200 = c.rolling(200).mean()
-    f["up"] = (c > m200) & (m200 > m200.shift(20)) & (c >= h.rolling(250).max() * .85)
     e = o.shift(-1)
     for k in HZ:
         r = (c.shift(-k) / e - 1) * 100
