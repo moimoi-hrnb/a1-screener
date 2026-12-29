@@ -1054,7 +1054,9 @@ def test_recommend_ignores_filters_and_says_when_empty(page, base_url):
     codes = _recommend(page, base_url, "jp", [{"adr": 9}, {"adr": 3}])
     assert codes == ["T1"]
     page.locator("#fbtn").click()
+    page.locator('#fbox [data-ft="c"]').click()            # スマホは種類のボタンで切り替える
     page.locator("#adf").select_option("g5")
+    assert "「おすすめ」では絞り込みを使いません" in page.locator("#fact").inner_text()
     assert _codes(page) == ["T1"]
     page.evaluate("() => { data.rows[1].adr = 9; render(); }")
     assert _codes(page) == [] and "おすすめに合う銘柄はありません" in page.locator("#body").inner_text()
@@ -1100,6 +1102,7 @@ def test_my_conditions_three_per_market_and_survive_reload(page, base_url):
     for i in range(3):
         page.locator("#myadd").click()
         page.locator("#myb").select_option("pos")
+        page.locator('#fbox [data-ft="c"]').click()
         page.locator("#adf").select_option(index=i + 1)
         page.locator('#head th[data-k="up"]').click()
         page.locator("#myn").fill(f"条件{i + 1}")
@@ -1240,6 +1243,49 @@ def test_judge_multi_select_keeps_on_market_change(page, base_url):
     page.locator('.tab[data-m="us"]').click()
     page.wait_for_function("() => data && mkt === 'us' && data.rows[0].sym.indexOf('TSE') < 0 && document.querySelector('#counts [data-j=\"4\"]')")
     assert page.locator('#counts [aria-pressed="true"]').evaluate_all("a => a.map(e => e.dataset.j).join('')") == "43"
+
+
+# ───────────── v184：絞り込み条件の並び ─────────────
+@pytest.mark.parametrize("market,width,cols", [("jp", 1300, 4), ("us", 1300, 3), ("jp", 900, 2), ("jp", 390, 1), ("us", 390, 1)])
+def test_filter_panel_layout(page, base_url, market, width, cols):
+    """種類ごとの列にそろう：列の数・同じ列の欄の左右の端・はみ出しなし。米国株では使えない「信用」「市場」は出ない"""
+    page.set_viewport_size({"width": width, "height": 900})
+    _board(page, base_url, market)
+    page.locator("#fbtn").click()
+    g = page.evaluate("""() => [...document.querySelectorAll('#fbox .fgp')].filter(e => e.offsetParent).map(e => ({x: Math.round(e.getBoundingClientRect().left),
+        s: [...e.querySelectorAll('select')].filter(q => q.offsetParent).map(q => { const b = q.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.right), Math.round(b.height)].join(); })}))""")
+    assert len({q["x"] for q in g}) == cols
+    assert all(len(set(q["s"])) == 1 for q in g)
+    w = {int(q["s"][0].split(",")[1]) - int(q["s"][0].split(",")[0]) for q in g}
+    assert max(w) - min(w) <= 1                              # どの列も欄の幅が同じ
+    assert page.evaluate("() => document.documentElement.scrollWidth <= innerWidth")
+    if market == "us":
+        assert page.locator("#sg").is_hidden() and page.locator("#mvf").is_hidden() and page.locator('#fbox [data-ft="d"]').is_hidden()
+    if cols == 1:
+        assert len(g) == 1 and page.locator("#ix").is_visible() and page.locator("#adf").is_hidden()
+        page.locator('#fbox [data-ft="c"]').click()
+        assert page.locator("#adf").is_visible() and page.locator("#ix").is_hidden()
+
+
+def test_filter_active_row(page, base_url):
+    """使っている条件は、たたんでいても表の上に出る。× で1つずつ、「すべて外す」でまとめて外せる。銘柄数は前と後"""
+    _recommend(page, base_url, "jp", [{"adr": 3, "rs": 95}, {"adr": 9, "rs": 95}, {"adr": 3, "rs": 40}])
+    page.locator('.chip[data-j="pos"]').click()
+    assert page.locator("#fact").is_hidden()
+    page.locator("#fbtn").click()
+    page.locator("#rsf").select_option("90"); page.locator("#adf").select_option("l8")
+    page.locator("#fbtn").click()
+    assert page.locator("#fbox").is_hidden() and _codes(page) == ["T0"]
+    assert page.locator("#fact b").inner_text() == "3 → 1銘柄" and page.locator("#fbtn").inner_text() == "絞り込み条件 ▸ 2"
+    assert page.locator("#fact button").all_inner_texts() == ["RS：90以上×", "ADR%：8未満（検証で有利）×", "すべて外す"]
+    page.locator('#fact [data-fx="rsf"]').click()
+    assert sorted(_codes(page)) == ["T0", "T2"] and page.locator("#rsf").input_value() == ""
+    page.locator('#fact [data-fx="*"]').click()
+    assert len(_codes(page)) == 3 and page.locator("#fact").is_hidden()
+    page.evaluate("() => { secPick = data.rows[0].sector || '化学'; render(); }")      # ランキングで選んだ業種も同じ所に出て、外せる
+    assert "業種：" in page.locator("#fact").inner_text() and "業種・テーマ：業種" not in page.locator("#fact").inner_text()
+    page.locator('#fact [data-fx="secf"]').click()
+    assert page.evaluate("() => secPick") == "" and len(_codes(page)) == 3
 
 
 # ───────────── v183：IPO と IPO base ─────────────
