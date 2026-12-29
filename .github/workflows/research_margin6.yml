@@ -1,9 +1,6 @@
 name: research_margin6
 # v159：信用の判定（サイトの信用残の段の色と言葉）を、サイトの定義のまま毎月確かめ直す（src/research_margin6.py）。出すのは集計した数字だけ
 on:
-  push:
-    branches: [margin-good]
-    paths: [src/research_margin6.py]
   workflow_dispatch:
   schedule:
     - cron: "31 23 1 * *"   # 毎月2日 8:31 JST（margin4 のあと）
