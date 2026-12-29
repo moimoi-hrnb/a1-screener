@@ -19,7 +19,7 @@ TZ = {"jp": "Asia/Tokyo", "us": "America/New_York"}
 
 def main(mkt):
     js = json.load(open(os.path.join(ROOT, "docs", "data", f"{mkt}.json"), encoding="utf-8"))
-    rows = [r for r in js["rows"] if (r.get("judge") or 0) >= 1 or (r.get("fj") or 0) >= 1]
+    rows = [r for r in js["rows"] if (r.get("judge") or 0) >= 1 or (r.get("fj") or 0) >= 1 or (r.get("ipo") or {}).get("s") == "base" or (r.get("ipo") or {}).get("ago", 99) <= 5]
     sfx = ".T" if mkt == "jp" else ""
     tick = {(str(r["code"]).replace(".", "-") if mkt == "us" else f"{r['code']}{sfx}"): str(r["code"]) for r in rows}
     if not tick:
