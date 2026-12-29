@@ -84,11 +84,11 @@ def real():
     return days
 
 
-def load_px():
+def load_px(start="2015-06-01"):
     S, B = load_adj()
     pr = dl_all([f"{c}.T" for c in S.columns])
     X = {q: pd.DataFrame({t[:-2]: p[q] for t, p in pr.items() if p is not None and len(p)}).sort_index().astype("float64") for q in ("open", "high", "low", "close", "volume")}
-    k = X["close"].index >= "2015-06-01"
+    k = X["close"].index >= start
     X = {q: v[k] for q, v in X.items()}
     cols = [c for c in S.columns if c in X["close"].columns]
     return S[cols].fillna(0).astype(float), B[cols].fillna(0).astype(float), {q: v[cols] for q, v in X.items()}
