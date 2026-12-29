@@ -6,10 +6,15 @@
 ③ 点数：良い要素＋1（★・強い業種・緑）、悪い要素−1（赤・売残0.3〜1日分か0・弱い業種・25日線から+15%以上・月足が両方下向き）。点が高いほど良いか
 ④ おすすめに入れたら良くなるか（同じ日の候補どうしの比べ。research_pick と同じやり方）
 値：同じ月の合図の平均との差（％）。誤差は同じ月をひとかたまり。p＝同じ月・同じ色の中で要素の付き方をでたらめに入れ替えて、これ以上の差が出る割合（2,000回）
-出力：research/combo2_eval.md（集計した数字だけ）
+⑤ サイトの「後押し点」（docs/index.html の bstP と同じ定義。片方だけ変えない）：赤でない買う候補だけに付ける
+   ＋1：★／強い業種（3か月の上位40%）／信用が追い風　−1：売残0.3〜1日分か0／弱い業種（下位40%）／25日線から+15%以上／月足が両方下向き
+   合格（色を付けてよい）：全期間 |t|≥2、前半・後半とも |t|≥2 で同じ向き、3期間とも同じ向き
+出力：research/combo2_eval.md、docs/data/boost.json（集計した数字だけ。毎月作り直し）
 """
 from __future__ import annotations
 
+import datetime as dt
+import json
 import os
 import sys
 
@@ -103,6 +108,28 @@ def main():
     o0 = lambda q: (~q["star"]) * 100 + adr(q)  # noqa: E731
     RP.table(e, RP.PM, {"いま（避けるを外す・★→ADR）": (site, o0), "＋赤でも★は残す": (lambda q: ok(q) & ((q["cr"] != "ng") | q["star"]), o0), "＋弱い業種×強い相場を外す": (lambda q: site(q) & ~q["wb"], o0), "＋弱い業種×強い相場を外す（★は残す）": (lambda q: site(q) & (~q["wb"] | q["star"]), o0),
                         "いま・緑を先に（緑→★→ADR）": (site, lambda q: (q["cr"] != "ok") * 1e4 + o0(q)), "いま・★→緑→ADR": (site, lambda q: (~q["star"]) * 1e4 + (q["cr"] != "ok") * 100 + adr(q)), "いま・点数の順→ADR": (site, lambda q: -q["S"] * 100 + adr(q)), "点数0以上だけ・点数の順→ADR": (lambda q: site(q) & (q["S"] >= 0), lambda q: -q["S"] * 100 + adr(q))}, R, "④ おすすめに入れたら（2017年から）")
+    # ⑤ サイトの後押し点（赤は除く）
+    P, g = base + OK - WS, new & ~NG
+    js = {"asof": str(dt.date.today()), "from": "2017", "n": int(g.sum()), "b": {}, "t": {}}
+    stat = lambda m: {"n": int(m.sum()), "m": round(float(d["r"][m].mean()), 1), "w": round(float((d["r"][m] > 0).mean() * 100)), "md": round(float(d["r"][m].median()), 1)}  # noqa: E731
+    R += ["", "## ⑤ サイトの後押し点（信用が赤の合図は除く）", "", "| 後押し点 | 全期間 | " + " | ".join(p[0] for p in PR) + " | 2008–16（信用の要素を除いた点） |", "|---|---|---|---|---|---|"]
+    for k, n, f in (("p2", "+2以上", lambda q: q >= 2), ("p1", "+1", lambda q: q == 1), ("z", "0", lambda q: q == 0), ("m1", "−1", lambda q: q == -1), ("m2", "−2以下", lambda q: q <= -2)):
+        R.append(f"| {n} | {desc(g & f(P))} | " + " | ".join(desc(g & f(P) & sp(a, b)) for _, a, b in PR) + f" | {desc(old & f(base))} |")
+        js["b"][k] = {**stat(g & f(P)), "r": stat(g & f(P) & sp(2023, 2027))}
+    R += ["", "| 比べ（同じ月の平均との差） | 全期間 | " + " | ".join(p[0] for p in HV + PR) + " | p | 2008–16 | 合格 |", "|---|" + "---|" * 9]
+    for k, n, f, sg in (("up", "+1以上 とそれ以外", lambda q: q >= 1, 1), ("dn", "−2以下 とそれ以外", lambda q: q <= -2, -1), ("dn1", "−1以下 とそれ以外", lambda q: q <= -1, -1)):
+        z = [C1.tstat(f(P)[q].astype(float)[:, None], y[q], mon[q]) for q in [g] + [g & sp(a, b) for _, a, b in HV + PR]]
+        ok_ = all(sg * x[1][0] >= 2 for x in z[:3]) and all(sg * x[0][0] > 0 for x in z[3:])
+        R.append(f"| {n} | {cell(g, f(P))} | " + " | ".join(cell(g & sp(a, b), f(P)) for _, a, b in HV + PR) + f" | {pval(g, f(P))} | {cell(old, f(base))} | {'**合格**' if ok_ else '—'} |")
+        js["t"][k] = {"pass": bool(ok_), "d": round(float(z[0][0][0]), 1), "t": round(float(z[0][1][0]), 1), "o": round(float(C1.tstat(f(base)[old].astype(float)[:, None], y[old], mon[old])[0][0]), 1), **stat(g & f(P))}
+    e["P"] = P[new]
+    R.append("")
+    RP.table(e, RP.PM, {"いま": (site, o0), "後押し +1以上だけ": (lambda q: site(q) & (q["P"] >= 1), o0), "後押し 0以上だけ": (lambda q: site(q) & (q["P"] >= 0), o0), "いま・−2以下だけ外す": (lambda q: site(q) & (q["P"] > -2), o0)}, R, "おすすめを後押し点で絞ったら（2017年から）")
+    e0 = d[old].copy()
+    e0["P"], e0["y"], e0["cr"] = base[old], e0["yr"], ""
+    e0["up_m"] = (e0["mpA"].fillna(0) > 0) | (e0["mpB"].fillna(0) > 0)
+    RP.table(e0, [("2008–16", 2008, 2016), ("2008–12", 2008, 2012), ("2013–16", 2013, 2016)], {"いま（信用なし）": (ok, o0), "後押し +1以上だけ": (lambda q: ok(q) & (q["P"] >= 1), o0), "後押し 0以上だけ": (lambda q: ok(q) & (q["P"] >= 0), o0)}, R, "同じことを 2008–16年で（信用の要素なし）")
+    json.dump(js, open(os.path.join(C1.ROOT, "docs", "data", "boost.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     open(os.path.join(C1.M5.OUT, "combo2_eval.md"), "w", encoding="utf-8").write("\n".join(R) + "\n")
     print("\n".join(R))
 
