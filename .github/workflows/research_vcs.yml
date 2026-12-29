@@ -2,7 +2,6 @@ name: research_vcs
 # VCS（縮み）が解けた日の検証（src/research_vcs.py）
 on:
   workflow_dispatch:
-  push: {branches: [vcs-v185], paths: [src/research_vcs.py, .github/workflows/research_vcs.yml]}
 permissions:
   contents: write
 concurrency: {group: research-vcs, cancel-in-progress: true}
@@ -15,21 +14,11 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
       - run: pip install -r requirements.txt
-      - run: |
-          python src/run.py jp > /tmp/run.log 2>&1 || true
-          python - <<'P' > research/tmp_vb.txt
-          import json
-          d=json.load(open('docs/data/jp.json')); R=[r for r in d['rows'] if r.get('vb')]
-          print(d['date'],len(d['rows']),len(R))
-          for r in R: print(r['code'],r['name'],r['vb'],r['vcs'],r['vcs10'],r['judge'],r['close'])
-          P
-          grep -i "error\|failed\|Trace" /tmp/run.log | head >> research/tmp_vb.txt || true
-          git checkout -- docs data
       - run: python src/research_vcs.py
       - name: commit
         if: always()
         run: |
           git config user.name "a1-bot"; git config user.email "a1-bot@users.noreply.github.com"
-          git add research/vcs_eval.md research/tmp_vb.txt || true
+          git add research/vcs_eval.md || true
           git diff --cached --quiet || git commit -m "research: VCS が解けた日の検証 $(date -u +%F)"
           for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done
