@@ -26,7 +26,7 @@ os.makedirs(OUT, exist_ok=True)
 START = pd.Timestamp("2000-01-01")
 
 
-def dl(tickers, adjusted=False, minlen=300):
+def dl(tickers, adjusted=False):
     out = {}
     for i in range(0, len(tickers), 80):
         chunk = tickers[i:i + 80]
@@ -52,7 +52,7 @@ def dl(tickers, adjusted=False, minlen=300):
                 continue
             d = d[cols].dropna(subset=["open", "high", "low", "close"])
             d = d[d["close"] > 0]
-            if len(d) < minlen:
+            if len(d) < 300:
                 continue
             d.index = pd.to_datetime(d.index).tz_localize(None).normalize()
             out[t] = d

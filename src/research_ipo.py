@@ -54,11 +54,12 @@ def load(m):
         return pickle.load(open(fn, "rb"))
     os.makedirs(CACHE, exist_ok=True)
     import research_cloud as RC
+    import run as RUN
     q = listing(m)
     tk = lambda c: f"{c}.T" if m == "jp" else c.replace(".", "-").replace("/", "-")  # noqa: E731
     q["t"] = q["code"].map(tk)
     use = q[(q["date"] >= "2001-01-01")]
-    px = RC.dl(list(use["t"]), minlen=1)
+    px = RUN.download(list(use["t"]), period="max")   # RC.dl は300本未満の銘柄を捨てるので使わない
     ix = RC.dl(["1306.T" if m == "jp" else "^GSPC"])["1306.T" if m == "jp" else "^GSPC"]
     pickle.dump((q, px, ix), open(fn, "wb"), protocol=5)
     return q, px, ix
