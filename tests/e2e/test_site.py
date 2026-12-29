@@ -1207,6 +1207,41 @@ def test_purpose_preset_as_base_of_my_condition(page, base_url):
     assert page.locator('.chip[data-j="my0"]').inner_text() == f"自分の条件1 {len(codes)}"
 
 
+# ───────────── v182：判定の複数選択 ─────────────
+@pytest.mark.parametrize("width", [1280, 390])
+def test_judge_multi_select(page, base_url, width):
+    """判定は複数選べて、足した分だけ銘柄が出る。もう一度押すと外れ、全部外すと「見送り以外」に戻る"""
+    page.set_viewport_size({"width": width, "height": 844})
+    _recommend(page, base_url, "jp", [{"judge": 4, "star": 1}, {"judge": 4}, {"judge": 3}, {"judge": 2}, {"judge": 1}, {"judge": 0}])
+    j = lambda k: page.locator(f'#counts [data-j="{k}"]')
+    on = lambda: page.locator('#counts [aria-pressed="true"]').evaluate_all("a => a.map(e => e.dataset.j).join('')")
+    j(5).click()
+    assert _codes(page) == ["T0"] and on() == "5" and "複数選べます" in page.locator("#counts").inner_text()
+    j(4).click()
+    assert _codes(page) == ["T0", "T1"] and on() == "54"
+    j(1).click()
+    assert _codes(page) == ["T0", "T1", "T4"] and page.locator("#tvc").inner_text() == "TradingViewへ（3）"
+    j(4).click()
+    assert _codes(page) == ["T0", "T4"] and on() == "51"
+    j(5).click(); j(1).click()
+    assert on() == "" and page.evaluate("() => sel") == "pos" and len(_codes(page)) == 5
+    j(0).click(); j("all").click()                          # ほかのボタンを押すと、判定の選択は消える
+    assert on() == "" and len(_codes(page)) == 6
+    j(3).click()
+    assert _codes(page) == ["T2"]
+    assert page.evaluate("() => document.documentElement.scrollWidth <= innerWidth")
+
+
+def test_judge_multi_select_keeps_on_market_change(page, base_url):
+    """市場を替えても選んだ判定は残る。米国株に無い「5 本命」は外す"""
+    _board(page, base_url, "jp")
+    for k in (5, 4, 3):
+        page.locator(f'#counts [data-j="{k}"]').click()
+    page.locator('.tab[data-m="us"]').click()
+    page.wait_for_function("() => data && mkt === 'us' && data.rows[0].sym.indexOf('TSE') < 0 && document.querySelector('#counts [data-j=\"4\"]')")
+    assert page.locator('#counts [aria-pressed="true"]').evaluate_all("a => a.map(e => e.dataset.j).join('')") == "43"
+
+
 # ───────────── v174：信用の平均建値と含み損益 ─────────────
 def _with_cost(page, pb, ps, sell=100_000, buy=500_000):
     """最後の値段 1,249円・1日の出来高 100万株の銘柄に、信用の平均建値を入れる"""
