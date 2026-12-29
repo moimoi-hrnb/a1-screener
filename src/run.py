@@ -22,6 +22,7 @@ import yfinance as yf
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import a1calc as A  # noqa: E402
 import b24 as B24  # noqa: E402
+import ipo as IPO  # noqa: E402
 from signals import shares_jp, signal_days, small_days, small_flags  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -145,6 +146,18 @@ def jpx_list() -> pd.DataFrame:
     return df
 
 
+def new_listings(rows: list[dict], seg: dict) -> list[dict]:
+    """v183：上場まもない銘柄。JPX の一覧は月1回の更新で数週間載らないので、「新規上場会社情報」の市場区分で足す（業種は一覧に載るまで空欄）"""
+    try:
+        ns = IPO.jpx_new_seg()
+        add = [dict(r, seg=ns[r["code"]], sector="") for r in rows if r["code"] not in seg and r["code"] in ns]
+        print("new listings added:", [r["code"] for r in add])
+        return add
+    except Exception as e:  # noqa: BLE001
+        print("new listings failed:", e, file=sys.stderr)
+        return []
+
+
 def universe(mkt: str) -> pd.DataFrame:
     fn = os.path.join(CACHE, f"universe_{mkt}.csv")
     try:
@@ -155,7 +168,7 @@ def universe(mkt: str) -> pd.DataFrame:
                 seg = dict(zip(jl["code"], jl["seg"]))
                 s33 = dict(zip(jl["code"], jl["sec33"]))
                 rows = [dict(r, seg=seg[r["code"]], sector=s33.get(r["code"]) or r["sector"])
-                        for r in rows if seg.get(r["code"])]
+                        for r in rows if seg.get(r["code"])] + new_listings(rows, seg)
             print("jpx segments:", pd.Series([r.get("seg", "") for r in rows]).value_counts().to_dict())
         else:
             sp = {r["tv"]: dict(r, idx="S&P500") for r in scanner_list("america", "SYML:SP;SPX")}
@@ -1039,6 +1052,24 @@ def main(mkt: str) -> None:
     tick = {yahoo_ticker(mkt, str(c)): i for i, c in enumerate(uni["code"])}
     prices = download(list(tick))
     print("downloaded", len(prices))
+    IPOD = {}
+    try:   # v183：上場日の一覧と、日足がまだそろわない上場まもない銘柄の足（1時間足から）
+        IPOD = IPO.listings(mkt, CACHE)
+        now_ = pd.Timestamp.now().normalize()
+        lk_ = {}
+        for t, i in tick.items():
+            q_ = IPOD.get(str(uni.iloc[i]["code"]))
+            if q_ and (now_ - pd.Timestamp(q_["d"])).days <= 85:
+                want = len(calendar(mkt).valid_days(q_["d"], str(now_.date())))
+                if len(prices.get(t, ())) < want - 2:
+                    lk_[t] = q_["d"]
+        for t, h_ in IPO.hourly(list(lk_), "Asia/Tokyo" if is_jp else "America/New_York").items():
+            h_ = h_[h_.index >= pd.Timestamp(lk_[t])]
+            p_ = prices.get(t)
+            prices[t] = h_ if p_ is None or not len(p_) else pd.concat([h_[~h_.index.isin(p_.index)], p_]).sort_index()
+            print("ipo hourly", t, lk_[t], 0 if p_ is None else len(p_), "->", len(prices[t]))
+    except Exception as e:  # noqa: BLE001
+        print("ipo failed:", e, file=sys.stderr)
 
     # 計算する日＝いま引けている最後の取引日。Yahoo にその日の足がない銘柄・指数は、TradingView の今日の値で補う
     T0 = pd.Timestamp.now(tz="UTC")  # v127：データを取りに行った時刻（need_update.py が「確定前に作ったか」を見る）
@@ -1255,6 +1286,14 @@ def main(mkt: str) -> None:
             if kd_ is not None:
                 av["kd"] = str(kd_.date())
                 av["kl"] = int((kd_ - last_day.normalize()).days)
+        q_ = IPOD.get(str(rec["code"]))
+        if q_ and not q_["x"]:   # v183：上場日と IPO base（上場後はじめてのベース。src/ipo.py）
+            try:
+                st = IPO.state(df, q_["d"])
+                if st:
+                    rec["ld"], rec["ipo"] = q_["d"], st
+            except Exception as e:  # noqa: BLE001
+                print("ipo state failed", t, e, file=sys.stderr)
         if (not is_jp) and "S&P500" in (rec.get("idx") or ""):
             IXM.setdefault("S&P500", set()).add(str(rec["code"]))
         if is_jp and rec.get("idx"):
@@ -1278,7 +1317,7 @@ def main(mkt: str) -> None:
                 rec2["av"] = av
         rows.append(rec)
         if rec2 is not None:
-            for k in ("mpA", "mpB", "mpC", "mpAd", "mpBd", "mcN", "d25", "mdu", "vcs", "vcs10", "ht", "tvr", "r20", "jf", "u50", "h52", "tmpl", "u200", "v20"):   # v163：u50 などが日経225基準のデータに無く、信用の「手放しを検討」や一部のサインが出なかった
+            for k in ("mpA", "mpB", "mpC", "mpAd", "mpBd", "mcN", "d25", "mdu", "vcs", "vcs10", "ht", "tvr", "r20", "jf", "u50", "h52", "tmpl", "u200", "v20", "ld", "ipo"):   # v163：u50 などが日経225基準のデータに無く、信用の「手放しを検討」や一部のサインが出なかった
                 rec2[k] = rec.get(k)
             rows2.append(rec2)
         # v128：見送りの銘柄もチャートを作る。見送り以外はこれまでどおり {mkt}_charts.json に、見送りは銘柄ごとのファイル（charts-{mkt} ブランチ）に

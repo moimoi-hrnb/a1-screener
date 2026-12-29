@@ -2,7 +2,7 @@ name: research_ipo
 # IPO base（上場後はじめてのベース）の上抜けの検証（src/research_ipo.py）
 on:
   workflow_dispatch:
-  push: {branches: [ipo-base], paths: [src/research_ipo.py, src/ipo.py, .github/workflows/research_ipo.yml]}
+  push: {branches: [ipo-base], paths: [src/research_ipo.py, src/ipo.py, src/run.py, .github/workflows/research_ipo.yml]}
 permissions:
   contents: write
 concurrency: {group: research-ipo, cancel-in-progress: true}
@@ -17,7 +17,19 @@ jobs:
       - run: pip install -r requirements.txt
       - uses: actions/cache/restore@v4
         with: {path: build/ipo, key: "ipo3-${{ github.run_id }}", restore-keys: "ipo3-"}
-      - run: python src/research_ipo.py
+      - run: |
+          (python src/run.py jp && python src/run.py us) > /tmp/run.log 2>&1; grep -i "ipo\|new listing\|error\|Trace\|counts" /tmp/run.log | head -80
+          python src/research_ipo.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: site
+          path: |
+            docs/data/jp*.json
+            docs/data/us*.json
+            data/ipo_*.json
+            data/universe_jp.csv
+            /tmp/run.log
       - uses: actions/cache/save@v4
         if: always()
         with: {path: build/ipo, key: "ipo3-${{ github.run_id }}"}
