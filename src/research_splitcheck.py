@@ -83,6 +83,8 @@ def add(q, tics, S, B, SP):
     with np.errstate(all="ignore"):
         q["c0"], q["c1"] = verdict(s / av, b / av, good), verdict(s * F / av, b * F / av, good)
     q["F"] = F
+    with np.errstate(all="ignore"):   # 当時の株数にそろえた 売残・買残（1日平均の出来高の何日分か）
+        q["sd"], q["bd"] = np.where(good, s * F / av, np.nan), np.where(good, b * F / av, np.nan)
     return q
 
 
