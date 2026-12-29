@@ -945,6 +945,7 @@ def test_favorite_by_key_while_flipping_charts(page, base_url):
     page.add_init_script("localStorage.setItem('a1pin', '1')")
     page.goto(base_url + "#jp")
     page.wait_for_selector("#body a[data-code]")
+    page.wait_for_load_state("networkidle")   # あとから届くデータの描き直しで、知らせの文字が消えないように
     codes = _codes(page)
     page.locator("#body a[data-code]").first.click()   # 押したリンクに残っていても、Enter はお気に入りになる
     page.wait_for_selector("#chartpop .fvb")
@@ -1371,3 +1372,51 @@ def test_margin_zones_are_named(page, base_url):
         return {b, t: [...document.querySelectorAll('#chartpop .mgbl')].map(e => e.textContent), lg: document.querySelector('#chartpop .mgph').parentElement.textContent, l: [MGVL.ng[0], MGVL.ok[0]]}; }""")
     assert [x[0] for x in q["b"]] == ["var(--neg)", "var(--good)"] and q["t"] == q["l"] == ["避ける", "追い風"]
     assert q["b"][0][1] + q["b"][0][2] < q["b"][1][1], "あいだの「ふつう」の時期は色なし"
+
+
+# ───────────── v180：後押し点 ─────────────
+def _boost(page, up=True, dn=True):
+    def f(r):
+        j = r.fetch().json()
+        j["t"]["up"]["pass"], j["t"]["dn"]["pass"] = up, dn
+        r.fulfill(json=j)
+    page.route("**/data/boost.json*", f)
+
+
+def test_boost_points_definition(page, base_url):
+    """定義は src/research_combo2.py の⑤と同じ。信用が「避ける」・買う候補でない・信用の数字が無いときは付けない"""
+    _margin_pass(page, True)
+    _board(page, base_url)
+    got = page.evaluate("""() => { const b = {...data.rows.find(r => r.mg && r.tv > 5), judge: 4, fj: null, cap: null, star: 0, secR3: 0.5, d25: 5, mpA: 3, mpB: 3, close: 100, tv: 100, v20: 1e6};
+      const f = (x, sd = 0.25, bd = 2) => { const r = {...b, ...x}, a = av20(r); r.mg = {...b.mg, s: a * sd, b: a * bd, s4: null}; const q = bstP(r); return q && q.p; };
+      return [f({}), f({star: 1}), f({secR3: 0.6}), f({}, 0.1, 0.5), f({}, 0.15, 0.4), f({}, 0.3), f({}, 0), f({secR3: 0.39}), f({secR3: 0.4}), f({d25: 15}), f({mpA: 0, mpB: 0}), f({mpA: 0, mpB: 1}),
+              f({star: 1, secR3: 0.9}, 0.15), f({secR3: 0.1, d25: 30, mpA: 0, mpB: 0}, 0.5), f({star: 1}, 1), f({star: 1}, 0.2, 5), f({judge: 3}), (() => { const r = {...b, mg: null}; return bstP(r); })()]; }""")
+    assert got == [0, 1, 1, 1, 0, -1, -1, -1, 0, -1, -1, 0, 3, -4, None, None, None, None]
+
+
+@pytest.mark.parametrize("up", [True, False])
+def test_boost_button_in_recommend(page, base_url, up):
+    """おすすめの「後押し +1以上だけ」。押すと絞れ、覚える。検証で不合格なら、ボタンも色も出ない"""
+    _margin_pass(page, True)
+    _boost(page, up, up)
+    rows = [{"adr": 2.6, "secR3": .5, "d25": 5, "sd": .25, "since": 0}, {"adr": 3, "secR3": .9, "d25": 5, "sd": .25, "since": 0}, {"adr": 4, "secR3": .1, "d25": 20, "sd": .25, "since": 0}, {"star": 1, "adr": 5, "secR3": .5, "d25": 5, "sd": .25, "since": 0}]
+    assert _recommend(page, base_url, "jp", rows) == ["T3", "T0", "T1", "T2"]
+    page.wait_for_function("() => BST && BST.t")
+    memo = page.evaluate("() => data.rows.map(r => { const d = document.createElement('div'); d.innerHTML = supAlert(r); const e = d.querySelector('.bst'); return [e.textContent, e.style.color]; })")
+    assert [m[0] for m in memo] == ["後押し 0", "後押し +1", "後押し −2", "後押し +1"]
+    assert [m[1] for m in memo] == (["", "var(--good)", "var(--warn)", "var(--good)"] if up else [""] * 4)
+    b = page.locator("#bstbtn")
+    assert b.count() == int(up)
+    if not up:
+        return
+    assert "2／4" in b.inner_text()
+    b.click()
+    assert _codes(page) == ["T3", "T1"] and page.locator("#recchip").inner_text() == "おすすめ 2" and page.locator("#bstbtn").get_attribute("aria-pressed") == "true"
+    assert page.evaluate("() => localStorage.getItem('a1bst')") == "1"
+    page.locator('#recbar [data-rp="lg"]').click()
+    assert page.locator("#bstbtn").count() == 0
+    page.locator('#recbar [data-rp="sw"]').click()
+    page.locator("#bstbtn").click()
+    assert len(_codes(page)) == 4
+    page.set_viewport_size({"width": 390, "height": 844})
+    assert page.evaluate("() => document.documentElement.scrollWidth <= innerWidth")
