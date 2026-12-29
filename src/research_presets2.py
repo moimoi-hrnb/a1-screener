@@ -129,6 +129,23 @@ def main():
     L += ["### スキャルピング：翌日の値幅（高値−安値、中央値 %）", "", "| 組 | " + " | ".join(p[0] for p in PR) + " |", "|---|" + "---|" * 6]
     for n, z in (("今の条件", q), ("避ける", q[q["ng"]]), ("追い風", q[q["ok"]]), ("それ以外", q[~q["ng"] & ~q["ok"]])):
         L.append(f"| {n} | " + " | ".join(f"{z[z['y'].between(a, b)]['rng'].median():.1f}（{z['y'].between(a, b).sum():,}）" for _, a, b in PR) + " |")
+    # 値段が止まった銘柄（買収・TOB の発表後など）：ADR が極端に小さいものを外して、成績が悪くならないか
+    L += ["", "### ADR が極端に小さい銘柄（買収の値段で止まった銘柄など）を外してよいか", "", "かっこ内は数。今も上場している銘柄だけなので、買収が成立して消えた銘柄は入っていない", ""]
+    ru = P.build("us")
+    U = ru["M"]
+    mu = P2.enrich(U, "us", ru["tics"])
+    lu = pd.concat([ru["D"][["tic", "date", "close"]], U[["tic", "date", "close"]]]).sort_values("date").groupby("tic")["close"].last().reindex(range(len(ru["tics"]))).to_numpy()
+    iu = U["tic"].to_numpy().astype(int)
+    U = U[mu[iu] * U["close"].to_numpy() / lu[iu] >= 10]
+    per = [("2001–14", 2001, 2014), ("2015–19", 2015, 2019), ("2020–26", 2020, 2026)]
+    L += ["| 組 | " + " | ".join(p[0] for p in per) + " |", "|---|---|---|---|"]
+    for t, q, y in (("日本 中期", M.query(MID), "f120"), ("日本 長期", M.query(LONG), "f250"), ("米国 中期", U.query(R1.C["us"]["mid"]["F BでATR倍10未満"]), "f120"), ("米国 長期", U.query(R1.C["us"]["long"]["F CでATR倍10未満"]), "f250")):
+        for n, z in (("すべて", q), ("ADR 0.4未満", q[q["adr"] < .4]), ("ADR 0.4〜0.6", q[q["adr"].between(.4, .6, inclusive="left")]), ("ADR 0.6〜0.8", q[q["adr"].between(.6, .8, inclusive="left")]), ("ADR 0.6以上だけ残す", q[q["adr"] >= .6])):
+            c = []
+            for _, a, b in per:
+                w = z.loc[z["y"].between(a, b), y].dropna()
+                c.append(f"{w.mean():+.1f}・{(w > 0).mean() * 100:.0f}%（{len(w):,}）" if len(w) >= 10 else f"—（{len(w)}）")
+            L.append(f"| {t}：{n} | " + " | ".join(c) + " |")
     with open(os.path.join(P.OUT, "presets2_eval.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
     print("\n".join(L))
