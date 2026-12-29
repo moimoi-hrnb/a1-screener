@@ -1,9 +1,6 @@
 name: research_margin7
 # 需給が良い状態を探す検証（src/research_margin7.py）
 on:
-  push:
-    branches: [margin-good]
-    paths: [src/research_margin7.py]
   workflow_dispatch:
 permissions:
   contents: write

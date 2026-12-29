@@ -8,7 +8,7 @@ TradingView の Pine「A1」と同じ判定を Python で再現し、日本株�
 - `docs/data/<市場>_map.json` … 「地図」のデータ（業種・テーマの強さ×資金の向き、13週分）。`run.py` の `map_data` が書く。根拠は `research/map_summary.md`
 - `src/b24.py` … チャートの出来高の段。TradingView の Pine「B24」と同じ式（片方だけ変えない）。`run.py` の `chart_data` が使う
 - `src/research_margin6.py` … 信用の判定（追い風・避ける・手放し）の検証。毎月動き、`docs/data/margin_verdict.json` を書く。定義は `docs/index.html` の `mgV` と同じにする（片方だけ変えない）
-- 信用の判定は、検証で合格（pass）したものだけを使う（いまは「避ける」だけ）。チャート・判定のメモ・列・絞り込み（`mvf`）・おすすめ・お気に入りの知らせは、すべて `mgV` と `mgOn` を使い、言葉は `MGVL` の1つにそろえる。別の言い方を足さない
+- 信用の判定は、検証で合格（pass）したものだけを使う（いまは「避ける」と「追い風」。追い風＝売残0.1〜0.2日分 × 買残0.5〜5日分は `src/research_margin7.py` が 2016–20年だけで選び、2021–26年で確かめた。結果は `research/margin7_eval.md`）。チャート・判定のメモ・列・絞り込み（`mvf`）・おすすめ・お気に入りの知らせは、すべて `mgV` と `mgOn` を使い、言葉は `MGVL` の1つにそろえる。別の言い方を足さない
 - `src/splits.py` … 日本株の株式分割の一覧（`docs/data/jp_splits.json`）。信用残は申込日の株数なので、分割後の出来高と比べる前に今の株数へ直す（検証は `research_margin3.load_adj`、サイトのデータは `run.py`、過去10年分は `index.html` の `spAdj`）
 - 信用の平均建値（v174）… JPX の信用残の「金額」÷株数。`margin_fetch.parse` が読み、`data/margin_*_jp.json` の5・6番目（売り・買い）に入る。検証は `src/research_cost.py`（`research/cost_eval.md`、毎月）。含み損は株価が弱いことでほとんど説明できるので、判定・おすすめには使わず、数字を見せるだけ（「避ける」×含み損10%以上だけ赤）
 - 平均建値の線（買・売、v176）と買残・売残の重ね（v175）は見せるだけ。平均建値の上下・上抜け、買残と売残の交差は、10年の検証で買い・売りの合図にならなかった（`research/cost2_eval.md`・`research/cross_eval.md`）。判定・おすすめに足さない

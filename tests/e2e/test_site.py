@@ -543,7 +543,12 @@ def _open_margin(page, base_url, s, b, last=100, s4=None, vol=1_000_000):
 
 
 MARGIN = [   # 売残・買残・最後の値段・4週前の売残・出来高、合格が「避ける」だけのとき、ぜんぶ合格のとき
-    (50_000, 500_000, 110, None, 1_000_000, ("nm", None), ("ok", "")),       # 売残も買残も軽い
+    (50_000, 500_000, 110, None, 1_000_000, ("nm", None), ("nm", "")),       # 売残も買残も軽い（v172 までの追い風。いまは「ふつう」）
+    (100_000, 500_000, 110, None, 1_000_000, ("nm", None), ("ok", "")),      # 追い風の下の端（売残0.1日分・買残0.5日分）
+    (190_000, 4_900_000, 110, None, 1_000_000, ("nm", None), ("ok", "")),    # 追い風の上の端の内側
+    (200_000, 500_000, 110, None, 1_000_000, ("nm", None), ("nm", "")),      # 売残0.2日分は外
+    (150_000, 490_000, 110, None, 1_000_000, ("nm", None), ("nm", "")),      # 買残0.5日分に届かない
+    (150_000, 5_000_000, 110, None, 1_000_000, ("ng", None), ("ng", "ng")),  # 買残5日分は避けるが優先
     (1_000_000, 500_000, 110, None, 1_000_000, ("ng", None), ("ng", "ng")),  # 売残がちょうど1日分
     (0, 5_000_000, 110, None, 1_000_000, ("ng", None), ("ng", "ng")),        # 買残5日分・50日線の上
     (0, 5_000_000, 90, None, 1_000_000, ("ng", None), ("ng", "st")),         # 買残5日分・50日線の下
@@ -1352,3 +1357,17 @@ def test_margin_sides_have_one_color(page, base_url, theme):
         return {b: [...col('line.mgavg', 'stroke'), ...col('tspan.mgavg', 'fill'), ...col('line.mglb', 'stroke'), t[0]], s: [...col('line.mgavs', 'stroke'), ...col('tspan.mgavs', 'fill'), ...col('line.mgls', 'stroke'), t[1]], mb: v('--mb'), ms: v('--ms'), gr: [v('--good'), v('--neg')]}; }""", theme)
     assert q["b"] == [q["mb"]] * 4 and q["s"] == [q["ms"]] * 4 and q["mb"] != q["ms"]
     assert not {q["mb"], q["ms"]} & set(q["gr"])
+
+
+def test_margin_zones_are_named(page, base_url):
+    """信用の段の背景：避ける＝赤、追い風＝緑、どちらでもない時期は色なし。広い帯には言葉も入り、凡例・見出しと同じ言葉（v179）"""
+    _margin_pass(page, True)
+    _board(page, base_url)
+    q = page.evaluate("""async () => { const cs = await loadCharts('jp'), code = data.rows.find(r => cs[r.code] && r.mg).code, d = cs[code], n = d.t.length;
+        d.v = d.t.map(() => 1000000); d.mv = null; d.c = d.t.map(() => 1000); d.mg = [];
+        for (let i = 60; i < n; i += 4) d.mg.push([d.t[i], i < 120 ? 1500000 : i < 180 ? 50000 : 150000, 900000]);
+        await showPop({dataset: {code}, href: '#', closest: () => null}, {clientX: 300, clientY: 100});
+        const b = [...document.querySelectorAll('#chartpop .mgbg')].map(e => [e.getAttribute('fill'), +e.getAttribute('x'), +e.getAttribute('width')]);
+        return {b, t: [...document.querySelectorAll('#chartpop .mgbl')].map(e => e.textContent), lg: document.querySelector('#chartpop .mgph').parentElement.textContent, l: [MGVL.ng[0], MGVL.ok[0]]}; }""")
+    assert [x[0] for x in q["b"]] == ["var(--neg)", "var(--good)"] and q["t"] == q["l"] == ["避ける", "追い風"]
+    assert q["b"][0][1] + q["b"][0][2] < q["b"][1][1], "あいだの「ふつう」の時期は色なし"
