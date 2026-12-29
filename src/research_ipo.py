@@ -1,6 +1,6 @@
 """IPO base（上場後はじめてのベース）の上抜けで買う検証。式は src/ipo.py（サイトと同じ）。
 
-- 対象：TradingView の公開スクリーナーに公開価格（ipo_offer_price）がある銘柄（持株会社化などの「テクニカル上場」は公開価格が無いので外れる）。米国は時価総額1億ドル以上・SPAC（社名に Acquisition など）を除く
+- 対象：TradingView の公開スクリーナーに上場日（ipo_offer_date）があり、Yahoo の足の始まりが上場日と合う銘柄。持株会社化などの「テクニカル上場」（月の最初の取引日の上場で、社名が Holdings・Group など）は除く。米国は時価総額1億ドル以上・SPAC（社名に Acquisition など）を除く
 - 今も上場している銘柄だけ（つぶれた・買収された銘柄が無い）。成績そのものは実際より良く出るので、「同じころに上場1年以内だったほかの銘柄を、同じ時期に買った場合」との差で見る（比べる相手にも同じ偏りがある）
 - 上抜けた翌日の寄りで買い、20・60・120営業日後の引けまで。売り方の比べに「買値から−8%で切る（終値で判定、翌日の寄りで売る）」も出す。費用は引いていない
 - 区切りの数字は計算の前に固定（長さ7本以上・深さ50%まで・1年以内）。ほかの区切りは、形が偶然でないかの確かめ
@@ -24,6 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(ROOT, "build", "ipo")
 HZ = (20, 60, 120)
 PER = [("全期間", 2001, 2026), ("〜2012", 2001, 2012), ("2013–19", 2013, 2019), ("2020–26", 2020, 2026), ("2023–26", 2023, 2026)]
+TECH = re.compile(r"holding|\bHD\b|group|\bFG\b|financial", re.I)
 SPAC = re.compile(r"acquisition|spac\b|blank check|capital corp\.? (i|v|x)+", re.I)
 
 
@@ -84,8 +85,14 @@ def main():
         if m == "us":
             q = q[~q["name"].str.contains(SPAC)]
         R += [f"## {'日本株' if m == 'jp' else '米国株'}", "", f"一覧 {len(q):,}銘柄、うち公開価格あり {int(q['price'].notna().sum()):,}。年ごとの数（公開価格あり／なし）：" + "、".join(f"{y}年 {int(g['price'].notna().sum())}／{int(g['price'].isna().sum())}" for y, g in q[q['date'] >= '2001'].groupby(q["date"].dt.year)), ""]
+        cal = ix.index
+        first = set(cal[np.r_[True, cal.to_period("M")[1:] != cal.to_period("M")[:-1]]])
+        tech = q["date"].isin(first) & q["name"].str.contains(TECH) & (m == "jp")
+        tech |= (q["date"] >= "2026-01-01") & q["price"].isna()
+        R += [f"テクニカル上場とみて外した数 {int(tech.sum())}（2026年は公開価格が無いもの：" + "・".join(q[(q['date'] >= '2026-01-01') & q['price'].isna()]["code"]) + f"。2026年で月初×社名の決まりだと {list(q[(q['date'] >= '2026-01-01') & q['date'].isin(first) & q['name'].str.contains(TECH)]['code'])}）", ""]
+        q = q[~tech]
         S, short, late = {}, [], 0
-        for r in q[q["price"].notna() & (q["date"] >= "2001-01-01")].itertuples():
+        for r in q[q["date"] >= "2001-01-01"].itertuples():
             d = px.get(r.t)
             if d is None or len(d) < 2:
                 short.append((r.code, str(r.date.date()), 0 if d is None else len(d)))
@@ -176,6 +183,17 @@ def main():
                     d = S[t][1]
                     s, e = I.base(*(d[k].to_numpy(float) for k in ("open", "high", "low", "close", "volume")))
                     R.append(f"- 例 {t}：上場 {d.index[0].date()}、" + (f"上抜け {d.index[e['t']].date()} 買いポイント {e['pv']:.2f}（{'取っ手' if e['k'] == 'k' else '上場来高値'}）、長さ{e['len']}本・深さ{e['d'] * 100:.0f}%・出来高{e['vr']:.1f}倍、60日後 {fwd(d['open'].to_numpy(float), d['close'].to_numpy(float), e['t'], 60):+.0f}%" if e else f"{s}"))
+            R.append("")
+        else:
+            import yfinance as yf
+            for t in ("657A.T", "664A.T", "669A.T", "676A.T"):
+                z = []
+                for kw in ({"period": "1mo"}, {"period": "3mo"}, {"start": "2026-11-01"}, {"period": "1mo", "interval": "1h"}):
+                    try:
+                        z.append(f"{kw}={len(yf.Ticker(t).history(**kw))}")
+                    except Exception as e:  # noqa: BLE001
+                        z.append(f"{kw}={type(e).__name__}")
+                R.append(f"- Yahoo の足 {t}：" + "、".join(z))
             R.append("")
         print(m, "done", flush=True)
     open(os.path.join(ROOT, "research", "ipo_eval.md"), "w", encoding="utf-8").write("\n".join(R) + "\n")
