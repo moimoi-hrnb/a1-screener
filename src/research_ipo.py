@@ -57,7 +57,7 @@ def load(m):
     tk = lambda c: f"{c}.T" if m == "jp" else c.replace(".", "-").replace("/", "-")  # noqa: E731
     q["t"] = q["code"].map(tk)
     use = q[(q["date"] >= "2001-01-01")]
-    px = RC.dl(list(use["t"]))
+    px = RC.dl(list(use["t"]), minlen=1)
     ix = RC.dl(["1306.T" if m == "jp" else "^GSPC"])["1306.T" if m == "jp" else "^GSPC"]
     pickle.dump((q, px, ix), open(fn, "wb"), protocol=5)
     return q, px, ix
@@ -112,7 +112,7 @@ def main():
                     continue
                 t = e["t"]
                 tv = c[t] * np.mean(v[max(0, t - 20):t + 1])
-                ev.append({"var": n, "code": code, "date": d.index[t], **e, "tv": tv / (1e8 if m == "jp" else 1e6), "ipo": c[t] / (float(r.price) or np.nan) - 1, "o1": c[t] / o[0] - 1, "ext": c[t] / e["pv"] - 1,
+                ev.append({"var": n, "code": code, "date": d.index[t], **e, "tv": tv / (1e8 if m == "jp" else 1e6), "o1": c[t] / o[0] - 1, "ext": c[t] / e["pv"] - 1,
                            "mk": bool(up.asof(d.index[t])) if d.index[t] >= up.index[200] else np.nan, **{f"f{k}": fwd(o, c, t, k) for k in HZ}, **{f"s{k}": stop8(o, c, t, k) for k in HZ}})
         P = pd.DataFrame(pool, columns=["date", "code", "age"] + [f"f{k}" for k in HZ] + [f"s{k}" for k in HZ]).sort_values("date")
         E = pd.DataFrame(ev)
@@ -157,7 +157,7 @@ def main():
              ("深さ20%まで", B[B["d"] <= .2]), ("深さ20〜35%", B[B["d"].between(.2, .35, inclusive="right")]), ("深さ35〜50%", B[B["d"] > .35]),
              ("長さ7〜14本", B[B["len"] < 15]), ("長さ15〜34本", B[B["len"].between(15, 34)]), ("長さ35本以上", B[B["len"] >= 35]),
              ("左の高値が上場25本以内", B[B["p"] <= 25]), ("左の高値が26本以降", B[B["p"] > 25]),
-             ("公開価格より上", B[B["ipo"] > 0]), ("公開価格以下", B[B["ipo"] <= 0]), ("初日の始値より上", B[B["o1"] > 0]), ("初日の始値以下", B[B["o1"] <= 0]),
+             ("初日の始値より上", B[B["o1"] > 0]), ("初日の始値以下", B[B["o1"] <= 0]),
              ("相場が200日線の上", B[B["mk"] == True]), ("相場が200日線の下", B[B["mk"] == False]),  # noqa: E712
              ("上抜けの日に買いポイントから5%以内", B[B["ext"] <= .05]), ("5%を超えて上", B[B["ext"] > .05])]
         tab("条件ごと", F, ["f60", "f120", "s60"])

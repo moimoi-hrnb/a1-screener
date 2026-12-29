@@ -16,11 +16,11 @@ jobs:
         with: {python-version: "3.12", cache: pip}
       - run: pip install -r requirements.txt
       - uses: actions/cache/restore@v4
-        with: {path: build/ipo, key: "ipo2-${{ github.run_id }}", restore-keys: "ipo2-"}
+        with: {path: build/ipo, key: "ipo3-${{ github.run_id }}", restore-keys: "ipo3-"}
       - run: python src/research_ipo.py
       - uses: actions/cache/save@v4
         if: always()
-        with: {path: build/ipo, key: "ipo2-${{ github.run_id }}"}
+        with: {path: build/ipo, key: "ipo3-${{ github.run_id }}"}
       - name: commit
         if: always()
         run: |
