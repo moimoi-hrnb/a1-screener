@@ -1242,6 +1242,39 @@ def test_judge_multi_select_keeps_on_market_change(page, base_url):
     assert page.locator('#counts [aria-pressed="true"]').evaluate_all("a => a.map(e => e.dataset.j).join('')") == "43"
 
 
+# ───────────── v183：IPO と IPO base ─────────────
+IPO_ROWS = [{"ld": "2026-11-02", "ipo": {"s": "base", "n": 30, "pv": 110, "k": "h", "len": 20, "d": 0.3, "gap": 0.1, "lo": 77}},
+            {"ld": "2026-11-02", "ipo": {"s": "out", "n": 30, "ago": 2, "dt": "2026-12-24", "pv": 98, "k": "k", "len": 15, "d": 0.2, "x0": 0.01, "x": 0.02, "lo": 80}},
+            {"ld": "2026-11-02", "ipo": {"s": "base", "n": 30, "pv": 104, "k": "k", "len": 12, "d": 0.18, "gap": 0.04, "lo": 85}},
+            {"ld": "2026-11-02", "ipo": {"s": "out", "n": 30, "ago": 2, "dt": "2026-12-24", "pv": 90, "k": "h", "len": 15, "d": 0.2, "x0": 0.01, "x": 0.11, "lo": 80}},
+            {"ld": "2026-11-02", "ipo": {"s": "broken", "n": 30, "d": 0.55}}, {"ld": "2026-12-22", "ipo": {"s": "new", "n": 4}}, {"ld": None, "ipo": None}]
+
+
+@pytest.mark.parametrize("market,width", [("jp", 1280), ("us", 390)])
+def test_ipo_chip_and_states(page, base_url, market, width):
+    """「IPO」を押すと上場1年以内だけ。買いやすい順に並び、状態で絞れる。色は検証で差があった日本株だけ"""
+    page.set_viewport_size({"width": width, "height": 844})
+    _recommend(page, base_url, market, IPO_ROWS)
+    assert page.locator("#ipobar").is_hidden() and page.locator("#ipochip").inner_text() == "IPO 6"
+    page.locator("#ipochip").click()
+    assert _codes(page) == ["T1", "T2", "T0", "T5", "T3", "T4"]
+    t = page.locator("#ipobar button").all_inner_texts()
+    assert t == ["すべて 6", "買える範囲 1", "買いポイントの近く 1", "もみ合い中 1", "もみ合いの前 1", "上抜け済み 1", "崩れ 1"]
+    tag = page.locator("#body .ipt")
+    assert tag.first.inner_text() == "IPO base 上抜け +2.0%" and "good" in (tag.first.get_attribute("style") or "") if market == "jp" else not tag.first.get_attribute("style")
+    page.locator('#ipobar [data-ip="nr"]').click()
+    assert _codes(page) == ["T2"] and page.locator("#tvc").inner_text() == "TradingViewへ（1）"
+    assert ("+4.0%" if market == "jp" else "良くならなかった") in page.locator("#ipobar").inner_text()
+    assert page.evaluate("() => document.documentElement.scrollWidth <= innerWidth")
+    page.locator('.chip[data-j="pos"]').click()
+    assert page.locator("#ipobar").is_hidden()
+
+
+def test_ipo_chip_hidden_without_data(page, base_url):
+    _recommend(page, base_url, "jp", [{"ipo": None}])
+    assert page.locator("#ipochip").count() == 0
+
+
 # ───────────── v174：信用の平均建値と含み損益 ─────────────
 def _with_cost(page, pb, ps, sell=100_000, buy=500_000):
     """最後の値段 1,249円・1日の出来高 100万株の銘柄に、信用の平均建値を入れる"""

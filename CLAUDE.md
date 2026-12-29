@@ -17,6 +17,8 @@ TradingView の Pine「A1」と同じ判定を Python で再現し、日本株�
 - `src/research_pick.py` … 「おすすめ」ボタンの条件と順番の検証。結果は `research/pick_summary.md`。条件と順番は `docs/index.html` の `recNo`・`recCmp` と同じにする（片方だけ変えない）
 - `src/research_presets.py` … 目的別のおすすめ（スキャルピング・デイトレ・中期・長期）の検証。結果は `research/presets_summary.md`。条件と順番は `docs/index.html` の `PS` と同じにする（片方だけ変えない）
 - 目的別のおすすめの見直し（v181）… `src/research_presets2.py`（`research/presets2_eval.md`）。信用の追い風・後押し点・強い業種は、デイトレ・中期・長期では合格しなかったので条件に足さない。スイング（日本株）だけ「後押し点が0以上」を足す（`boost.json` の `dn1` が合格のあいだだけ。`recNo`）。中期・長期は ADR 0.6%未満（買収で値段が止まった銘柄）を外す（`pMv`）
+- IPO base（v183）… 上場後はじめてのベース。式は `src/ipo.py` の1か所だけ（サイトの `run.py` と検証 `src/research_ipo.py` が同じものを使う）。結果は `research/ipo_eval.md`：日本株は上抜けの成績が良く、米国株は差が無かった。だから緑は日本株だけ。`index.html` の `ipBar` の数字を変えるときは、先に検証を動かす
+- 上場日は `data/ipo_<市場>.json`（TradingView の公開スクリーナー。公開価格が無いものはテクニカル上場として外す）。JPX の一覧に載るまでの新しい銘柄は「新規上場会社情報」の市場区分で足す。Yahoo の日足がまだ無い銘柄は1時間足から作る
 - 検証では、Yahoo の過去の出来高・株価が分割後の値に直されている点に注意する。信用残（当時の株数）と比べるときは戻す（`src/splits.py`）。過去の株価の高い・安いは条件に使わない
 - `src/need_update.py` … 定期実行のとき、更新が必要な市場だけを選ぶ
 - `docs/index.html` … サイト本体（1ファイル）。`docs/data/` はサイトが読むデータ
