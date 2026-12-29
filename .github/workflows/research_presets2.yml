@@ -1,0 +1,40 @@
+name: research_presets2
+# 目的別おすすめ × 信用・後押し点の検証（src/research_presets2.py）
+on:
+  workflow_dispatch:
+  push: {branches: [presets-v181], paths: [src/research_presets2.py, .github/workflows/research_presets2.yml]}
+permissions:
+  contents: write
+concurrency: {group: research-presets2, cancel-in-progress: true}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt scikit-learn cryptography
+      - uses: actions/cache/restore@v4
+        with: {path: build/jq, key: "jq-${{ github.run_id }}", restore-keys: "jq-"}
+      - name: restore from the encrypted copy if the cache is gone
+        env:
+          TAISYAKU_PASS: ${{ secrets.TAISYAKU_PASS }}
+        run: |
+          n=$(ls build/jq/margin 2>/dev/null | wc -l)
+          if [ "$n" -lt 100 ]; then git fetch -q origin jqm-jp && git show origin/jqm-jp:_raw.txt > /tmp/_raw.txt && (git show origin/jqm-jp:_est.txt > /tmp/_est.txt || rm -f /tmp/_est.txt) && python src/jquants_margin.py --restore /tmp/_raw.txt || true; fi
+      - uses: actions/cache/restore@v4
+        with: {path: build/purpose, key: "purpose1-${{ github.run_id }}", restore-keys: "purpose1-"}
+      - uses: actions/cache/restore@v4
+        with: {path: build/pxcache, key: "px-${{ github.run_id }}", restore-keys: "px-"}
+      - run: python src/research_presets2.py
+      - uses: actions/cache/save@v4
+        if: always()
+        with: {path: build/purpose, key: "purpose1-${{ github.run_id }}"}
+      - name: commit
+        if: always()
+        run: |
+          git config user.name "a1-bot"; git config user.email "a1-bot@users.noreply.github.com"
+          git add research/presets2_eval.md || true
+          git diff --cached --quiet || git commit -m "research: 目的別おすすめ×信用の検証 $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done
