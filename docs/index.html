@@ -544,7 +544,7 @@ const ipTag=r=>{const q=r.ipo; if(!q) return ""; const k=ipK(r), pv=q.pv!=null?p
   return `<span class="ipt"${k==="go"&&mkt==="jp"&&q.x0<=0.05?' style="color:var(--good);font-weight:700"':""} title="${h}">${t}</span>`;};
 const ipBar=(B,n)=>{const b=document.getElementById("ipobar"); b.hidden=sel!=="ipo"; if(b.hidden) return; const c={}; B.forEach(r=>{const k=ipK(r); c[k]=(c[k]||0)+1;});
   b.innerHTML=`<div class="fbr" role="group" aria-label="IPO base の状態">${[["","すべて",B.length],...IPK.filter(k=>k!=="na"||c[k]).map(k=>[k,IPL[k],c[k]||0])].map(([k,t,v])=>`<button type="button" class="sel btn${IPS===k?" on":""}" data-ip="${k}" aria-pressed="${IPS===k}">${t} ${v}</button>`).join("")}</div>`
-    +`<b>IPO（上場1年以内）${IPS?"・"+IPL[IPS]:""}：${n}銘柄</b><div class="sub">IPO base＝上場直後の上げのあと、最初にできるもみ合い。上場来高値から7営業日以上・下げ50%まで。買いポイントは、取っ手（あとの戻り高値）があればその高値、なければ上場来高値。終値で超えた日が上抜け</div>`
+    +`<b>IPO（上場1年以内）${IPS?"・"+IPL[IPS]:""}：${n}銘柄</b><div class="sub">IPO base＝上場直後の上げのあと、最初にできるもみ合い。上場来高値から7営業日以上・下げ50%まで。買いポイントは、取っ手（あとの戻り高値）があればその高値、なければ上場来高値。終値で超えた日が上抜け。表の「判定」は200日線がそろうまで出ないので、IPO では「0 見送り」でも気にしなくて大丈夫です</div>`
     +`<div class="sub">過去の検証：${mkt==="jp"?"上抜けの翌朝に買うと60営業日後は平均 +5.9%・勝率50%で、同じころの上場1年以内の銘柄より +4.0%（2001年から720回）。買いポイントから5%以内の上抜けは +7.8%、5%を超えて上がった日は −0.1%":"上抜けの翌朝に買っても、同じころの上場1年以内の銘柄より良くならなかった（60営業日後 −1.0%、2001年から1,038回）。米国株では買いの合図に使わず、形を見るだけにしてください"}</div>`
     +`<details><summary>検証のくわしい中身と注意</summary><div class="sub">${mkt==="jp"?"どの時期も差はプラス（〜2012年 +3.8%、2013〜19年 +2.7%、2020年から +5.8%）。ただし2023年からは +3.8%・勝率45%で、真ん中の銘柄は −5.9%。少数の大きく上がる銘柄が平均を引き上げている。浅いベースほど良い（深さ20%まで +8.5%、35%超 +1.9%）。出来高の多さでは差が出なかった。買値から8%下で切ると、勝率は31%、差は +1.1% まで縮む。":"2023年からは −4.4%（勝率45%）。深さ20%までのベースでも +0.4% で、はっきりした差はなかった。5%を超えて上がった日の上抜けは2020年から −8.5%。"}今も上場している銘柄だけの成績なので、実際より良く見える。差はその影響を受けにくい。</div></details>`;
   b.querySelectorAll("[data-ip]").forEach(e=>e.onclick=()=>{IPS=e.dataset.ip; sortKey="judge"; sortDir=-1; render(); const x=document.querySelector(`#ipobar [data-ip="${IPS}"]`); if(x) x.focus({preventScroll:true});});};
@@ -1248,7 +1248,7 @@ const chartSVG=(r,d,o={})=>{
   // v118：日足の21日線・週足の10週線は出さない   // v103：日足の50日線は出さない（普段見ているのは200日線）
   if(o.sar&&d.p){const rr=Math.max(1.4,Math.min(2.6,cw*0.22)); for(let i=0;i<n;i++){const p=d.p[i]; if(p==null||d.c[i]==null) continue; s+=`<circle cx="${x(i)}" cy="${y(p)}" r="${rr}" fill="${d.c[i]>p?up:dn}"/>`;}}
   const hl=(v,col,lab)=>v?`<line x1="0" x2="${W-PR}" y1="${y(v)}" y2="${y(v)}" stroke="${col}" stroke-width="1.2" stroke-dasharray="4 3"/><text x="2" y="${y(v)-3}" font-size="10" fill="${col}">${lab} ${px(v)}</text>`:"";
-  s+=hl(lim,"var(--j2)","指値")+hl(brk,"var(--j1)","高値抜け")+(ipl&&ipl<=hi&&ipl>=lo?hl(ipl,"var(--text)","IPO base 買いポイント"):"");
+  s+=hl(lim,"var(--j2)","指値")+hl(brk,"var(--j1)","高値抜け")+(ipl&&ipl<=hi&&ipl>=lo?`<line x1="0" x2="${W-PR}" y1="${y(ipl)}" y2="${y(ipl)}" stroke="var(--text)" stroke-width="1.2" stroke-dasharray="4 3"/><text x="${W-PR-3}" y="${y(ipl)+fs*2+5}" font-size="${fs}" text-anchor="end" fill="var(--text)" stroke="var(--cbg)" stroke-width="3" paint-order="stroke">IPO base 買いポイント ${px(ipl)}</text>`:"");
   // v92：過去の合図の日（判定4になった最初の日）を ▲。週足はその週、月足はその月の足に付ける
   // v97：初動（月足パラボリックが上向きになってから1回目の合図。TradingView の Decision Panel と同じ）は青の ▲
   // v169：小型（時価総額1000億円未満）・★なしで見送った合図は灰色の ▲（Decision Panel の「小」と同じ日）。同じ足に合図があれば合図を出す
