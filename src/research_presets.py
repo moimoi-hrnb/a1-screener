@@ -7,6 +7,7 @@ GitHub Actions（research_purpose.yml）から実行。結果は research/preset
 - 並び順は、2014年までで上位の成績がいちばん良いものを選び、2015年以降で確かめる。
 - 差＝同じ日の全銘柄の平均との差。±は標準誤差。費用（手数料・値段のずれ）は引いていない。
 - スイング（A1 の買う候補）は research_pick.py。
+- サイトの中期・長期は、このほかに ADR 0.6%未満（買収で値段が止まった銘柄）を外す（v181。成績は変わらない。research_presets2.py）。
 """
 from __future__ import annotations
 

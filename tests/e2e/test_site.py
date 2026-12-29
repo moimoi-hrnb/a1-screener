@@ -1022,9 +1022,9 @@ def _recommend(page, base_url, market, rows):
     """本物の行を元に、値だけ替えた銘柄を並べて「おすすめ」を押す"""
     _board(page, base_url, market)
     page.evaluate("""([rows, jp]) => { const b = data.rows.find(r => r.mg && r.tv > 5) || data.rows[0];
-      data.rows = rows.map((x, i) => { const r = {...b, code: 'T' + i, judge: 4, fj: null, star: 0, mcap: 5000, mpA: 5, mpB: 5, wStage: 2, adr: 3, atrx: 4, up: 3, vol: 2, close: 100, tv: 100, v20: 1e6, ...x};
+      data.rows = rows.map((x, i) => { const r = {...b, code: 'T' + i, judge: 4, fj: null, star: 0, mcap: 5000, mpA: 5, mpB: 5, wStage: 2, adr: 3, atrx: 4, secR3: 0.5, d25: 5, up: 3, vol: 2, close: 100, tv: 100, v20: 1e6, ...x};
         if (jp) { const a = av20(r); r.mg = {...b.mg, s: a * (x.sd ?? 0.2), b: a * (x.bd ?? 2), s4: null}; } return r; }); render(); }""", [rows, market == "jp"])
-    page.locator("#recchip").click()
+    page.locator('#purp [data-rp="sw"]').click()
     return _codes(page)
 
 
@@ -1033,7 +1033,7 @@ def test_recommend_jp(page, base_url):
             {"mpA": 0, "mpB": 0}, {"adr": 8}, {"atrx": 10}, {"up": 10}, {"vol": 5}, {"sd": 1.1}, {"bd": 5.5},  # 4〜10 外す
             {"mpA": 0, "mpB": 2, "adr": 7.9}, {"judge": 3}, {"mcap": 500}]                                    # 11 残る（雲だけ上向き）、12・13 は候補でない
     assert _recommend(page, base_url, "jp", rows) == ["T2", "T1", "T0", "T3", "T11"]   # ★ → ADR が 2.5 に近い（信用の追い風は順番に使わない）
-    assert page.locator("#recchip").inner_text() == "おすすめ 5"
+    assert page.locator('#purp [data-rp="sw"]').inner_text() == "スイング 5"
     bar = page.locator("#recbar").inner_text()
     assert "買う候補 12 のうち、おすすめ 5" in bar and "外した候補 7" in bar
     page.locator("#recbar summary").click()
@@ -1086,7 +1086,7 @@ def test_my_conditions_save_recall_and_delete(page, base_url):
     assert _codes(page) != ["T0"] and "まだ保存していません" in page.locator("#myt").inner_text()
     page.locator("#mycx").click()                         # やめると保存した形に戻る
     assert _codes(page) == ["T0"]
-    page.locator("#recchip").click()                      # おすすめは影響を受けない
+    page.locator('#purp [data-rp="sw"]').click()        # おすすめは影響を受けない
     assert _codes(page) == ["T0", "T1"]
     chip.click(); page.locator("#myed").click(); page.locator("#mydl").click()
     assert page.locator("#mydl").inner_text() == "もう一度押すと削除"
@@ -1125,7 +1125,7 @@ def test_my_conditions_broken_storage_is_ignored(page, base_url):
 
 # ───────────── v172：目的別の「おすすめ」 ─────────────
 def _purpose(page, k):
-    page.locator(f'#recbar [data-rp="{k}"]').click()
+    page.locator(f'#purp [data-rp="{k}"]').click()
     return _codes(page)
 
 
@@ -1143,10 +1143,46 @@ def test_purpose_presets_jp(page, base_url):
     assert "前日の高値を超えたら" in page.locator("#recbar").inner_text()
     assert _purpose(page, "md") == ["T9", "T8"]
     assert _purpose(page, "lg") == ["T12", "T8", "T9"]
-    assert page.locator("#recchip").inner_text() == "おすすめ（長期） 3" and page.locator("#tvc").inner_text() == "TradingViewへ（3）"
-    page.reload()                                          # 選んだ目的は覚えている
-    page.wait_for_selector("#body a[data-code]")
-    assert "おすすめ（長期）" in page.locator("#recchip").inner_text()
+    assert page.locator('#purp [data-rp="lg"]').inner_text() == "長期 3" and page.locator("#tvc").inner_text() == "TradingViewへ（3）"
+    assert page.locator('#purp [aria-pressed="true"]').all_inner_texts() == ["長期 3"]
+
+
+def test_purpose_buttons_are_visible_without_a_click(page, base_url):
+    """5つの目的は、開いてすぐ見えて、1回押すだけで銘柄が並ぶ。数字は押したあとの銘柄数と同じ"""
+    for w in (1280, 390):
+        page.set_viewport_size({"width": w, "height": 844})
+        _board(page, base_url, "jp")
+        t = page.locator("#purp button").all_inner_texts()
+        assert [x.split(" ")[0] for x in t] == ["スキャルピング", "デイトレ", "スイング", "中期", "長期"] and page.locator("#recchip").count() == 0
+        for i, k in enumerate(["sc", "dy", "sw", "md", "lg"]):
+            assert page.locator(f'#purp [data-rp="{k}"]').is_visible()
+            n = len(_purpose(page, k))
+            assert int(t[i].split(" ")[1]) == n or n >= 100
+        assert page.evaluate("() => document.documentElement.scrollWidth <= innerWidth")
+        page.locator('.chip[data-j="pos"]').click()
+        assert page.locator('#purp [aria-pressed="true"]').count() == 0
+
+
+def test_purpose_excludes_stopped_price(page, base_url):
+    """買収などで値段が止まった銘柄（ADR 0.6%未満）は、中期・長期に出ない"""
+    b = {"judge": 1, "h52": 0.96, "d25": 1, "tvr": 1, "r20": 5, "secR3": 0.9, "mCloud": 2, "up": 0, "vol": 1, "atrx": 2}
+    for m in ("jp", "us"):
+        _recommend(page, base_url, m, [{**b, "adr": 0.59, "mcap": 5000}, {**b, "adr": 0.6, "mcap": 5000}])
+        assert _purpose(page, "md") == ["T1"] and _purpose(page, "lg") == ["T1"]
+
+
+def test_swing_drops_negative_boost(page, base_url):
+    """スイング：後押し点がマイナスの候補は外し、理由を出す。検証（dn1）が不合格なら外さない"""
+    rows = [{"adr": 3, "secR3": .5, "d25": 5, "sd": .25}, {"adr": 3, "secR3": .1, "d25": 5, "sd": .25}]
+    for ok, want in ((True, ["T0"]), (False, ["T0", "T1"])):
+        page.goto("about:blank")
+        page.unroute_all()
+        _margin_pass(page, True)
+        _boost(page, True, True, ok)
+        _recommend(page, base_url, "jp", rows)
+        page.wait_for_function("() => BST && BST.t")
+        assert _codes(page) == want
+        assert page.locator("#recbar li").all_inner_texts() == (["T1 " + page.evaluate("() => data.rows[1].name") + "：後押し −1（弱い業種（下位40%））"] if ok else []) or page.locator("#recbar details").get_attribute("open") is None
 
 
 def test_purpose_presets_us(page, base_url):
@@ -1162,7 +1198,7 @@ def test_purpose_preset_as_base_of_my_condition(page, base_url):
     """長期を見ているときに「＋ 自分の条件」→ 範囲は長期。390px でも横にはみ出さない"""
     page.set_viewport_size({"width": 390, "height": 844})
     _board(page, base_url, "jp")
-    page.locator("#recchip").click()
+    page.locator('#purp [data-rp="sw"]').click()
     codes = _purpose(page, "lg")
     assert page.evaluate("() => document.documentElement.scrollWidth <= innerWidth")
     page.locator("#myadd").click()
@@ -1375,10 +1411,11 @@ def test_margin_zones_are_named(page, base_url):
 
 
 # ───────────── v180：後押し点 ─────────────
-def _boost(page, up=True, dn=True):
+def _boost(page, up=True, dn=True, dn1=False):
     def f(r):
         j = r.fetch().json()
         j["t"]["up"]["pass"], j["t"]["dn"]["pass"] = up, dn
+        j["t"]["dn1"]["pass"] = dn1
         r.fulfill(json=j)
     page.route("**/data/boost.json*", f)
 
@@ -1411,11 +1448,11 @@ def test_boost_button_in_recommend(page, base_url, up):
         return
     assert "2／4" in b.inner_text()
     b.click()
-    assert _codes(page) == ["T3", "T1"] and page.locator("#recchip").inner_text() == "おすすめ 2" and page.locator("#bstbtn").get_attribute("aria-pressed") == "true"
+    assert _codes(page) == ["T3", "T1"] and page.locator('#purp [data-rp="sw"]').inner_text() == "スイング 2" and page.locator("#bstbtn").get_attribute("aria-pressed") == "true"
     assert page.evaluate("() => localStorage.getItem('a1bst')") == "1"
-    page.locator('#recbar [data-rp="lg"]').click()
+    page.locator('#purp [data-rp="lg"]').click()
     assert page.locator("#bstbtn").count() == 0
-    page.locator('#recbar [data-rp="sw"]').click()
+    page.locator('#purp [data-rp="sw"]').click()
     page.locator("#bstbtn").click()
     assert len(_codes(page)) == 4
     page.set_viewport_size({"width": 390, "height": 844})

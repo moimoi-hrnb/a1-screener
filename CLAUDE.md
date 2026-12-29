@@ -16,6 +16,7 @@ TradingView の Pine「A1」と同じ判定を Python で再現し、日本株�
 - 後押し点（v180）… 買う候補の成績を良くする要素・悪くする要素の足し引き。定義は `index.html` の `bstP` と `src/research_combo2.py` の⑤で同じにする（片方だけ変えない）。毎月 `docs/data/boost.json` を作り直す。総当たりの結果は `research/combo_eval.md`（赤「避ける」の中で成績を良くする要素は見つからなかった）。テーマは構成銘柄が今のものなので、要素に使わない
 - `src/research_pick.py` … 「おすすめ」ボタンの条件と順番の検証。結果は `research/pick_summary.md`。条件と順番は `docs/index.html` の `recNo`・`recCmp` と同じにする（片方だけ変えない）
 - `src/research_presets.py` … 目的別のおすすめ（スキャルピング・デイトレ・中期・長期）の検証。結果は `research/presets_summary.md`。条件と順番は `docs/index.html` の `PS` と同じにする（片方だけ変えない）
+- 目的別のおすすめの見直し（v181）… `src/research_presets2.py`（`research/presets2_eval.md`）。信用の追い風・後押し点・強い業種は、デイトレ・中期・長期では合格しなかったので条件に足さない。スイング（日本株）だけ「後押し点が0以上」を足す（`boost.json` の `dn1` が合格のあいだだけ。`recNo`）。中期・長期は ADR 0.6%未満（買収で値段が止まった銘柄）を外す（`pMv`）
 - 検証では、Yahoo の過去の出来高・株価が分割後の値に直されている点に注意する。信用残（当時の株数）と比べるときは戻す（`src/splits.py`）。過去の株価の高い・安いは条件に使わない
 - `src/need_update.py` … 定期実行のとき、更新が必要な市場だけを選ぶ
 - `docs/index.html` … サイト本体（1ファイル）。`docs/data/` はサイトが読むデータ

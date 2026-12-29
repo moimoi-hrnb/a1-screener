@@ -2,7 +2,6 @@ name: research_presets2
 # 目的別おすすめ × 信用・後押し点の検証（src/research_presets2.py）
 on:
   workflow_dispatch:
-  push: {branches: [presets-v181], paths: [src/research_presets2.py, .github/workflows/research_presets2.yml]}
 permissions:
   contents: write
 concurrency: {group: research-presets2, cancel-in-progress: true}
