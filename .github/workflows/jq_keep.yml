@@ -1,0 +1,43 @@
+name: jq_keep
+# 取り込みずみの J-Quants（暗号化した控え）をキャッシュから消えないように毎日触る（使わないと7日で消える）。J-Quants からは何も取らない
+# 作業ブランチのキャッシュは main から見えないので、初回だけ Artifact（別の鍵で暗号化）で受け渡す
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 11 * * *"
+  push:
+    branches: [main, jq-all-v189]
+    paths: [".github/workflows/jq_keep.yml"]
+permissions:
+  contents: read
+  actions: read
+concurrency: {group: jq-keep, cancel-in-progress: false}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env: {K: "${{ secrets.JQUANTS_API_KEY }}${{ secrets.TAISYAKU_PASS }}", TAISYAKU_PASS: "${{ secrets.TAISYAKU_PASS }}", GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+    steps:
+      - id: c
+        uses: actions/cache/restore@v4
+        with: {path: build/jqall.enc, key: "jqall-${{ github.run_id }}", restore-keys: "jqall-"}
+      - id: g
+        name: 受け取り（main に控えが無いとき）
+        if: steps.c.outputs.cache-matched-key == '' && github.ref == 'refs/heads/main'
+        run: |
+          set -eo pipefail
+          id=$(gh api "repos/$GH_REPO/actions/artifacts?name=jqall-copy&per_page=20" -q '[.artifacts[]|select(.expired==false)][0].workflow_run.id')
+          [ -n "$id" ] && [ "$id" != null ]
+          gh run download "$id" -n jqall-copy -D x; mkdir -p build
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 300000 -pass env:K -in x/copy.enc -out build/jqall.enc; echo new=1 >> "$GITHUB_OUTPUT"
+      - name: 開けるかを確かめる（件数だけ）
+        run: set -eo pipefail; n=$(openssl enc -d -aes-256-cbc -pbkdf2 -iter 300000 -pass env:TAISYAKU_PASS -in build/jqall.enc | tar t | grep -c gz); echo "files $n"; [ "$n" -ge 1640 ]
+      - if: steps.g.outputs.new == '1'
+        uses: actions/cache/save@v4
+        with: {path: build/jqall.enc, key: "jqall-${{ github.run_id }}"}
+      - name: 受け渡し用（作業ブランチだけ）
+        if: github.ref != 'refs/heads/main'
+        run: openssl enc -aes-256-cbc -pbkdf2 -iter 300000 -salt -pass env:K -in build/jqall.enc -out copy.enc; rm build/jqall.enc
+      - if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with: {name: jqall-copy, path: copy.enc, retention-days: 7, compression-level: 0}

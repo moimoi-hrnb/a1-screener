@@ -2,9 +2,6 @@ name: research_jq
 # 取り込みずみの J-Quants（暗号化した控え）での検証（src/research_jq.py）。J-Quants からは新しく取らない
 on:
   workflow_dispatch:
-  push:
-    branches: [jq-all-v189]
-    paths: ["src/research_jq.py", ".github/workflows/research_jq.yml"]
 permissions:
   contents: write
 concurrency: {group: research-jq, cancel-in-progress: true}
