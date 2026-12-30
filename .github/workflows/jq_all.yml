@@ -2,9 +2,6 @@ name: jq_all
 # J-Quants（ご本人の契約）で取れるデータをすべて取る（src/jq_all.py）。生データは暗号化してキャッシュだけに置く
 on:
   workflow_dispatch:
-  push:
-    branches: [jq-all-v189]
-    paths: ["src/jq_all.py", ".github/workflows/jq_all.yml"]
 permissions:
   contents: write
 concurrency: {group: jquants-all, cancel-in-progress: false}

@@ -1,8 +1,6 @@
 name: jq_match
 on:
-  push:
-    branches: [jq-all-v189]
-    paths: ["src/jq_match.py", ".github/workflows/jq_match.yml"]
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:

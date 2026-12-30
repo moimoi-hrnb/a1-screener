@@ -10,7 +10,6 @@ import io
 import json
 import os
 import re
-import sys
 import time
 from urllib.parse import urljoin
 
@@ -98,7 +97,10 @@ BK = [f"00-archives-{i:02d}.html" for i in range(1, 13)]
 
 
 def run():
+    import warnings
+
     import pdfplumber
+    warnings.filterwarnings("ignore", message=".*xlrd.*")
     d = load("short_ratio")
     for k, u in sorted(links(J + "/markets/statistics-equities/short-selling/index.html", r"/(\d{6})-g\.pdf", BK).items()):
         if iso(k) in d:
@@ -145,13 +147,6 @@ def run():
     if d:
         save("earnings", d)
     print("earnings", len(d), "行", sum(map(len, d.values())))
-    if "--shape" in sys.argv:   # 作るとき：頁の構造（リンクの形）だけ見る
-        for p in ("/markets/statistics-equities/short-selling/index.html", "/markets/public/short-selling/index.html", "/markets/statistics-equities/investor-type/index.html"):
-            h = (get(J + p) or b"").decode("utf-8", "replace")
-            print(p, sorted(set(re.findall(r'(?:href|value)="([^"]*archives[^"]*)"', h)))[:15])
-        x = load("short_pos")
-        if x:
-            print([len(r) for r in x[max(x)][:12]], [str(c)[:20] for c in x[max(x)][6]][:16] if len(x[max(x)]) > 6 else "")
 
 
 if __name__ == "__main__":

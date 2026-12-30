@@ -4,9 +4,6 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "23 10 * * 1-5"   # 19:23 JST（空売り集計・残高報告が出そろったあと）
-  push:
-    branches: [jq-all-v189]
-    paths: ["src/jpx_free.py", ".github/workflows/jpx_free.yml"]
 permissions:
   contents: write
 concurrency: {group: jpx-free, cancel-in-progress: false}
@@ -27,7 +24,7 @@ jobs:
             git show FETCH_HEAD:jpxfree.enc > build/jpxfree.enc
             openssl enc -d -aes-256-cbc -pbkdf2 -iter 300000 -pass env:TAISYAKU_PASS -in build/jpxfree.enc | tar x -C build   # 開けないときは止める（空で上書きしない）
           fi
-      - run: python src/jpx_free.py ${{ github.event_name == 'push' && '--shape' || '' }}
+      - run: python src/jpx_free.py
       - name: encrypt and push
         run: |
           set -eo pipefail
