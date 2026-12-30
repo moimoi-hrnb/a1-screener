@@ -1,18 +1,42 @@
 name: jq_all
+# J-Quants（ご本人の契約）で取れるデータをすべて取る（src/jq_all.py）。生データは暗号化してキャッシュだけに置く
 on:
+  workflow_dispatch:
   push:
     branches: [jq-all-v189]
-    paths: ["src/jq_*.py", ".github/workflows/jq_all.yml"]
+    paths: ["src/jq_all.py", ".github/workflows/jq_all.yml"]
 permissions:
-  contents: read
+  contents: write
+concurrency: {group: jquants-all, cancel-in-progress: false}
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 180
+    env: {TAISYAKU_PASS: "${{ secrets.TAISYAKU_PASS }}"}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install requests
-      - env: {JQUANTS_API_KEY: "${{ secrets.JQUANTS_API_KEY }}"}
-        run: python src/jq_probe.py
+      - uses: actions/cache/restore@v4
+        with: {path: build/jqall.enc, key: "jqall-${{ github.run_id }}", restore-keys: "jqall-"}
+      - run: |
+          if [ -f build/jqall.enc ]; then openssl enc -d -aes-256-cbc -pbkdf2 -iter 300000 -pass env:TAISYAKU_PASS -in build/jqall.enc | tar x -C build || echo "開けない控え→取り直す"; fi
+      - id: fetch
+        env: {JQUANTS_API_KEY: "${{ secrets.JQUANTS_API_KEY }}"}
+        run: python src/jq_all.py
+      - name: encrypt
+        if: always()
+        run: |
+          [ -n "$TAISYAKU_PASS" ] || exit 1
+          mkdir -p build/jqall && tar c -C build jqall | openssl enc -aes-256-cbc -pbkdf2 -iter 300000 -salt -pass env:TAISYAKU_PASS -out build/jqall.enc
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 300000 -pass env:TAISYAKU_PASS -in build/jqall.enc | tar t | grep -c gz; ls -la build/jqall.enc
+      - uses: actions/cache/save@v4
+        if: always()
+        with: {path: build/jqall.enc, key: "jqall-${{ github.run_id }}"}
+      - run: python src/jq_all.py --check
+      - run: |
+          git config user.name "a1-bot"; git config user.email "a1-bot@users.noreply.github.com"
+          git add research/jq_inventory.md
+          git diff --cached --quiet || git commit -m "research: J-Quants の取り込みの確かめ $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done
