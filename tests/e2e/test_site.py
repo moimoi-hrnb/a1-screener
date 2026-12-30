@@ -1097,14 +1097,14 @@ def test_my_conditions_save_recall_and_delete(page, base_url):
     assert page.locator('.chip[data-j="my0"]').inner_text() == "＋ 追加" and _codes(page) == before
 
 
-def test_my_conditions_three_per_market_and_survive_reload(page, base_url):
+def test_my_conditions_ten_per_market_and_survive_reload(page, base_url):
     page.set_viewport_size({"width": 390, "height": 844})
     _board(page, base_url, "jp")
-    for i in range(3):
+    for i in range(10):
         page.locator("#myadd").click()
         page.locator("#myb").select_option("pos")
         page.locator('#fbox [data-ft="c"]').click()
-        page.locator("#adf").select_option(index=i + 1)
+        page.locator("#adf").select_option(index=i % 3 + 1)
         page.locator('#head th[data-k="up"]').click()
         page.locator("#myn").fill(f"条件{i + 1}")
         page.locator("#mysv").click()
@@ -1113,8 +1113,8 @@ def test_my_conditions_three_per_market_and_survive_reload(page, base_url):
     want = _codes(page)
     page.reload()
     page.wait_for_selector("#body a[data-code]")
-    page.locator('.chip[data-j="my2"]').click()
-    assert _codes(page) == want and page.evaluate("() => [sortKey, adf.selectedIndex]") == ["up", 3]
+    page.locator('.chip[data-j="my9"]').click()
+    assert _codes(page) == want and page.evaluate("() => [sortKey, adf.selectedIndex]") == ["up", 1]
     page.locator('.tab[data-m="us"]').click()             # 市場ごとに別。移ると絞り込みは残さない
     page.wait_for_function("() => data && mkt === 'us' && document.querySelector('#body a[data-code]')")
     assert page.locator("#myadd").count() == 1 and page.locator("#adf").input_value() == "" and page.evaluate("() => sel") == "pos"
@@ -1665,11 +1665,35 @@ def test_lines_stay_inside_the_price_pane(page, base_url):
 
 @pytest.mark.parametrize("width", [1440, 390])
 def test_my_setting_sits_next_to_recommendations(page, base_url, width):
-    """My setting（自分の条件）は、おすすめと同じ行の右（スマホは次の行）。3つ保存してもはみ出さない"""
-    page.add_init_script("""localStorage.setItem('a1my', JSON.stringify({jp: ['高値の近くで強い十二字', '条件その二の名前です長', 'My setting 3'].map(n => ({n, b: 'pos', v: {}, p: [], k: 'judge', d: -1})), us: []}))""")
+    """My setting（自分の条件）は、おすすめと同じ行の右（スマホは次の行）。10個保存してもはみ出さない"""
+    page.add_init_script("""localStorage.setItem('a1my', JSON.stringify({jp: [...Array(10)].map((_, i) => '高値の近くで強い' + i).map(n => ({n, b: 'pos', v: {}, p: [], k: 'judge', d: -1})), us: []}))""")
     page.set_viewport_size({"width": width, "height": 844})
     _board(page, base_url)
-    assert page.locator("#counts [data-j^=my]").count() == 0 and page.locator("#purp .myg [data-j^=my]").count() == 3
+    assert page.locator("#counts [data-j^=my]").count() == 0 and page.locator("#purp .myg [data-j^=my]").count() == 10
     a, b = page.locator('#purp [data-rp="sc"]').bounding_box(), page.locator("#purp .myg .pl").bounding_box()
     assert (abs(a["y"] + a["height"] / 2 - b["y"] - b["height"] / 2) < 4 and b["x"] > a["x"]) if width == 1440 else b["y"] > a["y"] + a["height"] - 1
     assert page.evaluate("() => document.documentElement.scrollWidth <= innerWidth")
+
+
+def test_monthly_filters_can_be_combined_with_or(page, base_url):
+    """月足パラボリックと月足雲：既定は「かつ」、選べば「または」。片方だけのときは「または」でも普通に絞る。保存もできる"""
+    _recommend(page, base_url, "jp", [{"mpA": 2, "mpB": 2, "mpC": 2, "mCloud": 2, "mcN": 2}, {"mpA": 2, "mpB": 2, "mpC": 2, "mCloud": 0, "mcN": 2}, {"mpA": 0, "mpB": 0, "mpC": 0, "mCloud": 2, "mcN": 3}, {"mpA": 0, "mpB": 0, "mpC": 0, "mCloud": 1, "mcN": 1}])
+    page.locator('.chip[data-j="pos"]').click()
+    page.locator("#fbtn").click()
+    page.locator("#mmf").select_option("or")
+    assert len(_codes(page)) == 4 and page.locator("#fact").is_hidden()      # 何も選んでいなければ効かない
+    page.locator("#mpf").select_option("u13")
+    assert sorted(_codes(page)) == ["T0", "T1"] and "月足の2つ" not in page.locator("#fact").inner_text()
+    page.locator("#mcf").select_option("u13")
+    assert sorted(_codes(page)) == ["T0", "T1", "T2"]
+    assert "月足の2つ：どちらか（または）×" in page.locator("#fact button").all_inner_texts()
+    page.locator("#myadd").click()
+    page.locator("#myb").select_option("pos")
+    page.locator("#mysv").click()
+    page.locator('.chip[data-j="pos"]').click()
+    page.locator('#fact [data-fx="mmf"]').click()                           # 外すと「かつ」に戻る
+    assert _codes(page) == ["T0"]
+    page.locator('#fact [data-fx="*"]').click()
+    assert len(_codes(page)) == 4 and page.locator("#mmf").input_value() == ""
+    page.locator('.chip[data-j="my0"]').click()
+    assert sorted(_codes(page)) == ["T0", "T1", "T2"] and page.locator("#mmf").input_value() == "or"
