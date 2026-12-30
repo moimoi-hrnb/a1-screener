@@ -833,6 +833,7 @@ def test_table_fits_a_laptop_screen(page, base_url):
     """1440px の画面で、合図の日や ADR が右の固定の列に隠れない"""
     page.set_viewport_size({"width": 1440, "height": 900})
     page.route("**/*_live.json*", lambda r: r.abort())   # 場中は「今」の列が増えるので、出ていないときで確かめる
+    page.route("**/us_ext.json*", lambda r: r.abort())   # 「時間外」の列も同じ
     for market in ("jp", "us"):
         page.goto(base_url + "#" + market)
         page.reload()
@@ -1591,3 +1592,72 @@ def test_boost_button_in_recommend(page, base_url, up):
     assert len(_codes(page)) == 4
     page.set_viewport_size({"width": 390, "height": 844})
     assert page.evaluate("() => document.documentElement.scrollWidth <= innerWidth")
+
+
+# ───────────── v186：対数目盛り・時間外 ─────────────
+def test_price_axis_is_logarithmic(page, base_url):
+    _board(page, base_url)
+    got = page.evaluate("""() => { const n = 30, c = Array.from({length: n}, (_, i) => 100 * Math.pow(2, i / 10)), z = {c, o: c, h: c, l: c, v: c.map(() => 1), t: c.map((_, i) => 240101 + i)};
+      const e = document.createElement('div'); e.innerHTML = chartSVG({code: 'x'}, z, {dates: 'd'}); const s = e.querySelector('svg'), q = JSON.parse(s.dataset.x).p;
+      const mid = [...s.querySelectorAll('rect[stroke]')].map(r => +r.getAttribute('y') + +r.getAttribute('height') / 2);
+      const g = [...s.querySelectorAll('line.pgl')].map(l => [+l.nextElementSibling.textContent.replace(/,/g, ''), xhVal(q, +l.getAttribute('y1'))]);
+      return {step: mid.slice(1).map((y, i) => mid[i] - y), g, back: xhVal(q, mid[10])}; }""")
+    assert max(got["step"]) - min(got["step"]) < 0.01      # 同じ％の上げは同じ高さ
+    assert abs(got["back"] / 200 - 1) < 0.01               # 十字の値段も同じ目盛り
+    assert 3 <= len(got["g"]) <= 7 and all(abs(a / b - 1) < 0.005 for a, b in got["g"]), got["g"]
+
+
+def test_axis_ticks_for_any_range(page, base_url):
+    _board(page, base_url)
+    bad = page.evaluate("""() => { const bad = []; for (const lo of [3.2, 47, 980, 1234, 52000]) for (const k of [1.04, 1.1, 1.3, 1.8, 2.6, 4, 9, 40, 300]) for (const H of [90, 150, 300]) {
+      const t = logTicks(lo, lo * k, H, 10), y = v => Math.log(v / lo) / Math.log(k) * H; if (t.length < 2 || t.length > 7 || t.some((v, i) => v < lo || v > lo * k || (i && y(v) - y(t[i - 1]) < 12))) bad.push([lo, k, H, t]); } return bad; }""")
+    assert bad == []
+
+
+def test_us_extended_hours(page, base_url):
+    import json
+    import time
+    st = {"d": "2099-01-05", "s": "pre", "j": "1/5 20:10", "e": time.time() + 3600, "p": {}}
+    page.route("**/us_live.json*", lambda r: r.abort())
+    page.route("**/us_ext.json*", lambda r: r.fulfill(status=200, headers={"access-control-allow-origin": "*"}, body=json.dumps(st)))
+    page.set_viewport_size({"width": 1440, "height": 900})
+    _board(page, base_url, "us")
+    code = _codes(page)[0]
+    st["p"] = {code: [123.4, 5.6]}
+    page.reload()
+    page.wait_for_selector('th:has-text("時間外")')
+    assert "プレ 1/5 20:10" in page.locator('th:has-text("時間外")').first.inner_text()
+    assert "+5.6" in page.locator(f'#body tr:has(a[data-code="{code}"])').first.inner_text()
+    # 期限を過ぎた・通常取引が始まった → 出さない。日本株には出さない
+    assert page.evaluate("() => { const e = EXT.e; EXT.e = 1; const a = extNow(); EXT.e = e; LIVE.us = {d: EXT.d, t: '09:40', p: {}}; const b = extNow(); LIVE.us = null; return [a, b, !!extNow()]; }") == [None, None, True]
+    page.goto(base_url + "#jp")
+    page.reload()
+    page.wait_for_selector("#body a[data-code]")
+    page.wait_for_timeout(500)
+    assert page.locator('th:has-text("時間外")').count() == 0
+
+
+def test_pts_link_only_for_japan(page, base_url):
+    _open_chart(page, base_url, None)
+    a = page.locator("#chartpop .ptsl")
+    assert a.get_attribute("href").startswith("https://finance.yahoo.co.jp/quote/") and a.get_attribute("rel") == "noopener"
+    assert page.evaluate("() => { const m = mkt; mkt = 'us'; const v = ptsA({code: 'NVDA'}); mkt = m; return v + ptsA({code: '^N225'}); }") == ""
+
+
+@pytest.mark.parametrize("width", [360, 390])
+def test_phone_chart_bar_has_pts_and_fits(browser_phone, base_url, width):
+    pg = browser_phone(width)
+    pg.goto(base_url + "#jp")
+    pg.wait_for_selector("#body a[data-code]")
+    pg.locator("#body a[data-code]").first.tap()
+    pg.wait_for_selector("#chartpop .tbar .ptsl")
+    r = pg.evaluate("() => { const b = document.querySelector('#chartpop .tbar'), k = [...b.children].map(e => e.getBoundingClientRect()); return [b.scrollWidth - b.clientWidth, Math.max(...k.map(x => x.right)), Math.max(...k.map(x => x.height)), k.every((x, i) => !i || k[i - 1].right <= x.left + .5)]; }")
+    assert r[0] <= 1 and r[1] <= width and r[2] < 45 and r[3], r
+
+
+def test_lines_stay_inside_the_price_pane(page, base_url):
+    _board(page, base_url)
+    ok = page.evaluate("""() => { const n = 60, c = Array.from({length: n}, () => 1000), b = c.map((_, i) => 50 + i), z = {c, o: c, h: c.map(v => v * 1.1), l: c.map(v => v / 1.1), v: c, b, t: c.map((_, i) => 240101 + i)};
+      const e = document.createElement('div'); e.innerHTML = chartSVG({code: 'x'}, z, {dates: 'd'}); const p = e.querySelector('polyline[stroke-width="2"]'), g = p.closest('g[clip-path]');
+      return !!g && !!e.querySelector(g.getAttribute('clip-path').slice(4, -1)); }""")
+    assert ok

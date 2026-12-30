@@ -600,7 +600,7 @@ const extCell=r=>{const E=extNow(), q=E&&E.p[String(r.code)]; if(!q) return "—
   let tt=`${EXN[E.s]}マーケット：日本時間 ${E.j}時点の値段 ${px(p)}・${E.s==="pre"?"前日":"当日"}の終値から ${c>0?"+":""}${fmt(c,1)}%。売買が少なく、値段は振れやすい`;
   if((j===1||j===2)&&T) tt+=`。${j===2?"指値":"目安の高値"} ${px(T)} まで ${T>=p?"+":""}${fmt((T/p-1)*100,1)}%`;
   return `<span class="${c>=0?"pos":"neg"}" title="${tt}">${c>0?"+":""}${fmt(c,1)}</span>`;};
-const ptsA=r=>mkt==="jp"&&/^[0-9][0-9A-Z]{3}$/.test(String(r.code))?` <a class="kb sub ptsl" href="https://finance.yahoo.co.jp/quote/${r.code}.T" target="_blank" rel="noopener" title="夜間PTS（17:00〜翌6:00）の値段を Yahoo!ファイナンスで見る">夜間PTS ↗</a>`:"";
+const ptsA=(r,t)=>mkt==="jp"&&/^[0-9][0-9A-Z]{3}$/.test(String(r.code))?` <a class="${t?"":"kb sub "}ptsl" href="https://finance.yahoo.co.jp/quote/${r.code}.T" target="_blank" rel="noopener" title="夜間PTS（17:00〜翌6:00）の値段を Yahoo!ファイナンスで見る">${t||"夜間PTS ↗"}</a>`:"";
 const extLoad=async()=>{if(document.hidden||mkt!=="us") return; try{const r=await fetch(`https://raw.githubusercontent.com/moimoi-hrnb/a1-screener/live-ext/us_ext.json?t=${Math.floor(Date.now()/60000)}`); if(!r.ok) return; const E=await r.json(), o=EXT; EXT=E; if(!o||o.d!==E.d||o.s!==E.s||o.j!==E.j) render();}catch(_){}};
 setInterval(extLoad,120000); document.addEventListener("visibilitychange",()=>{if(!document.hidden) extLoad();});
 const liveLoad=async()=>{if(document.hidden) return; try{const r=await fetch(`https://raw.githubusercontent.com/moimoi-hrnb/a1-screener/live/${mkt}_live.json?t=${Math.floor(Date.now()/60000)}`); if(!r.ok) return; const L=await r.json(); const old=LIVE[mkt]; LIVE[mkt]=L; if(!old||old.t!==L.t||old.d!==L.d) render();}catch(_){}};
@@ -1225,7 +1225,7 @@ const logTicks=(lo,hi,H,fs)=>{const Y=v=>Math.log(v/lo)/Math.log(hi/lo)*H, ok=a=
   C.push(...[[1,1.2,1.5,2,2.5,3,4,5,6,8],[1,1.5,2,3,4,6],[1,2,3,5],[1,2,5],[1,3],[1]].map(lad));
   for(const a of C){ if(ok(a)) return a; if(a.length&&a.length<=7&&a.length>best.length&&a.every((v,i)=>!i||Y(v)-Y(a[i-1])>=fs*1.3)) best=a; }
   return best.length?best:[hi*.995,Math.sqrt(lo*hi),lo*1.005];};
-const chartSVG=(r,d,o={})=>{
+let CPN=0; const chartSVG=(r,d,o={})=>{
   const W=o.W||460,PR=o.PR||46,H1=o.H1||300,H2=o.H2||48,GP_=4+(o.gap||0),HB=H1+GP_+H2,G=6,n=d.c.length,cw=(W-PR)/n,j=r.fj||r.judge,lv=o.levels;
   const lim=lv&&j===2?r.target:null, brk=lv&&j===1?r.target:null, ipl=lv&&r.ipo&&r.ipo.pv&&!d.ix?r.ipo.pv:null, stop=null;
   let lo=Infinity,hi=-Infinity; for(let i=0;i<n;i++){if(d.l[i]!=null)lo=Math.min(lo,d.l[i]); if(d.h[i]!=null)hi=Math.max(hi,d.h[i]);}
@@ -1258,6 +1258,7 @@ const chartSVG=(r,d,o={})=>{
         j--; }}
   }
   // v95：MAクラウド（高値・安値の平均の帯。週足10週・月足6か月＝TradingView と同じ）を向きで色分け。帯の真ん中が前の足より上なら緑（上向き）、下なら赤（下向き）
+  const cid="cp"+(++CPN%1000); s+=`<clipPath id="${cid}"><rect width="${W-PR}" height="${H1+2}"/></clipPath><g clip-path="url(#${cid})">`;   // v186：対数にすると、古い長期線などが下の段にはみ出すので、値段の段で切る
   if(d.u&&d.d){for(let i=1;i<n;i++){ if(d.u[i]==null||d.d[i]==null||d.u[i-1]==null||d.d[i-1]==null) continue;
       const upc=(d.u[i]+d.d[i])>=(d.u[i-1]+d.d[i-1]), col=upc?"var(--good)":"var(--neg)";
       s+=`<polygon points="${x(i-1).toFixed(1)},${y(d.u[i-1]).toFixed(1)} ${x(i).toFixed(1)},${y(d.u[i]).toFixed(1)} ${x(i).toFixed(1)},${y(d.d[i]).toFixed(1)} ${x(i-1).toFixed(1)},${y(d.d[i-1]).toFixed(1)}" fill="${col}" fill-opacity=".24" stroke="${col}" stroke-opacity=".24" stroke-width=".5"/>`;
@@ -1269,6 +1270,7 @@ const chartSVG=(r,d,o={})=>{
     for(let i=1;i<n;i++){ if(eu[i]==null||el[i]==null||eu[i-1]==null||el[i-1]==null) continue;
       const upc=(eu[i]+el[i])>=(eu[i-1]+el[i-1]);
       s+=`<polygon points="${x(i-1).toFixed(1)},${y(eu[i-1]).toFixed(1)} ${x(i).toFixed(1)},${y(eu[i]).toFixed(1)} ${x(i).toFixed(1)},${y(el[i]).toFixed(1)} ${x(i-1).toFixed(1)},${y(el[i-1]).toFixed(1)}" fill="${upc?'var(--ecu)':'var(--ecd)'}" stroke="none"/>`;}}
+  s+="</g>";
   // v174・v176：信用の平均建値の線（買い方・売り方）。JPX が金額を公表した 2026-09-28 からの、実際の数字がある日だけをつなぐ。買い方＝--mb（金）・売り方＝--ms（紫）で、下の信用の段の買残・売残と同じ色（v178）。緑と赤は良い・悪いだけに使う
   if(o.ema&&d.mg&&d.t&&!d.ix){const ti=new Map(d.t.map((t,i)=>[+t,i])); let hd="", est_=0;
     for(const [c_,j,col,w_,nm] of [["mgavs",3,"var(--ms)",1.6,"売"],["mgavg",4,"var(--mb)",1.6,"買"]]){
@@ -1296,10 +1298,10 @@ const chartSVG=(r,d,o={})=>{
       const u=a[i]>=a[i-1], p0=`${x(i-1).toFixed(1)},${y(a[i-1]).toFixed(1)}`, p1=`${x(i).toFixed(1)},${y(a[i]).toFixed(1)}`;
       if(u!==cur){flush(); seg=[p0]; cur=u;} seg.push(p1);}
     flush(); return out;};
-  s+=(o.noA?"":line(d.a,"var(--j5)"))+lineDir(d.b);
+  s+=`<g clip-path="url(#${cid})">`+(o.noA?"":line(d.a,"var(--j5)"))+lineDir(d.b)+"</g>";
   // v106：日足の21日線。データにまだ無いとき（次の更新まで）は表示中の終値から計算（最初の20本は出ない）
   // v118：日足の21日線・週足の10週線は出さない   // v103：日足の50日線は出さない（普段見ているのは200日線）
-  if(o.sar&&d.p){const rr=Math.max(1.4,Math.min(2.6,cw*0.22)); for(let i=0;i<n;i++){const p=d.p[i]; if(p==null||d.c[i]==null) continue; s+=`<circle cx="${x(i)}" cy="${y(p)}" r="${rr}" fill="${d.c[i]>p?up:dn}"/>`;}}
+  if(o.sar&&d.p){const rr=Math.max(1.4,Math.min(2.6,cw*0.22)); for(let i=0;i<n;i++){const p=d.p[i]; if(p==null||d.c[i]==null||y(p)>H1||y(p)<0) continue; s+=`<circle cx="${x(i)}" cy="${y(p)}" r="${rr}" fill="${d.c[i]>p?up:dn}"/>`;}}
   const hl=(v,col,lab)=>v?`<line x1="0" x2="${W-PR}" y1="${y(v)}" y2="${y(v)}" stroke="${col}" stroke-width="1.2" stroke-dasharray="4 3"/><text x="2" y="${y(v)-3}" font-size="10" fill="${col}">${lab} ${px(v)}</text>`:"";
   s+=hl(lim,"var(--j2)","指値")+hl(brk,"var(--j1)","高値抜け")+(ipl&&ipl<=hi&&ipl>=lo?`<line x1="0" x2="${W-PR}" y1="${y(ipl)}" y2="${y(ipl)}" stroke="var(--text)" stroke-width="1.2" stroke-dasharray="4 3"/><text x="${W-PR-3}" y="${y(ipl)+fs*2+5}" font-size="${fs}" text-anchor="end" fill="var(--text)" stroke="var(--cbg)" stroke-width="3" paint-order="stroke">IPO base 買いポイント ${px(ipl)}</text>`:"");
   // v92：過去の合図の日（判定4になった最初の日）を ▲。週足はその週、月足はその月の足に付ける
@@ -1358,7 +1360,7 @@ const popPos=a=>{const L=[...document.querySelectorAll(`#${pop.dataset.box||"bod
 const PMSG="キー：← → 銘柄の移動・F か Enter でお気に入り・Esc で閉じる";
 const showPop=async(a,e)=>{const code=a.dataset.code, m=mkt; popCode=code; pop.classList.toggle("touch",TOUCH);
   pop.dataset.code=code; pop.dataset.g=""; pop.dataset.box=a.closest("#mp")?"mp":a.closest("#secbox")?"secbox":"body";
-  const tb=()=>pinOn()?`<div class="pbar"><button type="button" class="pnv" data-d="-1" aria-label="前の銘柄">‹ 前</button><button type="button" class="pnv" data-d="1" aria-label="次の銘柄">次 ›</button><span class="sub ppos">${popPos(a)}</span><a href="${a.href}" target="_blank" rel="noopener" title="TradingView で開く">TV ↗</a><button type="button" class="pcx" aria-label="閉じる">✕ 閉じる</button>${favBt(code)}<span class="sub pmsg" role="status" style="font-size:11px">${PMSG}</span></div>`:TOUCH?`<div class="tbar"><a href="${a.href}" target="_blank" rel="noopener" title="TradingView で開く">TV ↗</a><button type="button" class="pcx" aria-label="閉じる">✕</button>${favBt(code)}<button type="button" class="lay" title="チャートの並べ方を切り替え（縦向き・横向きそれぞれで覚えます）">${layNow()==="h"?"⇅ 縦":"⇄ 横"}</button><button type="button" class="pnv" data-d="-1" aria-label="前の銘柄">‹ 前</button><button type="button" class="pnv nx" data-d="1" aria-label="次の銘柄">次 ›</button></div>`:"";
+  const tb=()=>pinOn()?`<div class="pbar"><button type="button" class="pnv" data-d="-1" aria-label="前の銘柄">‹ 前</button><button type="button" class="pnv" data-d="1" aria-label="次の銘柄">次 ›</button><span class="sub ppos">${popPos(a)}</span><a href="${a.href}" target="_blank" rel="noopener" title="TradingView で開く">TV ↗</a><button type="button" class="pcx" aria-label="閉じる">✕ 閉じる</button>${favBt(code)}<span class="sub pmsg" role="status" style="font-size:11px">${PMSG}</span></div>`:TOUCH?`<div class="tbar"><a href="${a.href}" target="_blank" rel="noopener" title="TradingView で開く">TV ↗</a>${ptsA({code},"PTS")}<button type="button" class="pcx" aria-label="閉じる">✕</button>${favBt(code)}<button type="button" class="lay" title="チャートの並べ方を切り替え（縦向き・横向きそれぞれで覚えます）">${layNow()==="h"?"⇅ 縦":"⇄ 横"}</button><button type="button" class="pnv" data-d="-1" aria-label="前の銘柄">‹ 前</button><button type="button" class="pnv nx" data-d="1" aria-label="次の銘柄">次 ›</button></div>`:"";
   const r=ROWS.get(code)||(FAVR||[]).find(x=>String(x.code)===code)||ALLR.get(code); if(!r) return;   // v165：表に出ていない銘柄も、判定を直したあとの行（小型★なしの見送り・★など）を使う。以前は元のデータの判定が出ていた
   pop.innerHTML=tb()+`<div class="ct"><b>${r.code} <span class="sub">${r.name}</span></b><span class="sub">読み込み中…</span></div>`; pop.style.display="block"; placePop(e);
   const cs=await loadCharts(m); if(popCode!==code) return; let d=cs[code];
@@ -1412,7 +1414,7 @@ const drawPop=(r,d,e,tb,o={})=>{
   const sideF=SH=>wide?`<div class="cside">${d.w?chartSVG(r,d.w,{noA:1,dates:"w",W:SW,PR:42,H1:SH,H2:SV,fs:SF,sar:1,sg:d.sg,sf:d.sf,sx:d.sx,title:"週足 2年"})+`<div class="cl cl1" title="線・帯の緑＝上向き、赤＝下向き"><span><i style="color:var(--good)"></i><i style="color:var(--neg);margin-left:1px"></i>30週線</span>${d.w.u?'<span><i style="color:var(--good);border-top-width:6px;opacity:.6"></i><i style="color:var(--neg);border-top-width:6px;opacity:.6;margin-left:1px"></i>MAクラウド</span>':''}${d.sg?'<span style="color:var(--j4)">▲ 合図</span>'+(d.sf?'<span style="color:#3d8ef0">▲ 初動</span>':''):''}${d.w.p?'<span><b style="color:var(--good)">•</b><b style="color:var(--neg)">•</b> パラボリック</span>':''}</div>`:''}${d.m?chartSVG(r,d.m,{dates:"m",W:SW,PR:42,H1:SH,H2:SV,fs:SF,sar:1,sg:d.sg,sf:d.sf,sx:d.sx,title:"月足 6年"})+`<div class="cl cl1" title="線・帯の緑＝上向き、赤＝下向き">${d.m.b?'<span><i style="color:var(--good)"></i><i style="color:var(--neg);margin-left:1px"></i>10か月線</span>':''}<span><i style="color:var(--good);border-top-width:6px;opacity:.6"></i><i style="color:var(--neg);border-top-width:6px;opacity:.6;margin-left:1px"></i>MAクラウド</span>${d.sg?'<span style="color:var(--j4)">▲ 合図</span>'+(d.sf?'<span style="color:#3d8ef0">▲ 初動</span>':''):''}<span><b style="color:var(--good)">•</b><b style="color:var(--neg)">•</b> パラボリック</span></div>`:''}</div>`:'';   /* v129：信用残は週足・月足の列の下（左の列が高くなりすぎないように） */
   const side=sideF(SH), ST=o.head?null:stOf(r);
   pop.classList.toggle("wide",!!wide); pop.classList.toggle("big",big); pop.classList.toggle("stnw",!TOUCH&&(!wide||DW+SW<1000)); pop.classList.toggle("touch",TOUCH); pop.style.width=(wide&&!TOUCH)?(DW+SW+62)+"px":"";
-  pop.innerHTML=tb()+(o.head||`<div class="ct"><b>${favB(r.code)}${r.code} ${kbA(r.code,r.name,"sub")}${TOUCH&&!land?"":" "+ST.mk}</b>${TOUCH?"":ST.j}<span>${liveNow()?`<span class="sub">今${liveT()}</span> ${liveCell(r)}　`:""}${extNow()?`<span class="sub">${extT()}</span> ${extCell(r)}　`:""}終値 <b>${px(r.close)}</b> <span class="${(r.up||0)>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}%</span>${ptsA(r)}</span></div>${TOUCH?ST.j:""}${ST.i}`)+
+  pop.innerHTML=tb()+(o.head||`<div class="ct"><b>${favB(r.code)}${r.code} ${kbA(r.code,r.name,"sub")}${TOUCH&&!land?"":" "+ST.mk}</b>${TOUCH?"":ST.j}<span>${liveNow()&&!(TOUCH&&extNow())?`<span class="sub">今${liveT()}</span> ${liveCell(r)}　`:""}${extNow()?`<span class="sub">${TOUCH?EXN[extNow().s]:extT()}</span> ${extCell(r)}　`:""}終値 <b>${px(r.close)}</b> <span class="${(r.up||0)>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}%</span>${TOUCH?"":ptsA(r)}</span></div>${TOUCH?ST.j:""}${ST.i}`)+
     `<div class="cwrap"><div>${vcsSVG(d,DW,46,land?8:10)}${dayS(DH)}${land?"":vl}${land?"":mdSVG(d,DW,10)}${land?"":`<div class="mgph" data-c="${r.code}">${mgUSVG(d,DW,10,null)}</div>`}</div>${side}</div>`;
   // v153：左（日足・乖離率・信用）と右（週足・月足）の下の端をそろえる。高さは「2つの列の高いほう」、画面に収まらなければ画面いっぱい。
   //   以前は画面の余りだけで週足・月足を伸ばし、足りない分を日足から削っていたため、画面に空きがあっても日足がつぶれた。

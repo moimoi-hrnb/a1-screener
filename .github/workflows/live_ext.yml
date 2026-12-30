@@ -7,9 +7,6 @@ on:
   workflow_dispatch:
     inputs:
       force: {description: "確かめる用：pre / post（時刻に関係なく1回だけ取る）", required: false, default: ""}
-  push:
-    branches: [log-ext-v186]
-    paths: ["src/live_ext.py", ".github/workflows/live_ext.yml"]
 permissions:
   contents: write
 concurrency: {group: live-ext, cancel-in-progress: false}
@@ -24,7 +21,7 @@ jobs:
         with: {python-version: "3.12", cache: pip}
       - run: pip install yfinance pandas
       - name: fetch and push every 10 minutes
-        env: {FORCE: "${{ inputs.force }}", GH: "${{ github.event_name }}"}
+        env: {FORCE: "${{ inputs.force }}"}
         run: |
           push() {
             [ -f build/live/us_ext.json ] || return 0
@@ -33,7 +30,6 @@ jobs:
             git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" live-ext || true
             cd ..
           }
-          if [ "$GH" = push ]; then for s in pre post; do python src/live_ext.py $s; cat build/live/us_ext.json | head -c 600; echo; done; push; exit 0; fi
           if [ -n "$FORCE" ]; then python src/live_ext.py "$FORCE"; push; exit 0; fi
           LIM=$(( $(date -u +%s) + 345*60 ))
           while :; do

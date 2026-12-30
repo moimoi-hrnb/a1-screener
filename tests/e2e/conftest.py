@@ -40,3 +40,14 @@ def page():
         finally:
             context.close()
             browser.close()
+
+
+@pytest.fixture
+def browser_phone():
+    """スマホ（指で押す画面）。幅を渡すと新しい画面を返す"""
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        yield lambda width: browser.new_context(locale="ja-JP", timezone_id="Asia/Tokyo", viewport={"width": width, "height": 800}, has_touch=True, is_mobile=True).new_page()
+        browser.close()

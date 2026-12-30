@@ -30,7 +30,7 @@ def session(now: dt.datetime):
 
 
 def expire(s: str, day: dt.date) -> int:
-    """プレは通常取引が始まるまで。アフターは次の取引日のプレが出るまで（連休でも残るよう長め。新しい日の値段が出れば、サイトが先に消す）"""
+    """プレは通常取引が始まるまで。アフターは次の平日の通常取引が始まるまで（新しい値段が出れば先に置き換わる）"""
     at = dt.datetime.combine(day, OPEN, NY) if s == "pre" else dt.datetime.combine(day + dt.timedelta(days=3 if day.weekday() == 4 else 1), OPEN, NY)
     return int(at.timestamp())
 
@@ -46,7 +46,7 @@ def quote(m5: pd.Series, dd: pd.Series, s: str, day: dt.date):
     if not len(a) or not len(b) or not b.iloc[-1] > 0:
         return None
     p, base = float(a.iloc[-1]), float(b.iloc[-1])
-    return round(p, 2), round((p / base - 1) * 100, 2), a.index[-1]
+    return round(p, 2), round((p / base - 1) * 100, 2) + 0.0, a.index[-1]
 
 
 def main(force: str = ""):
