@@ -107,6 +107,7 @@ def main():
     head(L, "組", *[p[0] for p in PER])
     for n, q in (("注意でない", S[~S["w"]]), ("注意", S[S["w"]])):
         L.append(f"| {n} | " + " | ".join(f"損切り{(z['ret'] <= -25).mean() * 100:.0f}%・−10%以下{(z['ret'] <= -10).mean() * 100:.0f}%・+20%以上{(z['ret'] >= 20).mean() * 100:.0f}%" if len(z) else "—" for z in (q[q["y"].between(a, b)] for _, a, b in PER)) + " |")
+    js["stop"] = {k: [round(float((q[q["y"].between(a, b)]["ret"] <= -25).mean() * 100)) for _, a, b in PER] for k, q in (("w", S[S["w"]]), ("ex", S[~S["w"]]))}
     # ③④⑤ 全銘柄（5営業日おき）
     dd, cc = np.where(G["el"].to_numpy())
     k = (dd % 5 == 0) & (dd >= 260)
@@ -117,7 +118,7 @@ def main():
     a, b = z[z["have"] & ~z["ng"]], z[z["have"] & z["ng"]]
     rows = [("注意（全部）", z[z["w"]]), ("「避ける」でない × 注意", a[a["w"]]), ("「避ける」でない × 注意でない", a[~a["w"]]), ("「避ける」 × 注意", b[b["w"]]), ("「避ける」 × 注意でない", b[~b["w"]])]
     Q.table(L, "平均との差", rows)
-    ok = bool(Q.ok(a[a["w"]], 60)) and a[a["w"]]["x60"].mean() < 0
+    ok = bool(Q.ok(a[a["w"]], 60) and a[a["w"]]["x60"].mean() < 0)
     js["pass"] = ok
     v = a[a["w"]]
     js["u60"] = [[round(float(q["x60"].mean()), 1), round(float((q["f60"].dropna() > 0).mean() * 100))] for q in (v[v["y"].between(p, r)] for _, p, r in PER)]
@@ -221,7 +222,7 @@ def presets(L, js, T):
         for m, w in (("今の条件", q), ("注意も外す", q[~q["w"]]), ("外れる銘柄（注意だけ）", q[q["w"]])):
             L.append(f"| {m} | " + " | ".join(st(w[w["y"].between(a, b)], y) for _, a, b in PER) + " |")
         g = [gap(q[q["y"].between(a, b)], y, lag) for _, a, b in PER]
-        ok = all(g[:3]) and abs(g[0][1]) >= 2 and len({np.sign(v[0]) for v in g[:3]}) == 1 and g[0][0] < 0
+        ok = bool(all(g[:3]) and abs(g[0][1]) >= 2 and len({np.sign(v[0]) for v in g[:3]}) == 1 and g[0][0] < 0)
         L += [f"| 差：注意 − それ以外 | " + " | ".join(gt(v) for v in g) + " |", "", f"条件に入れてよいか：{'**合格**' if ok else '不合格'}", ""]
         js["rec"][key] = {"pass": bool(ok), "base": round(float(q[y].mean()), 2), "ex": round(float(q[~q["w"]][y].mean()), 2), "w": round(float(q[q["w"]][y].mean()), 2) if q["w"].any() else None, "n": len(q), "nw": int(q["w"].sum())}
 
