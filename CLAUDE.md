@@ -55,5 +55,5 @@ TradingView の Pine「A1」と同じ判定を Python で再現し、日本株�
 - `docs/` は公開される。決定の記録は `notes/DECISIONS.md`、引き継ぎは `notes/handoff/`、作業記録は `notes/worklogs/` に置く。`notes/` は git に入れない（リポジトリも公開のため）。控えは毎日 iCloud に取る。
 - `docs/data/`・`data/`・`research/` は Actions が自動でコミットする。手で直さない。作業の前に `git pull` する。
 - `main` に `src/` や `.github/workflows/` の変更が入ると、更新（update）が走る。対象外は `update.yml` の `paths` にある。
-- `main` に入った変更は公開サイトに出る。PR を作り、マージはユーザーが決める。
+- `main` に入った変更は公開サイトに出る。PR を作り、自動チェック（calc・e2e）がすべて通ったら Claude がマージまで行う（2026-12-30 にユーザーが決めた）。`main` へ直接 push しない。チェックが落ちたままマージしない。データを消す・お金がかかる・公開の範囲が変わる変更は、マージの前にユーザーに確かめる。マージのあと、公開サイトに出たかを確かめて報告する。
 - API キーは GitHub の Secrets に置く。コードやログに出さない。
