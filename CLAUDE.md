@@ -24,6 +24,7 @@ TradingView の Pine「A1」と同じ判定を Python で再現し、日本株�
 - 検証では、Yahoo の過去の出来高・株価が分割後の値に直されている点に注意する。信用残（当時の株数）と比べるときは戻す（`src/splits.py`）。過去の株価の高い・安いは条件に使わない
 - `src/need_update.py` … 定期実行のとき、更新が必要な市場だけを選ぶ
 - `docs/index.html` … サイト本体（1ファイル）。`docs/data/` はサイトが読むデータ
+- 画面（`docs/index.html`）を変えて公開するたびに、先頭の `<meta name="a1-version">` の数字を版の番号に上げる（v188）。開いたままの古い画面に「サイトが新しくなりました」と出すため
 - お気に入り（`index.html` の `FAV`）は、見ている人のブラウザ（localStorage `a1fav`）だけに保存する。リポジトリや `docs/` に銘柄の一覧を置かない
 - 自分の条件（`index.html` の `MY`）も、ブラウザ（localStorage `a1my`）だけに保存する。検証済みの「おすすめ」とは別で、おすすめの条件は変えない
 - `src/themes_*.py`・`margin_*.py`・`edinet_*.py`・`live.py` … テーマ、信用残、大量保有報告書、場中の値段の取り込み

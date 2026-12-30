@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>A1 判定ボード</title>
+<meta name="a1-version" content="188">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0f1115">
@@ -40,7 +41,7 @@ h1{font-size:18px;margin:0}
 .chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 11px;cursor:pointer;display:flex;gap:6px;align-items:center;font-weight:600}
 .new{font-size:11px;padding:1px 6px;border-radius:6px;border:1px solid var(--warn);color:var(--warn);white-space:nowrap}
 .chip.on{outline:2px solid var(--text)}
-button.chip{font-family:inherit;font-size:inherit;color:inherit}#purp{align-items:flex-start;margin-bottom:6px}#purp .pl{font-weight:700;margin-right:2px;padding:5px 0;border:1px solid transparent}#purp .myg{flex:1 1 320px;min-width:0;display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:8px;padding-left:14px;border-left:1px solid var(--line)}@media (max-width:640px){#purp .pl{padding:4px 0}#purp .myg{flex-basis:100%;margin-left:0;padding-left:0;border-left:0;gap:5px}}
+button.chip{font-family:inherit;font-size:inherit;color:inherit}#newv{position:fixed;left:16px;bottom:16px;z-index:70;font-weight:700;border-color:var(--text);box-shadow:0 4px 16px rgba(0,0,0,.25)}#newv[hidden]{display:none}#purp{align-items:flex-start;margin-bottom:6px}#purp .pl{font-weight:700;margin-right:2px;padding:5px 0;border:1px solid transparent}#purp .myg{flex:1 1 320px;min-width:0;display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:8px;padding-left:14px;border-left:1px solid var(--line)}@media (max-width:640px){#purp .pl{padding:4px 0}#purp .myg{flex-basis:100%;margin-left:0;padding-left:0;border-left:0;gap:5px}}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.tools[hidden]{display:none}#jqbox:not([hidden]){display:inline-flex;gap:4px;align-items:center}span.ldb.ldw{color:var(--sub);border-color:var(--line);font-weight:500;opacity:.75}.ldb{cursor:default;display:inline-block;font-size:10px;font-weight:700;color:var(--text);border:1px solid var(--sub);border-radius:4px;padding:0 3px;line-height:13px;margin-right:2px}span.lvt{cursor:default;display:inline-block;font-size:10px;font-weight:700;color:#fff;background:var(--good);border-radius:4px;padding:0 3px;line-height:14px;margin-left:2px}.gvrun{font-size:11px;font-weight:600;color:var(--sub);margin-left:6px}.gvact{font-size:11px;line-height:1.35}span.shv{cursor:default;display:inline-block;font-size:10px;font-weight:700;color:#fff;background:var(--neg);border-radius:4px;padding:0 4px;line-height:14px;margin-left:2px}span.fbg{display:inline-block;color:#fff;font-size:10px;font-weight:700;border-radius:4px;padding:0 5px;line-height:15px;margin-right:2px}.nctl{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.nctl input{flex:1;min-width:160px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--cbg);color:var(--text)}h4.tb{margin:10px 0 4px;font-size:12px;color:var(--sub)}.tbb{margin:8px 0}span.secg{font-feature-settings:"palt";color:var(--sub);padding:0 4px;border-radius:4px}span.secg.s1{color:var(--good)}span.secg.s2{color:var(--good);font-weight:700}span.secg.s3{color:var(--good);font-weight:700;background:rgba(34,160,90,.16)}span.secg.s4{color:#fff;font-weight:800;background:#1f9d55}span.secg.sn{color:var(--neg)}td.htc{text-align:center;padding-left:2px;padding-right:2px}#fbtn.on{border-color:var(--good);color:var(--good);font-weight:700}
 .sel{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font-size:14px}
@@ -202,6 +203,7 @@ html.touchdev .fv{font-size:18px;padding:10px 9px 10px 2px;margin:-10px 0}#chart
 </header>
 <div id="mp" hidden></div><div id="gp" hidden></div>
 <div class="wrap">
+  <button type="button" id="newv" class="sel btn" hidden>サイトが新しくなりました。押すと読み込み直します</button>
   <div class="status" id="status"></div>
   <div id="fearwarn" role="alert" hidden></div>
   <div id="secbox"></div>
@@ -604,6 +606,10 @@ const ptsA=(r,t)=>mkt==="jp"&&/^[0-9][0-9A-Z]{3}$/.test(String(r.code))?` <a cla
 const extLoad=async()=>{if(document.hidden||mkt!=="us") return; try{const r=await fetch(`https://raw.githubusercontent.com/moimoi-hrnb/a1-screener/live-ext/us_ext.json?t=${Math.floor(Date.now()/60000)}`); if(!r.ok) return; const E=await r.json(), o=EXT; EXT=E; if(!o||o.d!==E.d||o.s!==E.s||o.j!==E.j) render();}catch(_){}};
 setInterval(extLoad,120000); document.addEventListener("visibilitychange",()=>{if(!document.hidden) extLoad();});
 const liveLoad=async()=>{if(document.hidden) return; try{const r=await fetch(`https://raw.githubusercontent.com/moimoi-hrnb/a1-screener/live/${mkt}_live.json?t=${Math.floor(Date.now()/60000)}`); if(!r.ok) return; const L=await r.json(); const old=LIVE[mkt]; LIVE[mkt]=L; if(!old||old.t!==L.t||old.d!==L.d) render();}catch(_){}};
+// v188：開いたままの画面は、サイトを直しても古いまま残る（対数目盛りが「変わっていない」ように見えた）。新しい版が出たら知らせる。勝手には読み込み直さない
+let VT=0; const verNo=t=>+((t.match(/name="a1-version" content="(\d+)"/)||[])[1]||0), verChk=async()=>{if(document.hidden||Date.now()-VT<300000||!document.getElementById("newv").hidden) return; VT=Date.now();
+  try{const r=await fetch(location.pathname,{cache:"no-cache"}); if(r.ok&&verNo(await r.text())>+document.querySelector('meta[name="a1-version"]').content) document.getElementById("newv").hidden=false;}catch(_){}};
+document.getElementById("newv").onclick=()=>location.reload(); setInterval(verChk,600000); document.addEventListener("visibilitychange",verChk);
 setInterval(liveLoad,120000); document.addEventListener("visibilitychange",()=>{if(!document.hidden) liveLoad();});
 // v137：分野・テーマ(新) の強さの順位（3M）
 const TNK=()=>{const A=(data&&data.themesN)||[], v=A.filter(x=>x.r3!=null).sort((a,b)=>b.r3-a.r3), o={_n:v.length}; v.forEach((x,i)=>{o[x.name]={k:x.k3,rk:i+1,f:x.kind};}); return o;};
@@ -1285,7 +1291,7 @@ let CPN=0; const chartSVG=(r,d,o={})=>{
       if(!ok_(lv_)) continue;
       for(let k=1;k<P.length;k++){const [i0,v0]=P[k-1], [i1,v1]=P[k], gap=i1-i0>7; s+=`<line class="${c_}" x1="${x(i0).toFixed(1)}" y1="${yc(v0).toFixed(1)}" x2="${x(i1).toFixed(1)}" y2="${yc(v1).toFixed(1)}" stroke="${col}" stroke-width="${gap?1:w_}"${gap?' stroke-dasharray="2 5" opacity=".55"':""}/>`;}
       hd=`<tspan class="${c_}" fill="${col}">― ${nm} ${px(lv_)}</tspan> `+hd;}
-    if(hd) s+=`<text x="${(fs*7.2).toFixed(0)}" y="${G+fs}" font-size="${fs}" font-weight="700" fill="var(--sub)" stroke="var(--cbg)" stroke-width="3" paint-order="stroke">信用の平均 ${hd}${est_?'<tspan class="mgest" font-weight="400">（点線＝推定）</tspan>':""}</text>`;}
+    if(hd) s+=`<text x="${(fs*7.2+24).toFixed(0)}" y="${G+fs}" font-size="${fs}" font-weight="700" fill="var(--sub)" stroke="var(--cbg)" stroke-width="3" paint-order="stroke">信用の平均 ${hd}${est_?'<tspan class="mgest" font-weight="400">（点線＝推定）</tspan>':""}</text>`;}
   // v93・v94：ローソク足はモノトーン（線や印を目立たせる）。陽線と陰線は明るさで分ける
   //   ダーク：陽線＝明るい白・陰線＝暗い灰色の塗りに明るい枠　ライト：陽線＝白抜き（細いときは薄い灰色）・陰線＝黒
   for(let i=0;i<n;i++){ if(d.c[i]==null) continue; const op=d.o[i]??d.c[i], c=d.c[i], isUp=c>=op, bw=Math.max(1.2,cw*0.72), wide=bw>=3;
@@ -1325,7 +1331,7 @@ let CPN=0; const chartSVG=(r,d,o={})=>{
       // v130：上位の格（左右10本でも山・谷）は、TradingView と同じく透明度75の●を敷く。文字（HH など）は出さない
       if(dg) s+=`<circle cx="${x(i).toFixed(1)}" cy="${(yy+oy).toFixed(1)}" r="${Math.max(4.5,Math.min(6.5,fs*0.6))}" fill="${col}" fill-opacity=".25"><title>上位の格の${up?"山":"谷"} ${px(v)}（左右10本でも${up?"いちばん高い高値":"いちばん安い安値"}。長く抜かれずに残った水準ほど注文が溜まりやすい）</title></circle>`;
       s+=`<circle cx="${x(i).toFixed(1)}" cy="${(yy+oy*0.45).toFixed(1)}" r="1.7" fill="${col}"><title>${MK[m]?MK[m]+" ":""}${px(v)}（Liquidity Pools の山谷：左右5本で${up?"いちばん高い高値":"いちばん安い安値"}。緑＝切り上げ、赤＝切り下げ）</title></circle>`;}}
-  if(o.title) s+=`<text x="4" y="${G+10}" font-size="11" font-weight="700" fill="var(--sub)">${o.title}</text>`;
+  if(o.title) s+=`<text x="4" y="${G+10}" font-size="11" font-weight="700" fill="var(--sub)" stroke="var(--cbg)" stroke-width="3" paint-order="stroke">${o.title}${lg_?`<tspan class="lgt" font-weight="400" font-size="9.5"> 対数</tspan>`:""}</text>`;
   // v125：高値期日の矢印（AVWAP STR auto と同じ：前回高値の日に制度信用で買った建玉の返済期限まで、前回高値の高さに矢印）
   // v128：過去の高値（前の起点）の期日も矢印（AVWAP STR auto の「過去の高値にも、返済期限までの矢印を引く」。細い線）。ラベルが重ならないよう上下にずらす
   if(o.levels&&d.t&&(d.kj||d.kp)){const K=[...(d.kj?[[d.kj,1]]:[]),...((d.kp||[]).map(k=>[k,0]))], used=[];

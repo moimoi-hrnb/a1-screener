@@ -1697,3 +1697,27 @@ def test_monthly_filters_can_be_combined_with_or(page, base_url):
     assert len(_codes(page)) == 4 and page.locator("#mmf").input_value() == ""
     page.locator('.chip[data-j="my0"]').click()
     assert sorted(_codes(page)) == ["T0", "T1", "T2"] and page.locator("#mmf").input_value() == "or"
+
+
+def test_chart_titles_say_logarithmic(page, base_url):
+    _open_chart(page, base_url, None)
+    page.wait_for_selector("#chartpop .lgt", state="attached")
+    assert any(t.startswith("日足 1年 対数") for t in page.locator("#chartpop .dayw text").all_text_contents())
+    ov = page.evaluate("""() => { const b = [...document.querySelectorAll('#chartpop .dayw text')].map(e => [e.textContent, e.getBoundingClientRect()]), t = b.find(x => x[0].startsWith('日足')), c = b.find(x => x[0].startsWith('信用の平均')); return c ? c[1].left - t[1].right : 1; }""")
+    assert ov > 0
+
+
+def test_new_version_notice(page, base_url):
+    """開いたままの画面に、新しい版が出たことを知らせる。同じ版・古い版では出さない"""
+    _board(page, base_url)
+    now = int(page.locator('meta[name="a1-version"]').get_attribute("content"))
+    for v, shown in ((now, False), (now - 1, False), (now + 1, True)):
+        page.unroute_all()
+        body = f'<meta name="a1-version" content="{v}">'
+        page.route(base_url, lambda r: r.fulfill(status=200, content_type="text/html", body=body))
+        page.evaluate("async () => { VT = 0; await verChk(); }")
+        assert page.locator("#newv").is_visible() == shown
+    page.unroute_all()
+    page.locator("#newv").click()
+    page.wait_for_selector("#body a[data-code]")
+    page.wait_for_function("() => document.getElementById('newv').hidden")
