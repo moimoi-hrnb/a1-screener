@@ -2,7 +2,7 @@
 元は JPX の無料の公開ファイル（src/jpx_free.py がためたもの）。JPX の規約で再配布できないので、合言葉（信用残の過去10年と同じ）で暗号化し、
 ブランチ jpx-free の ss.txt に置く。サイトは合言葉を開いた人のブラウザの中でだけ読む。平文・ログ・docs/ に銘柄ごとの数字を出さない。
 足し方は検証 src/research_jq.py の shorts() と同じ（片方だけ変えない）：報告者ごとに最後の報告を使い、0.5%未満になったら0、250営業日動きが無いものは外す
-形：{"d": 公表日, "s": {銘柄コード: [合計％, 報告者の数, 20営業日前の合計％]}}"""
+形：{"d": 公表日, "s": {銘柄コード: [合計％, 報告者の数, 20営業日前の合計％（履歴が足りない間は null）]}}"""
 from __future__ import annotations
 
 import base64
@@ -49,8 +49,8 @@ def total(D, at):
 
 def make(D):
     n = len(D) - 1
-    a, b = total(D, n), total(D, n - BACK) if n >= BACK else {}
-    return {"d": sorted(D)[-1], "s": {c: [round(t, 2), k, round(b.get(c, [0])[0], 2)] for c, (t, k) in sorted(a.items())}}
+    a, b = total(D, n), total(D, n - BACK) if n - BACK >= LIFE - 1 else None   # 履歴が足りない間は、前の合計は出さない（少なく出るため）
+    return {"d": sorted(D)[-1], "s": {c: [round(t, 2), k, None if b is None else round(b.get(c, [0])[0], 2)] for c, (t, k) in sorted(a.items())}}
 
 
 def enc(obj, pw):

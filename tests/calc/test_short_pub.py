@@ -16,7 +16,7 @@ def test_total_uses_last_report_and_drops_small():
     assert [round(x, 2) for x in S.total(D, 2)["7203"]] == [.6, 1]
     assert "285A" not in S.total(D, 2)
     o = S.make(D)
-    assert o["d"] == "2026-01-07" and o["s"] == {"7203": [.6, 1, 0]}
+    assert o["d"] == "2026-01-07" and o["s"] == {"7203": [.6, 1, None]}
 
 
 def test_old_reports_expire():
