@@ -297,7 +297,8 @@ def study2():
 
 
 # ───────────── ③ ─────────────
-def study3():
+def shorts():
+    """空売り残高の合計（発行済み株式数に対する％）：日 × 銘柄。その日の夕方までに公表されたもの。→ (T, 報告の数)"""
     s = read("/markets/short-sale-report", ["DiscDate", "CalcDate", "Code", "SSName", "DICName", "FundName", "ShrtPosToSO"])
     ci = {x: i for i, x in enumerate(G["codes"])}
     s = s[s["Code"].isin(ci)]
@@ -319,6 +320,11 @@ def study3():
                 T[a, ci[c]] += x
                 T[b, ci[c]] -= x
     T = np.round(np.cumsum(T, axis=0)[:-1], 4)
+    return T, len(s)
+
+
+def study3():
+    T, nrep = shorts()
     ch = T - np.vstack([np.full((20, T.shape[1]), np.nan), T[:-20]])
     C = G["W"]["C"].ffill()
     tr = (C / C.shift(20) - 1).to_numpy()
@@ -328,7 +334,7 @@ def study3():
     z = ev(dd[k], cc[k])
     z["s"], z["ch"], z["tr"], z["up"] = T[z["d"], z["c"]], ch[z["d"], z["c"]], tr[z["d"], z["c"]] * 100, up[z["d"], z["c"]]
     L = ["# ③ 空売り残高の水準・増減と、その後の成績（自動生成）", "", __doc__.split("①")[0].strip(), "", "③" + __doc__.split("③")[1].split("合格")[0].strip(), "",
-         f"報告 {len(s):,} 件、調べた銘柄日 {len(z):,}。水準は発行済み株式数に対する％の合計。", ""]
+         f"報告 {nrep:,} 件、調べた銘柄日 {len(z):,}。水準は発行済み株式数に対する％の合計。", ""]
     h = z[z["s"] > 0]
     table(L, "水準", [("報告なし", z[z["s"] == 0]), ("0.5〜2%", h[h["s"] < 2]), ("2〜4%", h[h["s"].between(2, 3.9999)]), ("4〜7%", h[h["s"].between(4, 6.9999)]), ("7%以上", h[h["s"] >= 7])])
     table(L, "20営業日の増減", [("1%以上 増えた", z[z["ch"] >= 1]), ("0.3〜1% 増えた", z[z["ch"].between(.3, .9999)]), ("ほぼ同じ（報告あり）", h[h["ch"].abs() < .3]), ("0.3〜1% 減った", z[z["ch"].between(-.9999, -.3)]), ("1%以上 減った", z[z["ch"] <= -1])])

@@ -1,0 +1,40 @@
+name: research_short2
+# 空売り残高の「注意」を入れたときの成績（src/research_short2.py）。J-Quants からは新しく取らない
+on:
+  workflow_dispatch:
+  push:
+    branches: [short-v191]
+    paths: ["src/research_short2.py", ".github/workflows/research_short2.yml"]
+permissions:
+  contents: write
+concurrency: {group: research-short2, cancel-in-progress: true}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env: {TAISYAKU_PASS: "${{ secrets.TAISYAKU_PASS }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt scikit-learn cryptography
+      - uses: actions/cache/restore@v4
+        with: {path: build/jqall.enc, key: "jqall-${{ github.run_id }}", restore-keys: "jqall-"}
+      - run: set -eo pipefail; openssl enc -d -aes-256-cbc -pbkdf2 -iter 300000 -pass env:TAISYAKU_PASS -in build/jqall.enc | tar x -C build; rm build/jqall.enc; ls build/jqall build/jqall/markets
+      - uses: actions/cache/restore@v4
+        with: {path: build/jq, key: "jq-${{ github.run_id }}", restore-keys: "jq-"}
+      - name: restore from the encrypted copy if the cache is gone
+        run: |
+          n=$(ls build/jq/margin 2>/dev/null | wc -l)
+          if [ "$n" -lt 100 ]; then git fetch -q origin jqm-jp && git show origin/jqm-jp:_raw.txt > /tmp/_raw.txt && (git show origin/jqm-jp:_est.txt > /tmp/_est.txt || rm -f /tmp/_est.txt) && python src/jquants_margin.py --restore /tmp/_raw.txt || true; fi
+      - uses: actions/cache/restore@v4
+        with: {path: build/purpose, key: "purpose1-${{ github.run_id }}", restore-keys: "purpose1-"}
+      - uses: actions/cache/restore@v4
+        with: {path: build/pxcache, key: "px-${{ github.run_id }}", restore-keys: "px-"}
+      - run: python src/research_short2.py
+      - name: commit
+        run: |
+          git config user.name "a1-bot"; git config user.email "a1-bot@users.noreply.github.com"
+          git add research/short2_eval.md docs/data/short_verdict.json || true
+          git diff --cached --quiet || git commit -m "research: 空売り残高の注意の検証 $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done
