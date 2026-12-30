@@ -43,7 +43,9 @@ def read(ep, cols, **kw):
 
 def panel():
     m = read("/equities/master", ["Date", "Code", "MktNm", "S33"])
-    m = m[(m["S33"] != "9999") & m["MktNm"].fillna("").str.contains("プライム|スタンダード|グロース|市場第|マザーズ|JASDAQ") & ~m["MktNm"].fillna("").str.contains("PRO")]
+    y0 = m[m["S33"] != "9999"]
+    print("市場名", y0.groupby("MktNm")["Date"].agg(["min", "max", "count"]).to_string(), flush=True)
+    m = m[(m["S33"] != "9999") & m["MktNm"].fillna("").str.contains("プライム|スタンダード|グロース|一部|二部|市場第|マザーズ|JASDAQ") & ~m["MktNm"].fillna("").str.contains("PRO")]
     p = read("/equities/bars/daily", ["Date", "Code", "O", "H", "L", "C", "Vo", "Va", "AdjFactor"])
     p = p[p["Code"].isin(set(m["Code"]))].drop_duplicates(["Date", "Code"])
     W = {k: p.pivot(index="Date", columns="Code", values=k).astype("float64") for k in ("O", "H", "L", "C", "Vo", "Va", "AdjFactor")}
@@ -77,6 +79,7 @@ def panel():
         f = f.clip(a, b)
         G["f"][k] = f
         G["x"][k] = f.sub(f.mean(axis=1), axis=0)
+    print("年末の対象（上場・売買代金1億円以上）", {int(y): (int(li[ix.year == y].iloc[-1].sum()), int(G["el"][ix.year == y].iloc[-3].sum())) for y in sorted(set(ix.year)) if y > 2016}, flush=True)
     print("codes", len(G["codes"]), "days", len(ix), "listed now", int(li.iloc[-1].sum()), "median mcap(億円)", round(float(np.nanmedian(mc.iloc[-1])) / 1e8), flush=True)
 
 
