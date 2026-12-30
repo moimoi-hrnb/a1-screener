@@ -22,5 +22,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install "pandas>=2.1" "numpy>=1.26" pytest
+      - run: pip install "pandas>=2.1" "numpy>=1.26" pytest requests
       - run: python -m pytest tests/calc -q
