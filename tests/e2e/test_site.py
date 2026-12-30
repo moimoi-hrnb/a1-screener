@@ -1094,7 +1094,7 @@ def test_my_conditions_save_recall_and_delete(page, base_url):
     chip.click(); page.locator("#myed").click(); page.locator("#mydl").click()
     assert page.locator("#mydl").inner_text() == "もう一度押すと削除"
     page.locator("#mydl").click()
-    assert page.locator('.chip[data-j="my0"]').inner_text() == "＋ 自分の条件" and _codes(page) == before
+    assert page.locator('.chip[data-j="my0"]').inner_text() == "＋ 追加" and _codes(page) == before
 
 
 def test_my_conditions_three_per_market_and_survive_reload(page, base_url):
@@ -1199,7 +1199,7 @@ def test_purpose_presets_us(page, base_url):
 
 
 def test_purpose_preset_as_base_of_my_condition(page, base_url):
-    """長期を見ているときに「＋ 自分の条件」→ 範囲は長期。390px でも横にはみ出さない"""
+    """長期を見ているときにMy setting の「＋ 追加」→ 範囲は長期。390px でも横にはみ出さない"""
     page.set_viewport_size({"width": 390, "height": 844})
     _board(page, base_url, "jp")
     page.locator('#purp [data-rp="sw"]').click()
@@ -1208,7 +1208,7 @@ def test_purpose_preset_as_base_of_my_condition(page, base_url):
     page.locator("#myadd").click()
     assert page.locator("#myb").input_value() == "r-lg" and _codes(page) == codes
     page.locator("#mysv").click()
-    assert page.locator('.chip[data-j="my0"]').inner_text() == f"自分の条件1 {len(codes)}"
+    assert page.locator('.chip[data-j="my0"]').inner_text() == f"My setting 1 {len(codes)}"
 
 
 # ───────────── v182：判定の複数選択 ─────────────
@@ -1661,3 +1661,15 @@ def test_lines_stay_inside_the_price_pane(page, base_url):
       const e = document.createElement('div'); e.innerHTML = chartSVG({code: 'x'}, z, {dates: 'd'}); const p = e.querySelector('polyline[stroke-width="2"]'), g = p.closest('g[clip-path]');
       return !!g && !!e.querySelector(g.getAttribute('clip-path').slice(4, -1)); }""")
     assert ok
+
+
+@pytest.mark.parametrize("width", [1440, 390])
+def test_my_setting_sits_next_to_recommendations(page, base_url, width):
+    """My setting（自分の条件）は、おすすめと同じ行の右（スマホは次の行）。3つ保存してもはみ出さない"""
+    page.add_init_script("""localStorage.setItem('a1my', JSON.stringify({jp: ['高値の近くで強い十二字', '条件その二の名前です長', 'My setting 3'].map(n => ({n, b: 'pos', v: {}, p: [], k: 'judge', d: -1})), us: []}))""")
+    page.set_viewport_size({"width": width, "height": 844})
+    _board(page, base_url)
+    assert page.locator("#counts [data-j^=my]").count() == 0 and page.locator("#purp .myg [data-j^=my]").count() == 3
+    a, b = page.locator('#purp [data-rp="sc"]').bounding_box(), page.locator("#purp .myg .pl").bounding_box()
+    assert (abs(a["y"] + a["height"] / 2 - b["y"] - b["height"] / 2) < 4 and b["x"] > a["x"]) if width == 1440 else b["y"] > a["y"] + a["height"] - 1
+    assert page.evaluate("() => document.documentElement.scrollWidth <= innerWidth")
