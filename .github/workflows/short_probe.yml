@@ -1,0 +1,19 @@
+name: short_probe
+on:
+  push: {branches: [short-v191], paths: ["src/short_probe.py", ".github/workflows/short_probe.yml"]}
+permissions: {contents: read}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env: {TAISYAKU_PASS: "${{ secrets.TAISYAKU_PASS }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt cryptography
+      - uses: actions/cache/restore@v4
+        with: {path: build/jqall.enc, key: "jqall-${{ github.run_id }}", restore-keys: "jqall-"}
+      - run: |
+          set -eo pipefail; openssl enc -d -aes-256-cbc -pbkdf2 -iter 300000 -pass env:TAISYAKU_PASS -in build/jqall.enc | tar x -C build; rm build/jqall.enc
+          git fetch -q --depth 1 origin jpx-free; git show FETCH_HEAD:jpxfree.enc | openssl enc -d -aes-256-cbc -pbkdf2 -iter 300000 -pass env:TAISYAKU_PASS | tar x -C build
+      - run: python src/short_probe.py
