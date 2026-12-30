@@ -1,0 +1,35 @@
+name: research-bars5m
+# 検証用に分足を1回だけ取る。作業ブランチ bars-5m-fetch への push でだけ動く（main・サイトには影響しない）
+on:
+  push:
+    branches: [bars-5m-fetch]
+    paths: ["src/research_bars5m.py", ".github/workflows/research_bars5m.yml"]
+permissions:
+  contents: write
+concurrency: {group: research-bars5m, cancel-in-progress: true}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt pyarrow
+      - run: python src/research_bars5m.py 2>&1 | tee log.txt
+      - name: encrypt and push
+        if: always()
+        env: {TAISYAKU_PASS: "${{ secrets.TAISYAKU_PASS }}"}
+        run: |
+          mkdir -p out; tail -c 4000 log.txt > out/log.txt
+          if ls build/*.parquet >/dev/null 2>&1; then
+            tar c -C build . > all.tar
+            openssl rand -hex 32 > k.txt
+            openssl enc -aes-256-cbc -pbkdf2 -iter 100000 -pass file:k.txt -in all.tar | split -b 45m -d - out/all.enc.
+            openssl pkeyutl -encrypt -pubin -inkey src/bars5m_pub.pem -pkeyopt rsa_padding_mode:oaep -in k.txt -out out/key.enc
+            openssl enc -aes-256-cbc -pbkdf2 -iter 300000 -pass env:TAISYAKU_PASS -in k.txt -out out/key_repo.enc
+          fi
+          cd out; git init -q -b bars-5m-data
+          git config user.name "a1-bot"; git config user.email "a1-bot@users.noreply.github.com"
+          git add -A; git commit -qm "bars: 検証用の分足（暗号化）"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" bars-5m-data
