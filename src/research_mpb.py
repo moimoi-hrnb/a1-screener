@@ -68,13 +68,6 @@ def study(m, W, ok, ixc, PER, L):
     B = M.near(adr, hi, ed) & ok
     B25 = M.near(adr, hi, ed, 2.5) & ok
     Q = S & B
-    dc = Q.sum(axis=1)
-    print("DBG", m, "2026-12", {str(k.date()): int(v) for k, v in dc.loc["2026-12"].items()}, flush=True)
-    print("DBG", m, "年ごとの平均", dc.groupby(dc.index.year).mean().round(2).to_dict())
-    print("DBG", m, "多い日", {str(k.date()): int(v) for k, v in dc.nlargest(15).items()})
-    for y in ("2024", "2026-11", "2026-12"):
-        print("DBG", m, y, {n: round(float(x.loc[y].sum(axis=1).mean()), 1) for n, x in dict(ok=ok, 強い=S, 近い=B, 四=Q, w1=(rs["w1"] >= 97) & ok, m1=(rs["m1"] >= 97) & ok, m3=(rs["m3"] >= 97) & ok, m6=(rs["m6"] >= 97) & ok).items()}, "指数の欠け", int(ixc.loc[y].isna().sum()))
-    print("DBG", m, "指数の1日の変化の大きい日", (ixc / ixc.shift(1) - 1).abs().nlargest(8).round(3).rename(lambda k: str(k.date())).to_dict(), flush=True)
     cl = C.ffill()
     e = W["open"].shift(-1)
     ix = C.index

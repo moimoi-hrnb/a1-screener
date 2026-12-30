@@ -2,9 +2,6 @@ name: research_mpb
 # Momentum Pullback の検証（src/research_mpb.py）
 on:
   workflow_dispatch:
-  push:
-    branches: [jq-all-v189]
-    paths: ["src/research_mpb.py", "src/mompb.py"]
 permissions:
   contents: write
 concurrency: {group: research-mpb, cancel-in-progress: true}

@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import a1calc as A  # noqa: E402
 import b24 as B24  # noqa: E402
 import ipo as IPO  # noqa: E402
+import mompb as MPB  # noqa: E402
 import vcsb as VCSB  # noqa: E402
 from signals import shares_jp, signal_days, small_days, small_flags  # noqa: E402
 
@@ -48,6 +49,19 @@ def scanner_list(market: str, symset: str) -> list[dict]:
 
 
 US_MIN_CAP = 2e9  # 米国株：S&P500・NDX100 以外は時価総額20億ドル以上（小さすぎる銘柄は外す）
+
+
+def scanner_us_realestate() -> set[str]:
+    """米国株の不動産（REIT・不動産開発）の銘柄コード。Momentum Pullback から外すのに使う。取れなければ空"""
+    body = {"columns": ["name"], "filter": [{"left": "industry", "operation": "in_range", "right": ["Real Estate Investment Trusts", "Real Estate Development"]},
+                                             {"left": "market_cap_basic", "operation": "egreater", "right": 1e9}], "range": [0, 2000]}
+    try:
+        r = requests.post("https://scanner.tradingview.com/america/scan", json=body, timeout=30, headers={"User-Agent": "Mozilla/5.0"})
+        r.raise_for_status()
+        return {str(x["d"][0]) for x in r.json().get("data", [])}
+    except Exception as e:  # noqa: BLE001
+        print("real estate list failed", e, file=sys.stderr)
+        return set()
 
 
 def scanner_us_big(min_cap: float = US_MIN_CAP) -> list[dict]:
@@ -1191,6 +1205,8 @@ def main(mkt: str) -> None:
             JPXF = json.load(open(os.path.join(CACHE, "jpx_flags.json"), encoding="utf-8")).get("f", {})
         except Exception:  # noqa: BLE001
             JPXF = {}
+    REIT_US = set() if is_jp else scanner_us_realestate()
+    MPIX = idx["close"] if is_jp else spy   # RS の相手（TOPIX・SPY）
     charts = {}
     charts_x = {}   # v128：見送りの銘柄のチャート
     for t, i in tick.items():
@@ -1277,6 +1293,8 @@ def main(mkt: str) -> None:
             rec["ht"] = int(st_[-10:].max()) if st_[-10:].max() > 0 else int(st_[-10:].min())
             rec["tvr"] = None if not (tvr_.iloc[-1] == tvr_.iloc[-1]) else round(float(tvr_.iloc[-1]), 1)
             rec["r20"] = None if not (r20_.iloc[-1] == r20_.iloc[-1]) else round(float(r20_.iloc[-1]) * 100, 1)
+            if MPB.today(df, MPIX, is_jp) and not (rec["sector"] == "不動産業" if is_jp else str(rec["code"]) in REIT_US):
+                rec["mpb"] = 1   # v190：Momentum Pullback（src/mompb.py。検証 research/mpb_eval.md）
             if is_jp and JPXF.get(str(rec["code"])):
                 rec["jf"] = JPXF[str(rec["code"])]   # 日々公表銘柄（日）・規制銘柄（規）
         except Exception as e:  # noqa: BLE001
@@ -1322,7 +1340,7 @@ def main(mkt: str) -> None:
                 rec2["av"] = av
         rows.append(rec)
         if rec2 is not None:
-            for k in ("mpA", "mpB", "mpC", "mpAd", "mpBd", "mcN", "d25", "mdu", "vcs", "vcs10", "ht", "tvr", "r20", "jf", "u50", "h52", "tmpl", "u200", "v20", "ld", "ipo", "vb"):   # v163：u50 などが日経225基準のデータに無く、信用の「手放しを検討」や一部のサインが出なかった
+            for k in ("mpA", "mpB", "mpC", "mpAd", "mpBd", "mcN", "d25", "mdu", "vcs", "vcs10", "ht", "tvr", "r20", "jf", "u50", "h52", "tmpl", "u200", "v20", "ld", "ipo", "vb", "mpb"):   # v163：u50 などが日経225基準のデータに無く、信用の「手放しを検討」や一部のサインが出なかった
                 rec2[k] = rec.get(k)
             rows2.append(rec2)
         # v128：見送りの銘柄もチャートを作る。見送り以外はこれまでどおり {mkt}_charts.json に、見送りは銘柄ごとのファイル（charts-{mkt} ブランチ）に

@@ -29,3 +29,15 @@ def strong(rs):
 
 def near(adr, hi, ed, lo: float = ADR[0]):
     return (adr >= lo) & (adr <= ADR[1]) & (hi >= HI) & (ed <= EMA)
+
+
+def today(df: pd.DataFrame, ix: pd.Series, is_jp: bool) -> bool:
+    """最後の足の日に条件に合うか（1銘柄）。出来高：米国は50日平均100万株以上、日本は売買代金の50日平均5億円以上"""
+    d = df.iloc[-320:]
+    if len(d) < 127 or ix is None:
+        return False
+    v = (d["close"] * d["volume"] if is_jp else d["volume"]).astype(float).iloc[-50:].mean()
+    if not v >= (5e8 if is_jp else 1e6):
+        return False
+    rs, adr, hi, ed = feats(d["close"].astype(float), d["high"].astype(float), d["low"].astype(float), ix.reindex(d.index).ffill())
+    return bool((strong(rs) & near(adr, hi, ed)).iloc[-1])

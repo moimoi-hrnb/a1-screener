@@ -1,0 +1,31 @@
+name: tmp_run
+on: {push: {branches: [jq-all-v189], paths: [".github/workflows/tmp_run.yml"]}}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy: {matrix: {m: [us, jp]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: |
+          cat > /tmp/w.py <<'P'
+          import sys; sys.path.insert(0,'src')
+          import mompb as M, run as R, json, collections
+          o=M.today; n=collections.Counter()
+          def w(df,ix,jp):
+              r=o(df,ix,jp)
+              for k in range(0,16):
+                  d=df.iloc[:len(df)-k] if k else df
+                  if o(d,ix,jp): n[str(d.index[-1].date())]+=1
+              return r
+          M.today=w
+          sys.argv=['run.py',sys.argv[1]]
+          import runpy; runpy.run_path('src/run.py',run_name='__main__')
+          print('HIST',sorted(n.items()))
+          P
+          python /tmp/w.py ${{ matrix.m }} > /tmp/l 2>&1; echo "exit $?"; grep -iE "HIST|real estate|d25/vcs|Trace|Error" /tmp/l | head -20
+          python -c "
+          import json;d=json.load(open('docs/data/${{ matrix.m }}.json'));print('ROWS',d['date'],len(d['rows']),[r['code'] for r in d['rows'] if r.get('mpb')])"
