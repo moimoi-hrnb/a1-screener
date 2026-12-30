@@ -1,0 +1,68 @@
+name: research_bars5m
+# 日本株の全銘柄の5分足を毎週ためる（src/research_bars5m.py）。暗号化して orphan ブランチ bars-5m に、週ごとのファイルを足していく
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "47 4 * * 6"   # 土曜 13:47 JST（予備。ふだんは src/clock.py が土曜 8:47 に起動する）
+  push:
+    branches: [main]
+    paths: ["src/research_bars5m.py", ".github/workflows/research_bars5m.yml"]
+permissions:
+  contents: write
+concurrency: {group: research-bars5m, cancel-in-progress: false}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      TAISYAKU_PASS: "${{ secrets.TAISYAKU_PASS }}"
+      # 手元で開くための公開鍵（秘密鍵は iCloud の Claude/jp-bars-5m/）
+      PUB: |
+        -----BEGIN PUBLIC KEY-----
+        MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAmv/8RHFpJSbnfhKNFmk2
+        3/rVCDqjEMy9bIlR4Zm6D8UCRvp/VEaUGx/AhDisYpsOnE+QAypvVdWl5FsMNOH9
+        cOd7pV3ORkxlcY7gnXSp/ADwmVaLRLaaLVJe+4lEPmnL7xhUo/bP2fnSggobXiqn
+        xLeLRT8wizIM6hY+iSvhWXp4wdVhzdP37oO+BvLiydT1LaxuzG1492DSOhkegRgx
+        ExqwNU7HDz92UhDtTLKEOZ4+KaGCpWExK9X9Pko5OWo/MLZe8cTFb5xD4LcAYvi6
+        6SgBLQwR1wdAA6qJvYIphqnjT2WFSpmtKYWdeVkLruBCsbqPEfSzAAbi+5wHownp
+        3XW/Csef5NX526B4+strfjWjt5GSwHrxH3mPmYcZFJf8eDvQ/7NvmY/RHf7NKAaf
+        0YrAQ28dFZgHYg+ED8/imFB9ets2oXmodQGSuOwyWVrkrh863PH2L6D7ZsWrbTA7
+        5sRhovbDGSjlt4aicUG+AKAN5L+2Wsgepnf704/C3NgJAgMBAAE=
+        -----END PUBLIC KEY-----
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt pyarrow
+      - name: which weeks are there
+        id: h
+        run: |
+          set -eo pipefail
+          U="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}"
+          if git ls-remote --exit-code --heads origin bars-5m >/dev/null; then
+            git clone -q --depth 1 --no-checkout --filter=blob:none -b bars-5m "$U" pub && (cd pub && git sparse-checkout set --no-cone '/none' && git checkout -q bars-5m)
+          else
+            git init -q -b bars-5m pub && git -C pub remote add origin "$U"
+          fi
+          W=$(git -C pub ls-tree --name-only HEAD 2>/dev/null | sed -n 's/^m5_\(.*\)\.enc$/\1/p' | tr '\n' ' ' || true)
+          echo "weeks=$W" >> "$GITHUB_OUTPUT"
+      - run: python src/research_bars5m.py "${{ steps.h.outputs.weeks }}"
+      - name: encrypt and push
+        run: |
+          set -eo pipefail
+          ls build/bars5m/*.parquet >/dev/null 2>&1 || { echo "新しい週はない"; exit 0; }
+          [ -n "$TAISYAKU_PASS" ]
+          printf '%s\n' "$PUB" > pub.pem
+          for f in build/bars5m/*.parquet; do
+            b=$(basename "$f" .parquet); openssl rand -hex 32 > k.txt
+            openssl enc -aes-256-cbc -pbkdf2 -iter 100000 -pass file:k.txt -in "$f" -out "pub/$b.enc"
+            openssl enc -aes-256-cbc -pbkdf2 -iter 300000 -pass env:TAISYAKU_PASS -in k.txt -out "pub/$b.key"
+            openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in k.txt -out "pub/$b.key2"
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 300000 -pass env:TAISYAKU_PASS -in "pub/$b.key" -out k2.txt
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 100000 -pass file:k2.txt -in "pub/$b.enc" | cmp - "$f"   # 開けることを確かめる
+          done
+          rm -f k.txt k2.txt; cd pub
+          git add --sparse m5_*
+          git -c user.name=a1-bot -c user.email=a1-bot@users.noreply.github.com commit -qm "5分足（全銘柄・暗号化） $(date -u +%F)"
+          git push -q origin bars-5m
+          git ls-tree --name-only HEAD | wc -l

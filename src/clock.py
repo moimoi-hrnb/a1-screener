@@ -67,6 +67,7 @@ def events_for(day: dt.date):
         at(22, 41, "research_signs.yml")
         at(23, 41, "research_map.yml")
     at(2, 7, "research_lvh.yml", None, (6,))   # 日曜 11:07 JST
+    at(23, 47, "research_bars5m.yml", None, (4,))   # 土曜 8:47 JST：全銘柄の5分足をためる
     return ev
 
 
