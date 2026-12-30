@@ -1,0 +1,35 @@
+name: jpx_free
+# J-Quants の代わりに、JPX の無料の公開ファイルを毎営業日ためる（src/jpx_free.py）。暗号化して orphan ブランチ jpx-free
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 10 * * 1-5"   # 19:23 JST（空売り集計・残高報告が出そろったあと）
+permissions:
+  contents: write
+concurrency: {group: jpx-free, cancel-in-progress: false}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env: {TAISYAKU_PASS: "${{ secrets.TAISYAKU_PASS }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install requests pandas openpyxl xlrd pdfplumber
+      - name: open the last copy
+        run: |
+          mkdir -p build
+          if git fetch -q --depth 1 origin jpx-free; then
+            git show FETCH_HEAD:jpxfree.enc > build/jpxfree.enc
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 300000 -pass env:TAISYAKU_PASS -in build/jpxfree.enc | tar x -C build   # 開けないときは止める（空で上書きしない）
+          fi
+      - run: python src/jpx_free.py
+      - name: encrypt and push
+        run: |
+          set -eo pipefail
+          [ -n "$TAISYAKU_PASS" ]
+          rm -rf pub && mkdir pub && tar c -C build jpxfree | openssl enc -aes-256-cbc -pbkdf2 -iter 300000 -salt -pass env:TAISYAKU_PASS -out pub/jpxfree.enc
+          ls -la build/jpxfree pub; cd pub && git init -q && git checkout -q -b jpx-free && git add -A
+          git -c user.name=a1-bot -c user.email=a1-bot@users.noreply.github.com commit -qm "JPX の公開データ（暗号化） $(date -u +%F)"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" jpx-free

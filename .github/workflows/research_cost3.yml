@@ -24,12 +24,6 @@ jobs:
           if [ "$n" -lt 100 ]; then git fetch -q origin jqm-jp && git show origin/jqm-jp:_raw.txt > /tmp/_raw.txt && (git show origin/jqm-jp:_est.txt > /tmp/_est.txt || rm -f /tmp/_est.txt) && python src/jquants_margin.py --restore /tmp/_raw.txt || true; fi
       - uses: actions/cache/restore@v4
         with: {path: build/pxcache, key: "px-${{ github.run_id }}", restore-keys: "px-"}
-      - name: J-Quants の金額（一般・制度別）
-        continue-on-error: true
-        env:
-          JQUANTS_API_KEY: ${{ secrets.JQUANTS_API_KEY }}
-          TAISYAKU_PASS: ${{ secrets.TAISYAKU_PASS }}
-        run: python src/jquants_margin.py --values
       - run: python src/research_cost3.py
       - name: 暗号化（実際の平均建値と推定）
         env:

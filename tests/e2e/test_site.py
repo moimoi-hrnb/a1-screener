@@ -1152,13 +1152,13 @@ def test_purpose_presets_jp(page, base_url):
 
 
 def test_purpose_buttons_are_visible_without_a_click(page, base_url):
-    """5つの目的は、開いてすぐ見えて、1回押すだけで銘柄が並ぶ。数字は押したあとの銘柄数と同じ"""
+    """6つの目的は、開いてすぐ見えて、1回押すだけで銘柄が並ぶ。数字は押したあとの銘柄数と同じ"""
     for w in (1280, 390):
         page.set_viewport_size({"width": w, "height": 844})
         _board(page, base_url, "jp")
         t = page.locator("#purp button").all_inner_texts()
-        assert [x.split(" ")[0] for x in t] == ["スキャルピング", "デイトレ", "スイング", "中期", "長期"] and page.locator("#recchip").count() == 0
-        for i, k in enumerate(["sc", "dy", "sw", "md", "lg"]):
+        assert [x.split(" ")[0] for x in t] == ["スキャルピング", "デイトレ", "スイング", "押し目", "中期", "長期"] and page.locator("#recchip").count() == 0
+        for i, k in enumerate(["sc", "dy", "sw", "pb", "md", "lg"]):
             assert page.locator(f'#purp [data-rp="{k}"]').is_visible()
             n = len(_purpose(page, k))
             assert int(t[i].split(" ")[1]) == n or n >= 100
@@ -1721,3 +1721,16 @@ def test_new_version_notice(page, base_url):
     page.locator("#newv").click()
     page.wait_for_selector("#body a[data-code]")
     page.wait_for_function("() => document.getElementById('newv').hidden")
+
+
+@pytest.mark.parametrize("m", ["jp", "us"])
+def test_momentum_pullback_preset(page, base_url, m):
+    """押し目（Momentum Pullback）：run.py の mpb が付いた銘柄だけ。有利とは書かない。My setting の範囲にも選べる"""
+    _recommend(page, base_url, m, [{"mpb": 1, "tv": 5}, {"tv": 50}, {"mpb": 1, "tv": 90, "judge": 0}, {"mpb": 1, "mcap": 299 if m == "jp" else 3}])
+    want = ["T2", "T0"] if m == "jp" else ["T2", "T3", "T0"]
+    got = _purpose(page, "pb")
+    assert sorted(got) == sorted(want) and got[0] in ("T2", "T3")
+    t = page.locator("#recbar").inner_text()
+    assert "oratnek" in t and "有利とは確かめられていません" in t and "スイング用" in t
+    page.locator("#myadd").click()
+    assert page.locator("#myb").input_value() == "r-pb"
