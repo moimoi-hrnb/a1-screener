@@ -1,0 +1,61 @@
+ No data found, symbol may be delisted
+$9226.T: No data found, symbol may be delisted
+$7690.T: No data found, symbol may be delisted
+$7355.T: No data found, symbol may be delisted
+$9156.T: No data found, symbol may be delisted
+$9169.T: No data found, symbol may be delisted
+$7693.T: No data found, symbol may be delisted
+$7098.T: No data found, symbol may be delisted
+$665A.T: 5m data not available for startTime=1793318400 and endTime=1798672103. The requested range must be within the last 60 days.
+$7176.T: possibly delisted; no price data found  (period=60d)
+$7691.T: possibly delisted; no price data found  (period=60d)
+$6695.T: No data found, symbol may be delisted
+$7137.T: possibly delisted; no price data found  (period=60d)
+$9239.T: No data found, symbol may be delisted
+$7132.T: No data found, symbol may be delisted
+$7364.T: No data found, symbol may be delisted
+
+20 Failed downloads:
+['7139.T', '9222.T', '7176.T', '7691.T', '7137.T']: possibly delisted; no price data found  (period=60d)
+['9149.T', '8921.T', '9146.T', '9226.T', '7690.T', '7355.T', '9156.T', '9169.T', '7693.T', '7098.T', '6695.T', '9239.T', '7132.T', '7364.T']: No data found, symbol may be delisted
+['665A.T']: 5m data not available for startTime=1793318400 and endTime=1798672103. The requested range must be within the last 60 days.
+{'period': '60d', 'interval': '5m'} round 1 codes 180 missing 180
+not found: 131A 132A 134A 1432 1445 1452 171A 203A 204A 209A 216A 217A 222A 226A 227A 229A 239A 243A 2452 249A 251A 252A 263A 266A 279A 284A 292A 293A 2985 2992 2994 2995 301A 305A 307A 308A 309A 310A 312A 317A 320A 321A 322A 3260 326A 329A 333A 3448 347A 3483 351A 355A 357A 358A 359A 361A 362A 370A 371A 374A 375A 3856 385A 389A 393A 398A 403A 405A 406A 411A 419A 422A 430A 432A 433A 434A 437A 439A 444A 445A 455A 457A 458A 470A 481A 484A 490A 501A 5037 503A 506A 5072 5077 5103 510A 511A 5130 5135 514A 5249 524A 5251 525A 527A 528A 551A 5525 5528 5531 5534 5536 555A 5573 557A 5581 5584 5594 5598 560A 561A 5620 5622 562A 565A 567A 574A 583A 5840 5866 5886 5887 5890 5893 591A 594A 595A 597A 599A 601A 602A 614A 615A 6168 616A 6174 617A 620A 628A 637A 638A 645A 647A 648A 649A 650A 651A 6527 652A 6576 659A 665A 6695 7098 7132 7137 7139 7176 7355 7364 7690 7691 7693 8921 9146 9149 9156 9169 9222 9226 9239
+$3260.T: possibly delisted; no timezone found
+$3856.T: possibly delisted; no timezone found
+
+2 Failed downloads:
+['3260.T', '3856.T']: possibly delisted; no timezone found
+$5103.T: possibly delisted; no timezone found
+
+1 Failed download:
+['5103.T']: possibly delisted; no timezone found
+{'start': '2026-07-01', 'interval': '1h'} round 0 codes 176 missing 3
+$3260.T: possibly delisted; no timezone found
+$5103.T: possibly delisted; no timezone found
+$3856.T: possibly delisted; no timezone found
+
+3 Failed downloads:
+['3260.T', '5103.T', '3856.T']: possibly delisted; no timezone found
+{'start': '2026-07-01', 'interval': '1h'} round 1 codes 3 missing 3
+not found: 3260 3856 5103
+{'start': '2026-12-24', 'end': '2026-12-31', 'interval': '1m'} round 0 codes 84 missing 0
+not found: 
+{'start': '2026-12-17', 'end': '2026-12-24', 'interval': '1m'} round 0 codes 84 missing 0
+not found: 
+$711A.T: Data doesn't exist for startDate = 1796828400, endDate = 1797433200
+
+1 Failed download:
+['711A.T']: Data doesn't exist for startDate = 1796828400, endDate = 1797433200
+{'start': '2026-12-10', 'end': '2026-12-17', 'interval': '1m'} round 0 codes 84 missing 1
+not found: 711A
+$674A.T: Data doesn't exist for startDate = 1796223600, endDate = 1796828400
+$711A.T: Data doesn't exist for startDate = 1796223600, endDate = 1796828400
+
+2 Failed downloads:
+['674A.T', '711A.T']: Data doesn't exist for startDate = 1796223600, endDate = 1796828400
+{'start': '2026-12-03', 'end': '2026-12-10', 'interval': '1m'} round 0 codes 84 missing 2
+not found: 674A 711A
+m5 9987465 4275 2026-10-05 09:00:00 2026-12-30 15:25:00
+h1 138116 173 2026-07-01 09:00:00 2026-12-30 15:00:00
+m1 439623 84 2026-12-03 09:00:00 2026-12-30 15:25:00
