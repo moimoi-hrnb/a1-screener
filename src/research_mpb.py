@@ -115,5 +115,29 @@ def main():
     J.out("mpb_eval.md", L)
 
 
+def match():
+    """投稿の銘柄（CDNA・LFST の2つだけ）と、いちばん合う読み方を探す。成績は見ない"""
+    W, ok, spy = us_panel()
+    W = {k: v.iloc[-420:] for k, v in W.items()}
+    ok, spy = ok.iloc[-420:], spy.iloc[-420:]
+    C = W["close"].ffill(limit=5)
+    ret, adr, hi, ed = M.feats(C, W["high"], W["low"])
+    B = M.base(adr, hi, ed) & ok
+    al = C.notna()
+    rl = C.div(spy, axis=0)
+    D = {"全銘柄の中の順位": {k: M.rank(x, al) for k, x in ret.items()}, "自分の過去の中の位置": {k: rl.rolling(n).rank(pct=True) * 100 for k, n in M.SPAN.items()},
+         "自分の過去の中の位置（最小〜最大）": {k: (rl - rl.rolling(n).min()) / (rl.rolling(n).max() - rl.rolling(n).min()) * 100 for k, n in M.SPAN.items()}}
+    for d in ("2026-12-11", "2026-12-14", "2026-12-15"):
+        t = pd.Timestamp(d)
+        for nm, R in D.items():
+            Z = {k: R[k].loc[t] >= 97 for k in R}
+            b = B.loc[t]
+            for c, q in (("すべて", Z["w1"] & Z["m1"] & Z["m3"] & Z["m6"]), ("どれか", Z["w1"] | Z["m1"] | Z["m3"] | Z["m6"]), ("1か月・3か月・6か月", Z["m1"] & Z["m3"] & Z["m6"]), ("3か月・6か月", Z["m3"] & Z["m6"]), ("6か月", Z["m6"])):
+                x = sorted(C.columns[b & q])
+                print("MATCH", d, nm, c, len(x), "CDNA" in x, "LFST" in x, x[:14])
+        for k in ("CDNA", "LFST"):
+            print("VAL", d, k, {n: {a: round(float(R[a].loc[t, k])) for a in R} for n, R in D.items()}, "ed", round(float(ed.loc[t, k]), 2), "adr", round(float(adr.loc[t, k]), 2))
+
+
 if __name__ == "__main__":
-    main()
+    match() if "--match" in sys.argv else main()
