@@ -1,0 +1,41 @@
+name: live_ext
+# v186：米国株の時間外の値段（約20分遅れ）を10分ごとに取り、orphan ブランチ live-ext に置く（src/live_ext.py）。起動は src/clock.py。下の schedule は予備
+on:
+  schedule:
+    - cron: "10 9 * * 1-5"
+    - cron: "10 21 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      force: {description: "確かめる用：pre / post（時刻に関係なく1回だけ取る）", required: false, default: ""}
+permissions:
+  contents: write
+concurrency: {group: live-ext, cancel-in-progress: false}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: "src\ndocs/data/us.json\nrequirements.txt", sparse-checkout-cone-mode: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install yfinance pandas
+      - name: fetch and push every 10 minutes
+        env: {FORCE: "${{ inputs.force }}"}
+        run: |
+          push() {
+            [ -f build/live/us_ext.json ] || return 0
+            rm -rf pub && mkdir -p pub && cp build/live/us_ext.json pub/ && cd pub && git init -q && git checkout -q -b live-ext
+            git add -A && git -c user.name=a1-bot -c user.email=a1-bot@users.noreply.github.com commit -qm "live-ext $(date -u +%FT%H:%M)"
+            git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" live-ext || true
+            cd ..
+          }
+          if [ -n "$FORCE" ]; then python src/live_ext.py "$FORCE"; push; exit 0; fi
+          LIM=$(( $(date -u +%s) + 345*60 ))
+          while :; do
+            H=$(TZ=America/New_York date +%H%M)
+            if { [ "$H" -ge 0400 ] && [ "$H" -lt 0930 ]; } || { [ "$H" -ge 1600 ] && [ "$H" -lt 2040 ]; }; then :; else break; fi
+            T0=$(date -u +%s); python src/live_ext.py || true; push
+            NX=$(( (T0 / 600 + 1) * 600 + 120 )); [ "$NX" -ge "$LIM" ] && break
+            sleep $(( NX - $(date -u +%s) > 0 ? NX - $(date -u +%s) : 1 ))
+          done

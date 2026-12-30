@@ -833,6 +833,7 @@ def test_table_fits_a_laptop_screen(page, base_url):
     """1440px の画面で、合図の日や ADR が右の固定の列に隠れない"""
     page.set_viewport_size({"width": 1440, "height": 900})
     page.route("**/*_live.json*", lambda r: r.abort())   # 場中は「今」の列が増えるので、出ていないときで確かめる
+    page.route("**/us_ext.json*", lambda r: r.abort())   # 「時間外」の列も同じ
     for market in ("jp", "us"):
         page.goto(base_url + "#" + market)
         page.reload()
@@ -1093,7 +1094,7 @@ def test_my_conditions_save_recall_and_delete(page, base_url):
     chip.click(); page.locator("#myed").click(); page.locator("#mydl").click()
     assert page.locator("#mydl").inner_text() == "もう一度押すと削除"
     page.locator("#mydl").click()
-    assert page.locator('.chip[data-j="my0"]').inner_text() == "＋ 自分の条件" and _codes(page) == before
+    assert page.locator('.chip[data-j="my0"]').inner_text() == "＋ 追加" and _codes(page) == before
 
 
 def test_my_conditions_three_per_market_and_survive_reload(page, base_url):
@@ -1198,7 +1199,7 @@ def test_purpose_presets_us(page, base_url):
 
 
 def test_purpose_preset_as_base_of_my_condition(page, base_url):
-    """長期を見ているときに「＋ 自分の条件」→ 範囲は長期。390px でも横にはみ出さない"""
+    """長期を見ているときにMy setting の「＋ 追加」→ 範囲は長期。390px でも横にはみ出さない"""
     page.set_viewport_size({"width": 390, "height": 844})
     _board(page, base_url, "jp")
     page.locator('#purp [data-rp="sw"]').click()
@@ -1207,7 +1208,7 @@ def test_purpose_preset_as_base_of_my_condition(page, base_url):
     page.locator("#myadd").click()
     assert page.locator("#myb").input_value() == "r-lg" and _codes(page) == codes
     page.locator("#mysv").click()
-    assert page.locator('.chip[data-j="my0"]').inner_text() == f"自分の条件1 {len(codes)}"
+    assert page.locator('.chip[data-j="my0"]').inner_text() == f"My setting 1 {len(codes)}"
 
 
 # ───────────── v182：判定の複数選択 ─────────────
@@ -1590,4 +1591,85 @@ def test_boost_button_in_recommend(page, base_url, up):
     page.locator("#bstbtn").click()
     assert len(_codes(page)) == 4
     page.set_viewport_size({"width": 390, "height": 844})
+    assert page.evaluate("() => document.documentElement.scrollWidth <= innerWidth")
+
+
+# ───────────── v186：対数目盛り・時間外 ─────────────
+def test_price_axis_is_logarithmic(page, base_url):
+    _board(page, base_url)
+    got = page.evaluate("""() => { const n = 30, c = Array.from({length: n}, (_, i) => 100 * Math.pow(2, i / 10)), z = {c, o: c, h: c, l: c, v: c.map(() => 1), t: c.map((_, i) => 240101 + i)};
+      const e = document.createElement('div'); e.innerHTML = chartSVG({code: 'x'}, z, {dates: 'd'}); const s = e.querySelector('svg'), q = JSON.parse(s.dataset.x).p;
+      const mid = [...s.querySelectorAll('rect[stroke]')].map(r => +r.getAttribute('y') + +r.getAttribute('height') / 2);
+      const g = [...s.querySelectorAll('line.pgl')].map(l => [+l.nextElementSibling.textContent.replace(/,/g, ''), xhVal(q, +l.getAttribute('y1'))]);
+      return {step: mid.slice(1).map((y, i) => mid[i] - y), g, back: xhVal(q, mid[10])}; }""")
+    assert max(got["step"]) - min(got["step"]) < 0.01      # 同じ％の上げは同じ高さ
+    assert abs(got["back"] / 200 - 1) < 0.01               # 十字の値段も同じ目盛り
+    assert 3 <= len(got["g"]) <= 7 and all(abs(a / b - 1) < 0.005 for a, b in got["g"]), got["g"]
+
+
+def test_axis_ticks_for_any_range(page, base_url):
+    _board(page, base_url)
+    bad = page.evaluate("""() => { const bad = []; for (const lo of [3.2, 47, 980, 1234, 52000]) for (const k of [1.04, 1.1, 1.3, 1.8, 2.6, 4, 9, 40, 300]) for (const H of [90, 150, 300]) {
+      const t = logTicks(lo, lo * k, H, 10), y = v => Math.log(v / lo) / Math.log(k) * H; if (t.length < 2 || t.length > 7 || t.some((v, i) => v < lo || v > lo * k || (i && y(v) - y(t[i - 1]) < 12))) bad.push([lo, k, H, t]); } return bad; }""")
+    assert bad == []
+
+
+def test_us_extended_hours(page, base_url):
+    import json
+    import time
+    st = {"d": "2099-01-05", "s": "pre", "j": "1/5 20:10", "e": time.time() + 3600, "p": {}}
+    page.route("**/us_live.json*", lambda r: r.abort())
+    page.route("**/us_ext.json*", lambda r: r.fulfill(status=200, headers={"access-control-allow-origin": "*"}, body=json.dumps(st)))
+    page.set_viewport_size({"width": 1440, "height": 900})
+    _board(page, base_url, "us")
+    code = _codes(page)[0]
+    st["p"] = {code: [123.4, 5.6]}
+    page.reload()
+    page.wait_for_selector('th:has-text("時間外")')
+    assert "プレ 1/5 20:10" in page.locator('th:has-text("時間外")').first.inner_text()
+    assert "+5.6" in page.locator(f'#body tr:has(a[data-code="{code}"])').first.inner_text()
+    # 期限を過ぎた・通常取引が始まった → 出さない。日本株には出さない
+    assert page.evaluate("() => { const e = EXT.e; EXT.e = 1; const a = extNow(); EXT.e = e; LIVE.us = {d: EXT.d, t: '09:40', p: {}}; const b = extNow(); LIVE.us = null; return [a, b, !!extNow()]; }") == [None, None, True]
+    page.goto(base_url + "#jp")
+    page.reload()
+    page.wait_for_selector("#body a[data-code]")
+    page.wait_for_timeout(500)
+    assert page.locator('th:has-text("時間外")').count() == 0
+
+
+def test_pts_link_only_for_japan(page, base_url):
+    _open_chart(page, base_url, None)
+    a = page.locator("#chartpop .ptsl")
+    assert a.get_attribute("href").startswith("https://finance.yahoo.co.jp/quote/") and a.get_attribute("rel") == "noopener"
+    assert page.evaluate("() => { const m = mkt; mkt = 'us'; const v = ptsA({code: 'NVDA'}); mkt = m; return v + ptsA({code: '^N225'}); }") == ""
+
+
+@pytest.mark.parametrize("width", [360, 390])
+def test_phone_chart_bar_has_pts_and_fits(browser_phone, base_url, width):
+    pg = browser_phone(width)
+    pg.goto(base_url + "#jp")
+    pg.wait_for_selector("#body a[data-code]")
+    pg.locator("#body a[data-code]").first.tap()
+    pg.wait_for_selector("#chartpop .tbar .ptsl")
+    r = pg.evaluate("() => { const b = document.querySelector('#chartpop .tbar'), k = [...b.children].map(e => e.getBoundingClientRect()); return [b.scrollWidth - b.clientWidth, Math.max(...k.map(x => x.right)), Math.max(...k.map(x => x.height)), k.every((x, i) => !i || k[i - 1].right <= x.left + .5)]; }")
+    assert r[0] <= 1 and r[1] <= width and r[2] < 45 and r[3], r
+
+
+def test_lines_stay_inside_the_price_pane(page, base_url):
+    _board(page, base_url)
+    ok = page.evaluate("""() => { const n = 60, c = Array.from({length: n}, () => 1000), b = c.map((_, i) => 50 + i), z = {c, o: c, h: c.map(v => v * 1.1), l: c.map(v => v / 1.1), v: c, b, t: c.map((_, i) => 240101 + i)};
+      const e = document.createElement('div'); e.innerHTML = chartSVG({code: 'x'}, z, {dates: 'd'}); const p = e.querySelector('polyline[stroke-width="2"]'), g = p.closest('g[clip-path]');
+      return !!g && !!e.querySelector(g.getAttribute('clip-path').slice(4, -1)); }""")
+    assert ok
+
+
+@pytest.mark.parametrize("width", [1440, 390])
+def test_my_setting_sits_next_to_recommendations(page, base_url, width):
+    """My setting（自分の条件）は、おすすめと同じ行の右（スマホは次の行）。3つ保存してもはみ出さない"""
+    page.add_init_script("""localStorage.setItem('a1my', JSON.stringify({jp: ['高値の近くで強い十二字', '条件その二の名前です長', 'My setting 3'].map(n => ({n, b: 'pos', v: {}, p: [], k: 'judge', d: -1})), us: []}))""")
+    page.set_viewport_size({"width": width, "height": 844})
+    _board(page, base_url)
+    assert page.locator("#counts [data-j^=my]").count() == 0 and page.locator("#purp .myg [data-j^=my]").count() == 3
+    a, b = page.locator('#purp [data-rp="sc"]').bounding_box(), page.locator("#purp .myg .pl").bounding_box()
+    assert (abs(a["y"] + a["height"] / 2 - b["y"] - b["height"] / 2) < 4 and b["x"] > a["x"]) if width == 1440 else b["y"] > a["y"] + a["height"] - 1
     assert page.evaluate("() => document.documentElement.scrollWidth <= innerWidth")

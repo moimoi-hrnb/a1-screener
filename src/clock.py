@@ -42,6 +42,11 @@ def events_for(day: dt.date):
         t = dt.datetime(day.year, day.month, day.day, hh, mm, tzinfo=NY).astimezone(UTC)
         if t.date() == day and t.weekday() in MF:
             ev.append((t, "live.yml", {"mkt": "us"}))
+    # 米国株の時間外（プレ 4:00〜9:30、アフター 16:00〜20:00 ニューヨーク時間。v186）
+    for hh, mm in ((4, 5), (16, 5)):
+        t = dt.datetime(day.year, day.month, day.day, hh, mm, tzinfo=NY).astimezone(UTC)
+        if t.date() == day and t.astimezone(NY).weekday() in MF:
+            ev.append((t, "live_ext.yml", {}))
     # 毎日の更新（update.yml の schedule と同じ時刻。auto＝必要な市場だけ）
     for h, m in ((7, 7), (8, 53), (10, 37), (13, 41), (22, 37), (23, 7), (23, 53), (4, 7)):
         at(h, m, "update.yml", {"market": "auto"})

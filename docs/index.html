@@ -40,7 +40,7 @@ h1{font-size:18px;margin:0}
 .chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 11px;cursor:pointer;display:flex;gap:6px;align-items:center;font-weight:600}
 .new{font-size:11px;padding:1px 6px;border-radius:6px;border:1px solid var(--warn);color:var(--warn);white-space:nowrap}
 .chip.on{outline:2px solid var(--text)}
-button.chip{font-family:inherit;font-size:inherit;color:inherit}#purp{align-items:center;margin-bottom:6px}#purp .pl{font-weight:700;margin-right:2px}
+button.chip{font-family:inherit;font-size:inherit;color:inherit}#purp{align-items:center;margin-bottom:6px}#purp .pl{font-weight:700;margin-right:2px}#purp .myg{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:8px;padding-left:14px;border-left:1px solid var(--line)}@media (max-width:640px){#purp .myg{flex-basis:100%;margin-left:0;padding-left:0;border-left:0;gap:5px}}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.tools[hidden]{display:none}#jqbox:not([hidden]){display:inline-flex;gap:4px;align-items:center}span.ldb.ldw{color:var(--sub);border-color:var(--line);font-weight:500;opacity:.75}.ldb{cursor:default;display:inline-block;font-size:10px;font-weight:700;color:var(--text);border:1px solid var(--sub);border-radius:4px;padding:0 3px;line-height:13px;margin-right:2px}span.lvt{cursor:default;display:inline-block;font-size:10px;font-weight:700;color:#fff;background:var(--good);border-radius:4px;padding:0 3px;line-height:14px;margin-left:2px}.gvrun{font-size:11px;font-weight:600;color:var(--sub);margin-left:6px}.gvact{font-size:11px;line-height:1.35}span.shv{cursor:default;display:inline-block;font-size:10px;font-weight:700;color:#fff;background:var(--neg);border-radius:4px;padding:0 4px;line-height:14px;margin-left:2px}span.fbg{display:inline-block;color:#fff;font-size:10px;font-weight:700;border-radius:4px;padding:0 5px;line-height:15px;margin-right:2px}.nctl{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.nctl input{flex:1;min-width:160px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--cbg);color:var(--text)}h4.tb{margin:10px 0 4px;font-size:12px;color:var(--sub)}.tbb{margin:8px 0}span.secg{font-feature-settings:"palt";color:var(--sub);padding:0 4px;border-radius:4px}span.secg.s1{color:var(--good)}span.secg.s2{color:var(--good);font-weight:700}span.secg.s3{color:var(--good);font-weight:700;background:rgba(34,160,90,.16)}span.secg.s4{color:#fff;font-weight:800;background:#1f9d55}span.secg.sn{color:var(--neg)}td.htc{text-align:center;padding-left:2px;padding-right:2px}#fbtn.on{border-color:var(--good);color:var(--good);font-weight:700}
 .sel{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font-size:14px}
@@ -382,7 +382,8 @@ const cols=()=>{
         // v122：向き（雲の中心が5本前より高い＝↑上向き・緑、そうでない＝↓灰）
         const dr=(u,l)=>u==null?"":`<small class="${u?"pos":"sub"}" title="${l}の雲が${u?"上向き（中心が5本前より高い）":"上向きでない"}">${u?"↑":"↓"}</small>`;
         return m(a.hp,"高")+dr(a.hu,"高値")+" "+m(a.lp,"安")+dr(a.lu,"安値")+(brk?`<span class="brk">${brk}</span>`:"")+(a.cv&&!brk?` <span class="brk s10 sub" title="2本のすき間が ATR 以内で株価が2本の間（20日以内にどちらかへ抜けやすい）">接近</span>`:"");}},
-    ...(liveNow()?[{g:G2,k:"lv",t:`今<br><small class="jsm">${liveT()}</small>`,h:"場中の今の前日比（％、約20分遅れ・10分ごとに更新）。データの日より新しい取引日の場中だけ出す。判定の確からしさを場中に確かめる用：2 押し目待ちは指値に届いたか、1 スタンバイは目安の高値を超えたかを印で出す（マウスを乗せると値段）",cls:"chg",f:liveCell}]:[]),   // v164：場中の値段があるときだけ列を出す
+    ...(liveNow()?[{g:G2,k:"lv",t:`今<br><small class="jsm">${liveT()}</small>`,h:"場中の今の前日比（％、約20分遅れ・10分ごとに更新）。データの日より新しい取引日の場中だけ出す。判定の確からしさを場中に確かめる用：2 押し目待ちは指値に届いたか、1 スタンバイは目安の高値を超えたかを印で出す（マウスを乗せると値段）",cls:"chg",f:liveCell}]:[]),
+    ...(extNow()?[{g:G2,k:"ext",t:`時間外<br><small class="jsm">（${extT()}）</small>`,h:"米国株の時間外の値動き（％）。プレ＝通常取引の前（前日の終値から）、アフター＝通常取引の後（当日の終値から）。時刻は日本時間、10分ごとに更新（約20分遅れ）。時間外の売買が無い銘柄は —",cls:"chg",f:extCell}]:[]),   // v164：場中の値段があるときだけ列を出す
     {g:G2,k:"up",t:"騰落率<br><small class=\"jsm\">（%）</small>",h:"データの日の騰落率（前日の終値比・%）",cls:"chg",f:r=>r.up==null?"—":`<span class="${r.up>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up,1)}</span>`},
     {g:G2,k:"vol",t:"出来高<br><small class=\"jsm\">（倍）</small>",h:"50日平均の何倍か（条件④：1.5倍以上）。1.5倍以上 緑・1.5倍未満 灰",f:r=>r.vol==null?"—":`<span style="color:${r.vol>=1.5?"var(--good)":"var(--sub)"}">${fmt(r.vol,1)}</span>`},
     // v36：RS・ADR%・ATR倍は「今日」に（参考。米国株の RS・ADR は条件⑦⑧）
@@ -533,7 +534,7 @@ const fTx=e=>{const t=e.options[e.selectedIndex].text; return ["pick","tpick","n
 let FHIT=null;   // [絞り込み後, 前] の銘柄数。描き直すたびに入れる
 const MYF=["ix","sg","secf","wsf","mpf","mcf","rsf","dvf","vcf","mvf","plf","mgf","htf","kjf","adf","atf","avf"], MYMAX=3, MYBL={rec:"おすすめ（スイング）の条件も使う","r-sc":"おすすめ（スキャルピング）の条件も使う","r-dy":"おすすめ（デイトレ）の条件も使う","r-md":"おすすめ（中期）の条件も使う","r-lg":"おすすめ（長期）の条件も使う",buy:"買う候補（判定 4・5）",pos:"見送り以外",all:"すべて"};
 const myRead=()=>{let o=null; try{o=JSON.parse(localStorage.getItem("a1my")||"null");}catch(_){} const st=x=>typeof x==="string"?x.slice(0,60):"", cl=m=>(o&&Array.isArray(o[m])?o[m]:[]).filter(x=>x&&typeof x==="object").slice(0,MYMAX).map((x,i)=>{const v={}; for(const id of MYF){const t=st(x.v&&x.v[id]); if(t) v[id]=t;} if(v.mgf==="nsh"){v.mvf="xng"; delete v.mgf;} if(v.mgf==="sh"){v.mvf="ng"; delete v.mgf;}   // v173：古い「売残が重い」は新しい「信用」へ
-  return {n:st(x.n).slice(0,12)||`自分の条件${i+1}`,b:MYBL[x.b]?x.b:"rec",v,p:[0,1,2].map(j=>st(Array.isArray(x.p)?x.p[j]:"")),k:st(x.k)||"judge",d:x.d===1?1:-1};}); return {jp:cl("jp"),us:cl("us")};};
+  return {n:st(x.n).slice(0,12)||`My setting ${i+1}`,b:MYBL[x.b]?x.b:"rec",v,p:[0,1,2].map(j=>st(Array.isArray(x.p)?x.p[j]:"")),k:st(x.k)||"judge",d:x.d===1?1:-1};}); return {jp:cl("jp"),us:cl("us")};};
 let MY=myRead(), MYI=0, MYE=false, MYB=null, MYBS="rec", MYD=false;   // MYI＝見ている枠、MYE＝編集中、MYB＝入る前の絞り込み、MYBS＝範囲、MYD＝削除の確認中
 const mySave=()=>{try{localStorage.setItem("a1my",JSON.stringify(MY)); return true;}catch(_){return false;}};
 const myTake=()=>{const v={}; for(const id of MYF){const e=document.getElementById(id); if(e.value&&!(id==="sg"&&mkt==="us")) v[id]=e.value;} return {v,p:[secPick,thPick,tnPick]};};
@@ -545,7 +546,7 @@ const myLeave=()=>{if(sel!=="my") return; if(MYB) myPut(MYB); MYB=null; MYE=fals
 const myOpen=i=>{const S=MY[mkt][i], was=sel, cur=myTake(); if(sel!=="my") MYB=cur; else if(!S&&MYB) myPut(MYB); MYI=i; MYD=false; myMsg("");
   if(S){myPut(S); MYBS=S.b; sortKey=S.k; sortDir=S.d; MYE=false;}
   else{MYE=true; MYBS=was==="all"?"all":was==="j"&&[...JSEL].every(j=>j>=4)?"buy":was==="rec"?(RP==="sw"?"rec":"r-"+RP):!Object.keys(cur.v).length?"rec":"pos"; if(was==="my"||psB(MYBS)){sortKey="judge"; sortDir=-1;} document.getElementById("fbox").hidden=false;}
-  document.getElementById("myn").value=S?S.n:`自分の条件${i+1}`; sel="my"; render(); fUpd();};
+  document.getElementById("myn").value=S?S.n:`My setting ${i+1}`; sel="my"; render(); fUpd();};
 const myBar=(n,C)=>{const b=document.getElementById("mybar"); b.hidden=sel!=="my"; if(b.hidden) return; const S=MY[mkt][MYI], J_=o=>JSON.stringify([o.b,MYF.map(i=>o.v[i]||""),o.p]), dirty=!!S&&J_(S)!==J_({...myTake(),b:MYBS}), ed=MYE||dirty;
   const L=MYF.map(id=>{const e=document.getElementById(id); return fUse(e)?fTx(e):"";}).filter(Boolean), c=C.find(x=>x.k===sortKey);
   document.getElementById("myt").textContent=`${S?S.n:"新しい条件"}：${n}銘柄${dirty?"（まだ保存していません）":""}`;
@@ -590,6 +591,18 @@ const liveCell=r=>{const L=liveNow(); const q=L&&L.p[String(r.code)]; if(!q) ret
   else if(j===1&&T){const hit=p>=T; tt+=`。目安の高値 ${px(T)} ${hit?"を超えた":"まで +"+fmt((T/p-1)*100,1)+"%"}（出来高1.5倍もそろえば候補）`; if(hit) tag=` <span class="lvt" title="${tt}">高値超え</span>`;}
   else if(j>=3&&r.close){tt+=`。データの日の終値 ${px(r.close)} から ${fmt((p/r.close-1)*100,1)}%`;}
   return `<span class="${c>=0?"pos":"neg"}" title="${tt}">${c>0?"+":""}${fmt(c,1)}</span>${tag}`;};
+// v186：米国株の時間外（プレ 4:00〜9:30・アフター 16:00〜20:00 ニューヨーク時間）。orphan ブランチ live-ext、src/live_ext.py。
+//   e＝この時刻を過ぎたら出さない。通常取引の値段（live）がより新しい日になったときも出さない。日本株の PTS は、運営会社の規約で転載できないため、値段は載せずリンクだけ（ptsA）
+let EXT=null; const EXN={pre:"プレ",post:"アフター"};
+const extNow=()=>{const E=EXT, L=LIVE.us; if(mkt!=="us"||!E||!E.p||!EXN[E.s]||Date.now()/1000>=E.e) return null; return L&&(L.d>E.d||(E.s==="pre"&&L.d===E.d))?null:E;};
+const extT=()=>{const E=extNow(); return E?`${EXN[E.s]} ${E.j}`:"";};
+const extCell=r=>{const E=extNow(), q=E&&E.p[String(r.code)]; if(!q) return "—"; const [p,c]=q, j=r.fj||r.judge, T=r.fj?r.fjT:r.target;
+  let tt=`${EXN[E.s]}マーケット：日本時間 ${E.j}時点の値段 ${px(p)}・${E.s==="pre"?"前日":"当日"}の終値から ${c>0?"+":""}${fmt(c,1)}%。売買が少なく、値段は振れやすい`;
+  if((j===1||j===2)&&T) tt+=`。${j===2?"指値":"目安の高値"} ${px(T)} まで ${T>=p?"+":""}${fmt((T/p-1)*100,1)}%`;
+  return `<span class="${c>=0?"pos":"neg"}" title="${tt}">${c>0?"+":""}${fmt(c,1)}</span>`;};
+const ptsA=(r,t)=>mkt==="jp"&&/^[0-9][0-9A-Z]{3}$/.test(String(r.code))?` <a class="${t?"":"kb sub "}ptsl" href="https://finance.yahoo.co.jp/quote/${r.code}.T" target="_blank" rel="noopener" title="夜間PTS（17:00〜翌6:00）の値段を Yahoo!ファイナンスで見る">${t||"夜間PTS ↗"}</a>`:"";
+const extLoad=async()=>{if(document.hidden||mkt!=="us") return; try{const r=await fetch(`https://raw.githubusercontent.com/moimoi-hrnb/a1-screener/live-ext/us_ext.json?t=${Math.floor(Date.now()/60000)}`); if(!r.ok) return; const E=await r.json(), o=EXT; EXT=E; if(!o||o.d!==E.d||o.s!==E.s||o.j!==E.j) render();}catch(_){}};
+setInterval(extLoad,120000); document.addEventListener("visibilitychange",()=>{if(!document.hidden) extLoad();});
 const liveLoad=async()=>{if(document.hidden) return; try{const r=await fetch(`https://raw.githubusercontent.com/moimoi-hrnb/a1-screener/live/${mkt}_live.json?t=${Math.floor(Date.now()/60000)}`); if(!r.ok) return; const L=await r.json(); const old=LIVE[mkt]; LIVE[mkt]=L; if(!old||old.t!==L.t||old.d!==L.d) render();}catch(_){}};
 setInterval(liveLoad,120000); document.addEventListener("visibilitychange",()=>{if(!document.hidden) liveLoad();});
 // v137：分野・テーマ(新) の強さの順位（3M）
@@ -751,8 +764,9 @@ function render(){ try{ if(typeof fUpd==="function") setTimeout(fUpd,0);}catch(_
   const ipoB=base.filter(r=>r.ipo), ipoR=IPS?ipoB.filter(r=>ipK(r)===IPS):ipoB; ipBar(ipoB,ipoR.length);
   const cnt={}; base.forEach(r=>{const j=r.fj||r.judge; cnt[j]=(cnt[j]||0)+1;});  // 見送り中（米国＝恐怖指数、日本＝時価総額1000億未満で★なし）の合図は元の判定で数える（点線の枠で区別）
   const pos=[1,2,3,4,5].reduce((a,j)=>a+(cnt[j]||0),0);
-  document.getElementById("purp").innerHTML=`<span class="pl">おすすめ</span>`+PSK.map(k=>{const on=sel==="rec"&&RP===k; return `<button type="button" class="chip${on?" on":""}" data-j="rec" data-rp="${k}" aria-pressed="${on}" title="${PS[k].n}（持つ期間：${PS[k].hold}）。検証した条件で選んで、上から順に並べます（絞り込み条件に関係なく）">${PS[k].n} ${k===RP?recR.length:allR.filter(psF(k)).filter(r=>k!=="sw"||!bstU||!BSTO||(bstP(r)||{p:-9}).p>=1).length}</button>`;}).join("");
-  document.getElementById("counts").innerHTML=`<span class="chip ${sel==='fav'?'on':''}" data-j="fav" id="favchip" title="お気に入りに入れた銘柄だけを出す（コードの横の ♡ で登録）">${favChip()}</span>${ipoB.length?`<span class="chip ${sel==='ipo'?'on':''}" data-j="ipo" id="ipochip" title="上場1年以内の銘柄と、上場後はじめてのベース（IPO base）">IPO ${ipoB.length}</span>`:""}${MY[mkt].map((o,i)=>{const f=mkF(myG(o)); return `<span class="chip ${sel==="my"&&MYI===i?"on":""}" data-j="my${i}" title="自分で保存した条件">${mpE(o.n)} ${allR.filter(r=>myIn(o.b,r)&&f(r)).length}</span>`;}).join("")}${MY[mkt].length<MYMAX?`<span class="chip ${sel==="my"&&MYI===MY[mkt].length?"on":""}" data-j="my${MY[mkt].length}" id="myadd" title="絞り込みを選んで、名前を付けて保存（3つまで）。次からは押すだけ">＋ 自分の条件</span>`:""}<span class="chip ${sel==='pos'?'on':''}" data-j="pos">見送り以外 ${pos}</span>`+(mkt==="jp"?[5,4,3,2,1,0]:[4,3,2,1,0]).map(j=>{const on=sel==="j"&&JSEL.has(j); return `<button type="button" class="chip${on?" on":""}" data-j="${j}" aria-pressed="${on}" title="判定は複数選べます（もう一度押すと外れます）"><span class="dot j${j}"></span>${J[j]} ${cnt[j]||0}</button>`;}).join("")+`<span class="chip ${sel==='all'?'on':''}" data-j="all">すべて ${base.length}</span>${sel==="j"?`<span class="sub" style="align-self:center">判定は複数選べます</span>`:""}`;
+  document.getElementById("purp").innerHTML=`<span class="pl">おすすめ</span>`+PSK.map(k=>{const on=sel==="rec"&&RP===k; return `<button type="button" class="chip${on?" on":""}" data-j="rec" data-rp="${k}" aria-pressed="${on}" title="${PS[k].n}（持つ期間：${PS[k].hold}）。検証した条件で選んで、上から順に並べます（絞り込み条件に関係なく）">${PS[k].n} ${k===RP?recR.length:allR.filter(psF(k)).filter(r=>k!=="sw"||!bstU||!BSTO||(bstP(r)||{p:-9}).p>=1).length}</button>`;}).join("")
+    +`<span class="myg" role="group" aria-label="My setting（自分で保存した条件）"><span class="pl">My setting</span>${MY[mkt].map((o,i)=>{const f=mkF(myG(o)); return `<span class="chip ${sel==="my"&&MYI===i?"on":""}" data-j="my${i}" title="自分で保存した条件">${mpE(o.n)} ${allR.filter(r=>myIn(o.b,r)&&f(r)).length}</span>`;}).join("")}${MY[mkt].length<MYMAX?`<span class="chip ${sel==="my"&&MYI===MY[mkt].length?"on":""}" data-j="my${MY[mkt].length}" id="myadd" title="絞り込みを選んで、名前を付けて保存（3つまで）。次からは押すだけ">＋ 追加</span>`:""}</span>`;   // v187：My setting（自分の条件）は、おすすめの右の空いた所に置く
+  document.getElementById("counts").innerHTML=`<span class="chip ${sel==='fav'?'on':''}" data-j="fav" id="favchip" title="お気に入りに入れた銘柄だけを出す（コードの横の ♡ で登録）">${favChip()}</span>${ipoB.length?`<span class="chip ${sel==='ipo'?'on':''}" data-j="ipo" id="ipochip" title="上場1年以内の銘柄と、上場後はじめてのベース（IPO base）">IPO ${ipoB.length}</span>`:""}<span class="chip ${sel==='pos'?'on':''}" data-j="pos">見送り以外 ${pos}</span>`+(mkt==="jp"?[5,4,3,2,1,0]:[4,3,2,1,0]).map(j=>{const on=sel==="j"&&JSEL.has(j); return `<button type="button" class="chip${on?" on":""}" data-j="${j}" aria-pressed="${on}" title="判定は複数選べます（もう一度押すと外れます）"><span class="dot j${j}"></span>${J[j]} ${cnt[j]||0}</button>`;}).join("")+`<span class="chip ${sel==='all'?'on':''}" data-j="all">すべて ${base.length}</span>${sel==="j"?`<span class="sub" style="align-self:center">判定は複数選べます</span>`:""}`;
   document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{const v=c.dataset.j; FAVG.clear(); favMsg=""; if(v.startsWith("my")) return myOpen(+v.slice(2)); myLeave(); fUpd(); if(/^\d$/.test(v)){if(sel!=='j') JSEL.clear(); if(!JSEL.delete(+v)) JSEL.add(+v); sel=JSEL.size?'j':'pos'; render(); const n=document.querySelector(`#counts [data-j="${v}"]`); if(n) n.focus({preventScroll:true}); return;} sel=v; if(v==='ipo'){IPS=''; sortKey='judge'; sortDir=-1;} if(v==='rec'){RP=c.dataset.rp; try{localStorage.setItem("a1rp",RP);}catch(_){} sortKey='judge';sortDir=-1;} render(); if(v==='rec'){const n=document.querySelector(`#purp [data-rp="${RP}"]`); if(n) n.focus({preventScroll:true});}});
   const C=cols();
   C.forEach((c,i)=>{c.gs=c.g&&!c.ng&&(i===0||C[i-1].g!==c.g);});  // v52：ng の列は上の見出しだけ分けて、縦の線は引かない
@@ -1155,7 +1169,7 @@ async function load(){
     data=await r.json();
   }
   catch(e){ document.getElementById("fearwarn").hidden=true; document.getElementById("status").innerHTML='<div class="card">データがまだありません（初回の計算が終わると表示されます）</div>'; document.getElementById("body").innerHTML=""; return; }
-  render(); try{liveLoad();}catch(_){} if(mkt==="jp"){ mgrLoad(); mgvLoad(); sgrLoad(); bstLoad(); }
+  render(); try{liveLoad(); extLoad();}catch(_){} if(mkt==="jp"){ mgrLoad(); mgvLoad(); sgrLoad(); bstLoad(); }
 }
 document.querySelectorAll(".tab[data-m]").forEach(b=>b.onclick=()=>{myLeave(); mkt=b.dataset.m; location.hash=mkt; FAVG.clear(); favMsg=""; if(mkt==='us') JSEL.delete(5); sel=(sel==='fav'||sel==='rec'||sel==='ipo'||(sel==='j'&&JSEL.size))?sel:'pos'; load();});
 document.getElementById("q").oninput=render;
@@ -1204,14 +1218,24 @@ const volSVG=(d,g)=>{const {n,x,cw,top,H,W,fs,m}=g, B=d.vb, vk=VOLM==="t"&&B.t?"
   if(tx&&Q.r!=null){const S=B.s!=null?VST[B.s]:null, a=money?yen(amt(n-1),m):"", ra=`平均の${Q.r.toFixed(1)}倍`, q=B.q?`（${B.q[0]}倍）。値段は60日の範囲の${B.q[1]<=.45?"安い所":"まん中"}\n日本株の検証（同じ日の全銘柄との差、20営業日後）：${B.q[1]<=.45?"−0.6%・勝率 −4ポイント（60営業日後は −1.7%）。2023年以降は −1.0%・−7ポイント（−2.6%）":"−0.3%・勝率 −2ポイント（60営業日後は −0.6%）。2023年以降は −0.6%・−3ポイント（−1.4%）"}`:"";
     s+=`<text class="vtx" x="4" y="${(top+fs+1).toFixed(1)}" font-size="${fs}" fill="var(--sub)"><title>${S?S[2]+(B.s===1?q:""):"注意は、検証した日本株の日足だけに出す"}</title>${vk==="t"?`売買代金 ${a}・${ra}`:`出来高 ${ra}${a?"・"+a:""}`}${S?`<tspan dx="8" fill="var(${S[1]})" font-weight="${B.s>=3&&B.s<6?700:400}">${S[0]}</tspan>`:""}</text>`;}
   return s;};
-const chartSVG=(r,d,o={})=>{
+// v186：対数目盛りの横線。きりのよい値段だけを、文字が重ならない間隔で3〜7本（値幅が狭いときは等間隔のきざみ）
+const logTicks=(lo,hi,H,fs)=>{const Y=v=>Math.log(v/lo)/Math.log(hi/lo)*H, ok=a=>a.length>=3&&a.length<=7&&a.every((v,i)=>!i||Y(v)-Y(a[i-1])>=fs*2.2), e0=Math.floor(Math.log10(lo)), e1=Math.ceil(Math.log10(hi)); let best=[];
+  const lad=M=>{const a=[]; for(let e=e0;e<=e1;e++) for(const m of M){const v=+(m*Math.pow(10,e)).toPrecision(6); if(v>lo*1.005&&v<hi*.995) a.push(v);} return a;};
+  const lin=st=>{const a=[]; for(let k=Math.ceil(lo*1.005/st);k*st<hi*.995&&a.length<40;k++) a.push(+(k*st).toPrecision(8)); return a;};
+  const C=[]; if(hi/lo<2.5) for(let e=e0-2;e<=e1;e++) for(const m of [1,2,2.5,5]) C.push(lin(m*Math.pow(10,e)));
+  C.push(...[[1,1.2,1.5,2,2.5,3,4,5,6,8],[1,1.5,2,3,4,6],[1,2,3,5],[1,2,5],[1,3],[1]].map(lad));
+  for(const a of C){ if(ok(a)) return a; if(a.length&&a.length<=7&&a.length>best.length&&a.every((v,i)=>!i||Y(v)-Y(a[i-1])>=fs*1.3)) best=a; }
+  return best.length?best:[hi*.995,Math.sqrt(lo*hi),lo*1.005];};
+let CPN=0; const chartSVG=(r,d,o={})=>{
   const W=o.W||460,PR=o.PR||46,H1=o.H1||300,H2=o.H2||48,GP_=4+(o.gap||0),HB=H1+GP_+H2,G=6,n=d.c.length,cw=(W-PR)/n,j=r.fj||r.judge,lv=o.levels;
   const lim=lv&&j===2?r.target:null, brk=lv&&j===1?r.target:null, ipl=lv&&r.ipo&&r.ipo.pv&&!d.ix?r.ipo.pv:null, stop=null;
   let lo=Infinity,hi=-Infinity; for(let i=0;i<n;i++){if(d.l[i]!=null)lo=Math.min(lo,d.l[i]); if(d.h[i]!=null)hi=Math.max(hi,d.h[i]);}
   [lim,brk,ipl&&ipl<hi*1.3&&ipl>lo*.7?ipl:null,stop].forEach(v=>{if(v){lo=Math.min(lo,v);hi=Math.max(hi,v);}});
-  if(o.bm) for(const v of o.bm) if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v);} const pd=(hi-lo)*0.04||1; lo-=pd; hi+=pd;
-  const y=v=>G+(hi-v)/(hi-lo)*(H1-G), x=i=>i*cw+cw/2, vmax=Math.max(...d.v,1), fs=o.fs||10;
-  const up="var(--good)",dn="var(--neg)", XL=(o.dates&&d.t)?13:0; let s=`<svg width="${W}" height="${HB+XL}" viewBox="0 0 ${W} ${HB+XL}"${o.dates&&d.t?xhA(o.dates,cw/2,cw,0,n,W-PR,[2,HB],[G,H1,lo,hi]):""}>${o.gap?`<rect width="${W-PR}" height="${H1+2}" rx="4" fill="var(--cbg)"/><rect y="${H1+GP_}" width="${W-PR}" height="${H2}" rx="4" fill="var(--cbg)"/>`:`<rect width="${W-PR}" height="${HB}" rx="4" fill="var(--cbg)"/>`}`;
+  if(o.bm) for(const v of o.bm) if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v);}
+  // v186：値段の縦は対数目盛り（同じ％の動きが同じ高さ）。日足・週足・月足・業種とテーマのチャートで共通。十字の値段（xhDraw）も同じ式で戻す
+  const lg_=lo>0, pd=lg_?Math.pow(hi/lo,.04):(hi-lo)*.04||1; if(lg_){const q=pd>1?pd:1.01; lo/=q; hi*=q;} else {lo-=pd; hi+=pd;}
+  const y=lg_?v=>G+Math.log(hi/Math.max(v,1e-9))/Math.log(hi/lo)*(H1-G):v=>G+(hi-v)/(hi-lo)*(H1-G), x=i=>i*cw+cw/2, vmax=Math.max(...d.v,1), fs=o.fs||10;
+  const up="var(--good)",dn="var(--neg)", XL=(o.dates&&d.t)?13:0; let s=`<svg width="${W}" height="${HB+XL}" viewBox="0 0 ${W} ${HB+XL}"${o.dates&&d.t?xhA(o.dates,cw/2,cw,0,n,W-PR,[2,HB],[G,H1,lo,hi,lg_?1:0]):""}>${o.gap?`<rect width="${W-PR}" height="${H1+2}" rx="4" fill="var(--cbg)"/><rect y="${H1+GP_}" width="${W-PR}" height="${H2}" rx="4" fill="var(--cbg)"/>`:`<rect width="${W-PR}" height="${HB}" rx="4" fill="var(--cbg)"/>`}`;
   // v130：下に日付（日足＝月の初め、週足＝四半期の初め、月足＝年の初め）。重なるほど狭いときは間引く。縦の薄い線も
   if(XL){const T=d.t, mon=T[0]<100000, ym=v=>mon?[Math.floor(v/100),v%100]:[Math.floor(v/10000),Math.floor(v/100)%100], ticks=[];
     for(let i=1;i<n;i++){const [y0,m0]=ym(T[i-1]), [y1,m1]=ym(T[i]); if(y1===y0&&m1===m0) continue;
@@ -1221,7 +1245,7 @@ const chartSVG=(r,d,o={})=>{
     const minG=Math.max(22,fs*2.6); let last=-1e9; const fsx=Math.max(8,fs-1.5);
     for(const [i,lb] of ticks){const xx=i*cw; if(xx-last<minG||xx>W-PR-8) continue; last=xx; const yr=/^20/.test(lb);
       s+=`<line x1="${xx.toFixed(1)}" x2="${xx.toFixed(1)}" y1="${G}" y2="${o.gap?H1+2:HB}" stroke="var(--line)" stroke-width="${yr?1:.7}" opacity="${yr?.9:.55}"/>${o.gap?`<line x1="${xx.toFixed(1)}" x2="${xx.toFixed(1)}" y1="${H1+GP_}" y2="${HB}" stroke="var(--line)" stroke-width="${yr?1:.7}" opacity="${yr?.9:.55}"/>`:""}<text x="${(xx<fsx*1.3?1:xx).toFixed(1)}" y="${HB+XL-2}" font-size="${fsx}" text-anchor="${xx<fsx*1.3?"start":"middle"}" fill="var(--sub)" font-weight="${yr?700:400}">${lb}</text>`;}}
-  for(const f of [0,0.5,1]){const v=hi-(hi-lo)*f, yy=y(v); s+=`<line x1="0" x2="${W-PR}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width="1"/><text x="${W-PR+4}" y="${yy+4}" font-size="${fs}" fill="var(--sub)">${px(v)}</text>`;}
+  for(const v of (lg_?logTicks(lo,hi,H1-G,fs):[hi,(hi+lo)/2,lo])){const yy=y(v); s+=`<line class="pgl" x1="0" x2="${W-PR}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width="1"/><text x="${W-PR+4}" y="${yy+4}" font-size="${fs}" fill="var(--sub)">${px(v)}</text>`;}
   // v98：AVWAP STR auto（前回高値＝バンド1・前回安値＝バンド2。TradingView の既定と同じく塗りだけ）
   const yc=v=>Math.max(G,Math.min(H1,y(v)));
   for(const [key,col] of [["vh","var(--av1)"],["vl","var(--av2)"]]){const b=d[key]; if(!b) continue; const pts=[]; for(let i=0;i<n;i++) if(b.u[i]!=null&&b.d[i]!=null) pts.push(i);
@@ -1235,6 +1259,7 @@ const chartSVG=(r,d,o={})=>{
         j--; }}
   }
   // v95：MAクラウド（高値・安値の平均の帯。週足10週・月足6か月＝TradingView と同じ）を向きで色分け。帯の真ん中が前の足より上なら緑（上向き）、下なら赤（下向き）
+  const cid="cp"+(++CPN%1000); s+=`<clipPath id="${cid}"><rect width="${W-PR}" height="${H1+2}"/></clipPath><g clip-path="url(#${cid})">`;   // v186：対数にすると、古い長期線などが下の段にはみ出すので、値段の段で切る
   if(d.u&&d.d){for(let i=1;i<n;i++){ if(d.u[i]==null||d.d[i]==null||d.u[i-1]==null||d.d[i-1]==null) continue;
       const upc=(d.u[i]+d.d[i])>=(d.u[i-1]+d.d[i-1]), col=upc?"var(--good)":"var(--neg)";
       s+=`<polygon points="${x(i-1).toFixed(1)},${y(d.u[i-1]).toFixed(1)} ${x(i).toFixed(1)},${y(d.u[i]).toFixed(1)} ${x(i).toFixed(1)},${y(d.d[i]).toFixed(1)} ${x(i-1).toFixed(1)},${y(d.d[i-1]).toFixed(1)}" fill="${col}" fill-opacity=".24" stroke="${col}" stroke-opacity=".24" stroke-width=".5"/>`;
@@ -1246,6 +1271,7 @@ const chartSVG=(r,d,o={})=>{
     for(let i=1;i<n;i++){ if(eu[i]==null||el[i]==null||eu[i-1]==null||el[i-1]==null) continue;
       const upc=(eu[i]+el[i])>=(eu[i-1]+el[i-1]);
       s+=`<polygon points="${x(i-1).toFixed(1)},${y(eu[i-1]).toFixed(1)} ${x(i).toFixed(1)},${y(eu[i]).toFixed(1)} ${x(i).toFixed(1)},${y(el[i]).toFixed(1)} ${x(i-1).toFixed(1)},${y(el[i-1]).toFixed(1)}" fill="${upc?'var(--ecu)':'var(--ecd)'}" stroke="none"/>`;}}
+  s+="</g>";
   // v174・v176：信用の平均建値の線（買い方・売り方）。JPX が金額を公表した 2026-09-28 からの、実際の数字がある日だけをつなぐ。買い方＝--mb（金）・売り方＝--ms（紫）で、下の信用の段の買残・売残と同じ色（v178）。緑と赤は良い・悪いだけに使う
   if(o.ema&&d.mg&&d.t&&!d.ix){const ti=new Map(d.t.map((t,i)=>[+t,i])); let hd="", est_=0;
     for(const [c_,j,col,w_,nm] of [["mgavs",3,"var(--ms)",1.6,"売"],["mgavg",4,"var(--mb)",1.6,"買"]]){
@@ -1273,10 +1299,10 @@ const chartSVG=(r,d,o={})=>{
       const u=a[i]>=a[i-1], p0=`${x(i-1).toFixed(1)},${y(a[i-1]).toFixed(1)}`, p1=`${x(i).toFixed(1)},${y(a[i]).toFixed(1)}`;
       if(u!==cur){flush(); seg=[p0]; cur=u;} seg.push(p1);}
     flush(); return out;};
-  s+=(o.noA?"":line(d.a,"var(--j5)"))+lineDir(d.b);
+  s+=`<g clip-path="url(#${cid})">`+(o.noA?"":line(d.a,"var(--j5)"))+lineDir(d.b)+"</g>";
   // v106：日足の21日線。データにまだ無いとき（次の更新まで）は表示中の終値から計算（最初の20本は出ない）
   // v118：日足の21日線・週足の10週線は出さない   // v103：日足の50日線は出さない（普段見ているのは200日線）
-  if(o.sar&&d.p){const rr=Math.max(1.4,Math.min(2.6,cw*0.22)); for(let i=0;i<n;i++){const p=d.p[i]; if(p==null||d.c[i]==null) continue; s+=`<circle cx="${x(i)}" cy="${y(p)}" r="${rr}" fill="${d.c[i]>p?up:dn}"/>`;}}
+  if(o.sar&&d.p){const rr=Math.max(1.4,Math.min(2.6,cw*0.22)); for(let i=0;i<n;i++){const p=d.p[i]; if(p==null||d.c[i]==null||y(p)>H1||y(p)<0) continue; s+=`<circle cx="${x(i)}" cy="${y(p)}" r="${rr}" fill="${d.c[i]>p?up:dn}"/>`;}}
   const hl=(v,col,lab)=>v?`<line x1="0" x2="${W-PR}" y1="${y(v)}" y2="${y(v)}" stroke="${col}" stroke-width="1.2" stroke-dasharray="4 3"/><text x="2" y="${y(v)-3}" font-size="10" fill="${col}">${lab} ${px(v)}</text>`:"";
   s+=hl(lim,"var(--j2)","指値")+hl(brk,"var(--j1)","高値抜け")+(ipl&&ipl<=hi&&ipl>=lo?`<line x1="0" x2="${W-PR}" y1="${y(ipl)}" y2="${y(ipl)}" stroke="var(--text)" stroke-width="1.2" stroke-dasharray="4 3"/><text x="${W-PR-3}" y="${y(ipl)+fs*2+5}" font-size="${fs}" text-anchor="end" fill="var(--text)" stroke="var(--cbg)" stroke-width="3" paint-order="stroke">IPO base 買いポイント ${px(ipl)}</text>`:"");
   // v92：過去の合図の日（判定4になった最初の日）を ▲。週足はその週、月足はその月の足に付ける
@@ -1335,7 +1361,7 @@ const popPos=a=>{const L=[...document.querySelectorAll(`#${pop.dataset.box||"bod
 const PMSG="キー：← → 銘柄の移動・F か Enter でお気に入り・Esc で閉じる";
 const showPop=async(a,e)=>{const code=a.dataset.code, m=mkt; popCode=code; pop.classList.toggle("touch",TOUCH);
   pop.dataset.code=code; pop.dataset.g=""; pop.dataset.box=a.closest("#mp")?"mp":a.closest("#secbox")?"secbox":"body";
-  const tb=()=>pinOn()?`<div class="pbar"><button type="button" class="pnv" data-d="-1" aria-label="前の銘柄">‹ 前</button><button type="button" class="pnv" data-d="1" aria-label="次の銘柄">次 ›</button><span class="sub ppos">${popPos(a)}</span><a href="${a.href}" target="_blank" rel="noopener" title="TradingView で開く">TV ↗</a><button type="button" class="pcx" aria-label="閉じる">✕ 閉じる</button>${favBt(code)}<span class="sub pmsg" role="status" style="font-size:11px">${PMSG}</span></div>`:TOUCH?`<div class="tbar"><a href="${a.href}" target="_blank" rel="noopener" title="TradingView で開く">TV ↗</a><button type="button" class="pcx" aria-label="閉じる">✕</button>${favBt(code)}<button type="button" class="lay" title="チャートの並べ方を切り替え（縦向き・横向きそれぞれで覚えます）">${layNow()==="h"?"⇅ 縦":"⇄ 横"}</button><button type="button" class="pnv" data-d="-1" aria-label="前の銘柄">‹ 前</button><button type="button" class="pnv nx" data-d="1" aria-label="次の銘柄">次 ›</button></div>`:"";
+  const tb=()=>pinOn()?`<div class="pbar"><button type="button" class="pnv" data-d="-1" aria-label="前の銘柄">‹ 前</button><button type="button" class="pnv" data-d="1" aria-label="次の銘柄">次 ›</button><span class="sub ppos">${popPos(a)}</span><a href="${a.href}" target="_blank" rel="noopener" title="TradingView で開く">TV ↗</a><button type="button" class="pcx" aria-label="閉じる">✕ 閉じる</button>${favBt(code)}<span class="sub pmsg" role="status" style="font-size:11px">${PMSG}</span></div>`:TOUCH?`<div class="tbar"><a href="${a.href}" target="_blank" rel="noopener" title="TradingView で開く">TV ↗</a>${ptsA({code},"PTS")}<button type="button" class="pcx" aria-label="閉じる">✕</button>${favBt(code)}<button type="button" class="lay" title="チャートの並べ方を切り替え（縦向き・横向きそれぞれで覚えます）">${layNow()==="h"?"⇅ 縦":"⇄ 横"}</button><button type="button" class="pnv" data-d="-1" aria-label="前の銘柄">‹ 前</button><button type="button" class="pnv nx" data-d="1" aria-label="次の銘柄">次 ›</button></div>`:"";
   const r=ROWS.get(code)||(FAVR||[]).find(x=>String(x.code)===code)||ALLR.get(code); if(!r) return;   // v165：表に出ていない銘柄も、判定を直したあとの行（小型★なしの見送り・★など）を使う。以前は元のデータの判定が出ていた
   pop.innerHTML=tb()+`<div class="ct"><b>${r.code} <span class="sub">${r.name}</span></b><span class="sub">読み込み中…</span></div>`; pop.style.display="block"; placePop(e);
   const cs=await loadCharts(m); if(popCode!==code) return; let d=cs[code];
@@ -1389,7 +1415,7 @@ const drawPop=(r,d,e,tb,o={})=>{
   const sideF=SH=>wide?`<div class="cside">${d.w?chartSVG(r,d.w,{noA:1,dates:"w",W:SW,PR:42,H1:SH,H2:SV,fs:SF,sar:1,sg:d.sg,sf:d.sf,sx:d.sx,title:"週足 2年"})+`<div class="cl cl1" title="線・帯の緑＝上向き、赤＝下向き"><span><i style="color:var(--good)"></i><i style="color:var(--neg);margin-left:1px"></i>30週線</span>${d.w.u?'<span><i style="color:var(--good);border-top-width:6px;opacity:.6"></i><i style="color:var(--neg);border-top-width:6px;opacity:.6;margin-left:1px"></i>MAクラウド</span>':''}${d.sg?'<span style="color:var(--j4)">▲ 合図</span>'+(d.sf?'<span style="color:#3d8ef0">▲ 初動</span>':''):''}${d.w.p?'<span><b style="color:var(--good)">•</b><b style="color:var(--neg)">•</b> パラボリック</span>':''}</div>`:''}${d.m?chartSVG(r,d.m,{dates:"m",W:SW,PR:42,H1:SH,H2:SV,fs:SF,sar:1,sg:d.sg,sf:d.sf,sx:d.sx,title:"月足 6年"})+`<div class="cl cl1" title="線・帯の緑＝上向き、赤＝下向き">${d.m.b?'<span><i style="color:var(--good)"></i><i style="color:var(--neg);margin-left:1px"></i>10か月線</span>':''}<span><i style="color:var(--good);border-top-width:6px;opacity:.6"></i><i style="color:var(--neg);border-top-width:6px;opacity:.6;margin-left:1px"></i>MAクラウド</span>${d.sg?'<span style="color:var(--j4)">▲ 合図</span>'+(d.sf?'<span style="color:#3d8ef0">▲ 初動</span>':''):''}<span><b style="color:var(--good)">•</b><b style="color:var(--neg)">•</b> パラボリック</span></div>`:''}</div>`:'';   /* v129：信用残は週足・月足の列の下（左の列が高くなりすぎないように） */
   const side=sideF(SH), ST=o.head?null:stOf(r);
   pop.classList.toggle("wide",!!wide); pop.classList.toggle("big",big); pop.classList.toggle("stnw",!TOUCH&&(!wide||DW+SW<1000)); pop.classList.toggle("touch",TOUCH); pop.style.width=(wide&&!TOUCH)?(DW+SW+62)+"px":"";
-  pop.innerHTML=tb()+(o.head||`<div class="ct"><b>${favB(r.code)}${r.code} ${kbA(r.code,r.name,"sub")}${TOUCH&&!land?"":" "+ST.mk}</b>${TOUCH?"":ST.j}<span>${liveNow()?`<span class="sub">今${liveT()}</span> ${liveCell(r)}　`:""}終値 <b>${px(r.close)}</b> <span class="${(r.up||0)>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}%</span></span></div>${TOUCH?ST.j:""}${ST.i}`)+
+  pop.innerHTML=tb()+(o.head||`<div class="ct"><b>${favB(r.code)}${r.code} ${kbA(r.code,r.name,"sub")}${TOUCH&&!land?"":" "+ST.mk}</b>${TOUCH?"":ST.j}<span>${liveNow()&&!(TOUCH&&extNow())?`<span class="sub">今${liveT()}</span> ${liveCell(r)}　`:""}${extNow()?`<span class="sub">${TOUCH?EXN[extNow().s]:extT()}</span> ${extCell(r)}　`:""}終値 <b>${px(r.close)}</b> <span class="${(r.up||0)>=0?'pos':'neg'}">${r.up>0?'+':''}${fmt(r.up)}%</span>${TOUCH?"":ptsA(r)}</span></div>${TOUCH?ST.j:""}${ST.i}`)+
     `<div class="cwrap"><div>${vcsSVG(d,DW,46,land?8:10)}${dayS(DH)}${land?"":vl}${land?"":mdSVG(d,DW,10)}${land?"":`<div class="mgph" data-c="${r.code}">${mgUSVG(d,DW,10,null)}</div>`}</div>${side}</div>`;
   // v153：左（日足・乖離率・信用）と右（週足・月足）の下の端をそろえる。高さは「2つの列の高いほう」、画面に収まらなければ画面いっぱい。
   //   以前は画面の余りだけで週足・月足を伸ばし、足りない分を日足から削っていたため、画面に空きがあっても日足がつぶれた。
@@ -1439,7 +1465,7 @@ document.getElementById("status").addEventListener("click",e=>{if(!TOUCH&&!pinOn
 document.getElementById("secbox").addEventListener("mouseout",e=>{if(TOUCH||pinOn()) return; const g=e.target.closest(".gnm"); if(g&&!g.contains(e.relatedTarget)&&popCode&&String(popCode).startsWith("g:")){popCode=null; pop.style.display="none"; pop.style.width="";}});
 document.getElementById("secbox").addEventListener("mousemove",e=>{if(TOUCH||pinOn()) return; if(pop.style.display==="block"&&e.target.closest(".gnm")) placePop(e);});
 // v166：十字の点線。どの段にマウスを乗せても（スマホは押すと）、日足・出来高・VCS・乖離率・信用残・週足・月足の同じ日の位置に縦の点線を出す
-//   図ごとの横の位置の決まりは svg の data-x（k＝d日・w週・m月、a＝先頭の足の中心、s＝足の間隔、f＝最初に描く足、n＝本数、r＝右端、b＝縦線の範囲、p＝値段の段 [上,下,安,高]）。日付は d.t・d.w.t・d.m.t で合わせる
+//   図ごとの横の位置の決まりは svg の data-x（k＝d日・w週・m月、a＝先頭の足の中心、s＝足の間隔、f＝最初に描く足、n＝本数、r＝右端、b＝縦線の範囲、p＝値段の段 [上,下,安,高,対数なら1]）。日付は d.t・d.w.t・d.m.t で合わせる
 //   週足・月足に乗せたときは、その週・月にあたる日足の範囲を薄い帯で示す
 let XD=null, XE=null, XR=0;
 const xhA=(k,a,s,f,n,r,b,p)=>` data-x='${JSON.stringify({k,a:+a.toFixed(3),s:+s.toFixed(4),f,n,r,b,p})}'`;
@@ -1450,6 +1476,7 @@ const xhRange=(k,i)=>{ // 乗せた足 → 日・週・月それぞれの [最�
   if(k==="w"){const t=W[i], p=i?W[i-1]:0; return {d:i||D[0]>p?rng(D,v=>v>p&&v<=t):null,w:[i,i],m:mo(t),t};}
   const t=M[i]; return {d:rng(D,v=>Math.floor(v/100)===t),w:rng(W,v=>Math.floor(v/100)===t),m:[i,i],t};};
 const xhLab=(k,t)=>{const y=2000+Math.floor(t/(k==="m"?100:10000)), m=k==="m"?t%100:Math.floor(t/100)%100, d=t%100; return k==="m"?`${y}/${m}`:k==="w"?`${y%100}/${m}/${d}の週`:`${m}/${d}（${"日月火水木金土"[new Date(y,m-1,d).getDay()]}）`;};
+const xhVal=([t,b,lo,hi,lg],my)=>{const f=(my-t)/(b-t); return lg?hi*Math.pow(lo/hi,f):hi-f*(hi-lo);};
 const xhDraw=(el,cx,cy)=>{const sv=el&&el.closest&&(el.closest("svg[data-x]")||(el.closest(".dayw")&&el.closest(".dayw").querySelector("svg[data-x]"))); if(!sv||!XD) return false;
   const o=JSON.parse(sv.dataset.x), R=sv.getBoundingClientRect(), vb=sv.viewBox.baseVal, mx=(cx-R.left)*vb.width/R.width, my=(cy-R.top)*vb.height/R.height;
   xhClear(); if(mx<0||mx>o.r) return true; const i=Math.max(o.f,Math.min(o.n-1,Math.round((mx-o.a)/o.s)+o.f)), G=xhRange(o.k,i);
@@ -1459,7 +1486,7 @@ const xhDraw=(el,cx,cy)=>{const sv=el&&el.closest&&(el.closest("svg[data-x]")||(
     if(g&&T&&T.length===q.n&&g[1]>=q.f){const a=Math.max(g[0],q.f), b=g[1];
       if(a===b||q.k===o.k) h+=ln(X(b),X(b),q.b[0],q.b[1]); else h+=`<rect class="xb" x="${Math.max(0,X(a)-q.s/2).toFixed(1)}" y="${q.b[0]}" width="${(Math.min(q.r,X(b)+q.s/2)-Math.max(0,X(a)-q.s/2)).toFixed(1)}" height="${q.b[1]-q.b[0]}"/>`;
       if((q.p||q.b[1]<v.viewBox.baseVal.height)&&a===b){const lb=xhLab(q.k,T[b]), w=lb.length*8+6; h+=tag(Math.max(w/2,Math.min(q.r-w/2,X(b))),v.viewBox.baseVal.height-2.5,lb,9,"m");}}
-    if(v===sv&&my>=q.b[0]&&my<=q.b[1]){h+=ln(0,q.r,my,my); if(q.p&&my>=q.p[0]&&my<=q.p[1]) h+=tag(q.r+1,my+3.5,px(q.p[3]-(my-q.p[0])/(q.p[1]-q.p[0])*(q.p[3]-q.p[2])),9,"l");}
+    if(v===sv&&my>=q.b[0]&&my<=q.b[1]){h+=ln(0,q.r,my,my); if(q.p&&my>=q.p[0]&&my<=q.p[1]) h+=tag(q.r+1,my+3.5,px(xhVal(q.p,my)),9,"l");}
     if(h){const e=document.createElementNS("http://www.w3.org/2000/svg","g"); e.setAttribute("class","xh"); e.innerHTML=h; v.appendChild(e);}}
   return true;};
 const xhMove=()=>{XR=0; if(!XE||!pinOn()||pop.style.display!=="block") return; const el=document.elementFromPoint(XE[0],XE[1]); if(!el||!pop.contains(el)){xhClear(); return;} if(!xhDraw(el,XE[0],XE[1])&&!el.closest(".cwrap")) xhClear();};
@@ -1520,7 +1547,7 @@ document.getElementById("fbtn").addEventListener("click",()=>{const x=document.g
 document.getElementById("myed").onclick=()=>{MYE=true; document.getElementById("fbox").hidden=false; myMsg(""); render(); fUpd();};
 document.getElementById("myb").onchange=e=>{MYBS=e.target.value; render();};
 document.getElementById("mycx").onclick=()=>{if(MY[mkt][MYI]) myOpen(MYI); else {myLeave(); render(); fUpd();}};
-document.getElementById("mysv").onclick=()=>{const old=MY[mkt].slice(); MY[mkt][MYI]={n:document.getElementById("myn").value.trim().slice(0,12)||`自分の条件${MYI+1}`,b:MYBS,...myTake(),k:sortKey,d:sortDir}; if(!mySave()){MY[mkt]=old; myMsg("保存できませんでした（ブラウザの設定で保存が止められています）"); return;} MYE=false; MYD=false; document.getElementById("fbox").hidden=true; render(); fUpd(); myMsg("保存しました。次からは上のボタンを押すだけです");};
+document.getElementById("mysv").onclick=()=>{const old=MY[mkt].slice(); MY[mkt][MYI]={n:document.getElementById("myn").value.trim().slice(0,12)||`My setting ${MYI+1}`,b:MYBS,...myTake(),k:sortKey,d:sortDir}; if(!mySave()){MY[mkt]=old; myMsg("保存できませんでした（ブラウザの設定で保存が止められています）"); return;} MYE=false; MYD=false; document.getElementById("fbox").hidden=true; render(); fUpd(); myMsg("保存しました。次からは上のボタンを押すだけです");};
 document.getElementById("mydl").onclick=()=>{if(!MYD){MYD=true; render(); return;} MY[mkt].splice(MYI,1); mySave(); myLeave(); render(); fUpd();};
 fUpd();
 
