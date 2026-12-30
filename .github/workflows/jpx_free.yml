@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
-      - run: pip install requests pandas openpyxl xlrd pdfplumber
+      - run: pip install requests pandas openpyxl xlrd pdfplumber cryptography
       - name: open the last copy
         run: |
           mkdir -p build
@@ -30,6 +30,7 @@ jobs:
           set -eo pipefail
           [ -n "$TAISYAKU_PASS" ]
           rm -rf pub && mkdir pub && tar c -C build jpxfree | openssl enc -aes-256-cbc -pbkdf2 -iter 300000 -salt -pass env:TAISYAKU_PASS -out pub/jpxfree.enc
+          python src/short_pub.py pub/ss.txt   # サイト用：空売り残高の合計（合言葉で暗号化）
           ls -la build/jpxfree pub; cd pub && git init -q && git checkout -q -b jpx-free && git add -A
           git -c user.name=a1-bot -c user.email=a1-bot@users.noreply.github.com commit -qm "JPX の公開データ（暗号化） $(date -u +%F)"
           git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" jpx-free

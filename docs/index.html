@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>A1 判定ボード</title>
-<meta name="a1-version" content="190">
+<meta name="a1-version" content="191">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0f1115">
@@ -224,7 +224,7 @@ html.touchdev .fv{font-size:18px;padding:10px 9px 10px 2px;margin:-10px 0}#chart
       <section class="fgp" data-g="a"><h3>銘柄・強さ<i class="fn"></i></h3><label class="ff" title="指数に入っている銘柄で絞り込み"><span>指数</span><select id="ix" class="sel"></select></label><label class="ff" title="東証の市場区分で絞り込み"><span>市場</span><select id="sg" class="sel"></select></label><label class="ff" title="業種・テーマの強さ（3か月の騰落率の中央値の順位）で絞り込み。強いテーマ＝その銘柄が入っているテーマのうち、その銘柄自身を除いた3か月の強さがいちばん高いテーマが上位40%。日本株の検証（research/strength_summary.md・strength2・strength3）で「強い業種」より 2008–19・2020–26 とも年 +2〜4.5% 良く、偽テーマ（同じ銘柄をでたらめに組み直したもの）12通りすべてより良かったので既定。テーマを業種で細かく分けると悪化（テーマは今の構成銘柄なので後知恵を含む）"><span>業種・テーマ</span><select id="secf" class="sel"></select></label><label class="ff" title="RS（相対の強さ）で絞り込み"><span>RS</span><select id="rsf" class="sel"></select></label></section>
       <section class="fgp" data-g="b"><h3>流れ（週足・月足・日足）<i class="fn"></i></h3><label class="ff" title="週足Stageで絞り込み"><span>週足 Stage</span><select id="wsf" class="sel"></select></label><label class="ff" title="月足パラボリック（上向きになって何か月目か）で絞り込み。1〜3M は★の期間"><span>月足 パラボリック</span><select id="mpf" class="sel"></select></label><label class="ff" title="月足雲（高値・安値の6か月平均の帯）に対する位置で絞り込み"><span>月足 雲の上抜け</span><select id="mcf" class="sel"></select></label><label class="ff" title="上の「月足 パラボリック」と「月足 雲の上抜け」を両方選んだときの合わせ方。片方だけ選んだときは関係ない"><span>月足の2つ</span><select id="mmf" class="sel"></select></label><label class="ff" title="日足の AVWAP STR auto（前回高値・前回安値からの AVWAP バンド）に対する位置・上抜けで絞り込み。検証（A1 の買う候補、2000〜2026年）：日本株は「安値バンドの下を除く」が10銘柄の運用で年率 +0.8%（2020〜26年 +1.0%、どの期間もプラス）。上抜けしたばかり（5日・20日以内）の合図は平均より弱く、接近してからの上抜けは接近なしの上抜けより強い（日本株。ただし平均並み）。詳しくは research/avwap_summary.md"><span>日足 AVWAP</span><select id="avf" class="sel"></select></label></section>
       <section class="fgp" data-g="c"><h3>値動き・過熱<i class="fn"></i></h3><label class="ff" title="ADR%（1日の平均的な値幅）で絞り込み"><span>ADR%</span><select id="adf" class="sel"></select></label><label class="ff" title="ATR倍（50日平均からの離れ÷ATR）で絞り込み"><span>ATR倍</span><select id="atf" class="sel"></select></label><label class="ff" title="25日移動平均からの離れ（乖離率）で絞り込み"><span>乖離率25</span><select id="dvf" class="sel"></select></label><label class="ff" title="VCS（値幅・出来高の縮み。高いほど縮んでいる。直近10日の最大）と、縮んだあとの上抜けで絞り込み"><span>VCS</span><select id="vcf" class="sel"></select></label><label class="ff" title="SNS などでの過熱（売買代金の急増×株価の急騰。直近10日）・JPX の日々公表銘柄／規制銘柄で絞り込み"><span>過熱</span><select id="htf" class="sel"></select></label></section>
-      <section class="fgp" data-g="d"><h3>信用<i class="fn"></i></h3><label class="ff" title="信用の判定で絞り込み。チャートの「信用 買うとき」・判定のメモ・おすすめと同じ判定。避ける＝売残が1日の平均出来高の1日分以上、または買残が5日分以上（10年の検証で、その後が弱い）"><span>信用の判定</span><select id="mvf" class="sel"></select></label><label class="ff" title="信用で買っている人の含み損益（株価÷平均建値−1）で絞り込み。含み損10%以上の銘柄はその後が弱いが、ほとんどは株価が弱いことで説明できる。A1 の買う候補では弱くなかったので、おすすめには使っていない（research/cost_eval.md）"><span>買い方の含み損益</span><select id="plf" class="sel"></select></label><label class="ff" title="信用倍率（買残÷売残）で絞り込み（日本株）"><span>信用倍率</span><select id="mgf" class="sel"></select></label><label class="ff" title="高値期日（前回高値の日の制度信用の返済期限）で絞り込み（日本株）"><span>高値期日</span><select id="kjf" class="sel"></select></label></section>
+      <section class="fgp" data-g="d"><h3>信用<i class="fn"></i></h3><label class="ff" title="信用の判定で絞り込み。チャートの「信用 買うとき」・判定のメモ・おすすめと同じ判定。避ける＝売残が1日の平均出来高の1日分以上、または買残が5日分以上（10年の検証で、その後が弱い）"><span>信用の判定</span><select id="mvf" class="sel"></select></label><label class="ff" title="信用で買っている人の含み損益（株価÷平均建値−1）で絞り込み。含み損10%以上の銘柄はその後が弱いが、ほとんどは株価が弱いことで説明できる。A1 の買う候補では弱くなかったので、おすすめには使っていない（research/cost_eval.md）"><span>買い方の含み損益</span><select id="plf" class="sel"></select></label><label class="ff" title="空売り残高（0.5%以上の報告の合計、発行済み株式数に対して）で絞り込み。4%以上は全銘柄ではその後が弱いが、A1 の買う候補・おすすめから外しても成績は良くならなかった（research/short2_eval.md）。JPX の規約で公開できないため、「信用残（過去10年）」を合言葉で開いたときだけ使えます"><span>空売り残高</span><select id="ssf" class="sel"></select></label><label class="ff" title="信用倍率（買残÷売残）で絞り込み（日本株）"><span>信用倍率</span><select id="mgf" class="sel"></select></label><label class="ff" title="高値期日（前回高値の日の制度信用の返済期限）で絞り込み（日本株）"><span>高値期日</span><select id="kjf" class="sel"></select></label></section>
     </div></div>
   <div id="fact" hidden></div></div>
   <div class="tablewrap"><table><thead><tr id="ghead"></tr><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
@@ -423,6 +423,7 @@ const cols=()=>{
 const supAlert=r=>{if(mkt!=="jp") return ""; const o=[];
   const day=sgDay(r), off=`${r.judge>=4&&r.since>0?`合図が最初に出てから${r.since}営業日たっている。`:""}合図の日以外では確かめていないので、色は付けない`;   // 業種・サイン・乖離+2σの検証は、合図の日だけ
   {const v=mgV(mgX(r)); if(v&&MGVL[v.k][1]&&(v.k!=="ok"||r.judge>=4)) o.push(`<span style="color:var(${MGVL[v.k][1]});font-weight:700" title="${v.why}&#10;${mgvTip()}">信用 ${MGVL[v.k][0]}</span>`);}   // v173：「需給 売残重」などの別の言い方はやめ、チャート・設定と同じ判定・同じ言葉だけにする
+  if(ssW(r)) o.push(`<span class="ssw" style="color:var(--warn);font-weight:700" title="${ssTip(r)}">空売り残高 ${ssG(r).t.toFixed(1)}%</span>`);
   {const q=BST&&BST.t?bstP(r):null; if(q){const c=!day?"":q.p>=1&&bstOK("up")?"--good":q.p<=-2&&bstOK("dn")?"--warn":""; o.unshift(`<span class="bst"${c?` style="color:var(${c});font-weight:700"`:""} title="${bstTip(q)}${day?"":"&#10;"+off}">後押し ${bstF(q.p)}</span>`);}}
   if(r.secR3!=null&&(r.judge>=1||r.fj)){ if(r.secR3>0.6) o.push(day?`<span style="color:var(--good);font-weight:700" title="業種が強い（3か月で上位${Math.round((1-r.secR3)*100)}%）。検証（research/grade_summary.md）：2020〜26年は業種が上位40%の合図が平均より良い（+0.2〜+1.9%）。ただし2008〜19年は向きが逆">強い業種</span>`:`<span title="業種が強い（3か月で上位${Math.round((1-r.secR3)*100)}%）。${off}">強い業種</span>`); else if(r.secR3<=0.3) o.push(day?`<span style="color:var(--neg)" title="業種が弱い（3か月で下位${Math.round(r.secR3*100)}%）。検証：2020〜26年は下位30%の合図が平均より −1.2〜−2.2%。2008〜19年は逆">弱い業種</span>`:`<span title="業種が弱い（3か月で下位${Math.round(r.secR3*100)}%）。${off}">弱い業種</span>`);}
   if(SGR&&SGR.rules&&(r.judge>=1||r.fj)){ for(const q of SGR.rules){ if(!q.sign||!SGF[q.k]) continue; if(SGD.has(q.k)&&r.since) continue; let hit=false; try{hit=!!SGF[q.k](r);}catch(_){}
@@ -498,6 +499,12 @@ const mgvTip=()=>{ if(!MGV||!MGV.v) return ""; const V=MGV.v, H=MGV.h, a=(n,q,c)
   const h=(n,q,c)=>q?`${n}（${c}）：そこから決済までの残りの損益は平均 ${sg1(q.rem[0])}（2023年以降 ${sg1(q.rem[1])}）、プラスで終わるのは${q.win[0]}%。`:"";
   const on=(k,t)=>mgOn(k)?t+"&#10;":"", off=[["ok","追い風（売残は軽く、買残はほどほど）"],["su","注意（売残の急増）"]].filter(([k])=>!mgOn(k)).map(q=>q[1]).concat(mgHo()?[]:["手放しを検討（持っているとき）"]);
   return `信用の判定（10年の検証、J-Quants ${MGV.data}、売買代金が1日1億円以上の銘柄、毎月見直し）&#10;${on("ng",a("避ける",V.ng,"売残が1日の平均出来高の1日分以上、または買残が5日分以上"))}${on("ok",a("追い風",V.ok,"売残が0.1〜0.2日分で、買残が0.5〜5日分"))}${on("su",a("注意",V.wk_su,"売残が0.3〜1日分で、4週に1.5倍以上に増えた"))}ふつう：上のどれでもない（良くも悪くもない）。対象外：売買代金が1日1億円未満。&#10;${(H.stuck||{}).pass?h("手放しを検討",H.stuck,"買残が5日分以上で、終値が50日線の下")+"&#10;":""}${(H.ng||{}).pass?h("手放しも候補",H.ng,"避ける と同じ状態")+"&#10;":""}${off.length?`使わないもの：${off.join("・")}。株式分割を直して調べ直すと、効果がはっきりしなかった。&#10;`:""}信用倍率だけでは良し悪しは決まらない（1倍未満は60日後 ${sg1(V.ur.e60.m)}、10倍以上は ${sg1(V.r10.e60.m)}）。&#10;平均の話で、外れることも多い。絞り込みの「信用」・おすすめ・判定のメモも、この判定を使う。詳しくは research/margin6_eval.md`;};
+// v191：空売り残高の注意。0.5%以上の報告（JPX、毎営業日）の合計が発行済み株式数の4%以上。検証は src/research_short2.py（research/short2_eval.md）、足し方は src/short_pub.py
+//   JPX の規約で再配布できないので、合言葉（信用残の過去10年と同じ）を開いたブラウザの中でだけ読む。検証に合格（pass）しているあいだだけ印を出す
+let SSV=null, SS=null; const ssvLoad=()=>{if(SSV!==null) return; SSV={}; fetch(`data/short_verdict.json?t=${Date.now()}`).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.u60){SSV=j; try{render();}catch(_){}}}).catch(()=>{});};
+const ssLoad=async()=>{try{const r=await fetch(`https://raw.githubusercontent.com/moimoi-hrnb/a1-screener/jpx-free/ss.txt?t=${Math.floor(Date.now()/6e5)}`); if(!r.ok) return; const o=await tskDec(await r.text()); if(JQ.key&&o&&o.s){SS=o; try{render();}catch(_){}}}catch(_){}};
+const ssG=r=>{const v=mkt==="jp"&&SS&&SS.s[String(r.code)]; return v?{t:v[0],n:v[1],p:v[2]}:null;}, ssOn=()=>!!(SS&&SSV&&SSV.pass), ssW=r=>{if(!ssOn()||!(r.tv>=1)) return false; const v=ssG(r); return !!v&&v.t>=SSV.cut;};
+const ssTip=r=>{const v=ssG(r), a=SSV.a1, q=(k,i=0)=>a[k]&&a[k][i]?`${sg1(a[k][i][0])}・勝率 ${a[k][i][1]}%`:"—"; return `空売り残高の合計 ${v.t.toFixed(1)}%（発行済み株式数に対して。0.5%以上の報告 ${v.n}社分、${+SS.d.slice(5,7)}/${+SS.d.slice(8,10)} 公表${v.p==null?"":`、20営業日前は ${v.p.toFixed(1)}%`}）&#10;4%以上は、機関投資家の売りが多い銘柄。検証（2018年から、上場廃止も含む）：60営業日後は同じ日の全体より ${sg1(SSV.all60[0])}（2024年以降 ${sg1(SSV.all60[3])}）。&#10;A1 の買う候補では差がはっきりしない：1回あたり ${q("w")}、それ以外は ${q("ex")}。ただし値動きが荒く、25%の損切りに当たるのは ${a&&SSV.stop?SSV.stop.w[0]:"—"}%（それ以外は ${a&&SSV.stop?SSV.stop.ex[0]:"—"}%）。&#10;おすすめから外しても成績は良くならなかったので、条件には入れず注意の表示だけ。詳しくは research/short2_eval.md`;};
 const mgFmt=(u,f)=>(u||[]).map(v=>v==null||v.m==null?"—":f(v)).join("／");
 const mgTip=(q,x)=>`${q.sign<0?"悪いサイン":"良いサイン"}：${q.name}（${q.rule}${x&&x.av>0?`。今：売残は出来高の${(x.s/x.av).toFixed(1)}日分・買残は${(x.b/x.av).toFixed(1)}日分`:""}）。10年の検証（J-Quants ${MGR.data}、2016–19／2020–22／2023–26）：全銘柄の60日後は同じ日・同じ規模の銘柄より ${mgFmt(q.u60,v=>(v.m>=0?"+":"")+v.m.toFixed(1)+"%")}、A1 の合図では同じ月の合図より ${mgFmt(q.a1,v=>(v.m>=0?"+":"")+v.m.toFixed(1)+"%")}。${q.note?q.note+"。":""}見送りにはせず表示だけ（${MGR.asof} 時点の判定・毎月見直し）`;
 const mgSum=()=>{if(!MGR||!MGR.rules) return ""; const ng=MGR.rules.filter(q=>q.sign<0).map(q=>q.name), ps=MGR.rules.filter(q=>q.sign>0).map(q=>q.name), nz=MGR.rules.filter(q=>!q.sign).map(q=>q.name);
@@ -536,7 +543,7 @@ const fNm=t=>t.replace(/^[^：（]+(（[^）]*）)?：/,""), fOpt=o=>{let s="", 
 const fOn=e=>e.selectedIndex>0||["pick","tpick","npick"].includes(e.value), fUse=e=>fOn(e)&&e.style.display!=="none"&&(e.id!=="mmf"||!!(document.getElementById("mpf").value&&document.getElementById("mcf").value));   // mmf（月足の2つの合わせ方）は、両方選んだときだけ効く
 const fTx=e=>{const t=e.options[e.selectedIndex].text; return ["pick","tpick","npick"].includes(e.value)?t.replace("（ランキングで選択中）",""):FL[e.id]+"："+t;};
 let FHIT=null;   // [絞り込み後, 前] の銘柄数。描き直すたびに入れる
-const MYF=["ix","sg","secf","wsf","mpf","mcf","mmf","rsf","dvf","vcf","mvf","plf","mgf","htf","kjf","adf","atf","avf"], MYMAX=10, MYBL={rec:"おすすめ（スイング）の条件も使う","r-sc":"おすすめ（スキャルピング）の条件も使う","r-dy":"おすすめ（デイトレ）の条件も使う","r-pb":"おすすめ（押し目）の条件も使う","r-md":"おすすめ（中期）の条件も使う","r-lg":"おすすめ（長期）の条件も使う",buy:"買う候補（判定 4・5）",pos:"見送り以外",all:"すべて"};
+const MYF=["ix","sg","secf","wsf","mpf","mcf","mmf","rsf","dvf","vcf","mvf","plf","ssf","mgf","htf","kjf","adf","atf","avf"], MYMAX=10, MYBL={rec:"おすすめ（スイング）の条件も使う","r-sc":"おすすめ（スキャルピング）の条件も使う","r-dy":"おすすめ（デイトレ）の条件も使う","r-pb":"おすすめ（押し目）の条件も使う","r-md":"おすすめ（中期）の条件も使う","r-lg":"おすすめ（長期）の条件も使う",buy:"買う候補（判定 4・5）",pos:"見送り以外",all:"すべて"};
 const myRead=()=>{let o=null; try{o=JSON.parse(localStorage.getItem("a1my")||"null");}catch(_){} const st=x=>typeof x==="string"?x.slice(0,60):"", cl=m=>(o&&Array.isArray(o[m])?o[m]:[]).filter(x=>x&&typeof x==="object").slice(0,MYMAX).map((x,i)=>{const v={}; for(const id of MYF){const t=st(x.v&&x.v[id]); if(t) v[id]=t;} if(v.mgf==="nsh"){v.mvf="xng"; delete v.mgf;} if(v.mgf==="sh"){v.mvf="ng"; delete v.mgf;}   // v173：古い「売残が重い」は新しい「信用」へ
   return {n:st(x.n).slice(0,12)||`My setting ${i+1}`,b:MYBL[x.b]?x.b:"rec",v,p:[0,1,2].map(j=>st(Array.isArray(x.p)?x.p[j]:"")),k:st(x.k)||"judge",d:x.d===1?1:-1};}); return {jp:cl("jp"),us:cl("us")};};
 let MY=myRead(), MYI=0, MYE=false, MYB=null, MYBS="rec", MYD=false;   // MYI＝見ている枠、MYE＝編集中、MYB＝入る前の絞り込み、MYBS＝範囲、MYD＝削除の確認中
@@ -726,6 +733,7 @@ function render(){ try{ if(typeof fUpd==="function") setTimeout(fUpd,0);}catch(_
     vcf:[["","VCS：すべて"],...(mkt==="jp"?[["br0","VCS：縮んだあと今日上に抜けた・上昇中（検証で有利）"],["br5","VCS：縮んだあと上に抜けた・上昇中（5日以内）"],["g40","VCS（10日の最大）：40以上"]]:[["g40","VCS（10日の最大）：40以上"]]),["g60","VCS：60以上"],["g70","VCS：70以上（強く縮んだ）"],["g80","VCS：80以上（とても強く縮んだ）"],["l40","VCS：40未満"]],
     mvf:mkt==="jp"?[["","信用：すべて"],["xng","信用：避けるを除く（おすすめと同じ）"],["nm","信用：ふつうだけ"],...(mgOn("ok")?[["ok","信用：追い風だけ"]]:[]),...(mgOn("su")?[["su","信用：注意だけ"]]:[]),["ng","信用：避けるだけ"]]:[["","信用：日本株のみ"]],
     plf:mkt==="jp"?[["","買い方の含み損益：すべて"],["x10","買い方の含み損益：10%以上の含み損を除く"],["l10","買い方の含み損益：10%以上の含み損だけ"],["ng10","買い方の含み損益：避ける × 10%以上の含み損（検証で最も弱い）"],["p","買い方の含み損益：含み益だけ"]]:[["","買い方の含み損益：日本株のみ"]],
+    ssf:mkt!=="jp"?[["","空売り残高：日本株のみ"]]:!ssOn()?[["","空売り残高：🔒 信用残（過去10年）を開くと選べます"]]:[["","空売り残高：すべて"],["xw","空売り残高：注意（4%以上）を除く"],["w","空売り残高：注意（4%以上）だけ"]],
     mgf:mkt==="jp"?[["","信用倍率：すべて"],["l1","信用倍率：1倍未満（売り長）"],["1_3","信用倍率：1〜3倍"],["3_10","信用倍率：3〜10倍"],["g10","信用倍率：10倍以上（買い長）"],["bwd","買残が1週間で減った"]]:[["","信用倍率：日本株のみ"]],
     htf:[["","過熱：すべて"],["n","過熱：過熱でない"+(mkt==="jp"?"":"")],["2","過熱：強（売買代金3倍・20日+30%）"],["12","過熱：強・弱"],...(mkt==="jp"?[["jx","過熱：JPXの日々公表・規制銘柄"]]:[])],
     kjf:mkt==="jp"?[["","高値期日：すべて"],["b30","高値期日：あと30日以内"],["b","高値期日：まだ来ていない"],["a90","高値期日：過ぎて90日以内"],["a","高値期日：過ぎた"]]:[["","高値期日：日本株のみ"]],
@@ -735,7 +743,7 @@ function render(){ try{ if(typeof fUpd==="function") setTimeout(fUpd,0);}catch(_
     avf:[["","AVWAP：すべて"],["nld","AVWAP：安値バンドの下を除く"+(mkt==="jp"?"（検証で有利）":""),"位置"],["nhd","AVWAP：高値バンドの下を除く","位置"],["both","AVWAP：高値・安値バンドの両方の上","位置"],["hu","AVWAP：高値バンドの上","位置"],["ov","AVWAP：2本が重なっている","位置"],["cv","AVWAP：2本が接近（もうすぐ抜けやすい）","位置"],["up2","AVWAP：両方上向き","向き"],["uph","AVWAP：高値の雲が上向き","向き"],["upl","AVWAP：安値の雲が上向き","向き"],["nd2","AVWAP：両方上向きでないを除く","向き"],["bb5","AVWAP：両方の雲の上抜け 5日以内","上抜け"],["bb20","AVWAP：両方の雲の上抜け 20日以内","上抜け"],["bbc","AVWAP：接近してから両方の雲の上抜け（20日以内）","上抜け"],["b5","AVWAP：高値の雲の上抜け 5日以内","上抜け"],["b20","AVWAP：高値の雲の上抜け 20日以内","上抜け"],["cb","AVWAP：接近してから高値の雲の上抜け（20日以内）","上抜け"],["ld20","AVWAP：安値の雲の上抜け 20日以内","上抜け"]],
     mmf:[["","両方（かつ）"],["or","どちらか（または）"]],
     mcf:[["","月足 雲の上抜け（下抜け）：すべて"],["u13","月足 雲の上抜け（下抜け）：▲ 上抜け 1〜3M"],["u46","月足 雲の上抜け（下抜け）：▲ 上抜け 4〜6M"],["u7","月足 雲の上抜け（下抜け）：▲ 上抜け 7M〜"],["u","月足 雲の上抜け（下抜け）：▲ 上抜け（すべて）"],["m","月足 雲の上抜け（下抜け）：◆ 雲の中"],["d","月足 雲の上抜け（下抜け）：▼ 下抜け"]]};
-  for(const [id,opts] of Object.entries(FS)){const el=document.getElementById(id); const key=mkt+(id==="mvf"?opts.length:""); if(el.dataset.k!==key){const v=el.value; el.innerHTML=fOpt(opts); el.value=opts.some(o=>o[0]===v)?v:""; el.dataset.k=key; el.onchange=render;}}
+  for(const [id,opts] of Object.entries(FS)){const el=document.getElementById(id); const key=mkt+(id==="mvf"?opts.length:id==="ssf"?+ssOn():""); if(el.dataset.k!==key){const v=el.value; el.innerHTML=fOpt(opts); el.value=opts.some(o=>o[0]===v)?v:""; el.dataset.k=key; el.onchange=render;}}
   // v171：絞り込みの式。G は条件の読み出し口（画面の選択 domG か、保存した自分の条件 myG）
   const mkF=G=>{
   const wsf=G("wsf"), mpf=G("mpf"), mcf=G("mcf"), avf=G("avf"), rsf=G("rsf"), adf=G("adf"), atf=G("atf");
@@ -746,8 +754,9 @@ function render(){ try{ if(typeof fUpd==="function") setTimeout(fUpd,0);}catch(_
   const kjOK=r=>{if(!kjf) return true; const k=r.av&&r.av.kl; if(k==null) return false; return kjf==="b30"?(k>=0&&k<=30):kjf==="b"?k>=0:kjf==="a90"?(k<0&&k>=-90):k<0;};
   const plf=G("plf"), plOK=r=>{if(!plf||mkt!=="jp") return true; const v=plR(r); if(plf==="x10") return !(v!=null&&v<=-10); if(v==null) return false; return plf==="p"?v>0:plf==="l10"?v<=-10:plHot(v,(mgV(mgX(r))||{}).k);};
   const mgf=G("mgf"), mvf=G("mvf"), mvOK=r=>{if(!mvf||mkt!=="jp") return true; const v=mgV(mgX(r)); return mvf==="xng"?!(v&&v.k==="ng"):!!v&&v.k===mvf;};
+  const ssf=G("ssf"), ssOK=r=>!ssf||mkt!=="jp"||!ssOn()||(ssf==="w")===ssW(r);   // v191：合言葉を開いていないときは絞り込まない
   const mgOK=r=>{if(!mgf) return true; const g=r.mg; if(!g) return false; if(mgf==="bwd") return g.bw!=null&&g.bw<0; return rngOK(g.r==null?999:g.r,mgf);};
-  const numOK=r=>htOK(r)&&mvOK(r)&&plOK(r)&&mgOK(r)&&rngOK(r.rs,rsf)&&rngOK(r.adr,adf)&&rngOK(r.atrx,atf)&&rngOK(r.d25,dvf)&&(vcf==="br0"||vcf==="br5"?!!r.vb&&r.vb[0]<=+vcf[2]:rngOK(r.vcs10,vcf))&&kjOK(r);
+  const numOK=r=>htOK(r)&&mvOK(r)&&plOK(r)&&ssOK(r)&&mgOK(r)&&rngOK(r.rs,rsf)&&rngOK(r.adr,adf)&&rngOK(r.atrx,atf)&&rngOK(r.d25,dvf)&&(vcf==="br0"||vcf==="br5"?!!r.vb&&r.vb[0]<=+vcf[2]:rngOK(r.vcs10,vcf))&&kjOK(r);
   const avOK=r=>{const a=r.av; if(avf==="") return true; if(!a) return false; const H=a.hp==="上", L=a.lp==="上"; return avf==="hu"?a.hp==="上":avf==="both"?(a.hp==="上"&&a.lp==="上"):avf==="b5"?(a.bd!=null&&a.bd<=5&&H):avf==="b20"?(a.bd!=null&&H):avf==="cb"?(a.bd!=null&&!!a.cb&&H):avf==="up2"?(a.hu===true&&a.lu===true):avf==="uph"?a.hu===true:avf==="upl"?a.lu===true:avf==="nd2"?!(a.hu===false&&a.lu===false):avf==="bb20"?(a.bb!=null&&H&&L):avf==="bb5"?(a.bb!=null&&a.bb<=5&&H&&L):avf==="bbc"?(a.bb!=null&&!!a.bbc&&H&&L):avf==="ld20"?(a.ld!=null&&L):avf==="cv"?!!a.cv:avf==="ov"?!!a.ov:avf==="nld"?a.lp!=="下":a.hp!=="下";};
   const inR=(n,a,b)=>n!=null&&n>=a&&n<=b;
   const mpOK=r=>{const n=r.mp; return mpf===""||(mpf==="u13"?inR(n,1,3):mpf==="u46"?inR(n,4,6):mpf==="u712"?inR(n,7,12):mpf==="u13p"?(n!=null&&n>=13):mpf==="u"?(n!=null&&n>=1):n===0);};
@@ -1030,7 +1039,7 @@ const JQ={key:null,cache:{},state:"none"};
 const JQURL=f=>`https://raw.githubusercontent.com/moimoi-hrnb/a1-screener/jqm-jp/${f}?d=${(data&&data.date)||""}`;
 const jqBtn=()=>{const b=document.getElementById("jqbtn"); if(!b) return; b.style.display=mkt==="jp"?"":"none"; b.textContent=JQ.state==="ok"?"🔓 信用残（過去10年）":"🔒 信用残（過去10年）";};
 const jqOpen=async(pw,quiet)=>{const msg=document.getElementById("jqmsg"); try{const k=await tskKey(pw); const r=await fetch(JQURL("7203.txt")); if(!r.ok){JQ.state="nofile"; if(msg&&!quiet) msg.textContent="データがまだありません"; return false;}
-    TSK.key=k; await tskDec(await r.text()); JQ.key=k; JQ.state="ok"; try{localStorage.setItem("a1jq",pw);}catch(_){} if(msg) msg.textContent="開きました"; jqBtn(); return true;}
+    TSK.key=k; await tskDec(await r.text()); JQ.key=k; JQ.state="ok"; try{localStorage.setItem("a1jq",pw);}catch(_){} if(msg) msg.textContent="開きました"; jqBtn(); ssLoad(); return true;}
   catch(e){JQ.key=null; JQ.state="bad"; if(msg&&!quiet) msg.textContent="合言葉が違います"; jqBtn(); return false;}};
 // v173：株式分割の一覧（src/splits.py）。信用残は当時の株数なので、分割後の出来高と比べる前に今の株数へ直す。q＝[年月日6桁, 売残, 買残(, 平均建値：売・買の実際, 売・買の推定)]。値段は比率で割る
 let SPL=null; const spLoad=()=>SPL||(SPL=fetch(`data/jp_splits.json?t=${Date.now()}`).then(r=>r.ok?r.json():null).then(j=>(j&&j.s)||{}).catch(()=>({})));
@@ -1179,7 +1188,7 @@ async function load(){
     data=await r.json();
   }
   catch(e){ document.getElementById("fearwarn").hidden=true; document.getElementById("status").innerHTML='<div class="card">データがまだありません（初回の計算が終わると表示されます）</div>'; document.getElementById("body").innerHTML=""; return; }
-  render(); try{liveLoad(); extLoad();}catch(_){} if(mkt==="jp"){ mgrLoad(); mgvLoad(); sgrLoad(); bstLoad(); }
+  render(); try{liveLoad(); extLoad();}catch(_){} if(mkt==="jp"){ mgrLoad(); mgvLoad(); sgrLoad(); bstLoad(); ssvLoad(); }
 }
 document.querySelectorAll(".tab[data-m]").forEach(b=>b.onclick=()=>{myLeave(); mkt=b.dataset.m; location.hash=mkt; FAVG.clear(); favMsg=""; if(mkt==='us') JSEL.delete(5); sel=(sel==='fav'||sel==='rec'||sel==='ipo'||(sel==='j'&&JSEL.size))?sel:'pos'; load();});
 document.getElementById("q").oninput=render;
@@ -1561,7 +1570,7 @@ document.getElementById("mysv").onclick=()=>{const old=MY[mkt].slice(); MY[mkt][
 document.getElementById("mydl").onclick=()=>{if(!MYD){MYD=true; render(); return;} MY[mkt].splice(MYI,1); mySave(); myLeave(); render(); fUpd();};
 fUpd();
 
-document.getElementById("jqbtn").onclick=()=>{const x=document.getElementById("jqbox"); if(JQ.state==="ok"){JQ.key=null; JQ.state="none"; JQ.cache={}; try{localStorage.removeItem("a1jq");}catch(_){} jqBtn(); return;} x.hidden=!x.hidden; if(!x.hidden) document.getElementById("jqpw").focus();};
+document.getElementById("jqbtn").onclick=()=>{const x=document.getElementById("jqbox"); if(JQ.state==="ok"){JQ.key=null; JQ.state="none"; JQ.cache={}; SS=null; try{localStorage.removeItem("a1jq");}catch(_){} jqBtn(); render(); return;} x.hidden=!x.hidden; if(!x.hidden) document.getElementById("jqpw").focus();};
 document.getElementById("jqok").onclick=async()=>{const pw=document.getElementById("jqpw").value; if(await jqOpen(pw)) document.getElementById("jqbox").hidden=true;};
 document.getElementById("jqpw").addEventListener("keydown",ev=>{if(ev.key==="Enter") document.getElementById("jqok").click();});
 {let pw=null; try{pw=localStorage.getItem("a1jq");}catch(_){} if(pw) jqOpen(pw,true);}

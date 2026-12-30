@@ -1734,3 +1734,21 @@ def test_momentum_pullback_preset(page, base_url, m):
     assert "oratnek" in t and "有利とは確かめられていません" in t and "スイング用" in t
     page.locator("#myadd").click()
     assert page.locator("#myb").input_value() == "r-pb"
+
+
+def test_short_position_caution_needs_password(page, base_url):
+    """空売り残高の注意（v191）：合言葉なしでは出ない。開くと4%以上だけに印が付き、絞り込みもでき、閉じると消える"""
+    v = [[-2.8, 41]] * 4
+    page.route("**/data/short_verdict.json*", lambda r: r.fulfill(json={"asof": "2026-12-30", "cut": 4, "pass": True, "u60": v, "all60": [-2.8, -2.9, -2.7, -2.4], "a1": {"w": [[1.0, 48, 900]] * 4, "ex": [[2.6, 54, 9000]] * 4}, "rec": {}}))
+    _board(page, base_url)
+    assert page.locator("#body .ssw").count() == 0
+    q = page.evaluate("""async () => { const L = [...document.querySelectorAll('#body a[data-code]')].map(a => a.dataset.code), T = data.rows.filter(r => L.includes(String(r.code)) && r.tv >= 1).map(r => String(r.code));
+        ssvLoad(); await new Promise(o => setTimeout(o, 300)); JQ.state = 'ok'; JQ.key = {}; SS = {d: '2026-12-29', s: {[T[0]]: [5.3, 3, 4.1], [T[1]]: [3.9, 2, 3]}}; render();
+        const m = [...document.querySelectorAll('#body .ssw')], o = {n: m.length, t: m[0].textContent, tip: m[0].title, row: m[0].closest('tr').querySelector('a[data-code]').dataset.code, want: T[0]};
+        const e = document.getElementById('ssf'); o.opts = e.options.length; e.value = 'w'; render(); o.only = [...document.querySelectorAll('#body a[data-code]')].map(a => a.dataset.code);
+        e.value = 'xw'; render(); o.ex = [...document.querySelectorAll('#body a[data-code]')].map(a => a.dataset.code).includes(T[0]); e.value = ''; render();
+        document.getElementById('jqbtn').onclick(); o.after = document.querySelectorAll('#body .ssw').length; o.lock = e.options.length; return o; }""")
+    assert q["n"] == 1 and q["t"] == "空売り残高 5.3%" and q["row"] == q["want"]
+    assert "3社分" in q["tip"] and "undefined" not in q["tip"] and "NaN" not in q["tip"]
+    assert q["opts"] == 3 and set(q["only"]) == {q["want"]} and not q["ex"]
+    assert q["after"] == 0 and q["lock"] == 1
