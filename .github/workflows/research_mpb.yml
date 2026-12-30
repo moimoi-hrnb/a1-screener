@@ -21,7 +21,7 @@ jobs:
       - uses: actions/cache/restore@v4
         with: {path: build/jqall.enc, key: "jqall-${{ github.run_id }}", restore-keys: "jqall-"}
       - run: set -eo pipefail; openssl enc -d -aes-256-cbc -pbkdf2 -iter 300000 -pass env:TAISYAKU_PASS -in build/jqall.enc | tar x -C build; rm build/jqall.enc
-      - run: python src/research_mpb.py --match
+      - run: python src/research_mpb.py
       - if: always()
         run: |
           git config user.name "a1-bot"; git config user.email "a1-bot@users.noreply.github.com"
