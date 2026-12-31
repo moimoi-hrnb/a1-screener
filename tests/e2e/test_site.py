@@ -1961,3 +1961,15 @@ def test_crash_notice(page, base_url, d25, hit, last, text, cls):
     assert page.evaluate("() => document.documentElement.scrollWidth <= innerWidth")
     page.evaluate("() => { delete data.crash; render(); }")
     assert w.is_hidden()
+
+
+def test_breakout_price_is_not_hidden_by_chart_title(page, base_url):
+    # v197：高値抜け・指値の線が上の端に近いと、値段が「日足 1年」の題の下に隠れていた
+    _board(page, base_url, "jp")
+    n, bad = page.evaluate("""async () => { const cs = (await (await fetch('data/jp_charts.json')).json()).charts, bad = []; let n = 0;
+      for (const r of [...ALLR.values()].filter(r => cs[r.code] && (r.judge === 1 || r.judge === 2)).slice(0, 60)) {
+        await showPop({dataset: {code: r.code}, href: '#', closest: () => null}, {clientX: 100, clientY: 60});
+        const t = [...document.querySelectorAll('#chartpop .dayw svg text')], h = t.filter(e => e.classList.contains('hll')).map(e => e.getBoundingClientRect()), d = t.find(e => e.textContent.startsWith('日足')).getBoundingClientRect();
+        for (const a of h) { n++; if (Math.min(a.right, d.right) - Math.max(a.left, d.left) > 2 && Math.min(a.bottom, d.bottom) - Math.max(a.top, d.top) > 4) bad.push(r.code); } }
+      return [n, bad]; }""")
+    assert n > 0 and bad == []

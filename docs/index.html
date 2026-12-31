@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>A1 判定ボード</title>
-<meta name="a1-version" content="196">
+<meta name="a1-version" content="197">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0f1115">
@@ -1376,7 +1376,7 @@ let CPN=0; const chartSVG=(r,d,o={})=>{
   // v106：日足の21日線。データにまだ無いとき（次の更新まで）は表示中の終値から計算（最初の20本は出ない）
   // v118：日足の21日線・週足の10週線は出さない   // v103：日足の50日線は出さない（普段見ているのは200日線）
   if(o.sar&&d.p){const rr=Math.max(1.4,Math.min(2.6,cw*0.22)); for(let i=0;i<n;i++){const p=d.p[i]; if(p==null||d.c[i]==null||y(p)>H1||y(p)<0) continue; s+=`<circle cx="${x(i)}" cy="${y(p)}" r="${rr}" fill="${d.c[i]>p?up:dn}"/>`;}}
-  const hl=(v,col,lab)=>v?`<line x1="0" x2="${W-PR}" y1="${y(v)}" y2="${y(v)}" stroke="${col}" stroke-width="1.2" stroke-dasharray="4 3"/><text x="2" y="${y(v)-3}" font-size="10" fill="${col}">${lab} ${px(v)}</text>`:"";
+  const hl=(v,col,lab)=>v?`<line x1="0" x2="${W-PR}" y1="${y(v)}" y2="${y(v)}" stroke="${col}" stroke-width="1.2" stroke-dasharray="4 3"/><text class="hll" x="4" y="${(y(v)-13<G+13?Math.max(y(v)+11,G+24):y(v)-3).toFixed(1)}" font-size="10" fill="${col}" stroke="var(--cbg)" stroke-width="3" paint-order="stroke">${lab} ${px(v)}</text>`:"";   // v197：線が上の端に近いときは、題と重ならないよう線の下に書く
   s+=hl(lim,"var(--j2)","指値")+hl(brk,"var(--j1)","高値抜け")+(ipl&&ipl<=hi&&ipl>=lo?`<line x1="0" x2="${W-PR}" y1="${y(ipl)}" y2="${y(ipl)}" stroke="var(--text)" stroke-width="1.2" stroke-dasharray="4 3"/><text x="${W-PR-3}" y="${y(ipl)+fs*2+5}" font-size="${fs}" text-anchor="end" fill="var(--text)" stroke="var(--cbg)" stroke-width="3" paint-order="stroke">IPO base 買いポイント ${px(ipl)}</text>`:"");
   // v92：過去の合図の日（判定4になった最初の日）を ▲。週足はその週、月足はその月の足に付ける
   // v97：初動（月足パラボリックが上向きになってから1回目の合図。TradingView の Decision Panel と同じ）は青の ▲
