@@ -2,6 +2,7 @@ name: research_zone
 # AVWAPのゾーンまでの押し目の検証（src/research_zone.py）
 on:
   workflow_dispatch:
+  push: {branches: [research-zone-run]}
 permissions:
   contents: write
 concurrency: {group: research-zone, cancel-in-progress: true}
