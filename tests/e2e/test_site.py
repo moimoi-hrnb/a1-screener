@@ -1332,7 +1332,11 @@ FILTERS = {
     "vcf": {"g40": _num("vcs", 40), "g60": _num("vcs", 60), "g70": _num("vcs", 70), "g80": _num("vcs", 80), "l40": _num("vcs", None, 40),
             "br0": lambda r: bool(r.get("vb")) and r["vb"][0] == 0, "br5": lambda r: bool(r.get("vb")) and r["vb"][0] <= 5},
     "wsf": {"2": lambda r: r["wStage"] == 2, "12": lambda r: r["wStage"] in (1, 2), "n2": lambda r: r["wStage"] != 2, "1": lambda r: r["wStage"] == 1, "3": lambda r: r["wStage"] == 3, "4": lambda r: r["wStage"] == 4},
-    "mpf": {"u13": lambda r: _between(r["mpA"], 1, 3), "u46": lambda r: _between(r["mpA"], 4, 6), "u712": lambda r: _between(r["mpA"], 7, 12), "u13p": _num("mpA", 13), "u": _num("mpA", 1), "d": lambda r: r["mpA"] == 0},
+    "mpf": {"u13": lambda r: _between(r["mpA"], 1, 3), "u46": lambda r: _between(r["mpA"], 4, 6), "u712": lambda r: _between(r["mpA"], 7, 12), "u13p": _num("mpA", 13), "u": _num("mpA", 1), "d": lambda r: r["mpA"] == 0,
+            "o": lambda r: (r["mpA"] or 0) >= 1 or (r["mpB"] or 0) >= 1},
+    "utf": {"1": lambda r: r.get("ut") == 1, "0": lambda r: r.get("ut") == 0},
+    "hlf": {"u": lambda r: bool(r.get("hl")) and r["hl"][0] == 1 and r["hl"][4] == 0, "u2": lambda r: bool(r.get("hl")) and r["hl"][0] == 1 and r["hl"][4] == 0 and r["hl"][1] >= 2,
+            "ua": lambda r: bool(r.get("hl")) and r["hl"][0] == 1, "d": lambda r: bool(r.get("hl")) and r["hl"][0] == -1},
     "mcf": {"u13": lambda r: r["mCloud"] == 2 and _between(r["mcN"], 1, 3), "u46": lambda r: r["mCloud"] == 2 and _between(r["mcN"], 4, 6), "u7": lambda r: r["mCloud"] == 2 and _between(r["mcN"], 7, 9999),
             "u": lambda r: r["mCloud"] == 2, "m": lambda r: r["mCloud"] == 1, "d": lambda r: r["mCloud"] == 0},
     "htf": {"n": lambda r: not (r.get("ht") or 0) > 0 and not r.get("jf"), "2": lambda r: r.get("ht") == 2, "12": lambda r: r.get("ht") in (1, 2), "jx": lambda r: bool(r.get("jf"))},
@@ -1374,6 +1378,44 @@ def test_filter_shows_its_column_and_hidden_rows(page, base_url):
     page.fill("#q", "T1")
     page.locator("#body .shall").click()
     assert _codes(page) == ["T1"]
+
+
+def test_higher_low_filter(page, base_url):
+    # v194：安値の切り上げ。[向き, 続いた回数, 谷から何日目, 谷の安値, 割ったか]
+    rows = [{"hl": [1, 1, 8, 90.5, 0]}, {"hl": [1, 3, 12, 91, 0]}, {"hl": [1, 2, 20, 105, 1]}, {"hl": [-1, 0, 6, 80, 0]}, {"hl": None}]
+    _recommend(page, base_url, "jp", [{"vcs": 85, "mpA": 0, "mpB": 3 if i != 1 else 0, **r} for i, r in enumerate(rows)])
+    page.locator('.chip[data-j="pos"]').click()
+    page.locator("#fbtn").click()
+    for v, want in (("u", ["T0", "T1"]), ("u2", ["T1"]), ("ua", ["T0", "T1", "T2"]), ("d", ["T3"])):
+        page.locator("#hlf").select_option(v)
+        assert sorted(_codes(page)) == want, v
+    page.locator("#hlf").select_option("ua")
+    c = page.locator('#head th[data-k="hlS"]')
+    assert c.count() == 1
+    c.click()
+    assert _codes(page) == ["T1", "T0", "T2"]             # 続いた回数の多い順、割ったものは後ろ
+    n = page.evaluate("() => [...document.querySelectorAll('#head th')].findIndex(t => t.dataset.k === 'hlS')")
+    assert [x.strip().replace("\n", "") for x in page.locator(f"#body td:nth-child({n + 1})").all_inner_texts()] == ["▲3回", "▲", "▲2回割れ"]
+    # 3つの条件（VCS 80以上・安値切り上げ・月足が上向き）を一緒に選べる
+    page.locator("#hlf").select_option("u")
+    page.locator("#vcf").select_option("g80")
+    page.locator("#mpf").select_option("o")
+    assert _codes(page) == ["T0"]
+    page.evaluate("() => { data.rows.forEach((r, i) => { r.ut = i ? 1 : 0; }); render(); }")   # 上昇トレンド
+    page.locator("#utf").select_option("1")
+    assert _codes(page) == []
+    page.locator("#utf").select_option("0")
+    assert _codes(page) == ["T0"]
+
+
+def test_signal_day_is_only_in_all_columns(page, base_url):
+    # v194：「合図の日」はふだんの表に出さず、「すべての列」とチャートの題に出す
+    _recommend(page, base_url, "jp", [{"since": 0}])
+    has = lambda: page.locator('#head th[data-k="since"]').count()   # noqa: E731
+    assert has() == 0
+    assert "合図" in page.evaluate("() => stOf(FAVR[0]).j") and "当日" in page.evaluate("() => stOf(FAVR[0]).j")
+    page.locator("#allc").click()
+    assert has() == 1
 
 
 def test_empty_message_is_visible_on_phone(browser_phone, base_url):

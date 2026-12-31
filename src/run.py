@@ -26,7 +26,9 @@ import b24 as B24  # noqa: E402
 import crash as CRASH  # noqa: E402
 import ipo as IPO  # noqa: E402
 import mompb as MPB  # noqa: E402
+import hl as HL  # noqa: E402
 import vcsb as VCSB  # noqa: E402
+from hl import swing_points  # noqa: E402,F401  # 山谷（Liquidity Pools と同じ）。research_zone なども run.swing_points で使う
 from signals import shares_jp, signal_days, small_days, small_flags  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -430,46 +432,6 @@ def avwap_state(df: pd.DataFrame) -> dict | None:
         out["ext"] = round(float((c[t] - Hu[t]) / atr[t]), 2)
     if hbinfo:   # v125：前回高値（AVWAP STR auto の起点）の日と高さ。高値期日の計算に使う
         out["hd"], out["hx"] = str(hbinfo[0].date()), round(hbinfo[1], 2)
-    return out
-
-
-def swing_points(df: pd.DataFrame, L: int = 5) -> list:
-    """v129：Liquidity Pools（Liquidity_Pools_Light.pine）の山谷と同じ決め方。
-    山＝左右 L 本に高い高値がない足（左は同じ高さも不可＝同じなら左が山、右は同じ高さまで可。ta.pivothigh と同じ）。谷も同じ。
-    同じ向きの山が続く区間はひとつのスイングとして、比較の基準（前の区間の極値）を区間の外に固定する。
-    v130：上位の格（左右 L2=10 本でも山・谷になっているもの。Pine の「上位の格」と同じ。●を透明度75で敷く）を 1 で返す。
-    返り値：[(足の番号, 1=山/-1=谷, 価格, 印 0=なし 1=HH 2=LH 3=HL 4=LL, 上位の格 0/1)]"""
-    L2 = 10
-    h = df["high"].to_numpy(float)
-    lo = df["low"].to_numpy(float)
-    n = len(h)
-    out = []
-    zz, lastH, prevH, lastL, prevL = 0, np.nan, np.nan, np.nan, np.nan
-    for i in range(L, n - L):
-        if np.isnan(h[i]) or np.isnan(lo[i]):
-            continue
-        isH = h[i] > np.nanmax(h[i - L:i]) and h[i] >= np.nanmax(h[i + 1:i + L + 1])
-        isL = lo[i] < np.nanmin(lo[i - L:i]) and lo[i] <= np.nanmin(lo[i + 1:i + L + 1])
-        if isH:   # Pine と同じく、同じ足なら山を先に処理する
-            new = zz != 1
-            if new:
-                prevH = lastH
-            m = 0 if np.isnan(prevH) else (1 if h[i] > prevH else 2)
-            dg = int(i >= L2 and i + L2 < n and h[i] > np.nanmax(h[i - L2:i]) and h[i] >= np.nanmax(h[i + 1:i + L2 + 1]))
-            out.append((i, 1, float(h[i]), m, dg))
-            if new or h[i] > lastH:
-                lastH = h[i]
-            zz = 1
-        if isL:
-            new = zz != -1
-            if new:
-                prevL = lastL
-            m = 0 if np.isnan(prevL) else (3 if lo[i] > prevL else 4)
-            dg = int(i >= L2 and i + L2 < n and lo[i] < np.nanmin(lo[i - L2:i]) and lo[i] <= np.nanmin(lo[i + 1:i + L2 + 1]))
-            out.append((i, -1, float(lo[i]), m, dg))
-            if new or lo[i] < lastL:
-                lastL = lo[i]
-            zz = -1
     return out
 
 
@@ -1297,6 +1259,10 @@ def main(mkt: str) -> None:
             rec["ht"] = int(st_[-10:].max()) if st_[-10:].max() > 0 else int(st_[-10:].min())
             rec["tvr"] = None if not (tvr_.iloc[-1] == tvr_.iloc[-1]) else round(float(tvr_.iloc[-1]), 1)
             rec["r20"] = None if not (r20_.iloc[-1] == r20_.iloc[-1]) else round(float(r20_.iloc[-1]) * 100, 1)
+            rec["ut"] = int(bool(VCSB.parts(df[df["volume"] > 0])[1].iloc[-1]))   # v194：上昇トレンド（200日線の上・200日線が上向き・1年の高値から15%以内。src/vcsb.py）
+            hl_ = HL.today(swing_points(df), df["low"].to_numpy(float))   # v194：安値の切り上げ（src/hl.py。検証 research/hl_eval.md）
+            if hl_:
+                rec["hl"] = hl_[:3] + [round(hl_[3], 1 if is_jp else 2), hl_[4]]
             if MPB.today(df, MPIX, is_jp) and not (rec["sector"] == "不動産業" if is_jp else str(rec["code"]) in REIT_US):
                 rec["mpb"] = 1   # v190：Momentum Pullback（src/mompb.py。検証 research/mpb_eval.md）
             if is_jp and JPXF.get(str(rec["code"])):
@@ -1344,7 +1310,7 @@ def main(mkt: str) -> None:
                 rec2["av"] = av
         rows.append(rec)
         if rec2 is not None:
-            for k in ("mpA", "mpB", "mpC", "mpAd", "mpBd", "mcN", "d25", "mdu", "vcs", "vcs10", "ht", "tvr", "r20", "jf", "u50", "h52", "tmpl", "u200", "v20", "ld", "ipo", "vb", "mpb"):   # v163：u50 などが日経225基準のデータに無く、信用の「手放しを検討」や一部のサインが出なかった
+            for k in ("mpA", "mpB", "mpC", "mpAd", "mpBd", "mcN", "d25", "mdu", "vcs", "vcs10", "ht", "tvr", "r20", "jf", "u50", "h52", "tmpl", "u200", "v20", "ld", "ipo", "vb", "mpb", "hl", "ut"):   # v163：u50 などが日経225基準のデータに無く、信用の「手放しを検討」や一部のサインが出なかった
                 rec2[k] = rec.get(k)
             rows2.append(rec2)
         # v128：見送りの銘柄もチャートを作る。見送り以外はこれまでどおり {mkt}_charts.json に、見送りは銘柄ごとのファイル（charts-{mkt} ブランチ）に
