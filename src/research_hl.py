@@ -34,7 +34,13 @@ GR = [("安値切り上げ", u), ("　谷を割っていない", h), ("　2回�
       ("切り上げ（割っていない）＋月足", lambda z: h(z) & (z["mo"] == 1)), ("切り上げ（割っていない）＋上昇トレンド", lambda z: h(z) & (z["up"] == 1)), ("上昇トレンドで、それ以外", lambda z: ~h(z) & (z["up"] == 1)),
       ("切り上げ＋VCS 今日80以上", lambda z: u(z) & (z["vc"] >= 80)), ("VCS 今日80以上＋月足", lambda z: (z["vc"] >= 80) & (z["mo"] == 1)),
       ("3つとも（切り上げ・今日80以上・月足）", lambda z: u(z) & (z["vc"] >= 80) & (z["mo"] == 1)), ("3つとも（割っていない・今日80以上・月足）", lambda z: h(z) & (z["vc"] >= 80) & (z["mo"] == 1)), ("3つとも（割っていない・10日の最大80以上・月足）", lambda z: h(z) & (z["vx"] >= 80) & (z["mo"] == 1)),
-      ("3つとも＋上昇トレンド", lambda z: h(z) & (z["vx"] >= 80) & (z["mo"] == 1) & (z["up"] == 1))]
+      ("3つとも＋上昇トレンド", lambda z: h(z) & (z["vx"] >= 80) & (z["mo"] == 1) & (z["up"] == 1)),
+      # 2回目（切り分け）：上昇トレンドの中で、どの条件が効いているか。VCS はサイトの絞り込みと同じ今日の値
+      ("上昇トレンドの中：VCS 今日80以上", lambda z: (z["up"] == 1) & (z["vc"] >= 80)), ("上昇トレンドの中：VCS 今日80以上＋切り上げ", lambda z: (z["up"] == 1) & (z["vc"] >= 80) & h(z)),
+      ("上昇トレンドの中：VCS 今日80以上で、切り上げでない", lambda z: (z["up"] == 1) & (z["vc"] >= 80) & ~h(z)), ("上昇トレンドの中：VCS 今日80以上＋月足", lambda z: (z["up"] == 1) & (z["vc"] >= 80) & (z["mo"] == 1)),
+      ("上昇トレンドの中：3つとも（VCS は今日）", lambda z: (z["up"] == 1) & (z["vc"] >= 80) & h(z) & (z["mo"] == 1)), ("上昇トレンドの中：VCS 今日80未満", lambda z: (z["up"] == 1) & (z["vc"] < 80)),
+      ("上昇トレンドでない：3つとも（VCS は今日）", lambda z: (z["up"] == 0) & (z["vc"] >= 80) & h(z) & (z["mo"] == 1)),
+      ("上昇トレンドの中：3つとも・ADR 0.6%以上", lambda z: (z["up"] == 1) & (z["vc"] >= 80) & h(z) & (z["mo"] == 1) & (z["ad"] >= .6)), ("上昇トレンドの中：3つとも・ADR 0.6%未満（買収など）", lambda z: (z["up"] == 1) & (z["vc"] >= 80) & h(z) & (z["mo"] == 1) & (z["ad"] < .6))]
 
 
 def feats(a):
@@ -55,6 +61,7 @@ def feats(a):
         cm = ((M["high"].rolling(6).mean() + M["low"].rolling(6).mean()) / 2).diff() > 0
         f["mo"] = pd.Series(((ps == 1) | cm.to_numpy()).astype(float), index=M.index).shift(1).reindex(per).fillna(0).to_numpy()
         c, o = d["close"].astype(float), d["open"].astype(float)
+        f["ad"] = ((d["high"] / d["low"]).rolling(20).mean() - 1) * 100
         f["tv"] = (c * d["volume"]).rolling(20).mean()
         f["el"] = (np.arange(len(d)) >= 250) & ((c / c.shift(1) - 1).abs() < .6) & (d.index >= "2001-01-01")
         for q in HZ:
@@ -85,7 +92,7 @@ def main():
                     continue
                 t, f = r
                 if t in ag:
-                    ar.append(ag[t][["date", "ret"]].merge(f[["date", "k", "n", "br", "vc", "vx", "up", "mo"]].rename(columns={"up": "up"}), on="date"))
+                    ar.append(ag[t][["date", "ret"]].merge(f[["date", "k", "n", "br", "vc", "vx", "up", "mo", "ad"]], on="date"))
                 fr.append(f[(f["el"] > 0) & (f["tv"] >= (1e8 if m == "jp" else 1e7))].drop(columns=["el", "tv"]))
         px = None
         D = pd.concat(fr, ignore_index=True)
