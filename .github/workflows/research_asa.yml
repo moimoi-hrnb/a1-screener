@@ -2,6 +2,7 @@ name: research_asa
 # 朝の型・相場全体の急落の検証（src/research_asa.py）
 on:
   workflow_dispatch:
+  push: {branches: [research-asa-run]}
 permissions:
   contents: write
 concurrency: {group: research-asa, cancel-in-progress: true}
