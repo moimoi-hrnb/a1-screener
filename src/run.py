@@ -1259,6 +1259,7 @@ def main(mkt: str) -> None:
             rec["ht"] = int(st_[-10:].max()) if st_[-10:].max() > 0 else int(st_[-10:].min())
             rec["tvr"] = None if not (tvr_.iloc[-1] == tvr_.iloc[-1]) else round(float(tvr_.iloc[-1]), 1)
             rec["r20"] = None if not (r20_.iloc[-1] == r20_.iloc[-1]) else round(float(r20_.iloc[-1]) * 100, 1)
+            rec["ut"] = int(bool(VCSB.parts(df[df["volume"] > 0])[1].iloc[-1]))   # v194：上昇トレンド（200日線の上・200日線が上向き・1年の高値から15%以内。src/vcsb.py）
             hl_ = HL.today(swing_points(df), df["low"].to_numpy(float))   # v194：安値の切り上げ（src/hl.py。検証 research/hl_eval.md）
             if hl_:
                 rec["hl"] = hl_[:3] + [round(hl_[3], 1 if is_jp else 2), hl_[4]]
@@ -1309,7 +1310,7 @@ def main(mkt: str) -> None:
                 rec2["av"] = av
         rows.append(rec)
         if rec2 is not None:
-            for k in ("mpA", "mpB", "mpC", "mpAd", "mpBd", "mcN", "d25", "mdu", "vcs", "vcs10", "ht", "tvr", "r20", "jf", "u50", "h52", "tmpl", "u200", "v20", "ld", "ipo", "vb", "mpb", "hl"):   # v163：u50 などが日経225基準のデータに無く、信用の「手放しを検討」や一部のサインが出なかった
+            for k in ("mpA", "mpB", "mpC", "mpAd", "mpBd", "mcN", "d25", "mdu", "vcs", "vcs10", "ht", "tvr", "r20", "jf", "u50", "h52", "tmpl", "u200", "v20", "ld", "ipo", "vb", "mpb", "hl", "ut"):   # v163：u50 などが日経225基準のデータに無く、信用の「手放しを検討」や一部のサインが出なかった
                 rec2[k] = rec.get(k)
             rows2.append(rec2)
         # v128：見送りの銘柄もチャートを作る。見送り以外はこれまでどおり {mkt}_charts.json に、見送りは銘柄ごとのファイル（charts-{mkt} ブランチ）に

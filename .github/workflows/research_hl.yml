@@ -2,9 +2,6 @@ name: research_hl
 # 安値切り上げの検証（src/research_hl.py）
 on:
   workflow_dispatch:
-  push:
-    branches: [hl-filter]
-    paths: ["src/research_hl.py"]
 permissions:
   contents: write
 concurrency: {group: research-hl, cancel-in-progress: true}
