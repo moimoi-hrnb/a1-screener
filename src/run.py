@@ -464,7 +464,8 @@ def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 250, nw: int = 104, nm: i
     except Exception as e:  # noqa: BLE001
         print("vcs chart failed", e, file=sys.stderr)
     try:   # v129：Liquidity Pools（TradingView の自作インジケータ）の山谷。左右5本のピボット（高値・安値）と HH/LH/HL/LL
-        out["pv"] = [[i, k, round(v, nd), m, dg] for i, k, v, m, dg in HL.tail(swing_points(df), len(df), n)]
+        pt_ = swing_points(df)   # v196：6番目は波の番号（TradingView の Liquidity Pools のラベルと同じ。仮の番号はマイナス。src/hl.py の marks）
+        out["pv"] = [[i, k, round(v, nd), m, dg] + ([w] if w is not None else []) for i, k, v, m, dg, w in HL.tail([(*q, w) for q, w in zip(pt_, HL.marks(pt_))], len(df), n)]
     except Exception as e:  # noqa: BLE001
         print("swing chart failed", e, file=sys.stderr)
     try:   # v129：移動平均乖離率（daisuke_gewinn「Moving average deviation rate」。TradingView のスイングのレイアウトと同じ 21日・2σ）
@@ -1259,9 +1260,13 @@ def main(mkt: str) -> None:
             rec["tvr"] = None if not (tvr_.iloc[-1] == tvr_.iloc[-1]) else round(float(tvr_.iloc[-1]), 1)
             rec["r20"] = None if not (r20_.iloc[-1] == r20_.iloc[-1]) else round(float(r20_.iloc[-1]) * 100, 1)
             rec["ut"] = int(bool(VCSB.parts(df[df["volume"] > 0])[1].iloc[-1]))   # v194：上昇トレンド（200日線の上・200日線が上向き・1年の高値から15%以内。src/vcsb.py）
-            hl_ = HL.today(swing_points(df), df["low"].to_numpy(float))   # v194：安値の切り上げ（src/hl.py。検証 research/hl_eval.md）
+            pt_ = swing_points(df)
+            hl_ = HL.today(pt_, df["low"].to_numpy(float))   # v194：安値の切り上げ（src/hl.py。検証 research/hl_eval.md）
             if hl_:
                 rec["hl"] = hl_[:3] + [round(hl_[3], 1 if is_jp else 2), hl_[4]]
+            wv_ = HL.wave_today(pt_, *(df[q].to_numpy(float) for q in ("high", "low", "close")))   # v196：第何波か（検証 research/wave_eval.md）
+            if wv_:
+                rec["wv"] = [round(q, 1 if is_jp else 2) if j in (2, 3) and q is not None else q for j, q in enumerate(wv_)]
             if MPB.today(df, MPIX, is_jp) and not (rec["sector"] == "不動産業" if is_jp else str(rec["code"]) in REIT_US):
                 rec["mpb"] = 1   # v190：Momentum Pullback（src/mompb.py。検証 research/mpb_eval.md）
             if is_jp and JPXF.get(str(rec["code"])):
@@ -1309,7 +1314,7 @@ def main(mkt: str) -> None:
                 rec2["av"] = av
         rows.append(rec)
         if rec2 is not None:
-            for k in ("mpA", "mpB", "mpC", "mpAd", "mpBd", "mcN", "d25", "mdu", "vcs", "vcs10", "ht", "tvr", "r20", "jf", "u50", "h52", "tmpl", "u200", "v20", "ld", "ipo", "vb", "mpb", "hl", "ut"):   # v163：u50 などが日経225基準のデータに無く、信用の「手放しを検討」や一部のサインが出なかった
+            for k in ("mpA", "mpB", "mpC", "mpAd", "mpBd", "mcN", "d25", "mdu", "vcs", "vcs10", "ht", "tvr", "r20", "jf", "u50", "h52", "tmpl", "u200", "v20", "ld", "ipo", "vb", "mpb", "hl", "ut", "wv"):   # v163：u50 などが日経225基準のデータに無く、信用の「手放しを検討」や一部のサインが出なかった
                 rec2[k] = rec.get(k)
             rows2.append(rec2)
         # v128：見送りの銘柄もチャートを作る。見送り以外はこれまでどおり {mkt}_charts.json に、見送りは銘柄ごとのファイル（charts-{mkt} ブランチ）に

@@ -2,9 +2,6 @@ name: research_wave
 # 波の番号の検証（src/research_wave.py）
 on:
   workflow_dispatch:
-  push:
-    branches: [wave-filter]
-    paths: [src/research_wave.py]
 permissions:
   contents: write
 concurrency: {group: research-wave, cancel-in-progress: true}

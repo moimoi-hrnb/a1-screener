@@ -132,10 +132,11 @@ def number(pts: list) -> list:
 
 def waves(pts: list, high: np.ndarray, low: np.ndarray, close: np.ndarray):
     """足ごとの波。その足までに分かっていたことだけを使う（山谷は右の5本が出そろってから）
-    → dict(w いま第何波か（0＝数えられない）, b 起点の谷の足の番号, v その谷の安値, top 前の高値（第1波では無し）, x 前の高値を終値で超えたか, r 押しの深さ（前の上げの何割を戻したか。奇数の波だけ）)
+    → dict(w いま第何波か（0＝数えられない）, b 起点の谷の足の番号, v その谷の安値, top 前の高値（第1波では無し）, x 前の高値を終値で超えたか, xi 初めて超えた足の番号（同じ起点の中で。まだなら -1）, r 押しの深さ（前の上げの何割を戻したか。奇数の波だけ）)
     奇数＝上げの波（谷が決まってから）、偶数＝押しの波（高値が決まってから）。起点の谷を割ったら 0"""
     n = len(low)
-    W, B, X = np.zeros(n, int), np.full(n, -1), np.zeros(n, bool)
+    W, B, X, XI = np.zeros(n, int), np.full(n, -1), np.zeros(n, bool), np.full(n, -1)
+    first: dict = {}
     V, T, D = np.full(n, np.nan), np.full(n, np.nan), np.full(n, np.nan)
     ev: dict = {}
     for i, z, v, w in number(pts):
@@ -174,4 +175,38 @@ def waves(pts: list, high: np.ndarray, low: np.ndarray, close: np.ndarray):
         if w:
             B[t], V[t], T[t] = cb, base, top
             D[t] = dep if w % 2 else nan
-    return {"w": W, "b": B, "v": V, "top": T, "x": X, "r": D}
+            if x:
+                XI[t] = first.setdefault(cb, t)
+    return {"w": W, "b": B, "v": V, "top": T, "x": X, "xi": XI, "r": D}
+
+
+def wave_today(pts: list, high: np.ndarray, low: np.ndarray, close: np.ndarray):
+    """今の波 → [第何波か（0＝数えられない）, 起点の谷から何日目か, 谷の安値, 前の高値（第1波は None）, 前の高値を終値で超えたか 0/1, 押しの深さ（%）か None, 初めて超えてから何日目か（0＝今日）か None]"""
+    if not len(low) or not any(p[1] == -1 for p in pts):
+        return None
+    W = waves(pts, high, low, close)
+    w = int(W["w"][-1])
+    if not w:
+        return [0, None, None, None, 0, None, None]
+    t, r = float(W["top"][-1]), float(W["r"][-1])
+    return [w, int(len(low) - 1 - W["b"][-1]), float(W["v"][-1]), t if t == t else None, int(W["x"][-1]), round(r * 100) if r == r else None, int(len(low) - 1 - W["xi"][-1]) if W["x"][-1] else None]
+
+
+def marks(pts: list) -> list:
+    """チャートの山谷に書く波の番号（Liquidity Pools のラベルと同じ見え方）。pts と同じ並びで、番号 か None。
+    押しの谷の番号は、もっと下の谷ができたら新しい方へ移る。高値を切り上げるまでは仮なので、マイナス1してから符号を反転して返す（(2?)→-3、(0?)→-1）"""
+    out, tent = [], None
+    for _, z, _, w in number(pts):
+        if z == 1:
+            if w is not None and tent is not None:
+                out[tent] = -out[tent] - 1      # 高値を切り上げた → 直前の谷の番号が決まる
+                tent = None
+            out.append(w)
+        elif w is None:
+            out.append(None)
+        else:
+            if tent is not None:
+                out[tent] = None
+            tent = len(out)
+            out.append(-w - 1)
+    return out
