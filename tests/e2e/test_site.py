@@ -1291,12 +1291,13 @@ def test_filter_active_row(page, base_url):
 
 # ───────────── v185：VCS 80以上・縮みのあとの上抜け ─────────────
 def test_vcs_filter_and_breakout_tag(page, base_url):
-    _recommend(page, base_url, "jp", [{"vcs10": 85, "vcs": 80, "vb": None}, {"vcs10": 75, "vcs": 40, "vb": [0, 75]}, {"vcs10": 90, "vcs": 30, "vb": [3, 90]}, {"vcs10": 45, "vcs": 40, "vb": None}])
+    # v193：絞り込みは今日の値で見る（直近10日の最大で見ていたため、今日は80未満の銘柄が並んでいた）
+    _recommend(page, base_url, "jp", [{"vcs10": 85, "vcs": 80, "vb": None}, {"vcs10": 75, "vcs": 40, "vb": [0, 75]}, {"vcs10": 90, "vcs": 30, "vb": [3, 90]}, {"vcs10": 72, "vcs": 72, "vb": None}])
     page.locator('.chip[data-j="pos"]').click()
     page.locator("#fbtn").click()
-    for v, want in (("g70", ["T0", "T1", "T2"]), ("g80", ["T0", "T2"]), ("br0", ["T1"]), ("br5", ["T1", "T2"])):
+    for v, want in (("g40", ["T0", "T1", "T3"]), ("g70", ["T0", "T3"]), ("g80", ["T0"]), ("l40", ["T2"]), ("br0", ["T1"]), ("br5", ["T1", "T2"])):
         page.locator("#vcf").select_option(v)
-        assert sorted(_codes(page)) == want
+        assert sorted(_codes(page)) == want, v
     t = page.locator("#vcf option").all_inner_texts()
     assert [x for x in t if "有利" in x] == ["縮んだあと今日上に抜けた・上昇中（検証で有利）"]
     tag = page.locator("#body .ipt")
@@ -1307,6 +1308,81 @@ def test_vcs_filter_and_breakout_tag(page, base_url):
     _board(page, base_url, "us")
     v = page.evaluate("() => [...vcf.options].map(o => o.value)")
     assert "g80" in v and "br0" not in v and not [x for x in page.evaluate("() => [...vcf.options].map(o => o.text)") if "有利" in x]
+
+
+# ───────────── v193：絞り込みの点検 ─────────────
+def _between(n, a, b):
+    return n is not None and a <= n <= b
+
+
+def _num(k, lo=None, hi=None):
+    return lambda r: r.get(k) is not None and (lo is None or r[k] >= lo) and (hi is None or r[k] < hi)
+
+
+def _mg(f):
+    return lambda r: bool(r.get("mg")) and f(999 if r["mg"].get("r") is None else r["mg"]["r"])
+
+
+# 画面の式とは別に書いた答え。条件名に書いてあるとおりに、データをそのまま読む
+FILTERS = {
+    "rsf": {"95": _num("rs", 95), "90": _num("rs", 90), "80": _num("rs", 80), "l80": _num("rs", None, 80)},
+    "adf": {"l8": _num("adr", None, 8), "2_5": _num("adr", 2, 5), "2_3": _num("adr", 2, 3), "3_8": _num("adr", 3, 8), "g5": _num("adr", 5)},
+    "atf": {"l10": _num("atrx", None, 10), "l2": _num("atrx", None, 2), "7_10": _num("atrx", 7, 10), "g2": _num("atrx", 2), "l4": _num("atrx", None, 4), "4_7": _num("atrx", 4, 7), "g7": _num("atrx", 7)},
+    "dvf": {"l15": _num("d25", None, 15), "l10": _num("d25", None, 10), "g15": _num("d25", 15), "g10": _num("d25", 10), "l50": _num("d25", None, 50)},
+    "vcf": {"g40": _num("vcs", 40), "g60": _num("vcs", 60), "g70": _num("vcs", 70), "g80": _num("vcs", 80), "l40": _num("vcs", None, 40),
+            "br0": lambda r: bool(r.get("vb")) and r["vb"][0] == 0, "br5": lambda r: bool(r.get("vb")) and r["vb"][0] <= 5},
+    "wsf": {"2": lambda r: r["wStage"] == 2, "12": lambda r: r["wStage"] in (1, 2), "n2": lambda r: r["wStage"] != 2, "1": lambda r: r["wStage"] == 1, "3": lambda r: r["wStage"] == 3, "4": lambda r: r["wStage"] == 4},
+    "mpf": {"u13": lambda r: _between(r["mpA"], 1, 3), "u46": lambda r: _between(r["mpA"], 4, 6), "u712": lambda r: _between(r["mpA"], 7, 12), "u13p": _num("mpA", 13), "u": _num("mpA", 1), "d": lambda r: r["mpA"] == 0},
+    "mcf": {"u13": lambda r: r["mCloud"] == 2 and _between(r["mcN"], 1, 3), "u46": lambda r: r["mCloud"] == 2 and _between(r["mcN"], 4, 6), "u7": lambda r: r["mCloud"] == 2 and _between(r["mcN"], 7, 9999),
+            "u": lambda r: r["mCloud"] == 2, "m": lambda r: r["mCloud"] == 1, "d": lambda r: r["mCloud"] == 0},
+    "htf": {"n": lambda r: not (r.get("ht") or 0) > 0 and not r.get("jf"), "2": lambda r: r.get("ht") == 2, "12": lambda r: r.get("ht") in (1, 2), "jx": lambda r: bool(r.get("jf"))},
+    "mgf": {"l1": _mg(lambda x: x < 1), "1_3": _mg(lambda x: 1 <= x < 3), "3_10": _mg(lambda x: 3 <= x < 10), "g10": _mg(lambda x: x >= 10), "bwd": lambda r: bool(r.get("mg")) and (r["mg"].get("bw") or 0) < 0},
+}
+
+
+@pytest.mark.parametrize("market", ["jp", "us"])
+def test_every_number_filter_matches_data(page, base_url, market):
+    """数字の絞り込みを全部1つずつ選び、本物のデータから別に数えた銘柄と同じか確かめる"""
+    _board(page, base_url, market)
+    rows = page.evaluate("() => data.rows")
+    seen = page.evaluate("""ids => { const o = {}; for (const id of ids) { const e = document.getElementById(id); o[id] = {}; for (const v of [...e.options].map(x => x.value).filter(Boolean)) { e.value = v; sel = 'all'; render(); o[id][v] = [...ROWS.keys()].map(String); } e.value = ''; } render(); return o; }""", list(FILTERS))
+    for fid, opts in seen.items():
+        for v, got in opts.items():
+            assert set(got) == {str(r["code"]) for r in rows if FILTERS[fid][v](r)}, f"{fid} {v}"
+
+
+def test_filter_shows_its_column_and_hidden_rows(page, base_url):
+    # 使っている絞り込みの数字の列を出す。判定で隠れている銘柄の数を知らせ、押すと出す
+    rows = [{"vcs": 85, "vcs10": 90, "judge": 0}, {"vcs": 95, "vcs10": 95, "judge": 0}, {"vcs": 10, "vcs10": 88, "judge": 4}]
+    _recommend(page, base_url, "jp", rows)
+    page.locator('.chip[data-j="pos"]').click()
+    heads = lambda: page.evaluate("() => [...document.querySelectorAll('#head th')].map(t => t.dataset.k)")   # noqa: E731
+    assert "vcs" not in heads()
+    page.locator("#fbtn").click()
+    page.locator("#vcf").select_option("g80")
+    h = heads()
+    assert h[h.index("atrx") + 1] == "vcs"
+    assert page.locator("#body .empty").count() == 1 and "2銘柄あります" in page.locator("#body .shall").inner_text()
+    assert "見送りなども入れる（2銘柄）" in page.locator("#fact").inner_text()
+    page.locator("#body .shall").click()
+    assert sorted(_codes(page)) == ["T0", "T1"] and page.locator("#fact .fal").count() == 0
+    page.locator('#head th[data-k="vcs"]').click()
+    assert _codes(page) == ["T1", "T0"]
+    page.locator("#fact .fcl").click()
+    assert "vcs" not in heads()
+    page.locator('.chip[data-j="pos"]').click()   # 検索でも、見送りの銘柄があることを知らせる
+    page.fill("#q", "T1")
+    page.locator("#body .shall").click()
+    assert _codes(page) == ["T1"]
+
+
+def test_empty_message_is_visible_on_phone(browser_phone, base_url):
+    pg = browser_phone(375)
+    _board(pg, base_url, "us")
+    pg.fill("#q", "zzzzzz")
+    pg.wait_for_selector("#body .empty > div")
+    b = pg.locator("#body .empty > div").bounding_box()
+    assert b["x"] >= 0 and b["x"] + b["width"] <= 375
 
 
 # ───────────── v183：IPO と IPO base ─────────────
