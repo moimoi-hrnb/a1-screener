@@ -147,6 +147,7 @@ def main():
                     L.append(f"| {n} | " + " | ".join(st(z[z["y"].between(a, b)], k) for _, a, b in PER) + " |")
                 L.append("")
         T = pd.concat(ar, ignore_index=True)
+        T["ret"] = T["ret"].astype(float) * 100   # 割合 → ％
         T["ym"] = T["date"].dt.to_period("M")
         T["y"] = T["date"].dt.year
         T["x"] = T["ret"] - T.groupby("ym")["ret"].transform("mean")
