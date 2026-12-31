@@ -35,7 +35,7 @@ G = {}
 MT = ["IM", "HU", "HD", "LU", "LD", "NR", "CF", "P5", "P10", "EM", "U3", "D3"]
 NM = {"IM": "今の手順（翌日の寄り）", "HU": "高値ゾーンの上限", "HD": "高値ゾーンの下限", "LU": "安値ゾーンの上限", "LD": "安値ゾーンの下限", "NR": "すぐ下のゾーンの端（4本のどれか）", "CF": "上限で反発を確かめて翌日",
       "P5": "比べ：終値から−5%", "P10": "比べ：終値から−10%", "EM": "比べ：21日EMA", "U3": "比べ：上限を3%上にずらす", "D3": "比べ：上限を3%下にずらす"}
-CO = ["m", "t", "d", "c", "ep", "x", "ret", "retz", "xs", "vm", "hl", "mo", "up", "dist"]
+CO = ["m", "t", "d", "c", "ep", "x", "ret", "retz", "xs", "vm", "hl", "mo", "up", "dist", "ax", "vr", "mc"]
 
 
 def one(i):
@@ -52,6 +52,7 @@ def one(i):
         print("fail", i, e, file=sys.stderr)
         return []
     j, stg, up = z["judge"].to_numpy(), z["stage"].to_numpy(), z["up"].to_numpy()
+    ax, vr = z["atrx"].to_numpy(float), z["vol"].to_numpy(float)
     sig = [t for t in np.where((j == 4) & (np.r_[0, j[:-1]] != 4))[0] if t + 1 < n and G["ix"][pos[t]].year >= G["y0"] and G["el"][pos[t], i]]
     if not sig:
         return []
@@ -99,7 +100,7 @@ def one(i):
         q = min(n - 1, k + 59)
         ub = G["U"][pos[k]]
         xs = (c[q] / e - 1) * 100 - ub if k + 59 < n or ended else np.nan
-        out.append((m, int(pos[t]), int(pos[k]), i, float(e), int(pos[a[0]]), (a[1] / e - 1 - COST) * 100, (b[1] / e - 1 - COST) * 100, xs, float(vc[max(0, t - 20):k].max()), float(hl[k - 1]), float(mo[k]), float(up[t]), float(c[t] / Hu[t] - 1) * 100))
+        out.append((m, int(pos[t]), int(pos[k]), i, float(e), int(pos[a[0]]), (a[1] / e - 1 - COST) * 100, (b[1] / e - 1 - COST) * 100, xs, float(vc[max(0, t - 20):k].max()), float(hl[k - 1]), float(mo[k]), float(up[t]), float(c[t] / Hu[t] - 1) * 100, float(ax[t]), float(vr[t]), float(G["mc"][pos[t], i]) if G.get("mc") is not None else np.nan))
 
     for t in sig:
         add("IM", t, t + 1, o[t + 1], False)
@@ -132,13 +133,13 @@ def one(i):
     return out
 
 
-def setup(W, ix, el, jp, y0):
+def setup(W, ix, el, jp, y0, mc=None):
     """W：O・H・L・C・Vo の表。U：その日の寄りから60営業日後までの、対象銘柄の平均（％）"""
     from research_cloud import dl
     cl = W["C"].ffill()
     f = ((cl.shift(-59) / W["O"] - 1) * 100).where(el.shift(1, fill_value=False))
     f = f.where(f < 400)
-    G.update(W={k: W[k].to_numpy(float) for k in ("O", "H", "L", "C", "Vo")}, ix=ix, el=el.to_numpy(), jp=jp, y0=y0, U=f.mean(axis=1).to_numpy(), cl=cl.to_numpy(float))
+    G.update(mc=mc, W={k: W[k].to_numpy(float) for k in ("O", "H", "L", "C", "Vo")}, ix=ix, el=el.to_numpy(), jp=jp, y0=y0, U=f.mean(axis=1).to_numpy(), cl=cl.to_numpy(float))
     G["vix"] = dl(["^VIX"])["^VIX"]["close"]
     if jp:
         G["idx"], G["spy"] = dl(["1306.T"])["1306.T"], None
@@ -200,6 +201,12 @@ def port(L, D, per, runs=40, slots=10):
         V.append((f"押し目だけ：{NM[m]}", D["m"] == m))
     V += [("押し目だけ：上限・縮み80以上", (D["m"] == "HU") & f8), ("押し目だけ：上限・そろったもの", (D["m"] == "HU") & full(D)), ("押し目だけ：すぐ下の端・縮み80以上", (D["m"] == "NR") & f8),
           ("今の手順＋押し目も買う（上限）", im | (D["m"] == "HU")), ("今の手順＋押し目も買う（上限・縮み80以上）", im | ((D["m"] == "HU") & f8)), ("今の手順＋押し目も買う（すぐ下の端・縮み80以上）", im | ((D["m"] == "NR") & f8))]
+    sim(L, D, per, [(n, q, None) for n, q in V], "10銘柄の運用", runs, slots)
+
+
+def sim(L, D, per, V, title, runs=40, slots=10):
+    """V：(名前, 使う行, 並べ方)。並べ方 None＝上げ%の大きい順／"rand"＝でたらめ／"low"＝上げ%の小さい順／列（True を先に、その中は上げ%の大きい順）"""
+    cl, ix = G["cl"], G["ix"]
     rng = np.random.default_rng(11)
     key = pd.factorize(D["t"].to_numpy(np.int64) * 100000 + D["c"].to_numpy(np.int64))[0]
     K = [rng.random(key.max() + 1) >= .25 for _ in range(runs)]
@@ -207,14 +214,18 @@ def port(L, D, per, runs=40, slots=10):
     y = ix.year.to_numpy()
     a0 = int(np.argmax(y >= per[0][1]))
     res = {}
-    for name, q in V:
+    yr = {}
+    up0 = np.nan_to_num(A_["up"])
+    for name, q, od in V:
         by = {}
         for r in np.where(q.to_numpy())[0]:
             by.setdefault(int(A_["d"][r]), []).append(int(r))
-        for v in by.values():
-            v.sort(key=lambda r: -np.nan_to_num(A_["up"][r]))
-        M, use = [], []
+        M, use, Y = [], [], []
+        rg = np.random.default_rng(5)
         for keep in K:
+            w0 = rg.random(len(D)) if isinstance(od, str) and od == "rand" else up0 if isinstance(od, str) else -up0 if od is None else -up0 - 1e6 * np.asarray(od, float)
+            for v in by.values():
+                v.sort(key=lambda r: w0[r])
             cash, held, cv = 1.0, [], np.ones(len(ix))
             nh = 0
             for di in range(a0, len(ix)):
@@ -245,17 +256,64 @@ def port(L, D, per, runs=40, slots=10):
                 e = cv[a0:][(y[a0:] >= a) & (y[a0:] <= b)]
                 w.append(((e[-1] / e[0]) ** (245 / len(e)) * 100 - 100, (e / np.maximum.accumulate(e) - 1).min() * 100))
             M.append(w)
+            Y.append([cv[y == a][-1] / cv[y < a][-1] * 100 - 100 if (y < a).any() else cv[y == a][-1] * 100 - 100 for a in range(per[0][1], 2027)])
             use.append(nh / (len(ix) - a0) / slots)
         res[name] = (np.array(M), np.mean(use) * 100)
+        yr[name] = np.mean(Y, axis=0)
     b = res["今の手順"][0]
-    L += ["### 10銘柄の運用（年率％／最大の落ち込み％。かっこは今の手順との年率の差±標準誤差）", "", "| 買い方 | " + " | ".join(p[0] for p in per) + " | 資金が働く割合 |", "|---|" + "---|" * (len(per) + 1)]
+    L += [f"### {title}（年率％／最大の落ち込み％。かっこは今の手順との年率の差±標準誤差）", "", "| 買い方 | " + " | ".join(p[0] for p in per) + " | 資金が働く割合 | 今の手順に勝った年 |", "|---|" + "---|" * (len(per) + 2)]
     for name, (M, u) in res.items():
         c = []
         for k in range(len(per)):
             e = M[:, k, 0] - b[:, k, 0]
             c.append(f"{M[:, k, 0].mean():.1f}／{M[:, k, 1].mean():.0f}" + ("" if name == "今の手順" else f"（{e.mean():+.1f}±{e.std(ddof=1) / runs ** .5:.1f}）"))
-        L.append(f"| {name} | " + " | ".join(c) + f" | {u:.0f}% |")
+        L.append(f"| {name} | " + " | ".join(c) + f" | {u:.0f}% | {(yr[name] > yr['今の手順']).sum()}／{len(yr[name])} |")
     L.append("")
+
+
+def dif(q, f, r="xs"):
+    """f が真の回と偽の回の、平均の差と t（日ごとの合計で Newey–West。同じ日どうしの似た動きも数える）"""
+    k = q[r].notna()
+    q, f = q[k], f[k].to_numpy(bool)
+    if f.sum() < 60 or (~f).sum() < 60:
+        return "—"
+    v = q[r].to_numpy(float)
+    a, b = v[f].mean(), v[~f].mean()
+    e = np.where(f, (v - a) / f.sum(), -(v - b) / (~f).sum())
+    d = q["d"].to_numpy(int)
+    u = np.bincount(d - d.min(), weights=e)
+    s2 = (u * u).sum() + 2 * sum((1 - h / 61) * (u[h:] * u[:-h]).sum() for h in range(1, min(61, len(u))))
+    return f"{a - b:+.2f}（t{(a - b) / max(s2, 1e-12) ** .5:+.1f}）"
+
+
+def follow(L, D, per):
+    """追試：待たずに買うとき、縮み・安値切り上げ・月足で選ぶのは本物か（①の1回目の結果を見たあとに足した。境目・並べ方・年ごと・規模で崩れないかを見る）"""
+    im = D[D["m"] == "IM"]
+    P = lambda q, a, b: q[q["y"].between(a, b)]  # noqa: E731
+    two = (im["hl"] == 1) & (im["mo"] == 1)
+    base = [("縮み80以上", im["vm"] >= 80), ("安値切り上げ", im["hl"] == 1), ("月足が上向き", im["mo"] == 1), ("安値切り上げ＋月足", two)]
+    base += [(f"縮み{v}以上＋安値切り上げ＋月足", two & (im["vm"] >= v)) for v in (60, 70, 75, 80, 85, 90)]
+    big = im["mc"] >= 1e11
+    calm = (im["ax"] < 10) & (im["up"] < 10) & (im["vr"] < 5)
+    L += ["### 追試：待たずに買うときの選び方（満たす回 − 満たさない回。対象銘柄の平均との差で比べる、かっこ内は t）", "", "| 条件 | 件数 | " + " | ".join(p[0] for p in per) + " |", "|---|---|" + "---|" * len(per)]
+    for n, f in base:
+        L.append(f"| {n} | {int(f.sum()):,} | " + " | ".join(dif(P(im, a, b), P(f.to_frame("f").assign(y=im["y"]), a, b)["f"]) for _, a, b in per) + " |")
+    for n, k in (("時価総額1,000億円以上の中で", big), ("時価総額1,000億円未満の中で", im["mc"] < 1e11), ("おすすめの除外（ATR倍10・当日10%・出来高5倍）のあとで", calm)):
+        q = im[k]
+        f = full(q)
+        L.append(f"| {n}・3つともそろう | {int(f.sum()):,} | " + " | ".join(dif(P(q, a, b), f[q["y"].between(a, b)]) for _, a, b in per) + " |")
+    f = full(im)
+    L += ["", "年ごと（損益％、3つともそろう ／ それ以外。件数はそろった回）", "", "| 年 | そろう | それ以外 | 件数 |", "|---|---|---|---|"]
+    for a in range(per[0][1], 2027):
+        k = im["y"] == a
+        if (k & f).sum():
+            L.append(f"| {a} | {im['ret'][k & f].mean():+.1f} | {im['ret'][k & ~f].mean():+.1f} | {int((k & f).sum())} |")
+    L.append("")
+    i = D["m"] == "IM"
+    g = full(D)
+    c2 = (D["ax"] < 10) & (D["up"] < 10) & (D["vr"] < 5)
+    sim(L, D, per, [("今の手順", i, None), ("でたらめの順", i, "rand"), ("上げ%の小さい順", i, "low"), ("縮み80以上を先に", i, D["vm"] >= 80), ("3つともそろうものを先に", i, g), ("おすすめの除外をして、でたらめの順", i & c2, "rand"),
+                    ("おすすめの除外をして、3つともそろうものを先に", i & c2, g), ("3つともそろうものだけ", i & g, None), ("3つともそろうものだけ・でたらめの順", i & g, "rand"), ("同じ数だけでたらめに選ぶ", i & (np.random.default_rng(3).random(len(D)) < g[i].mean()), "rand")], "追試：10銘柄の運用。買う順番を替える")
 
 
 def report(L, D, per):
@@ -286,6 +344,7 @@ def report(L, D, per):
         L.append(f"| {NM[m]} | " + " | ".join(st(q[q["y"].between(a, b)], "retz") for _, a, b in per) + " |")
     L.append("")
     port(L, D, per)
+    follow(L, D, per)
 
 
 def main():
@@ -293,7 +352,7 @@ def main():
     J.HZ = (60,)
     J.panel()
     W = J.G["W"]
-    D = setup(W, J.G["ix"], (W["Va"].fillna(0).rolling(20).mean() >= 1e8) & J.G["li"], True, 2018)
+    D = setup(W, J.G["ix"], (W["Va"].fillna(0).rolling(20).mean() >= 1e8) & J.G["li"], True, 2018, np.asarray(J.G["mc"], float))
     J.G.clear()
     L += [f"## ① 日本株・上場廃止を含む全銘柄（J-Quants、{W['C'].shape[1]:,}銘柄）", ""]
     report(L, D, [("全期間", 2018, 2026), ("2018–21", 2018, 2021), ("2022–26", 2022, 2026), ("2024–26", 2024, 2026)])
