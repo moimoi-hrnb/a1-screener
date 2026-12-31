@@ -1,12 +1,13 @@
 name: calc
 # 判定の式（src/a1calc.py）、恐怖指数の日付（src/fg.py）、サインの選び方（src/research_signs.py）、小型の見送り（src/signals.py）のテスト（tests/calc）。作り物の相場だけを使い、ネットの株価もサイトのデータも使わない。
 # 失敗したら「判定が変わった」か「式が壊れた」。見分け方は tests/calc/test_a1calc.py の先頭。
+# src のどれを変えても動かす（波 hl.py・VCS vcsb.py・IPO ipo.py などもこのテストが見ている）
 on:
   pull_request:
-    paths: ["src/a1calc.py", "src/fg.py", "src/research_signs.py", "src/signals.py", "tests/calc/**", "requirements.txt", ".github/workflows/calc.yml"]
+    paths: ["src/**", "tests/calc/**", "requirements.txt", ".github/workflows/calc.yml"]
   push:
     branches: [main]
-    paths: ["src/a1calc.py", "src/fg.py", "src/research_signs.py", "src/signals.py", "tests/calc/**", "requirements.txt", ".github/workflows/calc.yml"]
+    paths: ["src/**", "tests/calc/**", "requirements.txt", ".github/workflows/calc.yml"]
   workflow_dispatch:
 permissions:
   contents: read
