@@ -54,6 +54,12 @@ def swing_points(df: pd.DataFrame, L: int = 5) -> list:
     return out
 
 
+def tail(pts: list, total: int, n: int) -> list:
+    """直近 n 本のチャートに入る山谷だけを、チャートの中の番号に直す（v195：上場から n 本に満たない銘柄で、印が右へずれていた）"""
+    b = max(0, total - n)
+    return [(i - b, *x) for i, *x in pts if i >= b]
+
+
 def series(pts: list, low: np.ndarray):
     """足ごとの (向き 1=HL/-1=LL/0=まだ無い, 続いた回数, 谷の足の番号, 割ったか)。その足までに分かっていたことだけを使う"""
     n = len(low)

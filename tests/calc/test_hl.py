@@ -39,6 +39,12 @@ def test_broken_low():
     assert now(d)[0] == 1 and now(d)[4] == 1            # 新しい谷が決まる前に、前の谷を割った
 
 
+def test_chart_position_of_a_new_listing():
+    pts = [(3, -1, 9.0, 0, 0), (8, 1, 12.0, 0, 0)]
+    assert H.tail(pts, 10, 250) == pts                    # 250本に満たなければ、そのまま
+    assert H.tail(pts, 255, 250) == [(3, 1, 12.0, 0, 0)]  # 250本を超えた分だけ前へ
+
+
 def test_known_only_after_five_bars():
     d = path(120, 100, 130, 110, 140)
     lo = d["low"].to_numpy(float)
