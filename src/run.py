@@ -464,8 +464,7 @@ def chart_data(df: pd.DataFrame, is_jp: bool, n: int = 250, nw: int = 104, nm: i
     except Exception as e:  # noqa: BLE001
         print("vcs chart failed", e, file=sys.stderr)
     try:   # v129：Liquidity Pools（TradingView の自作インジケータ）の山谷。左右5本のピボット（高値・安値）と HH/LH/HL/LL
-        base_ = len(df) - n
-        out["pv"] = [[i - base_, k, round(v, nd), m, dg] for i, k, v, m, dg in swing_points(df) if i >= base_]
+        out["pv"] = [[i, k, round(v, nd), m, dg] for i, k, v, m, dg in HL.tail(swing_points(df), len(df), n)]
     except Exception as e:  # noqa: BLE001
         print("swing chart failed", e, file=sys.stderr)
     try:   # v129：移動平均乖離率（daisuke_gewinn「Moving average deviation rate」。TradingView のスイングのレイアウトと同じ 21日・2σ）

@@ -1326,7 +1326,7 @@ def _mg(f):
 # 画面の式とは別に書いた答え。条件名に書いてあるとおりに、データをそのまま読む
 FILTERS = {
     "rsf": {"95": _num("rs", 95), "90": _num("rs", 90), "80": _num("rs", 80), "l80": _num("rs", None, 80)},
-    "adf": {"l8": _num("adr", None, 8), "2_5": _num("adr", 2, 5), "2_3": _num("adr", 2, 3), "3_8": _num("adr", 3, 8), "g5": _num("adr", 5)},
+    "adf": {"g0.6": _num("adr", 0.6), "l8": _num("adr", None, 8), "2_5": _num("adr", 2, 5), "2_3": _num("adr", 2, 3), "3_8": _num("adr", 3, 8), "g5": _num("adr", 5)},
     "atf": {"l10": _num("atrx", None, 10), "l2": _num("atrx", None, 2), "7_10": _num("atrx", 7, 10), "g2": _num("atrx", 2), "l4": _num("atrx", None, 4), "4_7": _num("atrx", 4, 7), "g7": _num("atrx", 7)},
     "dvf": {"l15": _num("d25", None, 15), "l10": _num("d25", None, 10), "g15": _num("d25", 15), "g10": _num("d25", 10), "l50": _num("d25", None, 50)},
     "vcf": {"g40": _num("vcs", 40), "g60": _num("vcs", 60), "g70": _num("vcs", 70), "g80": _num("vcs", 80), "l40": _num("vcs", None, 40),
