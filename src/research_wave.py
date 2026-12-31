@@ -6,6 +6,7 @@
 - 重ね：上昇トレンド・VCS 今日80以上・押しの深さ・週足の波・第4波の谷が第1波の高値より上か（エリオットの決まり）
 - 全銘柄：売買代金の20日平均が日本1億円・米国1,000万ドル以上の日。翌日の寄りで買い、20・60営業日後の引けまで。差＝同じ日の対象銘柄の平均との差（％）。t は日ごとの合計で Newey–West。今も上場している銘柄だけなので、強い条件は甘く出る
 - ③ 損切りつき：②の入り口で、起点の谷を割ったら損切り、60営業日で手じまい（費用0.2%）。1回の損益（％）と、損切り幅を1とした倍数（幅が1%未満は1%とみなす）
+  追試（1回目の結果で、日本株の第3波の上抜けがいちばん大きく見えたあとに足した）：損切りつきの損益の差に t を付ける。同じ日の市場の動きを除くため、同じ日の対象銘柄の60営業日の平均を引いてから比べる。押しの深さ・損切り幅で分けても残るかも見る
 - ④ A1 の買う候補：research/ext_trades.json（今の売り方の損益。％）。差＝同じ月の合図の平均との差
 - 「いちばん良い」と書く決まり：第3波とほかの上げの波（第1・第5・第7以降）の差が、全期間と 2020–26 のどちらでもプラスで、どちらも t≥2
 出力：research/wave_eval.md
@@ -203,6 +204,29 @@ def main():
                 for s, g in (("", None), ("・上昇トレンド", 1)):
                     z = D[(D[k] == 1) & fn(D) & (True if g is None else D["up"] == 1)]
                     L.append(f"| {en}：{nm}{s} | " + " | ".join(ss(c) for c in cut(z)) + " |")
+        L.append("")
+        # 追試：損切りつきの差
+        D["sx"] = D["st"] - D.groupby("date")["f60"].transform("mean")
+
+        def ds(z1, z2, k="sx"):
+            z1, z2 = z1[z1[k].notna()], z2[z2[k].notna()]
+            if min(len(z1), len(z2)) < 100:
+                return "—"
+            a, b = z1[k].to_numpy(float), z2[k].to_numpy(float)
+            e = np.bincount(z1["d"], weights=(a - a.mean()) / len(a), minlength=len(days)) - np.bincount(z2["d"], weights=(b - b.mean()) / len(b), minlength=len(days))
+            return f"{a.mean() - b.mean():+.2f}（t{(a.mean() - b.mean()) / max(nw(e, 60), 1e-12) ** .5:+.1f}）"
+        L += ["**③の追試：損切りつきの損益の差（第3波 − ほかの波。同じ日の市場の平均を引いたもの）**"] + hd
+        for en, k in EN:
+            for s, U in (("", True), ("・上昇トレンド", D["up"] == 1), ("・上昇トレンドでない", D["up"] == 0)):
+                Z = D[(D[k] == 1) & U]
+                for nm, fn in (UPW[0], UPW[2], UPW[3], ("ほかの上げの波すべて", lambda z: (z["w"] != 3) & (z["w"] % 2 == 1))):
+                    if k == "e2" and nm == "第1波":
+                        continue
+                    L.append(f"| {en}{s}：第3波−{nm} | " + " | ".join(ds(a, b) for a, b in zip(cut(Z[Z["w"] == 3]), cut(Z[fn(Z)]))) + " |")
+        Z = D[(D["e2"] == 1) & (D["up"] == 1)]
+        for nm, fn in (("押し38%未満", lambda z: z["r"] < .382), ("押し38〜62%", lambda z: z["r"].between(.382, .618)), ("押し62%超", lambda z: z["r"] > .618)):
+            q = Z[fn(Z)]
+            L.append(f"| 前の高値を超えた日・上昇トレンド・{nm}：第3波−第5波以降 | " + " | ".join(ds(a, b) for a, b in zip(cut(q[q["w"] == 3]), cut(q[q["w"] >= 5]))) + " |")
         L.append("")
         T = pd.concat(ar, ignore_index=True)
         T["ret"] = T["ret"].astype(float) * 100
