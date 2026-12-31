@@ -21,7 +21,9 @@ import yfinance as yf
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import a1calc as A  # noqa: E402
+import asa as ASA  # noqa: E402
 import b24 as B24  # noqa: E402
+import crash as CRASH  # noqa: E402
 import ipo as IPO  # noqa: E402
 import mompb as MPB  # noqa: E402
 import vcsb as VCSB  # noqa: E402
@@ -1270,6 +1272,8 @@ def main(mkt: str) -> None:
                 rec["v20"] = v20
             # v150：判定のメモのサイン（research_signs と同じ定義）
             rec["h52"] = round(float(c_.iloc[-1] / c_.iloc[-252:].max()), 3) if len(c_) >= 120 else None
+            if is_jp and len(c_) >= 63:
+                rec["lo63"] = float(c_.iloc[-1] / c_.iloc[-63:].min())   # v192：朝の型 D 用（下の ASA.tag で使ったら消す）
             if len(c_) >= 150:
                 m50_, m200_ = float(c_.iloc[-50:].mean()), float(c_.iloc[-200:].mean())
                 rec["tmpl"], rec["u200"] = int(c_.iloc[-1] > m50_ > m200_), int(c_.iloc[-1] > m200_)
@@ -1444,6 +1448,24 @@ def main(mkt: str) -> None:
         for r in rs:
             m = smap.get(r.get("sector") or "")
             r["secR3"], r["secR1"] = (m["k3"], m["k1"]) if m else (None, None)
+    crash = None
+    if is_jp:   # v192：朝の型（src/asa.py。候補出し用で、有利とは確かめられていない）と、相場全体の急落（src/crash.py）
+        try:
+            ic_ = idx["close"][idx.index <= last_day].astype(float)
+            print("asa types:", ASA.tag(rows, float(ic_.iloc[-1] / ic_.iloc[-2] - 1) * 100))
+            k_ = {str(r["code"]): r["asa"] for r in rows if r.get("asa")}
+            for r in rows2:
+                if str(r["code"]) in k_:
+                    r["asa"] = k_[str(r["code"])]
+        except Exception as e:  # noqa: BLE001
+            print("asa failed", e, file=sys.stderr)
+        for r in rows:
+            r.pop("lo63", None)
+        try:
+            if idx2 is not None:
+                crash = CRASH.today(idx2)
+        except Exception as e:  # noqa: BLE001
+            print("crash failed", e, file=sys.stderr)
     themes, tk = [], {}
     try:  # v71：テーマの強さ（テーマランキング、行にテーマ名）
         fn = os.path.join(CACHE, f"themes_{mkt}.json")
@@ -1504,6 +1526,7 @@ def main(mkt: str) -> None:
         "counts": {str(j): sum(1 for x in rows if x["judge"] == j) for j in range(6)},
         "marketInfo": mkt_info,
         "breadth": BREADTH.get(mkt),
+        **({"crash": crash} if crash else {}),
         "days": recent_days(mkt, last_day),
         "sectors": sectors,
         "themes": themes,

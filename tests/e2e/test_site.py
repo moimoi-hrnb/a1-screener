@@ -1752,3 +1752,67 @@ def test_short_position_caution_needs_password(page, base_url):
     assert "3社分" in q["tip"] and "undefined" not in q["tip"] and "NaN" not in q["tip"]
     assert q["opts"] == 3 and set(q["only"]) == {q["want"]} and not q["ex"]
     assert q["after"] == 0 and q["lock"] == 1
+
+# ───────────── v192：朝の型・上がりすぎ・相場全体の急落 ─────────────
+ASA_ROWS = [{"asa": "A", "tv": 20, "judge": 0}, {"asa": "BC", "tv": 300, "judge": 0}, {"asa": None, "tv": 900}, {"asa": "D", "tv": 50, "d25": 76}]
+
+
+@pytest.mark.parametrize("width", [1280, 390])
+def test_morning_types_chip(page, base_url, width):
+    """「朝の型」を押すと、型が付いた銘柄だけ。売買代金の大きい順。型で絞れ、有利とは書かず、色も付けない"""
+    page.set_viewport_size({"width": width, "height": 844})
+    _recommend(page, base_url, "jp", ASA_ROWS)
+    assert page.locator("#asabar").is_hidden() and page.locator("#asachip").inner_text() == "朝の型 3"
+    page.locator("#asachip").click()
+    assert _codes(page) == ["T1", "T3", "T0"]
+    assert page.locator("#asabar button").all_inner_texts() == ["すべて 3", "連想 1", "方向待ち 1", "節目 1", "投げ 1", "連れ安 0"]
+    assert all(not e.get_attribute("style") for e in page.locator("#body .ast").all())
+    page.locator('#asabar [data-as="B"]').click()
+    t = page.locator("#asabar").inner_text()
+    assert _codes(page) == ["T1"] and "有利とは確かめられていません" in t and "はっきり不利" in t and "見送る" in t
+    assert page.locator("#body .ast").inner_text() == "朝：方向待ち・節目"
+    assert page.evaluate("() => document.documentElement.scrollWidth <= innerWidth")
+    page.locator('.chip[data-j="pos"]').click()
+    assert page.locator("#asabar").is_hidden()
+
+
+def test_morning_types_filter_and_market(page, base_url):
+    """絞り込みでも選べて My setting に入る。米国株には出ない"""
+    _recommend(page, base_url, "jp", ASA_ROWS)
+    page.evaluate("() => { sel = 'all'; const e = document.getElementById('asf'); e.value = 'C'; render(); }")
+    assert _codes(page) == ["T1"]
+    assert page.evaluate("() => MYF.includes('asf') && myTake().v.asf") == "C"
+    page.evaluate("() => { document.getElementById('asf').value = 'any'; render(); }")
+    assert sorted(_codes(page)) == ["T0", "T1", "T3"]
+    page.evaluate("() => { document.getElementById('asf').value = ''; document.getElementById('dvf').value = 'l50'; render(); }")
+    assert sorted(_codes(page)) == ["T0", "T1", "T2"]
+    page.evaluate("() => { document.getElementById('dvf').value = ''; render(); }")
+    page.locator("#asachip").click()
+    page.get_by_role("button", name="米国株", exact=True).click()
+    page.wait_for_function("() => /S&P500/.test(document.querySelector('#status').innerText)", timeout=60_000)
+    assert page.locator("#asachip").count() == 0 and page.locator("#asabar").is_hidden() and page.locator("#crwarn").is_hidden()
+
+
+def test_overheated_caution(page, base_url):
+    _recommend(page, base_url, "jp", [{"d25": 76.2, "since": 3}, {"d25": 49.9}, {"d25": 80, "tv": 0.5}])
+    page.locator('.chip[data-j="pos"]').click()
+    m = page.locator("#body .hox")
+    assert m.count() == 1 and m.inner_text() == "上がりすぎ ＋76%" and "warn" in m.get_attribute("style")
+
+
+@pytest.mark.parametrize("d25,hit,last,text,cls", [
+    (-0.8, False, {"d": "2026-11-06", "n": 35, "r": 5.4}, "前回 11/6：35/60営業日目・+5.4%", ""), (-8.4, False, None, "もうすぐ", "near"),
+    (-12.0, True, {"d": "2026-12-30", "n": 0, "r": None}, "12勝4敗", "hit"), (-12.0, True, {"d": "2026-12-21", "n": 7, "r": 1.0}, "12/21 から続いている", "hit"),
+    (2.06, False, {"d": "2026-01-06", "n": 61, "r": 9.0}, "25日線から +2.1%", "")])
+def test_crash_notice(page, base_url, d25, hit, last, text, cls):
+    """相場全体の急落：ふだんは1行。近づくと「もうすぐ」、条件を満たした日だけ買いの知らせ"""
+    page.set_viewport_size({"width": 390, "height": 844})
+    _board(page, base_url)
+    page.evaluate("c => { data.crash = c; render(); }", {"date": "2026-12-30", "close": 57000, "d25": d25, "hit": hit, "need": 54321.4, **({"last": last} if last else {})})
+    w = page.locator("#crwarn")
+    t = w.inner_text()
+    assert w.is_visible() and text in t and (w.get_attribute("class") or "") == cls
+    assert ("54,321円以下" in t) == (not hit) and not re.search("NaN|null|undefined", t) and "61/60" not in t
+    assert page.evaluate("() => document.documentElement.scrollWidth <= innerWidth")
+    page.evaluate("() => { delete data.crash; render(); }")
+    assert w.is_hidden()
