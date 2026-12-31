@@ -1335,6 +1335,9 @@ FILTERS = {
     "mpf": {"u13": lambda r: _between(r["mpA"], 1, 3), "u46": lambda r: _between(r["mpA"], 4, 6), "u712": lambda r: _between(r["mpA"], 7, 12), "u13p": _num("mpA", 13), "u": _num("mpA", 1), "d": lambda r: r["mpA"] == 0,
             "o": lambda r: (r["mpA"] or 0) >= 1 or (r["mpB"] or 0) >= 1},
     "utf": {"1": lambda r: r.get("ut") == 1, "0": lambda r: r.get("ut") == 0},
+    "wvf": {**{k: (lambda r, n=int(k): bool(r.get("wv")) and r["wv"][0] == n) for k in "012345"}, "6": lambda r: bool(r.get("wv")) and r["wv"][0] in range(6, 200, 2), "7": lambda r: bool(r.get("wv")) and r["wv"][0] in range(7, 201, 2),
+            "3a": lambda r: bool(r.get("wv")) and r["wv"][0] == 3 and r["wv"][4] == 0, "3b": lambda r: bool(r.get("wv")) and r["wv"][0] == 3 and r["wv"][4] == 1,
+            "3c": lambda r: bool(r.get("wv")) and r["wv"][0] == 3 and r["wv"][4] == 1 and r["wv"][6] in range(6)},
     "hlf": {"u": lambda r: bool(r.get("hl")) and r["hl"][0] == 1 and r["hl"][4] == 0, "u2": lambda r: bool(r.get("hl")) and r["hl"][0] == 1 and r["hl"][4] == 0 and r["hl"][1] >= 2,
             "ua": lambda r: bool(r.get("hl")) and r["hl"][0] == 1, "d": lambda r: bool(r.get("hl")) and r["hl"][0] == -1},
     "mcf": {"u13": lambda r: r["mCloud"] == 2 and _between(r["mcN"], 1, 3), "u46": lambda r: r["mCloud"] == 2 and _between(r["mcN"], 4, 6), "u7": lambda r: r["mCloud"] == 2 and _between(r["mcN"], 7, 9999),
@@ -1406,6 +1409,30 @@ def test_higher_low_filter(page, base_url):
     assert _codes(page) == []
     page.locator("#utf").select_option("0")
     assert _codes(page) == ["T0"]
+
+
+def test_wave_filter(page, base_url):
+    # v196：第何波か。[第何波か, 起点の谷から何日目, 谷の安値, 前の高値, 超えたか, 押しの深さ%, 超えて何日目]
+    rows = [[1, 7, 90, None, 0, None, None], [2, 20, 90, 110, 0, None, None], [3, 6, 100, 110, 0, 50, None], [3, 12, 100, 110, 1, 40, 6], [4, 30, 100, 120, 0, None, None], [5, 8, 112, 120, 1, 30, 0], [8, 9, 90, 120, 0, None, None], [9, 9, 90, 120, 0, 20, None], [0, None, None, None, 0, None, None], None, [3, 12, 100, 110, 1, 40, 5]]
+    _recommend(page, base_url, "jp", [{"wv": w} for w in rows])
+    page.locator('.chip[data-j="pos"]').click()
+    page.locator("#fbtn").click()
+    want = {"1": [0], "2": [1], "3": [2, 3, 10], "3a": [2], "3b": [3, 10], "3c": [10], "4": [4], "5": [5], "6": [6], "7": [7], "0": [8]}
+    assert page.evaluate("() => [...document.querySelectorAll('#wvf option')].map(o => o.value).filter(Boolean).sort()") == sorted(want)
+    for v, w in want.items():
+        page.locator("#wvf").select_option(v)
+        assert sorted(_codes(page)) == sorted(f"T{i}" for i in w), v
+    page.locator("#wvf").select_option("3")
+    page.evaluate("() => { data.rows = data.rows.filter(r => r.code !== 'T10'); render(); }")
+    page.locator('#head th[data-k="wvS"]').click()
+    assert _codes(page) == ["T3", "T2"]
+    n = page.evaluate("() => [...document.querySelectorAll('#head th')].findIndex(t => t.dataset.k === 'wvS')")
+    cell = page.locator(f"#body td:nth-child({n + 1})")
+    assert [x.strip().replace("\n", "") for x in cell.all_inner_texts()] == ["第3波超え6日", "第3波"]
+    tip = cell.nth(1).locator("[title]").first.get_attribute("title")
+    assert "1回目の切り上げの谷 100" in tip and "前の高値 110" in tip and "まだ終値で超えていない" in tip and "50%" in tip
+    page.locator("#wvf").select_option("")
+    assert page.locator('#head th[data-k="wvS"]').count() == 0
 
 
 def test_signal_day_is_only_in_all_columns(page, base_url):

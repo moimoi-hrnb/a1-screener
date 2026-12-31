@@ -54,3 +54,55 @@ def test_known_only_after_five_bars():
     for t in range(20, len(d)):                          # 途中で切っても同じ（先を見ていない）
         q = now(d.iloc[:t + 1])
         assert (q[0] if q else 0) == k[t]
+
+
+# ── v196：波の番号（TradingView の Liquidity Pools のラベルと同じ） ──
+def arr(d):
+    return [d[k].to_numpy(float) for k in ("high", "low", "close")]
+
+
+def wave(d):
+    return H.waves(H.swing_points(d), *arr(d))
+
+
+def test_wave_numbers():
+    d = path(120, 100, 130, 115, 150, 135, 170, 150, 190, 140)
+    got = [(z, round(v), w) for _, z, v, w in H.number(H.swing_points(d))]
+    # (0) 100 → 130・115 は番号なし（高値を切り上げる前）→ (1) 150 → (2) 135 → (3) 170 → (4) 150 → (5) 190
+    assert got == [(-1, 100, 0), (1, 130, None), (-1, 115, None), (1, 150, 1), (-1, 135, 2), (1, 170, 3), (-1, 150, 4), (1, 190, 5)]
+    w = wave(d)["w"]
+    # 谷・山から5本後に、次の波になる
+    assert [int(w[i]) for i in (12, 13, 36, 37, 44, 45, 52, 53, 60, 61, 68, 69)] == [0, 1, 1, 2, 1, 3, 3, 4, 4, 5, 5, 6]
+    assert w[-1] == 0                                     # 140 は (4) の谷 150 を割った
+
+
+def test_wave_low_moves_down_while_pulling_back():
+    # 135 が (2) に見えたあと、前の高値を超えずに 120 まで下げた。起点 100 は守っている → まだ第2波
+    d = path(120, 100, 130, 115, 150, 135, 142, 125, 155)
+    r = wave(d)
+    assert int(r["w"][45]) == 3 and int(r["w"][54]) == 2
+    assert not r["x"][45]
+
+
+def test_wave_today_values():
+    d = path(120, 100, 130, 115, 150, 135, 160)
+    w, ago, low, top, over, dep, since = H.wave_today(H.swing_points(d), *arr(d))
+    assert (w, ago, over, dep, since) == (3, 8, 1, 30, 3) and abs(low - 134.9) < 1e-9 and abs(top - 150.1) < 1e-9
+    assert H.wave_today(H.swing_points(path(100, 130)), *arr(path(100, 130))) is None   # 谷がまだ無い
+
+
+def test_wave_marks_are_tentative_until_next_higher_high():
+    p = H.swing_points(path(120, 100, 130, 115, 150, 135, 145))
+    assert H.marks(p) == [0, None, None, 1, -3]            # (2?) は仮
+    p = H.swing_points(path(120, 100, 130, 115, 150, 135, 170, 160))
+    assert H.marks(p) == [0, None, None, 1, 2, 3]
+
+
+def test_wave_does_not_look_ahead():
+    rng = np.random.default_rng(3)
+    c = 100 * np.exp(np.cumsum(rng.normal(.0005, .02, 400)))
+    d = pd.DataFrame({"open": c, "high": c * 1.006, "low": c * .994, "close": c, "volume": 1e6})
+    f = wave(d)
+    for t in range(60, 400, 7):
+        g = wave(d.iloc[:t])
+        assert g["w"][-1] == f["w"][t - 1] and g["x"][-1] == f["x"][t - 1] and g["b"][-1] == f["b"][t - 1]
