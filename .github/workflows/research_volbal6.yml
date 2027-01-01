@@ -2,9 +2,6 @@ name: research_volbal6
 # 買われすぎの区切りと銘柄の大きさ（src/research_volbal6.py）
 on:
   workflow_dispatch:
-  push:
-    branches: [vol-size]
-    paths: ["src/research_volbal6.py", ".github/workflows/research_volbal6.yml"]
 permissions:
   contents: write
 concurrency: {group: research-volbal6, cancel-in-progress: true}
