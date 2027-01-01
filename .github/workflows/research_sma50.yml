@@ -2,9 +2,6 @@ name: research_sma50
 # 50日線の向きの決め方（src/research_sma50.py）
 on:
   workflow_dispatch:
-  push:
-    branches: [sma50-slope]
-    paths: [src/research_sma50.py]
 permissions:
   contents: write
 concurrency: {group: research-sma50, cancel-in-progress: true}
