@@ -2,9 +2,6 @@ name: research_vcs_state
 # VCS の札の成績（src/research_vcs_state.py）
 on:
   workflow_dispatch:
-  push:
-    branches: [vcs-state]
-    paths: ["src/research_vcs_state.py", ".github/workflows/research_vcs_state.yml"]
 permissions:
   contents: write
 concurrency: {group: research-vcs-state, cancel-in-progress: true}
