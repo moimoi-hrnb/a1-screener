@@ -2,9 +2,6 @@ name: research_dev_state
 # 乖離率の札の成績（src/research_dev_state.py）
 on:
   workflow_dispatch:
-  push:
-    branches: [dev-state]
-    paths: ["src/research_dev_state.py"]
 permissions:
   contents: write
 concurrency: {group: research-dev-state, cancel-in-progress: true}
