@@ -2,9 +2,6 @@ name: research_volslope
 # 出来高の50日平均の向きの検証（src/research_volslope.py）
 on:
   workflow_dispatch:
-  push:
-    branches: [vol-slope]
-    paths: ["src/research_volslope.py", ".github/workflows/research_volslope.yml"]
 permissions:
   contents: write
 concurrency: {group: research-volslope, cancel-in-progress: true}
