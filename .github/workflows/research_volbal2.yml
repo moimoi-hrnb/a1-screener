@@ -2,9 +2,6 @@ name: research_volbal2
 # B24 の背景の条件の検証（src/research_volbal2.py）
 on:
   workflow_dispatch:
-  push:
-    branches: [vol-balance]
-    paths: ["src/research_volbal2.py", ".github/workflows/research_volbal2.yml"]
 permissions:
   contents: write
 concurrency: {group: research-volbal2, cancel-in-progress: true}
