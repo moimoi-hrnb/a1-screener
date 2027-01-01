@@ -2,9 +2,6 @@ name: research_rsi_state
 # RSI の札の成績（src/research_rsi_state.py）
 on:
   workflow_dispatch:
-  push:
-    branches: [rsi-state]
-    paths: ["src/research_rsi_state.py"]
 permissions:
   contents: write
 concurrency: {group: research-rsi-state, cancel-in-progress: true}
