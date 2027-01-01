@@ -1,0 +1,27 @@
+name: research_volbal4
+# 出来高と売買代金の比べ（src/research_volbal4.py）
+on:
+  workflow_dispatch:
+  push:
+    branches: [vol-final]
+    paths: ["src/research_volbal4.py", ".github/workflows/research_volbal4.yml"]
+permissions:
+  contents: write
+concurrency: {group: research-volbal4, cancel-in-progress: true}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: python src/research_volbal4.py
+      - name: commit
+        if: always()
+        run: |
+          git config user.name "a1-bot"; git config user.email "a1-bot@users.noreply.github.com"
+          git add research/volbal4_eval.md || true
+          git diff --cached --quiet || git commit -m "research: 出来高と売買代金の比べ $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done
