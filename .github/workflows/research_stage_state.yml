@@ -2,9 +2,6 @@ name: research_stage_state
 # Stage の札の成績（src/research_stage_state.py）
 on:
   workflow_dispatch:
-  push:
-    branches: [stage-state]
-    paths: [src/research_stage_state.py]
 permissions:
   contents: write
 concurrency: {group: research-stage-state, cancel-in-progress: true}
