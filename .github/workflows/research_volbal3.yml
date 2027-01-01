@@ -2,9 +2,6 @@ name: research_volbal3
 # B24 の背景の最終点検（src/research_volbal3.py）
 on:
   workflow_dispatch:
-  push:
-    branches: [vol-final]
-    paths: ["src/research_volbal3.py", ".github/workflows/research_volbal3.yml"]
 permissions:
   contents: write
 concurrency: {group: research-volbal3, cancel-in-progress: true}

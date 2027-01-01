@@ -2,9 +2,6 @@ name: research_volbal4
 # 出来高と売買代金の比べ（src/research_volbal4.py）
 on:
   workflow_dispatch:
-  push:
-    branches: [vol-final]
-    paths: ["src/research_volbal4.py", ".github/workflows/research_volbal4.yml"]
 permissions:
   contents: write
 concurrency: {group: research-volbal4, cancel-in-progress: true}

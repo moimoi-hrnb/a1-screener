@@ -2,9 +2,6 @@ name: research_volbal5
 # B24 の背景の最終版の確認（src/research_volbal5.py）
 on:
   workflow_dispatch:
-  push:
-    branches: [vol-final]
-    paths: ["src/research_volbal5.py", ".github/workflows/research_volbal5.yml"]
 permissions:
   contents: write
 concurrency: {group: research-volbal5, cancel-in-progress: true}
