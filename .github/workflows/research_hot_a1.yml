@@ -2,9 +2,6 @@ name: research_hot_a1
 # A1 の合図と買われすぎの検証（src/research_hot_a1.py）
 on:
   workflow_dispatch:
-  push:
-    branches: [vol-hot-a1]
-    paths: ["src/research_hot_a1.py", ".github/workflows/research_hot_a1.yml"]
 permissions:
   contents: write
 concurrency: {group: research-hot-a1, cancel-in-progress: true}
