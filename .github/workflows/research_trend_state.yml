@@ -2,9 +2,6 @@ name: research_trend_state
 # トレンドの札の成績（src/research_trend_state.py）
 on:
   workflow_dispatch:
-  push:
-    branches: [trend-state]
-    paths: [src/research_trend_state.py]
 permissions:
   contents: write
 concurrency: {group: research-trend-state, cancel-in-progress: true}
