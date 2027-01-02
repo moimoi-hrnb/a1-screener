@@ -2,7 +2,6 @@ name: research_mercury
 # 水星の逆行と株価指数（src/research_mercury.py）
 on:
   workflow_dispatch:
-  push: {branches: [mercury], paths: [src/research_mercury.py]}
 permissions:
   contents: write
 concurrency: {group: research-mercury, cancel-in-progress: true}
