@@ -18,7 +18,7 @@ jobs:
     # 更新そのものが失敗した回は、update 側の失敗として通知されるのでここでは見ない
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30   # ふだん10〜15分。15分の上限では、遅い日に時間切れになった（2027-01-02）
     steps:
       - uses: actions/checkout@v4
         with:
