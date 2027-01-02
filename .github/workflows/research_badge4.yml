@@ -2,7 +2,6 @@ name: research_badge4
 # ATR・波・GMMA・AVWAP の札の成績（src/research_badge4.py）
 on:
   workflow_dispatch:
-  push: {branches: [badge4], paths: [src/research_badge4.py]}
 permissions:
   contents: write
 concurrency: {group: research-badge4, cancel-in-progress: true}
