@@ -2,7 +2,6 @@ name: research_macd_state
 # MACD の札の成績（src/research_macd_state.py）
 on:
   workflow_dispatch:
-  push: {branches: [macd-state], paths: [src/research_macd_state.py]}
 permissions:
   contents: write
 concurrency: {group: research-macd-state, cancel-in-progress: true}
