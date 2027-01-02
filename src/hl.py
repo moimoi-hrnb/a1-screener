@@ -16,12 +16,11 @@ import pandas as pd
 R = 5   # 谷が決まるまでの右の本数
 
 
-def swing_points(df: pd.DataFrame, L: int = 5, late: bool = False) -> list:
+def swing_points(df: pd.DataFrame, L: int = 5) -> list:
     """v129：Liquidity Pools（Liquidity_Pools_Light.pine）の山谷と同じ決め方。
-    山＝左右 L 本に高い高値がない足（左は同じ高さも不可＝同じなら左が山、右は同じ高さまで可。ta.pivothigh と同じ）。谷も同じ。
+    山＝左右 L 本に高い高値がない足。同じ高さが並んだら、いちばん後ろの足を山とする（左は同じ高さまで可、右は不可。ta.pivothigh と同じ。v198 で直した：前は逆で、値段の刻みが粗い銘柄で TradingView と印が違っていた）。谷も同じ。
     同じ向きの山が続く区間はひとつのスイングとして、比較の基準（前の区間の極値）を区間の外に固定する。
     v130：上位の格（左右 L2=10 本でも山・谷になっているもの。Pine の「上位の格」と同じ。●を透明度75で敷く）を 1 で返す。
-    late=True：同じ高さが並んだとき、後ろの足を山・谷とする。2027-01-02 に TradingView の B11 の印と照らしたら、ta.pivothigh・pivotlow はこちらだった（初期値は今までのまま。サイトは後で直す）
     返り値：[(足の番号, 1=山/-1=谷, 価格, 印 0=なし 1=HH 2=LH 3=HL 4=LL, 上位の格 0/1)]"""
     L2 = 10
     h = df["high"].to_numpy(float)
@@ -32,17 +31,14 @@ def swing_points(df: pd.DataFrame, L: int = 5, late: bool = False) -> list:
     for i in range(L, n - L):
         if np.isnan(h[i]) or np.isnan(lo[i]):
             continue
-        isH = h[i] > np.nanmax(h[i - L:i]) and h[i] >= np.nanmax(h[i + 1:i + L + 1])
-        isL = lo[i] < np.nanmin(lo[i - L:i]) and lo[i] <= np.nanmin(lo[i + 1:i + L + 1])
-        if late:
-            isH = h[i] >= np.nanmax(h[i - L:i]) and h[i] > np.nanmax(h[i + 1:i + L + 1])
-            isL = lo[i] <= np.nanmin(lo[i - L:i]) and lo[i] < np.nanmin(lo[i + 1:i + L + 1])
+        isH = h[i] >= np.nanmax(h[i - L:i]) and h[i] > np.nanmax(h[i + 1:i + L + 1])
+        isL = lo[i] <= np.nanmin(lo[i - L:i]) and lo[i] < np.nanmin(lo[i + 1:i + L + 1])
         if isH:   # Pine と同じく、同じ足なら山を先に処理する
             new = zz != 1
             if new:
                 prevH = lastH
             m = 0 if np.isnan(prevH) else (1 if h[i] > prevH else 2)
-            dg = int(i >= L2 and i + L2 < n and h[i] > np.nanmax(h[i - L2:i]) and h[i] >= np.nanmax(h[i + 1:i + L2 + 1]))
+            dg = int(i >= L2 and i + L2 < n and h[i] >= np.nanmax(h[i - L2:i]) and h[i] > np.nanmax(h[i + 1:i + L2 + 1]))
             out.append((i, 1, float(h[i]), m, dg))
             if new or h[i] > lastH:
                 lastH = h[i]
@@ -52,7 +48,7 @@ def swing_points(df: pd.DataFrame, L: int = 5, late: bool = False) -> list:
             if new:
                 prevL = lastL
             m = 0 if np.isnan(prevL) else (3 if lo[i] > prevL else 4)
-            dg = int(i >= L2 and i + L2 < n and lo[i] < np.nanmin(lo[i - L2:i]) and lo[i] <= np.nanmin(lo[i + 1:i + L2 + 1]))
+            dg = int(i >= L2 and i + L2 < n and lo[i] <= np.nanmin(lo[i - L2:i]) and lo[i] < np.nanmin(lo[i + 1:i + L2 + 1]))
             out.append((i, -1, float(lo[i]), m, dg))
             if new or lo[i] < lastL:
                 lastL = lo[i]

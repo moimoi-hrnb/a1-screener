@@ -76,7 +76,7 @@ def dow(d):
     c = d["close"].to_numpy(float)
     n = len(c)
     ev = {}
-    for p in HL.swing_points(d, late=True):
+    for p in HL.swing_points(d):
         ev.setdefault(p[0] + HL.R, []).append(p)
     T, A, B, O, M, H, K = (np.zeros(n) for _ in range(7))
     lh = ll = ph = sh = sl = np.nan

@@ -106,3 +106,12 @@ def test_wave_does_not_look_ahead():
     for t in range(60, 400, 7):
         g = wave(d.iloc[:t])
         assert g["w"][-1] == f["w"][t - 1] and g["x"][-1] == f["x"][t - 1] and g["b"][-1] == f["b"][t - 1]
+
+
+def test_equal_prices_take_the_later_bar():
+    """同じ高さが並んだら、いちばん後ろの足が山・谷（ta.pivothigh・pivotlow と同じ。2027-01-02 に TradingView の印と照らした）"""
+    hi = [100, 101, 102, 103, 104, 110, 108, 110, 107, 106, 105, 104, 103, 102]
+    d = pd.DataFrame({"high": [float(x) for x in hi], "low": [x - 5.0 for x in hi], "close": [float(x) for x in hi]})
+    assert [(i, z) for i, z, *_ in H.swing_points(d)] == [(7, 1)]
+    e = pd.DataFrame({"high": 305.0 - d["low"], "low": 300.0 - d["high"], "close": 300.0 - d["close"]})
+    assert [(i, z) for i, z, *_ in H.swing_points(e)] == [(7, -1)]
