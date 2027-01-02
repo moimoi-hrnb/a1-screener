@@ -475,13 +475,14 @@ def _open_chart(page, base_url, vb):
 
 
 def test_chart_volume_is_b24(page, base_url):
-    one = {"k": "n" * 248 + "yp", "a": " " * 50 + "K" * 200, "m": [[249, "E"]], "r": 3.2}
-    _open_chart(page, base_url, {"v": one, "t": {**one, "r": 4.1}, "w": [[200, 3], [249, 4]], "h": [[100, 120]], "s": 4})
+    one = {"k": "n" * 248 + "yp", "a": " " * 50 + "K" * 200, "m": [[249, "E"]], "r": 3.2, "n": [9, 2]}
+    _open_chart(page, base_url, {"v": {**one, "h": [[60, 90, 2], [100, 120, 1]]}, "t": {**one, "r": 4.1, "h": [[100, 120, 1], [200, 205, 2], [240, 249, 3]]}, "w": [[200, 3], [249, 4]], "s": 4, "x": [34, 12.0]})
     pop = page.locator("#chartpop")
     assert pop.locator("rect.vb").count() == 250
     assert pop.locator("rect.vb").nth(249).get_attribute("fill") == "var(--vp)"
     assert pop.locator("rect.vb").nth(248).get_attribute("fill") == "var(--vy)"
-    assert pop.locator("rect.vthin").count() == 1
+    bg = lambda: [(e.get_attribute("data-k"), e.get_attribute("fill")) for e in pop.locator("rect.vbg").all()]  # noqa: E731
+    assert bg() == [("1", "var(--good)"), ("2", "var(--neg)"), ("3", "var(--hot)")]   # 買い優勢・売り優勢・買われすぎ
     assert sorted(m.get_attribute("data-k") for m in pop.locator(".vmk").all()) == ["3", "4"]
     assert pop.locator("rect.vtk").count() == 2
     line = "() => [...document.querySelector('#chartpop .vtx').childNodes].filter(n => n.nodeName !== 'title').map(n => n.textContent).join('')"
@@ -494,6 +495,27 @@ def test_chart_volume_is_b24(page, base_url):
     page.wait_for_selector("#chartpop .vtx")
     txt = page.evaluate(line)
     assert txt.startswith("出来高 平均の3.2倍") and "▼▼ 飛びつき注意" in txt, txt
+    assert bg() == [("2", "var(--neg)"), ("1", "var(--good)")]                         # 背景は、見ている棒のもの
+
+
+@pytest.mark.parametrize("vb,word,color,tip", [
+    (dict(h=[[240, 249, 1]], s=0, x=[3, 12.0]), "買い優勢", "var(--good)", "ほとんど変わらない"),
+    (dict(h=[[240, 249, 2]], s=0, x=[-9, 12.0]), "売り優勢", "var(--neg)", "ほとんど変わらない"),
+    (dict(h=[[240, 249, 3]], s=8, x=[34, 12.0]), "買われすぎ", "var(--hot)", "−4.8%"),
+    (dict(h=[[240, 249, 3]], s=8, x=[34, 1.2]), "買われすぎ（参考）", "var(--hot)", "3億円未満"),
+    (dict(h=[[240, 249, 3]], s=8, x=[34, 400.0]), "買われすぎ（参考）", "var(--hot)", "200億円以上"),
+    (dict(h=[[240, 249, 3]], s=5, x=[34, 12.0]), "急増後", "var(--warn)", "−4.8%"),
+    (dict(h=[[200, 240, 1]], s=0, x=[20, 12.0]), "平常", "var(--sub)", "買われすぎに近い"),
+    (dict(h=[], s=1, x=None), "平常", "var(--sub)", "合図ではない"),          # 更新の前のデータ（細り）
+])
+def test_volume_word_matches_the_background(page, base_url, vb, word, color, tip):
+    """出来高の見出しの言葉は、TradingView の B24 の札と同じ順（注意の形 → 買われすぎ → 買い優勢・売り優勢 → 平常）"""
+    one = {"k": "n" * 250, "a": " " * 250, "m": [], "r": 1.2, "h": vb["h"], "n": [8, 2]}
+    d = {"v": one, "t": one, "w": [], "s": vb["s"]}
+    _open_chart(page, base_url, {**d, "x": vb["x"]} if vb["x"] else d)
+    t = page.locator("#chartpop .vtx").first
+    assert t.locator("tspan").evaluate("e => e.textContent") == word and t.locator("tspan").get_attribute("fill") == color
+    assert tip in t.locator("title").evaluate("e => e.textContent")
 
 
 def test_small_cap_signals_are_gray(page, base_url):
@@ -659,6 +681,7 @@ def test_chart_legends_are_one_line(page, base_url, width, touch):
     page.wait_for_selector("#body a[data-code]")
     page.wait_for_function("() => MGV && MGV.v && MGR && MGR.rules")
     page.evaluate("""async () => { const cs = await loadCharts('jp'), r = data.rows.find(r => r.mg && cs[r.code] && cs[r.code].vb && cs[r.code].vb.s != null && (cs[r.code].mg || []).length > 1);
+      for (const k of 'vt') { const q = cs[r.code].vb[k]; q.h = q.h || [[200, 249, 1]]; q.n = q.n || [7, 1]; }   // 背景の凡例も出した形で測る
       await showPop({dataset: {code: r.code}, href: '#', closest: () => null}, {clientX: 300, clientY: 100}); }""")
     got = page.evaluate("() => [...document.querySelectorAll('#chartpop .lg1')].map(e => [e.offsetHeight < 22, e.scrollWidth <= e.clientWidth])")
     assert got == [[True, True], [True, True]]

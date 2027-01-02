@@ -41,7 +41,7 @@ def test_last_bar_state():
 def test_cautions_only_for_japanese_stocks_daily():
     for kw in ({"jp_stock": False}, {"tf": "w"}, {"tf": "m"}):
         r = last(.12, 4, **kw)
-        assert "s" not in r and "h" not in r and r["w"][-1][1] == 1       # 注意は出さず、●の目印だけ
+        assert "s" not in r and "x" not in r and all(k != 3 for q in "vt" for *_, k in r[q].get("h", [])) and r["w"][-1][1] == 1       # 注意は出さず、●の目印だけ
     assert "t" not in last(.12, 4, money=False)
 
 
@@ -49,15 +49,56 @@ def test_unfinished_bar_is_not_called_dry():
     assert last(.01, .1, closed=False)["s"] != 2
 
 
-def test_thin_only_when_price_is_not_high():
+def _trend(ups, mult, n=400):
+    """最後の20日だけ、ups 日を大きい上げ（mult 倍）、残りを小さい下げにする。売買代金も出来高と同じ向きに動く"""
     d = frame()
-    d.iloc[-40:, 4] *= .4
-    lo, hi = d.copy(), d.copy()
-    lo.iloc[-1, :4] = [900, 905, 895, 900]
-    hi.iloc[-1, :4] = [1200, 1200, 1195, 1200]
-    a, b = b24.vol_plus(lo, jp_stock=True), b24.vol_plus(hi, jp_stock=True)
-    assert a["s"] == 1 and a["h"][-1][1] == 249 and a["q"][0] <= .7 and a["q"][1] <= .45
-    assert b["s"] != 1 and "q" not in b
+    c = d["close"].to_numpy().copy()
+    v = d["volume"].to_numpy().copy()
+    base = v[-80:-20].mean()
+    for j in range(20):
+        i = n - 20 + j
+        big = j < ups
+        c[i] = c[i - 1] * (1.01 if big else .998)
+        v[i] = base * (mult if big else .8)
+    return d.assign(open=c, high=c * 1.002, low=c * .998, close=c, volume=v)
+
+
+def test_background_buy_side_sell_side_and_overbought():
+    """背景（TradingView の B24 v32）：差5日以上で買い優勢・売り優勢、売買代金の偏りが30以上の日本株は買われすぎ、15以上なら緑にしない"""
+    buy = b24.vol_plus(_trend(6, 1.7), jp_stock=True)
+    for q in "vt":
+        assert buy[q]["h"][-1][1:] == [249, 1] and buy[q]["n"] == [6, 0], buy[q]["n"]
+    assert buy["s"] == 0 and buy["x"][0] < 15
+    sell = _trend(6, 1.7)
+    sell[["open", "high", "low", "close"]] = 1e6 / sell[["open", "low", "high", "close"]].to_numpy()   # 値動きをひっくり返す
+    assert b24.vol_plus(sell, jp_stock=True)["v"]["h"][-1][1:] == [249, 2]
+    hot = _trend(18, 5)
+    r = b24.vol_plus(hot, jp_stock=True)
+    assert r["x"][0] >= 30 and r["t"]["h"][-1][1:] == [249, 3] == r["v"]["h"][-1][1:] and r["s"] == 8
+    us = b24.vol_plus(hot, jp_stock=False)
+    assert us["t"]["h"][-1][2] == 1 and "x" not in us                      # 買われすぎは日本株だけ。米国株は買い優勢
+    mid = b24.vol_plus(_trend(15, 2.6), jp_stock=True)
+    assert 15 <= mid["x"][0] < 30 and mid["t"]["n"][0] - mid["t"]["n"][1] >= 5 and all(e < 249 for _, e, _ in mid["t"]["h"])
+
+
+def test_background_waits_for_the_close_and_days_only():
+    d = _trend(5, 1.7)
+    d.iloc[-1] = [d["close"].iloc[-2] * 1.01] * 4 + [d["volume"].iloc[-80:-20].mean() * 1.7]
+    assert b24.vol_plus(d, jp_stock=True)["v"]["n"] == [6, 0] and b24.vol_plus(d, jp_stock=True, closed=False)["v"]["n"] == [5, 0]
+    for tf in "wm":
+        assert "h" not in b24.vol_plus(d, tf, jp_stock=True)["v"]
+    assert b24.vol_plus(d, money=False)["v"]["h"]                          # 指数は出来高だけで数える
+
+
+def test_after_a_surge():
+    d = frame()
+    for ago, s in ((3, 5), (5, 5), (6, 0)):
+        x = d.copy()
+        i = N - 1 - ago
+        x.iloc[i, 3] = x["close"].iloc[i - 1] * 1.01
+        x.iloc[i, 4] *= 5
+        x.iloc[i, 1] = x.iloc[i, 3]
+        assert b24.vol_plus(x, jp_stock=True)["s"] == s, ago
 
 
 def test_colors_average_and_biggest_marks():
